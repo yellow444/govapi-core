@@ -46,3 +46,11 @@ Create a JSON manifest using the [country plugin contract](PLUGIN_CONTRACT.md). 
 [Country directory](docs/countries/README.md) · [Roadmap](docs/project/ROADMAP.md) · [Research](docs/project/RND.md) · [Workflow](docs/project/WORKFLOW.md)
 
 Core follows the approach pioneered by [EPGU](https://github.com/yellow444/epgu) and has its own code and release cycle.
+
+## License
+
+Copyright 2026 GovAPI Hub contributors.
+
+GovAPI Core is licensed under [Apache License 2.0](LICENSE). Individuals and organizations can use, modify, and redistribute it, including for commercial projects, under the license terms.
+
+The optional FIT-Connect adapter uses [FITKO's FitConnect SDK](https://www.nuget.org/packages/FitConnect/3.1.7), which is distributed separately under the EUPL.
