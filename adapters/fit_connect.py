@@ -60,7 +60,8 @@ class TestAdapter:
         try:
             result = subprocess.run(
                 ["dotnet", str(self.dll), action], input=json.dumps(value), text=True,
-                encoding="utf-8", capture_output=True, timeout=60, env=self.env, check=True,
+                encoding="utf-8", capture_output=True, timeout=60, env=self.env,
+                cwd=self.state.parent, check=True,
             )
             return json.loads(result.stdout)
         except (OSError, ValueError, subprocess.SubprocessError):
