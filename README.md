@@ -29,6 +29,10 @@ The first command lists `ru`, `kz`, and `de`. The second returns `mode: demo`, `
 
 The Germany plugin can submit a synthetic application to an authorized FIT-Connect TEST recipient, read its transport status, and archive events in Bell. New submissions use API v3 by default. Older v2 receipts remain readable through the v2 adapter. Follow the [Germany TEST setup](docs/countries/de/README.md#run-the-test-adapter-in-core) to build both clients and enable Core with local credentials and storage.
 
+## Read TEST status and notifications through MCP
+
+Run the [local MCP server](MCP.md) to let an agent read an application status or archived Bell notifications for the configured Germany TEST organization.
+
 ## Add the Bell demo feed
 
 Follow the [Bell quick start](https://github.com/yellow444/govapi-bell#quick-start) to clone Bell next to Core and create `feed.json`. Stop Core if it is already running, then restart it from the Core directory:

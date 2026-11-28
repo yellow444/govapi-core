@@ -1,0 +1,103 @@
+"""Expose Germany FIT-Connect TEST status and archived Bell events over MCP stdio."""
+import argparse
+from http.client import HTTPConnection, HTTPException
+import json
+import re
+from typing import Any
+
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
+
+from adapters.fit_connect import EVENT_LABELS
+
+APPLICATIONS = "/api/fit-connect/applications"
+NOTIFICATIONS = "/api/fit-connect/notifications"
+REFERENCE = re.compile(r"[0-9a-f]{8}")
+BELL_SUBJECT = re.compile(r"Application ([0-9a-f]{8}) · (\w+)")
+MAX_RESPONSE = 128 * 1024
+
+
+def get_local(port, path):
+    connection = HTTPConnection("127.0.0.1", port, timeout=20)
+    try:
+        connection.request("GET", path, headers={"Accept": "application/json"})
+        response = connection.getresponse()
+        if response.status != 200:
+            raise ToolError("Core could not provide the requested TEST data. Check its local configuration.")
+        body = response.read(MAX_RESPONSE + 1)
+        if len(body) > MAX_RESPONSE:
+            raise ToolError("The local Core response exceeded the read limit.")
+        return json.loads(body)
+    except (OSError, HTTPException, ValueError):
+        raise ToolError("Could not read local Core. Check that the TEST server is running on the configured port.") from None
+    finally:
+        connection.close()
+
+
+def short_reference(value):
+    if value is None:
+        return None
+    normalized = value.strip().lower()
+    if not REFERENCE.fullmatch(normalized):
+        raise ToolError("Use the eight-character application reference shown in Core.")
+    return normalized
+
+
+def create_server(port):
+    server = MCPServer("GovAPI Hub TEST")
+
+    @server.tool(annotations=ToolAnnotations(
+        read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
+    ))
+    def get_application_status(reference: str | None = None) -> dict[str, Any]:
+        """Read the Germany TEST status and events for a short Core reference. Defaults to the latest application."""
+        selected = short_reference(reference)
+        applications = get_local(port, APPLICATIONS)
+        candidates = [app for app in applications if app["reference"][:8] == selected] if selected else applications[:1]
+        if not candidates:
+            raise ToolError("No matching recent Germany TEST application was found.")
+        if len(candidates) > 1:
+            raise ToolError("The short reference matches more than one recent application. Check the status in Core.")
+        application = candidates[0]["reference"]
+        status = get_local(port, f"{APPLICATIONS}/{application}")
+        return {
+            "environment": "test",
+            "application": application[:8],
+            "status": status["state"],
+            "events": [{"type": event["type"], "timestamp": event["timestamp"]} for event in status["events"]],
+        }
+
+    @server.tool(annotations=ToolAnnotations(
+        read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
+    ))
+    def list_notifications(limit: int = 10, reference: str | None = None) -> dict[str, Any]:
+        """Read recent Germany TEST transport notifications already archived in Bell. Refresh the archive in Core."""
+        if not 1 <= limit <= 25:
+            raise ToolError("Choose a notification limit from 1 to 25.")
+        selected = short_reference(reference)
+        feed = get_local(port, NOTIFICATIONS)
+        notifications = []
+        for item in feed["items"]:
+            match = BELL_SUBJECT.fullmatch(item["subject"])
+            if match is None:
+                continue
+            application, state = match.groups()
+            if state in EVENT_LABELS.values() and (selected is None or selected == application):
+                notifications.append({"application": application, "status": state, "timestamp": item["received_at"]})
+        return {"environment": "test", "notifications": notifications[:limit]}
+
+    return server
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--core-port", type=int, default=8765, help="Local Core HTTP port.")
+    args = parser.parse_args()
+    if not 1 <= args.core_port <= 65535:
+        parser.error("--core-port must be between 1 and 65535.")
+    create_server(args.core_port).run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

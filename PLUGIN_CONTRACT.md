@@ -26,6 +26,7 @@ Use [the bundled examples](plugins/) as a starting point. Copy an example, give 
 | `GET /api/fit-connect/applications` | Recent local Germany TEST request references. |
 | `POST /api/fit-connect/applications` | With the Core origin and `application/json`, send a synthetic `message` and a local UUID `reference`. Repeating a reference checks the recorded attempt. |
 | `GET /api/fit-connect/applications/{reference}` | Current FIT-Connect transport status and matching events for a recorded request. Returns HTTP 404 for unknown references. |
+| `GET /api/fit-connect/notifications` | Reads up to 25 recent entries from the configured Germany TEST Bell archive without syncing it. Returns HTTP 404 when the archive is disabled and HTTP 503 when it is unavailable. |
 
 For example, the Russia plugin accepts:
 

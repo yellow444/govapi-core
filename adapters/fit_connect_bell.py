@@ -32,17 +32,24 @@ class FitConnectBell:
     def archive(self, items):
         snapshot = {"schema": 1, "country": "de", "environment": "test",
                     "organization": self.organization, "items": items}
+        return self.run_importer(["--input", "-"], json.dumps(snapshot))
+
+    def read(self):
+        return self.run_importer(["--read"])
+
+    def run_importer(self, mode, payload=None):
         env = {key: value for key, value in self.adapter.env.items() if not key.startswith("GOVAPI_FIT_")}
         try:
             result = subprocess.run(
                 [sys.executable, "-I", str(self.importer), "--db", str(self.database),
-                 "--input", "-", "--output", "-"], input=json.dumps(snapshot), text=True,
+                 *mode, "--output", "-"], input=payload, stdin=subprocess.DEVNULL if payload is None else None,
+                text=True,
                 encoding="utf-8", capture_output=True, timeout=15, check=True, env=env,
             )
             feed = json.loads(result.stdout)
             if (not isinstance(feed, dict) or not isinstance(feed.get("items"), list)
-                    or any(feed.get(key) != snapshot[key]
-                           for key in ("schema", "country", "environment", "organization"))):
+                    or (feed.get("schema"), feed.get("country"), feed.get("environment"), feed.get("organization"))
+                    != (1, "de", "test", self.organization)):
                 raise ValueError("Unexpected archive context.")
             return feed
         except (OSError, ValueError, subprocess.SubprocessError):

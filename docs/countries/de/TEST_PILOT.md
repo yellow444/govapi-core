@@ -1,5 +1,11 @@
 # FIT-Connect TEST verification
 
+## November 28, 2026 — local MCP
+
+The official Python MCP client started the GovAPI server over stdio and discovered two read-only tools. On an existing FIT-Connect TEST v3 application it read **Submitted** and retrieved the matching **Created** and **Submitted** notifications from Bell. Both local SQLite files had identical checksums before and after the calls. The replies exposed a short Core reference, event labels and timestamps.
+
+[Local MCP setup](../../../MCP.md)
+
 ## November 28, 2026 — Submission API v3
 
 Core submitted one synthetic application through API v3 using FITKO's .NET SDK 4.0.0. The authorized TEST recipient advertised metadata schema 2.0.0. Core saved the v3 receipt and read the verified event log for the same case and submission. It showed **Submitted** at 17:28:54 UTC. Bell imported two events and kept the same archive size on the next refresh. Core also read a previously stored v2 receipt after switching new submissions to v3.

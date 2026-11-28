@@ -106,6 +106,16 @@ class Handler(BaseHTTPRequestHandler):
             self.fit_connect_response()
         elif url.path.startswith("/api/fit-connect/applications/"):
             self.fit_connect_response(url.path.removeprefix("/api/fit-connect/applications/"))
+        elif url.path == "/api/fit-connect/notifications":
+            if not self.server.fit_connect_bell:
+                self.json_response(HTTPStatus.NOT_FOUND, {"error": "Germany TEST Bell is disabled."})
+                return
+            try:
+                feed = self.server.fit_connect_bell.read()
+            except FitConnectError:
+                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The Bell archive is unavailable."})
+            else:
+                self.json_response(HTTPStatus.OK, feed)
         elif url.path == "/api/feed":
             country = parse_qs(url.query).get("country", [""])[0]
             profile = self.server.plugins.get(country)
