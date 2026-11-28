@@ -7,7 +7,15 @@ const form = byId("demo");
 const receipt = byId("receipt");
 const feedStatus = byId("feed-status");
 const messages = byId("messages");
+const fitEndpoint = "/api/fit-connect/applications";
+const fitForm = byId("fit-send");
+const fitFeedback = byId("fit-feedback");
+const fitApplications = byId("fit-applications");
+const fitStatus = byId("fit-status");
+const fitEvents = byId("fit-events");
 let active;
+let pendingFit;
+let fitSelection;
 
 async function api(url, options) {
   const response = await fetch(url, options);
@@ -50,6 +58,9 @@ function select(profile) {
   byId("country").textContent = profile.country;
   byId("platform").textContent = profile.platform;
   byId("summary").textContent = profile.summary;
+  byId("demo-panel").hidden = Boolean(profile.test_enabled);
+  byId("fit-connect").hidden = !profile.test_enabled;
+  if (profile.test_enabled) void refreshFitApplications();
   receipt.hidden = true;
   for (const button of countries.children) {
     button.setAttribute("aria-pressed", String(button.dataset.country === profile.id));
@@ -76,6 +87,84 @@ function select(profile) {
   byId("bell").hidden = !profile.bell;
   if (profile.bell) void refreshFeed(profile);
 }
+
+async function refreshFitApplications() {
+  try {
+    const list = await api(fitEndpoint);
+    fitApplications.replaceChildren(...list.map(application => {
+      const row = node("li", "");
+      const button = node("button", "Check status · " + new Date(application.created_at).toLocaleString());
+      button.type = "button";
+      button.className = "quiet";
+      button.addEventListener("click", () => refreshFitStatus(application.reference));
+      row.append(button, node("span", " · " + application.state));
+      return row;
+    }));
+    if (!list.length) fitApplications.append(node("li", "No TEST applications yet."));
+  } catch (error) {
+    fitApplications.replaceChildren(node("li", error.message));
+  }
+}
+
+async function refreshFitStatus(reference) {
+  const selection = {};
+  fitSelection = selection;
+  byId("fit-result").hidden = false;
+  byId("fit-result-heading").textContent = "Application status";
+  fitStatus.textContent = "Reading the FIT-Connect TEST event log…";
+  fitEvents.replaceChildren();
+  try {
+    const result = await api(fitEndpoint + "/" + encodeURIComponent(reference));
+    if (fitSelection !== selection) return;
+    fitStatus.textContent = result.state === "Outcome unknown"
+      ? "Outcome unknown. Reconcile this application in FIT-Connect before sending again."
+      : result.state;
+    fitEvents.replaceChildren(...result.events.map(event =>
+      node("li", event.type + " · " + new Date(event.timestamp).toLocaleString())));
+  } catch (error) {
+    if (fitSelection === selection) fitStatus.textContent = error.message;
+  }
+}
+
+fitForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = byId("fit-submit");
+  if (submit.disabled) return;
+  const input = byId("fit-message");
+  const message = input.value.trim();
+  if (!message) {
+    fitFeedback.textContent = "Enter a synthetic message.";
+    return;
+  }
+  if (pendingFit && pendingFit.message !== message) {
+    fitFeedback.textContent = "Restore the previous message to check that request before starting a new one.";
+    return;
+  }
+  pendingFit ??= {reference: crypto.randomUUID(), message};
+  submit.disabled = true;
+  input.readOnly = true;
+  fitFeedback.textContent = "Sending to FIT-Connect TEST…";
+  try {
+    const result = await api(fitEndpoint, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(pendingFit),
+    });
+    fitFeedback.textContent = result.state === "Submitted"
+      ? "TEST application sent." : "Check the recorded outcome below before sending again.";
+    if (result.state === "Submitted") {
+      pendingFit = undefined;
+      input.value = "";
+    }
+    await Promise.all([refreshFitApplications(), refreshFitStatus(result.reference)]);
+  } catch (error) {
+    fitFeedback.textContent = error.message;
+  } finally {
+    input.readOnly = Boolean(pendingFit);
+    submit.disabled = false;
+    submit.textContent = pendingFit ? "Check existing request" : "Send to TEST";
+  }
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

@@ -14,7 +14,7 @@ GovAPI Hub brings country plugins and Bell together in one interface. The public
 
 The public foundation has passed smoke checks from clean Core and Bell clones. The country guides and single-organization Bell guide describe the local workflow, official access requirements, and acceptance evidence.
 
-The first technical pilot uses FIT-Connect TEST. Before implementation, verify sign-in and an authorized TEST destination. The pilot must produce one synthetic submission and a structured event for the same case. Kazakhstan remains the first candidate that needs a partner. See the [pilot decision](RND.md).
+The first technical pilot submitted a synthetic application and correlated its transport event in FIT-Connect TEST. The Germany adapter exposes that workflow in Core, including status refresh from locally stored receipts. Kazakhstan remains the first candidate that needs a partner. See the [FIT-Connect run log](../countries/de/TEST_PILOT.md) and the [pilot decision](RND.md).
 
 [Research](RND.md) · [Workflow](WORKFLOW.md) · [Country directory](../countries/README.md)
 

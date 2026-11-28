@@ -25,6 +25,10 @@ Invoke-RestMethod "$base/api/mock" -Method Post -ContentType 'application/json' 
 
 The first command lists `ru`, `kz`, and `de`. The second returns `mode: demo`, `country: ru`, and a receipt ID. Stop the server with Ctrl+C. If the port is already in use, pass `--port 8766` and use that port in the URL.
 
+## Send a Germany TEST application
+
+The Germany plugin can submit a synthetic application to an authorized FIT-Connect TEST recipient and read its transport status in Core. It uses FITKO's .NET SDK for encryption, submission, and event-log verification. Follow the [Germany TEST setup](docs/countries/de/README.md#run-the-test-adapter-in-core) to build the adapter and enable it with local credentials and storage.
+
 ## Add the Bell demo feed
 
 Follow the [Bell quick start](https://github.com/yellow444/govapi-bell#quick-start) to clone Bell next to Core and create `feed.json`. Stop Core if it is already running, then restart it from the Core directory:

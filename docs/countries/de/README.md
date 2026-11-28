@@ -19,6 +19,30 @@ python .\serve.py --plugin .\plugins\de.json
 
 Select **Germany**, enter `ORG-DEMO` as the demo operator and `DEST-DEMO` as the sample recipient ID, then select **Get receipt**. Expect a `DEMO-` receipt. This uses a local synthetic form, without connecting to FIT-Connect.
 
+## Run the TEST adapter in Core
+
+Install Python 3.11+ and the .NET 10 SDK. Use a FIT-Connect TEST sender credential, its online-service destination ID, and an authorized active TEST recipient configured for the tutorial service. The recipient must support metadata schema 2.0.0, the service `urn:de:fim:leika:leistung:99400048079000`, and the tutorial's JSON schema. [Pilot setup and sources](TEST_PILOT.md)
+
+From the Core checkout, build the adapter and enter the TEST settings in the same PowerShell 7 process:
+
+```powershell
+dotnet build .\adapters\fit-connect -c Release
+$env:GOVAPI_FIT_CLIENT_ID = Read-Host 'TEST sender Client-ID'
+$env:GOVAPI_FIT_SENDER_DESTINATION = Read-Host 'TEST sender Destination-ID'
+$env:GOVAPI_FIT_RECEIVER_DESTINATION = Read-Host 'TEST recipient Destination-ID'
+$env:GOVAPI_FIT_CLIENT_SECRET = Read-Host 'TEST sender Client-Secret' -MaskInput
+try {
+    python .\serve.py --plugin .\plugins\de.json --fit-connect-state "$env:LOCALAPPDATA\GovApiFitPilot\core.sqlite"
+} finally {
+    Remove-Item Env:GOVAPI_FIT_CLIENT_ID, Env:GOVAPI_FIT_SENDER_DESTINATION,
+        Env:GOVAPI_FIT_RECEIVER_DESTINATION, Env:GOVAPI_FIT_CLIENT_SECRET
+}
+```
+
+Open <http://127.0.0.1:8765>, select **Germany**, enter a synthetic message, and select **Send to TEST**. Core shows the current transport status and the matching events. Use **Check status** in **Recent TEST applications** to refresh a submission, including after restarting Core with the same database and credentials.
+
+Core serves the interface on loopback and uses the fixed FIT-Connect TEST environment. Keep the SQLite database outside Git. It contains remote case and submission IDs and the receipt data needed to verify events. Only a local request reference and status details reach the browser. When an attempt remains **Pending confirmation** or reports **Outcome unknown**, reconcile it in FIT-Connect before creating another request. Retrying the same retained request reference does not send it again.
+
 ## 2. Set up the official TEST path
 
 1. **Choose a current contract and SDK.** Use the documented v2 submission and event endpoints for this exercise. FITKO's documentation announces the v1 shutdown on October 27, 2026. Record the API and SDK versions you use. [v2 migration guide](https://docs.fitko.de/fit-connect/docs/major-release/fit-connect_2/) · [Official SDKs](https://docs.fitko.de/fit-connect/docs/sdks/overview/)

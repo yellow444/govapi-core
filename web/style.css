@@ -38,6 +38,11 @@ input { min-width: 0; padding: 8px 10px; border: 1px solid #aabac6; border-radiu
 .primary, .quiet { padding: 8px 12px; border-radius: 5px; border: 1px solid var(--accent); }
 .primary { color: #fff; background: var(--accent); }
 .quiet { color: var(--accent); background: #fff; }
+.primary:disabled { opacity: .65; cursor: wait; }
+#fit-message { display: block; width: 100%; margin-bottom: 12px; }
+#fit-send label { margin-bottom: 5px; }
+#fit-applications, #fit-events { list-style: none; margin: 8px 0 14px; padding: 0; }
+#fit-applications li, #fit-events li { padding: 8px 0; border-bottom: 1px solid var(--line); }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #b96a10; outline-offset: 3px; }
 output { display: block; overflow-wrap: anywhere; margin-top: 15px; padding: 8px; background: #eaf6f2; border-radius: 6px; }
 .bell { margin-top: 25px; }

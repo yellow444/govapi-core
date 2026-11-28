@@ -6,9 +6,13 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
+import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
+from adapters.fit_connect import FitConnectError, TestAdapter
+
 WEB = Path(__file__).resolve().parent / "web"
+FIT_CONNECT_DLL = WEB.parent / "adapters/fit-connect/bin/Release/net10.0/GovApi.FitConnect.dll"
 ASSETS = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
@@ -32,6 +36,8 @@ def load_plugins(paths):
             require(all(isinstance(profile[key], str) and profile[key].strip()
                        for key in ("country", "platform", "summary")))
             require(type(profile["bell"]) is bool and profile["steps"] and profile["fields"])
+            require("test_adapter" not in profile or
+                    (country == "de" and profile["test_adapter"] == "fit-connect-v2"))
             require(isinstance(profile["steps"], list) and isinstance(profile["fields"], dict))
             require(all(re.fullmatch(r"[a-z][a-z_]{0,39}", field) and
                        isinstance(label, str) and label.strip()
@@ -87,7 +93,15 @@ class Handler(BaseHTTPRequestHandler):
             name, content_type = ASSETS[url.path]
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
         elif url.path == "/api/plugins":
-            self.json_response(HTTPStatus.OK, list(self.server.plugins.values()))
+            self.json_response(HTTPStatus.OK, [
+                {**profile, "test_enabled": profile.get("test_adapter") == "fit-connect-v2"
+                 and self.server.fit_connect is not None}
+                for profile in self.server.plugins.values()
+            ])
+        elif url.path == "/api/fit-connect/applications":
+            self.fit_connect_response()
+        elif url.path.startswith("/api/fit-connect/applications/"):
+            self.fit_connect_response(url.path.removeprefix("/api/fit-connect/applications/"))
         elif url.path == "/api/feed":
             country = parse_qs(url.query).get("country", [""])[0]
             profile = self.server.plugins.get(country)
@@ -107,11 +121,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.check_host():
             return
-        if self.path != "/api/mock":
+        live = self.path == "/api/fit-connect/applications"
+        if not live and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
         origin = self.headers.get("Origin")
-        if origin and origin != "http://" + self.headers["Host"]:
+        if (live or origin) and origin != "http://" + self.headers["Host"]:
             self.json_response(HTTPStatus.FORBIDDEN, {"error": "The request came from a different origin."})
             return
         if self.headers.get_content_type() != "application/json":
@@ -122,6 +137,9 @@ class Handler(BaseHTTPRequestHandler):
             if not 1 <= size <= 8192:
                 raise ValueError("The request size must be 1 to 8192 bytes.")
             request = json.loads(self.rfile.read(size))
+            if live:
+                self.fit_connect_response(request=request)
+                return
             profile = self.server.plugins[request["country"]]
             receipt = demo_receipt(profile, request.get("fields"))
         except (json.JSONDecodeError, UnicodeDecodeError, TypeError, KeyError, AttributeError):
@@ -132,6 +150,34 @@ class Handler(BaseHTTPRequestHandler):
             return
         self.json_response(HTTPStatus.OK, receipt)
 
+    def fit_connect_response(self, ref=None, request=None):
+        adapter = self.server.fit_connect
+        if adapter is None:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "FIT-Connect TEST is disabled."})
+            return
+        try:
+            if self.command == "POST":
+                if not isinstance(request, dict) or request.keys() != {"reference", "message"}:
+                    raise ValueError("Expected an application reference and synthetic message.")
+                result = adapter.send(request["reference"], request["message"])
+            else:
+                result = adapter.applications() if ref is None else adapter.status(ref)
+        except ValueError as error:
+            self.json_response(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+        except KeyError:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "Local application reference not found."})
+        except (FitConnectError, sqlite3.Error):
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {
+                "error": "The TEST request could not be confirmed. Check the application list before sending again."
+            })
+        else:
+            self.json_response(HTTPStatus.OK, result)
+
+    def log_request(self, code="-", size="-"):
+        if self.path.startswith("/api/fit-connect/"):
+            self.log_message("FIT-Connect TEST %s %s", self.command, code)
+        else:
+            super().log_request(code, size)
 
 def read_feed(path, country):
     feed = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -163,17 +209,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plugin", type=Path, action="append", default=[])
     parser.add_argument("--feed", type=Path, action="append", default=[])
+    parser.add_argument("--fit-connect-state", type=Path,
+                        help="Enable Germany FIT-Connect TEST with a local SQLite database outside this checkout.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     try:
         plugins = load_plugins(args.plugin)
         feeds = load_feeds(args.feed, plugins)
+        fit_connect = None
+        if args.fit_connect_state:
+            if plugins.get("de", {}).get("test_adapter") != "fit-connect-v2":
+                raise ValueError("Load the Germany FIT-Connect manifest before enabling TEST.")
+            fit_connect = TestAdapter(FIT_CONNECT_DLL, args.fit_connect_state)
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    except (OSError, TypeError, ValueError, KeyError) as error:
+    except (OSError, TypeError, ValueError, KeyError, sqlite3.Error) as error:
         parser.error(str(error))
     with server:
         server.plugins = plugins
         server.feeds = feeds
+        server.fit_connect = fit_connect
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

@@ -1,5 +1,11 @@
 # FIT-Connect v2 TEST pilot
 
+## November 28, 2026 — Core interface verification
+
+One synthetic application was sent from the Germany plugin to the dedicated TEST recipient. Core showed **Submitted** and the corresponding `Create` and `Submit` events. The submission event was recorded at 16:43:00 UTC. After restarting Core with the same local database, the operator reopened the application and retrieved the same events. Replaying the same local request reference returned the stored receipt state without a second submission.
+
+[Run the TEST adapter in Core](README.md#run-the-test-adapter-in-core)
+
 ## November 28, 2026 — passed
 
 One synthetic JSON application was submitted to a dedicated GovAPI recipient in FIT-Connect TEST. The sender's case log and submission log both returned the matching transport submission event.

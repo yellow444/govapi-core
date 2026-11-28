@@ -29,7 +29,7 @@
             <h2 id="guide-heading">Connection guide</h2>
             <ol id="steps"></ol>
           </section>
-          <section class="card" aria-labelledby="demo-heading">
+          <section id="demo-panel" class="card" aria-labelledby="demo-heading">
             <h2 id="demo-heading">Demo application</h2>
             <p>Enter sample data to validate the fields and generate a local receipt.</p>
             <form id="demo">
@@ -37,6 +37,23 @@
               <button type="submit" class="primary">Get receipt</button>
             </form>
             <output id="receipt" role="status" hidden></output>
+          </section>
+          <section id="fit-connect" class="card" aria-labelledby="fit-heading" hidden>
+            <h2 id="fit-heading">FIT-Connect TEST application</h2>
+            <p>Send a synthetic message to your configured test recipient. Use sample data only.</p>
+            <form id="fit-send">
+              <label for="fit-message">Synthetic message</label>
+              <input id="fit-message" required maxlength="120" autocomplete="off">
+              <button id="fit-submit" type="submit" class="primary">Send to TEST</button>
+            </form>
+            <p id="fit-feedback" role="status"></p>
+            <h3>Recent TEST applications</h3>
+            <ul id="fit-applications"></ul>
+            <div id="fit-result" hidden>
+              <h3 id="fit-result-heading"></h3>
+              <p id="fit-status" role="status"></p>
+              <ul id="fit-events"></ul>
+            </div>
           </section>
         </div>
         <section id="bell" class="card bell" hidden>
