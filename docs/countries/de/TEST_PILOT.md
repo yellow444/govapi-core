@@ -1,8 +1,23 @@
 # FIT-Connect v2 TEST pilot
 
+## November 28, 2026 — passed
+
+One synthetic JSON application was submitted to a dedicated GovAPI recipient in FIT-Connect TEST. The sender's case log and submission log both returned the matching transport submission event.
+
+| Check | Observed result |
+| --- | --- |
+| Sender | OAuth client credentials succeeded in TEST. The sender and recipient used separate portal clients and active destinations. |
+| Recipient | The v2 Submission API confirmed the authorized destination was active and published the tutorial service, JSON schema, and encryption key. The destination was addressed directly. |
+| Submission | FITKO's `FitConnect` .NET package 3.1.7 submitted the synthetic application through Submission API v2 with metadata schema 2.0.0 and returned one case ID and one submission ID. |
+| Case event log | `Create` at 16:27:42 UTC and `Submit` at 16:27:43 UTC matched the returned submission ID in the same case. A second, read-only lookup through the SDK's submission-log method also matched `Submit`. |
+
+The `submit-submission` event confirms that FIT-Connect received the encrypted submission. This pilot ended at transport submission. Evidence in Git contains event types and timestamps only. Identifiers, credentials, keys and raw responses were kept local.
+
+FITKO documents that `FitConnect` 3.x targets Submission API v2 and that its newer `Fitko.FitConnect.Client` 4.x uses API v3. Use a v2-compatible package when reproducing this run. [FITKO SDK and API versions](https://docs.fitko.de/fit-connect/docs/major-release/fit-connect_3/) · [FitConnect 3.1.7](https://www.nuget.org/packages/FitConnect/3.1.7) · [Get case events](https://docs.fitko.de/fit-connect/docs/getting-started/event-log/get-events/)
+
 ## November 27, 2026 — preflight
 
-The first run is waiting for access to an authorized TEST sender and recipient. Zero submissions were sent and zero case events were retrieved.
+The first preflight was waiting for access to an authorized TEST sender and recipient. Zero submissions were sent and zero case events were retrieved during that preflight.
 
 | Check | Observed result |
 | --- | --- |
@@ -12,7 +27,7 @@ The first run is waiting for access to an authorized TEST sender and recipient. 
 
 [TEST sign-in](https://portal.auth-testing.fit-connect.fitko.dev/login) · [FITKO account and credentials guide](https://docs.fitko.de/fit-connect/docs/getting-started/account/) · [FITKO first-submission tutorial](https://docs.fitko.de/fit-connect/docs/sdks/lernen/erste-submission/)
 
-## Resume and record the result
+## Reproduce the pilot
 
 1. Sign in to the TEST portal. Provision a TEST sender client and verify its association with the type C sender destination. Store credentials outside the repository.
 2. Verify the authorized recipient's TEST destination ID, supported service and payload schema, and active encryption key. Use the tutorial fixture when the recipient is configured for that service and schema.
