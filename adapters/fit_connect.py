@@ -9,6 +9,11 @@ import sqlite3
 import subprocess
 from uuid import UUID
 
+EVENT_LABELS = {
+    "Create": "Created", "Submit": "Submitted", "Notify": "Notified",
+    "Forward": "Forwarded", "Accept": "Accepted", "Reject": "Rejected", "Delete": "Deleted",
+}
+
 
 class FitConnectError(Exception):
     pass
@@ -56,11 +61,25 @@ class TestAdapter:
         db.row_factory = sqlite3.Row
         return db
 
+    def bind_bell(self, organization):
+        identity = "|".join(self.env[key].strip().lower() for key in (
+            "GOVAPI_FIT_CLIENT_ID", "GOVAPI_FIT_SENDER_DESTINATION", "GOVAPI_FIT_RECEIVER_DESTINATION",
+        ))
+        context = hashlib.sha256(f"{organization}|{identity}".encode()).hexdigest()
+        with closing(self.connect()) as db, db:
+            db.execute("""CREATE TABLE IF NOT EXISTS bell_scope (
+                id INTEGER PRIMARY KEY CHECK (id = 1), context TEXT NOT NULL
+            )""")
+            db.execute("INSERT OR IGNORE INTO bell_scope VALUES (1, ?)", (context,))
+            if db.execute("SELECT context FROM bell_scope WHERE id = 1").fetchone()[0] != context:
+                raise ValueError("Use a separate FIT-Connect state database for this Bell organization or account.")
+
     def call(self, action, value):
         try:
             result = subprocess.run(
                 ["dotnet", str(self.dll), action], input=json.dumps(value), text=True,
-                encoding="utf-8", capture_output=True, timeout=60, env=self.env,
+                encoding="utf-8", capture_output=True,
+                timeout=15 if action == "status" else 60, env=self.env,
                 cwd=self.state.parent, check=True,
             )
             return json.loads(result.stdout)
@@ -74,6 +93,12 @@ class TestAdapter:
                    ORDER BY rowid DESC LIMIT 25"""
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def recent_submissions(self):
+        with closing(self.connect()) as db:
+            rows = db.execute("""SELECT reference, receipt FROM applications
+                WHERE receipt IS NOT NULL ORDER BY rowid DESC LIMIT 25""").fetchall()
+        return [(row["reference"], json.loads(row["receipt"])) for row in rows]
 
     def send(self, request_id, message):
         ref = reference(request_id)
@@ -120,12 +145,9 @@ class TestAdapter:
         if not row["receipt"]:
             return {"state": row["state"], "events": []}
         events = self.call("status", json.loads(row["receipt"]))
-        names = {"Create": "Created", "Submit": "Submitted", "Notify": "Notified",
-                 "Forward": "Forwarded", "Accept": "Accepted", "Reject": "Rejected",
-                 "Delete": "Deleted"}
         state = row["state"]
         for event in reversed(events):
-            if event["type"] in names:
-                state = names[event["type"]]
+            if event["type"] in EVENT_LABELS:
+                state = EVENT_LABELS[event["type"]]
                 break
         return {"state": state, "events": events}

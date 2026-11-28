@@ -16,6 +16,7 @@ const fitEvents = byId("fit-events");
 let active;
 let pendingFit;
 let fitSelection;
+let feedSelection;
 
 async function api(url, options) {
   const response = await fetch(url, options);
@@ -31,23 +32,32 @@ function node(tag, text) {
 }
 
 async function refreshFeed(profile) {
-  messages.replaceChildren();
+  const selection = {};
+  feedSelection = selection;
+  byId("refresh").disabled = true;
   feedStatus.textContent = "Loading the feed…";
   try {
     const feed = await api("/api/feed?country=" + encodeURIComponent(profile.id));
-    if (active !== profile) return;
+    if (active !== profile || feedSelection !== selection) return;
     if (!feed) {
       feedStatus.textContent = "The Bell feed is not connected.";
       return;
     }
-    feedStatus.textContent = "Demo feed · " + feed.organization;
+    const label = feed.environment === "test" ? "FIT-Connect TEST" : "Demo feed";
+    const warning = feed.unavailable ? " · Some cases could not be refreshed. Showing archived events." : "";
+    feedStatus.textContent = label + " · " + feed.organization + warning;
     messages.replaceChildren(...feed.items.map(item => {
       const row = node("li", "");
-      row.append(node("strong", item.subject), node("time", item.received_at));
+      const date = new Date(item.received_at);
+      const time = node("time", Number.isNaN(date.valueOf()) ? item.received_at : date.toLocaleString());
+      time.dateTime = item.received_at;
+      row.append(node("strong", item.subject), time);
       return row;
     }));
   } catch (error) {
-    if (active === profile) feedStatus.textContent = error.message;
+    if (active === profile && feedSelection === selection) feedStatus.textContent = error.message;
+  } finally {
+    if (feedSelection === selection) byId("refresh").disabled = false;
   }
 }
 
@@ -85,6 +95,7 @@ function select(profile) {
     return label;
   }));
   byId("bell").hidden = !profile.bell;
+  messages.replaceChildren();
   if (profile.bell) void refreshFeed(profile);
 }
 
@@ -93,7 +104,8 @@ async function refreshFitApplications() {
     const list = await api(fitEndpoint);
     fitApplications.replaceChildren(...list.map(application => {
       const row = node("li", "");
-      const button = node("button", "Check status · " + new Date(application.created_at).toLocaleString());
+      const button = node("button", "Check status · " + application.reference.slice(0, 8)
+        + " · " + new Date(application.created_at).toLocaleString());
       button.type = "button";
       button.className = "quiet";
       button.addEventListener("click", () => refreshFitStatus(application.reference));
@@ -110,7 +122,7 @@ async function refreshFitStatus(reference) {
   const selection = {};
   fitSelection = selection;
   byId("fit-result").hidden = false;
-  byId("fit-result-heading").textContent = "Application status";
+  byId("fit-result-heading").textContent = "Application status · " + reference.slice(0, 8);
   fitStatus.textContent = "Reading the FIT-Connect TEST event log…";
   fitEvents.replaceChildren();
   try {
@@ -155,6 +167,7 @@ fitForm.addEventListener("submit", async event => {
     if (result.state === "Submitted") {
       pendingFit = undefined;
       input.value = "";
+      if (active?.test_enabled && active.bell) void refreshFeed(active);
     }
     await Promise.all([refreshFitApplications(), refreshFitStatus(result.reference)]);
   } catch (error) {

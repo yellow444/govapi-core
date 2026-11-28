@@ -1,5 +1,11 @@
 # FIT-Connect v2 TEST pilot
 
+## November 28, 2026 — Bell notifications verification
+
+The Germany TEST adapter imported events from one previously submitted synthetic application into a single-organization Bell archive. Sending one new synthetic application from Core automatically added its `Created` and `Submitted` notifications. The two notifications shared the application's local reference. An explicit refresh kept the same four notifications across both applications.
+
+[Connect Bell for one TEST organization](README.md#connect-bell-for-one-test-organization)
+
 ## November 28, 2026 — Core interface verification
 
 One synthetic application was sent from the Germany plugin to the dedicated TEST recipient. Core showed **Submitted** and the corresponding `Create` and `Submit` events. The submission event was recorded at 16:43:00 UTC. After restarting Core with the same local database, the operator reopened the application and retrieved the same events. Replaying the same local request reference returned the stored receipt state without a second submission.

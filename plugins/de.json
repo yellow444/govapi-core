@@ -4,7 +4,7 @@
   "country": "Germany",
   "platform": "FIT-Connect",
   "summary": "Submit applications and review case events through the government delivery service.",
-  "bell": false,
+  "bell": true,
   "test_adapter": "fit-connect-v2",
   "fields": {
     "organization": "Demo operator",

@@ -37,7 +37,7 @@ Follow the [Bell quick start](https://github.com/yellow444/govapi-bell#quick-sta
 python .\serve.py --plugin .\plugins\ru.json --plugin .\plugins\kz.json --plugin .\plugins\de.json --feed ..\govapi-bell\feed.json
 ```
 
-Select **Russia** and look for two entries under **Notifications**. The bundled Kazakhstan and Germany plugins do not enable that section. Core reads demo feeds only, and it listens on loopback.
+Select **Russia** and look for two entries under **Notifications**. To show events for Germany TEST, follow [Connect Bell for one TEST organization](docs/countries/de/README.md#connect-bell-for-one-test-organization).
 
 ## Add a country plugin
 

@@ -10,6 +10,7 @@ import sqlite3
 from urllib.parse import parse_qs, urlsplit
 
 from adapters.fit_connect import FitConnectError, TestAdapter
+from adapters.fit_connect_bell import FitConnectBell
 
 WEB = Path(__file__).resolve().parent / "web"
 FIT_CONNECT_DLL = WEB.parent / "adapters/fit-connect/bin/Release/net10.0/GovApi.FitConnect.dll"
@@ -110,9 +111,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             path = self.server.feeds.get(country)
             try:
-                feed = read_feed(path, country) if path else None
-            except (OSError, ValueError, TypeError):
-                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The demo feed is unavailable."})
+                if country == "de" and self.server.fit_connect_bell:
+                    feed = self.server.fit_connect_bell.refresh()
+                else:
+                    feed = read_feed(path, country) if path else None
+            except (OSError, ValueError, TypeError, FitConnectError, sqlite3.Error):
+                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The Bell feed is unavailable."})
                 return
             self.json_response(HTTPStatus.OK, feed)
         else:
@@ -211,23 +215,32 @@ def main():
     parser.add_argument("--feed", type=Path, action="append", default=[])
     parser.add_argument("--fit-connect-state", type=Path,
                         help="Enable Germany FIT-Connect TEST with a local SQLite database outside this checkout.")
+    parser.add_argument("--fit-connect-bell", type=Path, help="Path to the local GovAPI Bell bell.py importer.")
+    parser.add_argument("--fit-connect-organization", help="Local organization alias for Germany TEST notifications.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     try:
         plugins = load_plugins(args.plugin)
         feeds = load_feeds(args.feed, plugins)
         fit_connect = None
+        fit_connect_bell = None
         if args.fit_connect_state:
             if plugins.get("de", {}).get("test_adapter") != "fit-connect-v2":
                 raise ValueError("Load the Germany FIT-Connect manifest before enabling TEST.")
             fit_connect = TestAdapter(FIT_CONNECT_DLL, args.fit_connect_state)
+        if args.fit_connect_bell or args.fit_connect_organization is not None:
+            if (not fit_connect or not plugins["de"]["bell"] or not args.fit_connect_bell
+                    or not args.fit_connect_organization or "de" in feeds):
+                raise ValueError("Configure Germany TEST, the Bell importer and one organization alias together.")
+            fit_connect_bell = FitConnectBell(fit_connect, args.fit_connect_bell, args.fit_connect_organization)
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    except (OSError, TypeError, ValueError, KeyError, sqlite3.Error) as error:
+    except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError) as error:
         parser.error(str(error))
     with server:
         server.plugins = plugins
         server.feeds = feeds
         server.fit_connect = fit_connect
+        server.fit_connect_bell = fit_connect_bell
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

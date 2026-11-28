@@ -43,6 +43,22 @@ Open <http://127.0.0.1:8765>, select **Germany**, enter a synthetic message, and
 
 Core serves the interface on loopback and uses the fixed FIT-Connect TEST environment. Keep the SQLite database outside Git. It contains remote case and submission IDs and the receipt data needed to verify events. Only a local request reference and status details reach the browser. When an attempt remains **Pending confirmation** or reports **Outcome unknown**, reconcile it in FIT-Connect before creating another request. Retrying the same retained request reference does not send it again.
 
+## Connect Bell for one TEST organization
+
+Clone [GovAPI Bell](https://github.com/yellow444/govapi-bell) next to Core. Keep the TEST settings from the preceding section and add the two Bell options to the Core command:
+
+```powershell
+python .\serve.py --plugin .\plugins\de.json `
+    --fit-connect-state "$env:LOCALAPPDATA\GovApiFitPilot\core.sqlite" `
+    --fit-connect-bell ..\govapi-bell\bell.py --fit-connect-organization ORG-TEST
+```
+
+Choose one local organization alias. Core creates a separate `core-bell.sqlite` archive beside the Core database. Use the same alias, TEST client and destinations when restarting with this state. Keep both databases outside the repositories.
+
+Open **Germany → Notifications**. Core refreshes Bell when you open Germany, submit from the interface, or choose **Refresh**. Each refresh reads the sender-side event logs of up to 25 recent Core applications with confirmed receipts and adds new events to the Bell archive. A repeated event is identified by its local application reference, event type and UTC timestamp. The short application reference matches the one in **Recent TEST applications**. Previously archived messages remain visible if a case becomes unavailable.
+
+This feed reads transport events for your TEST submissions. It does not pick up an application on the recipient's behalf, acknowledge delivery, or open a government mailbox. [FIT-Connect event log](https://docs.fitko.de/fit-connect/docs/getting-started/event-log/get-events/)
+
 ## 2. Set up the official TEST path
 
 1. **Choose a current contract and SDK.** Use the documented v2 submission and event endpoints for this exercise. FITKO's documentation announces the v1 shutdown on October 27, 2026. Record the API and SDK versions you use. [v2 migration guide](https://docs.fitko.de/fit-connect/docs/major-release/fit-connect_2/) · [Official SDKs](https://docs.fitko.de/fit-connect/docs/sdks/overview/)

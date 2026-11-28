@@ -22,7 +22,7 @@ Use [the bundled examples](plugins/) as a starting point. Copy an example, give 
 |---|---|
 | `GET /api/plugins` | JSON array of connected manifests. Core adds a Boolean `test_enabled` indicating runtime availability. With no plugins configured, the array is empty. |
 | `POST /api/mock` | Send `application/json` with `country` and a `fields` object. Field keys must match the manifest exactly. Each value must be a string of 1 to 120 characters after trimming. Unknown countries and invalid fields return HTTP 400. |
-| `GET /api/feed?country=ru` | Demo Bell envelope for the requested country. Returns HTTP 200 with JSON `null` when the plugin enables Bell but no feed is connected, HTTP 404 for an unknown country or a plugin with Bell disabled, and HTTP 503 when a configured feed cannot be read or validated. |
+| `GET /api/feed?country=ru` | Bell envelope for the requested country. For Germany with the TEST integration enabled, refreshes and returns its one-organization archive with an `unavailable` count of cases that could not be refreshed. Returns JSON `null` for an enabled section with no feed, HTTP 404 when the country or section is unavailable, and HTTP 503 when the configured feed is unavailable. |
 | `GET /api/fit-connect/applications` | Recent local Germany TEST request references. |
 | `POST /api/fit-connect/applications` | With the Core origin and `application/json`, send a synthetic `message` and a local UUID `reference`. Repeating a reference checks the recorded attempt. |
 | `GET /api/fit-connect/applications/{reference}` | Current FIT-Connect transport status and matching events for a recorded request. Returns HTTP 404 for unknown references. |
@@ -39,6 +39,6 @@ The response contains `mode: "demo"`, `country: "ru"`, and `receipt: "DEMO-…"`
 
 Pass each feed as `--feed <file>`. Core accepts at most one feed for each loaded country plugin with `bell: true`. The JSON envelope contains integer `schema: 1`, a matching `country`, string `organization`, `environment: "demo"`, and an `items` array. Each item has string `id`, `subject`, and `received_at`. Core reads the configured file on each feed request. The [Bell importer](https://github.com/yellow444/govapi-bell#feed-contract) creates this format and checks the archive context.
 
-Use a structured ID or status from an official adapter to associate a notification with an application in a future integration. Country, organization, environment, and employee role determine the effective context for live operations.
+Germany TEST uses its explicit `--fit-connect-bell` and `--fit-connect-organization` options. The adapter associates events with locally stored receipt references and gives Bell only normalized notification fields. An exported `--feed` file and the TEST archive cannot be used together for Germany.
 
 [Quick start](README.md#quick-start)
