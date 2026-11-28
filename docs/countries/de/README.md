@@ -21,12 +21,12 @@ Select **Germany**, enter `ORG-DEMO` as the demo operator and `DEST-DEMO` as the
 
 ## Run the TEST adapter in Core
 
-Install Python 3.11+ and the .NET 10 SDK. Use a FIT-Connect TEST sender credential, its online-service destination ID, and an authorized active TEST recipient configured for the tutorial service. The recipient must support metadata schema 2.0.0, the service `urn:de:fim:leika:leistung:99400048079000`, and the tutorial's JSON schema. [Pilot setup and sources](TEST_PILOT.md)
+Install Python 3.11+ and the .NET 10 SDK. Use a FIT-Connect TEST sender credential, its type C online-service destination ID, and an authorized active type A/B TEST recipient configured for the tutorial service `urn:de:fim:leika:leistung:99400048079000` and its JSON schema. The v3 client negotiates the supported metadata schema with the recipient. [FITKO SDK tutorial](https://docs.fitko.de/fit-connect/docs/sdks/lernen/erste-submission/)
 
 From the Core checkout, build the adapter and enter the TEST settings in the same PowerShell 7 process:
 
 ```powershell
-dotnet build .\adapters\fit-connect -c Release
+dotnet build .\adapters\fit-connect-v3 -c Release
 $env:GOVAPI_FIT_CLIENT_ID = Read-Host 'TEST sender Client-ID'
 $env:GOVAPI_FIT_SENDER_DESTINATION = Read-Host 'TEST sender Destination-ID'
 $env:GOVAPI_FIT_RECEIVER_DESTINATION = Read-Host 'TEST recipient Destination-ID'
@@ -40,6 +40,8 @@ try {
 ```
 
 Open <http://127.0.0.1:8765>, select **Germany**, enter a synthetic message, and select **Send to TEST**. Core shows the current transport status and the matching events. Use **Check status** in **Recent TEST applications** to refresh a submission, including after restarting Core with the same database and credentials.
+
+The build includes both API clients. New submissions use API v3 by default. Use `--fit-connect-api 2` to send through the legacy API during migration. Core chooses the status client from the stored receipt. Receipts created before versioning use v2. The recipient in the pilot used metadata schema 2.0.0 with the v3 API. [FITKO v3 migration guide](https://docs.fitko.de/fit-connect/docs/major-release/fit-connect_3/)
 
 Core serves the interface on loopback and uses the fixed FIT-Connect TEST environment. Keep the SQLite database outside Git. It contains remote case and submission IDs and the receipt data needed to verify events. Only a local request reference and status details reach the browser. When an attempt remains **Pending confirmation** or reports **Outcome unknown**, reconcile it in FIT-Connect before creating another request. Retrying the same retained request reference does not send it again.
 
@@ -57,9 +59,9 @@ Choose one local organization alias. Core creates a separate `core-bell.sqlite` 
 
 Open **Germany → Notifications**. Core refreshes Bell when you open Germany, submit from the interface, or choose **Refresh**. Each refresh reads the sender-side event logs of up to 25 recent Core applications with confirmed receipts and adds new events to the Bell archive. A repeated event is identified by its local application reference, event type and UTC timestamp. The short application reference matches the one in **Recent TEST applications**. Previously archived messages remain visible if a case becomes unavailable.
 
-This feed reads transport events for your TEST submissions. It does not pick up an application on the recipient's behalf, acknowledge delivery, or open a government mailbox. [FIT-Connect event log](https://docs.fitko.de/fit-connect/docs/getting-started/event-log/get-events/)
+This feed reads transport events for your TEST submissions. It does not pick up an application on the recipient's behalf, acknowledge delivery, or open a government mailbox. [FIT-Connect status and event log](https://docs.fitko.de/fit-connect/docs/sdks/rezepte/status/)
 
-## 2. Set up the official TEST path
+## 2. Reproduce the original v2 TEST pilot
 
 1. **Choose a current contract and SDK.** Use the documented v2 submission and event endpoints for this exercise. FITKO's documentation announces the v1 shutdown on October 27, 2026. Record the API and SDK versions you use. [v2 migration guide](https://docs.fitko.de/fit-connect/docs/major-release/fit-connect_2/) · [Official SDKs](https://docs.fitko.de/fit-connect/docs/sdks/overview/)
 2. **Create a TEST sender credential.** Sign in to the TEST portal with an authorized account and use the credential menu to configure a sender client. Keep the client secret outside the project and evidence. Use TEST credentials with the TEST token URL listed by FITKO. [Credential setup](https://docs.fitko.de/fit-connect/docs/getting-started/account/) · [TEST URLs](https://docs.fitko.de/fit-connect/docs/getting-started/environments/)

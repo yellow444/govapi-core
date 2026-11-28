@@ -1,4 +1,10 @@
-# FIT-Connect v2 TEST pilot
+# FIT-Connect TEST verification
+
+## November 28, 2026 — Submission API v3
+
+Core submitted one synthetic application through API v3 using FITKO's .NET SDK 4.0.0. The authorized TEST recipient advertised metadata schema 2.0.0. Core saved the v3 receipt and read the verified event log for the same case and submission. It showed **Submitted** at 17:28:54 UTC. Bell imported two events and kept the same archive size on the next refresh. Core also read a previously stored v2 receipt after switching new submissions to v3.
+
+[Germany TEST setup](README.md#run-the-test-adapter-in-core) · [FITKO v3 migration guide](https://docs.fitko.de/fit-connect/docs/major-release/fit-connect_3/)
 
 ## November 28, 2026 — Bell notifications verification
 

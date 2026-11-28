@@ -32,14 +32,15 @@ def reference(value):
 
 
 class TestAdapter:
-    def __init__(self, dll, state):
-        self.dll = dll.resolve()
+    def __init__(self, dlls, state, api_version):
+        self.dlls = {version: path.resolve() for version, path in dlls.items()}
+        self.api_version = api_version
         self.state = state.resolve()
         root = Path(__file__).resolve().parents[1]
         if self.state.is_relative_to(root):
             raise ValueError("FIT-Connect state must be outside the Core checkout.")
-        if not self.dll.is_file():
-            raise ValueError("Build the FIT-Connect TEST adapter before enabling it.")
+        if not self.dlls[api_version].is_file():
+            raise ValueError("Build the selected FIT-Connect TEST adapter before enabling it.")
         self.env = os.environ.copy()
         if any(not self.env.get(f"GOVAPI_FIT_{key}", "").strip()
                for key in ("CLIENT_ID", "CLIENT_SECRET", "SENDER_DESTINATION", "RECEIVER_DESTINATION")):
@@ -75,9 +76,14 @@ class TestAdapter:
                 raise ValueError("Use a separate FIT-Connect state database for this Bell organization or account.")
 
     def call(self, action, value):
+        # Receipts written before versioning always came from the v2 adapter.
+        version = value.get("apiVersion", 2) if action == "status" else self.api_version
+        dll = self.dlls.get(version)
+        if dll is None or not dll.is_file():
+            raise FitConnectError("Build the FIT-Connect adapter matching the recorded API version.")
         try:
             result = subprocess.run(
-                ["dotnet", str(self.dll), action], input=json.dumps(value), text=True,
+                ["dotnet", str(dll), action], input=json.dumps(value), text=True,
                 encoding="utf-8", capture_output=True,
                 timeout=15 if action == "status" else 60, env=self.env,
                 cwd=self.state.parent, check=True,
@@ -125,6 +131,7 @@ class TestAdapter:
             if not isinstance(receipt, dict) or not all(receipt.get(key) for key in
                                                         ("caseId", "submissionId", "destinationId")):
                 raise FitConnectError("The TEST receipt is incomplete.")
+            receipt["apiVersion"] = self.api_version
         except FitConnectError:
             with closing(self.connect()) as db, db:
                 db.execute("UPDATE applications SET state = 'Outcome unknown' WHERE reference = ?", (ref,))

@@ -27,7 +27,7 @@ The first command lists `ru`, `kz`, and `de`. The second returns `mode: demo`, `
 
 ## Send a Germany TEST application
 
-The Germany plugin can submit a synthetic application to an authorized FIT-Connect TEST recipient and read its transport status in Core. It uses FITKO's .NET SDK for encryption, submission, and event-log verification. Follow the [Germany TEST setup](docs/countries/de/README.md#run-the-test-adapter-in-core) to build the adapter and enable it with local credentials and storage.
+The Germany plugin can submit a synthetic application to an authorized FIT-Connect TEST recipient, read its transport status, and archive events in Bell. New submissions use API v3 by default. Older v2 receipts remain readable through the v2 adapter. Follow the [Germany TEST setup](docs/countries/de/README.md#run-the-test-adapter-in-core) to build both clients and enable Core with local credentials and storage.
 
 ## Add the Bell demo feed
 
@@ -53,4 +53,4 @@ Copyright 2026 GovAPI Hub contributors.
 
 GovAPI Core is licensed under [Apache License 2.0](LICENSE). Individuals and organizations can use, modify, and redistribute it, including for commercial projects, under the license terms.
 
-The optional FIT-Connect adapter uses [FITKO's FitConnect SDK](https://www.nuget.org/packages/FitConnect/3.1.7), which is distributed separately under the EUPL.
+The optional FIT-Connect adapter uses [FITKO's current .NET SDK](https://www.nuget.org/packages/Fitko.FitConnect.Client/4.0.0) and its [legacy .NET SDK](https://www.nuget.org/packages/FitConnect/3.1.7) for v2. Both are distributed separately under the EUPL.

@@ -13,7 +13,11 @@ from adapters.fit_connect import FitConnectError, TestAdapter
 from adapters.fit_connect_bell import FitConnectBell
 
 WEB = Path(__file__).resolve().parent / "web"
-FIT_CONNECT_DLL = WEB.parent / "adapters/fit-connect/bin/Release/net10.0/GovApi.FitConnect.dll"
+FIT_CONNECT_ADAPTERS = {"fit-connect", "fit-connect-v2"}
+FIT_CONNECT_DLLS = {
+    2: WEB.parent / "adapters/fit-connect/bin/Release/net10.0/GovApi.FitConnect.dll",
+    3: WEB.parent / "adapters/fit-connect-v3/bin/Release/net10.0/GovApi.FitConnect.V3.dll",
+}
 ASSETS = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
@@ -38,7 +42,7 @@ def load_plugins(paths):
                        for key in ("country", "platform", "summary")))
             require(type(profile["bell"]) is bool and profile["steps"] and profile["fields"])
             require("test_adapter" not in profile or
-                    (country == "de" and profile["test_adapter"] == "fit-connect-v2"))
+                    (country == "de" and profile["test_adapter"] in FIT_CONNECT_ADAPTERS))
             require(isinstance(profile["steps"], list) and isinstance(profile["fields"], dict))
             require(all(re.fullmatch(r"[a-z][a-z_]{0,39}", field) and
                        isinstance(label, str) and label.strip()
@@ -94,11 +98,10 @@ class Handler(BaseHTTPRequestHandler):
             name, content_type = ASSETS[url.path]
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
         elif url.path == "/api/plugins":
-            self.json_response(HTTPStatus.OK, [
-                {**profile, "test_enabled": profile.get("test_adapter") == "fit-connect-v2"
-                 and self.server.fit_connect is not None}
-                for profile in self.server.plugins.values()
-            ])
+            profiles = {key: {**profile, "test_enabled": False} for key, profile in self.server.plugins.items()}
+            if (adapter := self.server.fit_connect) is not None:
+                profiles["de"].update(test_enabled=True, test_api_version=adapter.api_version)
+            self.json_response(HTTPStatus.OK, list(profiles.values()))
         elif url.path == "/api/fit-connect/applications":
             self.fit_connect_response()
         elif url.path.startswith("/api/fit-connect/applications/"):
@@ -215,6 +218,8 @@ def main():
     parser.add_argument("--feed", type=Path, action="append", default=[])
     parser.add_argument("--fit-connect-state", type=Path,
                         help="Enable Germany FIT-Connect TEST with a local SQLite database outside this checkout.")
+    parser.add_argument("--fit-connect-api", type=int, choices=(2, 3),
+                        help="Override the Submission API version for new Germany TEST applications.")
     parser.add_argument("--fit-connect-bell", type=Path, help="Path to the local GovAPI Bell bell.py importer.")
     parser.add_argument("--fit-connect-organization", help="Local organization alias for Germany TEST notifications.")
     parser.add_argument("--port", type=int, default=8765)
@@ -225,9 +230,11 @@ def main():
         fit_connect = None
         fit_connect_bell = None
         if args.fit_connect_state:
-            if plugins.get("de", {}).get("test_adapter") != "fit-connect-v2":
+            plugin_adapter = plugins.get("de", {}).get("test_adapter")
+            if plugin_adapter not in FIT_CONNECT_ADAPTERS:
                 raise ValueError("Load the Germany FIT-Connect manifest before enabling TEST.")
-            fit_connect = TestAdapter(FIT_CONNECT_DLL, args.fit_connect_state)
+            api_version = args.fit_connect_api or (2 if plugin_adapter == "fit-connect-v2" else 3)
+            fit_connect = TestAdapter(FIT_CONNECT_DLLS, args.fit_connect_state, api_version)
         if args.fit_connect_bell or args.fit_connect_organization is not None:
             if (not fit_connect or not plugins["de"]["bell"] or not args.fit_connect_bell
                     or not args.fit_connect_organization or "de" in feeds):

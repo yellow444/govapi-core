@@ -5,7 +5,7 @@
   "platform": "FIT-Connect",
   "summary": "Submit applications and review case events through the government delivery service.",
   "bell": true,
-  "test_adapter": "fit-connect-v2",
+  "test_adapter": "fit-connect",
   "fields": {
     "organization": "Demo operator",
     "destination": "Sample recipient ID"

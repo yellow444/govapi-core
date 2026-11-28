@@ -70,7 +70,10 @@ function select(profile) {
   byId("summary").textContent = profile.summary;
   byId("demo-panel").hidden = Boolean(profile.test_enabled);
   byId("fit-connect").hidden = !profile.test_enabled;
-  if (profile.test_enabled) void refreshFitApplications();
+  if (profile.test_enabled) {
+    byId("fit-heading").textContent = "FIT-Connect TEST application · API v" + profile.test_api_version;
+    void refreshFitApplications();
+  }
   receipt.hidden = true;
   for (const button of countries.children) {
     button.setAttribute("aria-pressed", String(button.dataset.country === profile.id));

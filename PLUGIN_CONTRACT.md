@@ -12,7 +12,7 @@ A country plugin is a UTF-8 JSON manifest passed explicitly to `serve.py --plugi
 | `steps` | Array | One or more objects. Each has non-blank `title`, `detail`, `source`, and `url` strings. Use HTTPS links to public sources and omit credentials from URLs. |
 | `fields` | Object | One or more entries. Keys match `[a-z][a-z_]{0,39}`. Values are non-blank form labels. |
 | `bell` | Boolean | Enables the notifications section for this country. You can load the plugin before connecting a feed. |
-| `test_adapter` | Optional string | Germany (`de`) supports `fit-connect-v2`. An operator must also pass `--fit-connect-state` to enable it. |
+| `test_adapter` | Optional string | Germany (`de`) supports `fit-connect` and uses v3 for new submissions. Existing `fit-connect-v2` manifests default to v2. Pass `--fit-connect-state` to enable it. The optional `--fit-connect-api` flag overrides the manifest's default for new submissions. |
 
 Use [the bundled examples](plugins/) as a starting point. Copy an example, give it a new ID and appropriate guide text, and load it in a clean start with `--plugin path\to\country.json`. Check that the country appears and the demo form shows the declared fields. Keep credentials and account data outside the manifest. A manifest provides reference content and demo inputs. Official adapters and permissions are separate.
 
@@ -20,7 +20,7 @@ Use [the bundled examples](plugins/) as a starting point. Copy an example, give 
 
 | Endpoint | Result |
 |---|---|
-| `GET /api/plugins` | JSON array of connected manifests. Core adds a Boolean `test_enabled` indicating runtime availability. With no plugins configured, the array is empty. |
+| `GET /api/plugins` | JSON array of connected manifests. Core adds a Boolean `test_enabled` indicating runtime availability and `test_api_version` for the enabled Germany TEST adapter. With no plugins configured, the array is empty. |
 | `POST /api/mock` | Send `application/json` with `country` and a `fields` object. Field keys must match the manifest exactly. Each value must be a string of 1 to 120 characters after trimming. Unknown countries and invalid fields return HTTP 400. |
 | `GET /api/feed?country=ru` | Bell envelope for the requested country. For Germany with the TEST integration enabled, refreshes and returns its one-organization archive with an `unavailable` count of cases that could not be refreshed. Returns JSON `null` for an enabled section with no feed, HTTP 404 when the country or section is unavailable, and HTTP 503 when the configured feed is unavailable. |
 | `GET /api/fit-connect/applications` | Recent local Germany TEST request references. |
