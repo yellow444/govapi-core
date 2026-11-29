@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mw",
+  "country": "Malawi",
+  "platform": "MRA Electronic Invoicing System",
+  "summary": "Read one previously saved MRA invoice response from an external operator directory.",
+  "status_adapter": "malawi-eis-record-lookup",
+  "bell": false,
+  "fields": {"invoice": "Fictional invoice label for the local demo"},
+  "steps": [
+    {"title": "Save an authorized response", "detail": "Keep the POS client's original lookup response in an external directory as mw-<local-alias>.json. The local mapping identifies the expected invoice.", "source": "MRA authorization", "url": "https://eis-api.mra.mw/docs/authorization.htm"},
+    {"title": "Read one record", "detail": "Core reads the named external file, verifies data.invoiceHeader.invoiceNumber exactly, and reports only Invoice record present. It does not establish a processing decision.", "source": "MRA OpenAPI", "url": "https://eis-api.mra.mw/swagger/v1/swagger.json"}
+  ]
+}

@@ -21,15 +21,18 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Authorized TEST service-owner dialog status | [Read-only](../../plugins/no.json) |
 | [Poland](pl/README.md) | e-Doręczenia UA API and [KSeF TEST](pl/KSEF_TEST.md) | Read a dispatch task in INT or send a synthetic FA(3) and match its UPO in KSeF TEST | [Core and Bell](../../plugins/pl.json) |
 | [Pakistan](pk/README.md) | FBR Digital Invoicing | Match an authorized sandbox invoice-number response to the saved request | [Bell receipt](../../plugins/pk.json) |
+| [Burundi](bi/README.md) | OBR EBMS TEST | Find a previously reported invoice and read its cancellation flag when provided | [Read-only adapter](../../plugins/bi.json) |
+| [Côte d’Ivoire](ci/README.md) | DGI FNE TEST | Match a saved sales certification to the seller NCC, FNE reference and QR on the issued invoice | [Bell receipt](../../plugins/ci.json) |
 | [Jordan](jo/README.md) | JoFotara | Match the saved production response to one invoice | [Bell receipt](../../plugins/jo.json) |
-| [Nepal](np/README.md) | IRD CBMS | Obtain a matched request and reply to establish invoice-level correlation | Operator evidence needed |
+| [Nepal](np/README.md) | IRD CBMS | Match a saved sale POST and its response to the issuer's independent billing record | Bell receipt import · offline fixture, operator-declared environment |
 | [Malaysia](my/README.md) | MyInvois | Read the validation state of an existing sandbox e-invoice batch | [Read-only](../../plugins/my.json) |
 | [Ecuador](ec/README.md) | SRI electronic tax documents | Read a certification document's authorization state | [Read-only](../../plugins/ec.json) |
 | [Republic of the Congo](cg/README.md) | SFEC sandbox | Confirm an existing invoice's certification | [Read-only](../../plugins/cg.json) |
 | [Bulgaria](bg/README.md) | Secure Electronic Delivery | Read the receipt state of a previously sent TEST message | [Read-only](../../plugins/bg.json) |
 | [Hungary](hu/README.md) | NAV Online Invoice | Read a TEST reporting transaction's invoice processing results | [Read-only](../../plugins/hu.json) |
 | [Netherlands](nl/README.md) | Municipal Open Zaak | Read the current status of an authorized case on a configured deployment | [Read-only](../../plugins/nl.json) |
-| [Malawi](mw/README.md) | MRA EIS | Invoice lookup is documented. A distinct processing status or official receipt contract is still needed. | — |
+| [Malawi](mw/README.md) | MRA EIS | Match one previously saved lookup response to an expected invoice number | [Local read](../../plugins/mw.json) |
+| [Armenia](am/README.md) | SRC cash-register service | Prepare access to the TEST register and the original returned receipt | [Guide and local demo](../../plugins/am.json) |
 | [Malta](mt/README.md) | MITA Notifications Platform | Read the operator's delivery report for one previously sent message | [Read-only](../../plugins/mt.json) |
 | [Bangladesh](bd/README.md) | D-Nothi training | Read movement of one known DAK receipt after confirming the provider's HTTPS training route | [Read-only](../../plugins/bd.json) |
 | [Ireland](ie/README.md) | Irish Revenue customs | Import and read an existing customs transport receipt | [Bell receipt](../../plugins/ie.json) |
@@ -67,6 +70,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Chile](cl/README.md) | SII DTE certification | Read schema, cover-sheet, signature or processing status for a known upload | [Read-only adapter](../../plugins/cl.json) |
 | [Paraguay](py/README.md) | DNIT SIFEN TEST | Read batch progress and a matched electronic document's decision | [Read-only adapter](../../plugins/py.json) |
 | [Mexico](mx/README.md) | SAT CFDI | Verify an invoice held by the operator through its QR expression | [Read-only adapter](../../plugins/mx.json) |
+| [Luxembourg](lu/README.md) | Chamber of Deputies petition dataset | Read a published petition's phase with the edition date | [Public snapshot](../../plugins/lu.json) |
 | [Greece](gr/README.md) | AADE myDATA DEV | Confirm that one transmitted invoice with the specified MARK is present | [Read-only adapter](../../plugins/gr.json) |
 | [Serbia](rs/README.md) | SEF DEMO | Read the status of one sales invoice issued by the operator | [Read-only adapter](../../plugins/rs.json) |
 

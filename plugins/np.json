@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "np",
+  "country": "Nepal",
+  "platform": "IRD CBMS · sale bill reporting receipt",
+  "summary": "Match a saved sale bill report to its numeric response. The billing operator declares the environment.",
+  "bell": true,
+  "fields": {"description": "Demo sale bill description"},
+  "steps": [
+    {"title": "Find the saved sale report", "detail": "Choose one recorded bill POST with the original request and response. Keep only the three identifying request fields in the local copy.", "source": "IRD developer page", "url": "https://ird.gov.np/content/9052/cbmsapitechnicaldocumentfor/"},
+    {"title": "Match the billing record", "detail": "Compare the seller PAN, fiscal year and invoice number to the organization's own record and read the reporting result in Bell.", "source": "CBMS contract", "url": "https://www.ird.gov.np/public/pdf/976029276.pdf"}
+  ]
+}

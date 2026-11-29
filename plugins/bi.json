@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bi",
+  "country": "Burundi",
+  "platform": "OBR · EBMS TEST",
+  "summary": "Check whether the tax office holds one invoice and read its cancellation flag when provided.",
+  "status_adapter": "obr-ebms-test-invoice",
+  "bell": false,
+  "fields": {"description": "Demo invoice description"},
+  "steps": [
+    {"title": "Select an existing test invoice", "detail": "Map the identifier printed by the taxpayer's billing system to a local alias.", "source": "OBR EBMS interface specification v0.7", "url": "https://www.obr.bi/images/PDF/Guide_dutilisation_Etapes_a_suivre_fin_copy.pdf"},
+    {"title": "Read the EBMS record", "detail": "Check the matching record using the taxpayer's existing TEST access token.", "source": "OBR electronic billing", "url": "https://obr.bi/index.php/systeme-de-facturation-electronique-ebms"}
+  ]
+}

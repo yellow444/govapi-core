@@ -56,7 +56,9 @@ async function refreshFeed(profile) {
       feedStatus.textContent = "The Bell feed is not connected.";
       return;
     }
-    const label = feed.environment === "demo" ? "Demo feed" : profile.platform + " · " + feed.environment.toUpperCase();
+    const environment = feed.environment.toUpperCase() +
+      (feed.environment_source === "operator-declared" ? " (declared by operator)" : "");
+    const label = feed.environment === "demo" ? "Demo feed" : profile.platform + " · " + environment;
     const warning = feed.unavailable ? " · Some cases could not be refreshed. Showing archived events." : "";
     feedStatus.textContent = label + " · " + feed.organization + warning;
     messages.replaceChildren(...feed.items.map(item => {

@@ -31,7 +31,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | VNM | [Viet Nam](https://www.gdt.gov.vn/) | Discovery | Unconfirmed | Unconfirmed |
 | ALB | [Albania](https://www.tatime.gov.al/eng/c/320/327/fiscalization-service-technical-specifications) | Contract | [Flexie fiscalization app, MIT](https://github.com/flexie-crm/invoice). Archived CRM integration. | Eligible taxpayers can use the fiscalization [SelfCare portal free](https://www.tatime.gov.al/d/8/45/45/1695/njoftim-mbi-funksionimin-e-protalit-selfcare). |
 | AND | [Andorra](https://www.e-tramits.ad/) | Discovery | Unconfirmed | Unconfirmed |
-| ARM | [Armenia](https://src.taxservice.am/storage/menu_contents_144/uc_hhpek_electronic_HDM_integration_manual_11_2024_6734a3be6964d.pdf) | Contract | Unconfirmed | Unconfirmed |
+| ARM | [Armenia](https://src.taxservice.am/storage/menu_contents_144/uc_hhpek_electronic_HDM_integration_manual_11_2024_6734a3be6964d.pdf) | Contract | [Returned-receipt request/parser](am/README.md); live certificate-backed TEST access blocked | Unconfirmed |
 | AZE | [Azerbaijan](https://www.taxes.gov.az/az/page/elektron-qaime-faktura) | Discovery | Unconfirmed | Unconfirmed |
 | BLR | [Belarus](https://nalog.gov.by/landing-traceability/) | Discovery | Unconfirmed | Unconfirmed |
 | BIH | [Bosnia and Herzegovina](https://parlamentfbih.gov.ba/v2/userfiles/file/Usvojeni%20materijali_2026/Zakon_fisk_transak%20-%20BOS.pdf) | Discovery | Unconfirmed | Unconfirmed |
@@ -94,14 +94,14 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | BGD | [Bangladesh](https://nothi.gov.bd/API) | Contract | [Examples of HTTP Requests](https://nothi.gov.bd/API). The platform's source is not confirmed. | Unconfirmed |
 | BTN | [Bhutan](https://tech.gov.bt/the-e-gif-portal/) | Adjacent | Unconfirmed | Unconfirmed |
 | MDV | [Maldives](https://developer.gov.mv/) | Adjacent | Unconfirmed | Unconfirmed |
-| NPL | [Nepal](https://ird.gov.np/content/9052/cbmsapitechnicaldocumentfor/) | Contract | Unconfirmed | Unconfirmed |
+| NPL | [Nepal](https://ird.gov.np/content/9052/cbmsapitechnicaldocumentfor/) | Contract | IRD publishes billing request and response examples. GovAPI's public Bell code matches one saved sale exchange. [Guide](np/README.md) | Production requires a registered billing profile. Service pricing remains unconfirmed. |
 | PAK | [Pakistan](https://fbr.gov.pk/di-technical-assistance/173967/173970) | Contract | Unconfirmed | PRAL offers registered taxpayers free integration on request. Other integrators have their own arrangements. [FBR FAQ, questions 6–8](https://www.fbr.gov.pk/faqs/173967/173969). |
 | LKA | [Sri Lanka](https://www.customs.gov.lk/about-us/directorates-and-divisions/ict-directorate/) | Discovery | Unconfirmed | Unconfirmed |
 | AGO | [Angola](https://portaldoparceiro.minfin.gov.ao/doc-agt/doc-agt/2/servicos/especificados.html) | Contract | [AFE-Core middleware, MIT](https://github.com/aguinaldomavenda0/AFE-core). | Unconfirmed |
 | BEN | [Benin](https://developper.impots.bj/sygmef-emcf/registration) | Access first | Unconfirmed | Unconfirmed |
 | BWA | [Botswana](https://www.1gov.gov.bw) | Discovery | Unconfirmed | Unconfirmed |
 | BFA | [Burkina Faso](https://service-public.gov.bf/actualites/esintax-declarez-vos-impots-en-ligne) | Discovery | Unconfirmed | Unconfirmed |
-| BDI | [Burundi](https://obr.bi/images/PDF/EBMS_red.pdf) | Contract | Unconfirmed | Unconfirmed |
+| BDI | [Burundi](bi/README.md) | Contract | [Navari's AGPL-3.0 ERPNext integration](https://github.com/navariltd/burundi-compliance) | [AminiTech's free Odoo connection module](https://apps.odoo.com/apps/modules/18.0/aminitech_ebms_base) uses a proprietary license. OBR service pricing unconfirmed. |
 | CPV | [Cabo Verde](https://efatura.cv/docs/manual/servicos-eletronicos/) | Contract | [Kriolos e-Fatura Java client, Apache-2.0](https://github.com/kriolos/kriolos-efatura). | Unconfirmed |
 | CMR | [Cameroon](https://www.guichetunique.cm/en/faq-2/) | Discovery | Unconfirmed | Unconfirmed |
 | CAF | [Central African Republic](https://edouanes.cf/) | Discovery | Unconfirmed | Unconfirmed |
@@ -109,7 +109,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | COM | [Comoros](https://douane.gov.km/douane-comorienne/pages/douane-digitale.php) | Discovery | Unconfirmed | Unconfirmed |
 | COD | [Democratic Republic of the Congo](https://dgi.gouv.cd/reforme-de-la-facture-normalisee/) | Discovery | Unconfirmed | Unconfirmed |
 | COG | [Congo](https://docs.sfec.gouv.cg/api) | Contract | [Examples](https://docs.sfec.gouv.cg/api/examples). The platform's source is not confirmed. | Unconfirmed |
-| CIV | [Côte d’Ivoire](https://www.dgi.gouv.ci/assets/documents/FNE-procedureapi.pdf) | Contract | Unconfirmed | The electronic sticker is free for transactions from 1 to 5,000 CFA francs. DGI lists fees for other cases and separate stamp rules. [DGI fee schedule](https://www.fne.dgi.gouv.ci/faq.php). |
+| CIV | [Côte d’Ivoire](ci/README.md) | Contract | [Neocode's MIT-licensed PHP FNE client](https://github.com/neocodesupport/fne-client) | The electronic sticker is free for transactions from 1 to 5,000 CFA francs. DGI lists fees for other cases and separate stamp rules. [DGI fee schedule](https://www.fne.dgi.gouv.ci/faq.php). |
 | GNQ | [Equatorial Guinea](https://minhacienda-gob.com/ventanilla-unica/) | Discovery | Unconfirmed | Unconfirmed |
 | ERI | [Eritrea](https://www.undp.org/eritrea/news/eritrea-launches-landmark-digital-customs-system-modernizing-trade) | Discovery | Unconfirmed | Unconfirmed |
 | SWZ | [Eswatini](https://www.ers.org.sz/e-invoicing) | Access first | Unconfirmed | Unconfirmed |
@@ -122,7 +122,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | LSO | [Lesotho](https://www.gov.ls/development/rsl-launches-e-payment-e-taxation-platforms/) | Discovery | Unconfirmed | Unconfirmed |
 | LBR | [Liberia](https://revenue.lra.gov.lr/customs-profile/asycuda-access/) | Discovery | Unconfirmed | Unconfirmed |
 | MDG | [Madagascar](https://e-hetra.impots.mg/) | Discovery | Unconfirmed | Unconfirmed |
-| MWI | [Malawi](https://eis-portal.mra.mw/Home/DeveloperResources) | Contract | Unconfirmed | Unconfirmed |
+| MWI | [Malawi](https://eis-portal.mra.mw/Home/DeveloperResources) | Contract | [Single-invoice record lookup](mw/README.md) | Unconfirmed |
 | MLI | [Mali](https://douanes.ml/index.html) | Discovery | Unconfirmed | Unconfirmed |
 | MRT | [Mauritania](https://khidmaty.gov.mr/) | Discovery | Unconfirmed | Unconfirmed |
 | MUS | [Mauritius](https://www.mra.mu/download/eInvoicing/e-InvoicingTechnicalSpecs.pdf) | Contract | Unconfirmed | Unconfirmed |

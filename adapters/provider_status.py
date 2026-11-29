@@ -13,6 +13,8 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "bi": "obr-ebms-test-invoice",
+    "lu": "chd-petition-edition",
     "ar": "arca-wsfe-homologation",
     "mx": "sat-cfdi-status",
     "gr": "mydata-dev-transmitted-invoice",
@@ -54,6 +56,7 @@ COUNTRY_ADAPTERS = {
     "it": "app-io-message",
     "fi": "suomi-qa-events",
     "my": "myinvois-sandbox",
+    "mw": "malawi-eis-record-lookup",
     "us": "uscis-sandbox",
 }
 
@@ -69,6 +72,14 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "bi":
+        from adapters.burundi_ebms import EbmsTestInvoice, SubmissionStatusError
+
+        return EbmsTestInvoice(setting("GOVAPI_BI_TEST_TOKEN")), SubmissionStatusError, "EBMS invoice register"
+    if country == "lu":
+        from adapters.luxembourg_petitions import LuxembourgPetition
+
+        return LuxembourgPetition(), PublicReadError, "published petition snapshot"
     if country == "ar":
         from adapters.argentina_wsfe import ArgentinaVoucher, SubmissionStatusError
 
@@ -265,13 +276,17 @@ def bind_provider(country, references):
         from adapters.submission_status import MyInvoisSandbox, SubmissionStatusError
 
         return MyInvoisSandbox(setting("GOVAPI_MY_STATUS_TOKEN")), SubmissionStatusError, "e-invoice batch"
+    if country == "mw":
+        from adapters.malawi_eis import MalawiInvoiceLookup, SubmissionStatusError
+
+        return MalawiInvoiceLookup(setting("GOVAPI_MW_STATUS_DIR")), SubmissionStatusError, "saved MRA invoice lookup"
     return NotifyStatus(country, setting(f"GOVAPI_{country.upper()}_STATUS_KEY")), NotifyStatusError, "delivery"
 
 
 class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
-        for country in ("ee", "dk", "au", "nz"):
+        for country in ("ee", "dk", "au", "nz", "lu"):
             if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
                 references = {EXAMPLE_ALIAS: EXAMPLE}
                 self.providers[country] = (*bind_provider(country, references), references)
@@ -316,7 +331,7 @@ class ProviderStatuses:
         if watch and (country not in PUBLIC_LABELS or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         try:
-            result = client.status(reference)
+            result = client.status(reference, alias) if country == "mw" else client.status(reference)
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:

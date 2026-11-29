@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "am",
+  "country": "Armenia",
+  "platform": "SRC electronic cash-register web service",
+  "summary": "Follow the SRC setup guide for a returned-receipt lookup with a registered TEST cash register.",
+  "bell": false,
+  "fields": {"receipt": "Fictional receipt label for the local demo"},
+  "steps": [
+    {"title": "Register the test device", "detail": "The official contract requires a registered electronic cash register, certificate/JKS and an established encrypted session.", "source": "SRC integration manual", "url": "https://src.taxservice.am/storage/menu_contents_144/uc_hhpek_electronic_HDM_integration_manual_11_2024_6734a3be6964d.pdf"},
+    {"title": "Read a returned receipt", "detail": "The documented getReturnedReceiptInfo operation reads one receipt linked to a return; it is not a general receipt status endpoint.", "source": "SRC integration manual", "url": "https://src.taxservice.am/storage/menu_contents_144/uc_hhpek_electronic_HDM_integration_manual_11_2024_6734a3be6964d.pdf"}
+  ]
+}

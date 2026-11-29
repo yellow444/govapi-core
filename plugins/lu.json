@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "lu",
+  "country": "Luxembourg",
+  "platform": "Chamber of Deputies · public petition register",
+  "summary": "Read a petition's state in the Chamber's dated open-data edition.",
+  "status_adapter": "chd-petition-edition",
+  "bell": false,
+  "fields": {"petition": "Sample petition label"},
+  "steps": [
+    {"title": "Open the published register", "detail": "Select public-example or configure a local alias for a public petition number. The edition date accompanies each status.", "source": "Chamber's petition dataset", "url": "https://data.public.lu/en/datasets/liste-des-petitions/"},
+    {"title": "Consult the current petition", "detail": "Use the petition portal for recent activity and signatures.", "source": "Official petitions portal", "url": "https://www.petitiounen.lu/"}
+  ]
+}

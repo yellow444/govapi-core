@@ -16,6 +16,8 @@ Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New
 
 Other services have their own access requirements. To try a local form, choose a country with a **Demo application**, enter sample values and select **Get receipt**. A local receipt starts with `DEMO-`. Use repeated `--plugin <manifest>` arguments to load a specific set of countries.
 
+Luxembourg also offers a no-account lookup of public petitions. Its result includes the official dataset's edition date so readers can tell how old the reported phase is. [Luxembourg guide](docs/countries/lu/README.md)
+
 To verify the API from a second PowerShell terminal:
 
 ```powershell
@@ -96,6 +98,8 @@ Choose an existing record that your organization is authorized to read. The prov
 | `py.json` | [Local access settings](docs/countries/py/README.md) | Read batch progress and a matched electronic document's decision |
 | `gr.json` | [myDATA DEV subscription](docs/countries/gr/README.md) | Exact MARK of the issuer's transmitted invoice |
 | `mx.json` | [Original QR expression](docs/countries/mx/README.md) | An existing CFDI 3.3 or 4.0 invoice held by the operator |
+| `bi.json` | [OBR TEST token](docs/countries/bi/README.md) | Full printed identifier of a previously reported invoice from the taxpayer's billing system |
+| `mw.json` | [Saved MRA response](docs/countries/mw/README.md) | Invoice number from the organization's separate billing record |
 | `rs.json` | [SEF DEMO access](docs/countries/rs/README.md) | Existing sales invoice belonging to the authorized organization |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
@@ -131,6 +135,10 @@ France, Czechia, Finland, Slovenia and Slovakia expose dated milestones for an a
 Operators in Ireland, Iceland, Mauritius and Singapore can import an official response already delivered to their organization. Bell matches it to a known record and exports the outcome under a local alias. Load the country manifest and `--bell-feed <absolute-path>` in Core. Bots can call `list_notifications`. Ireland reports customs intake, Iceland reports document-reference registration, Mauritius reports invoice fiscalisation, and Singapore reports government invoice processing or payment. [Ireland](docs/countries/ie/README.md) · [Iceland](docs/countries/is/README.md) · [Singapore](docs/countries/sg/README.md) · [Mauritius fiscalisation receipts](docs/countries/mu/README.md)
 
 For Pakistan and Jordan, Bell matches an invoice to the response saved by the connected billing system. Dutch organizations can import a municipal case status notification. [Pakistan](docs/countries/pk/README.md) · [Jordan](docs/countries/jo/README.md) · [Netherlands](docs/countries/nl/README.md) · [Complete Bell guide](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md)
+
+In Côte d’Ivoire, Bell can match an FNE sales certification from a saved DGI TEST exchange to the seller and invoice on the operator's records. [FNE receipt guide](docs/countries/ci/README.md)
+
+In Nepal, Bell matches the response to a saved sale reporting attempt against the issuer's own billing record. It exports the outcome, local observation time and operator-declared environment for Core and MCP. [Nepal](docs/countries/np/README.md)
 
 [Country directory](docs/countries/README.md) · [Roadmap](docs/project/ROADMAP.md) · [Research](docs/project/RND.md) · [Workflow](docs/project/WORKFLOW.md)
 

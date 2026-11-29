@@ -15,6 +15,8 @@ A country plugin is a UTF-8 JSON manifest. Pass one or more `--plugin <file>` ar
 | `test_adapter` | Optional string | Germany (`de`) supports `fit-connect` and uses v3 for new submissions. Existing `fit-connect-v2` manifests default to v2. Pass `--fit-connect-state` to enable it. The optional `--fit-connect-api` flag overrides the manifest's default for new submissions. |
 | `status_adapter` | Optional string | Declares a supported country status reader. Credentials and aliases are configured locally. The public examples for Australia, Denmark, Estonia and New Zealand work with the manifest alone. |
 
+Luxembourg provides a public petition snapshot with an edition date. Its sample also works with the manifest alone.
+
 Poland (`pl`) declares `test_adapter: "ksef-fa3"`. Enable it with `--ksef-test-state <external-directory>`. Core then sets `ksef_test_enabled` on the loaded manifest.
 
 Use [the bundled examples](plugins/) as a starting point. Copy an example, give it a new ID and appropriate guide text, and load it in a clean start with `--plugin path\to\country.json`. Check that the country appears and the demo form shows the declared fields. Keep credentials and account data outside the manifest. A manifest provides reference content and demo inputs. Official adapters and permissions are separate.

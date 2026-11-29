@@ -1,0 +1,20 @@
+{
+  "statusCode": 200,
+  "remark": "Synthetic fixture only",
+  "data": {
+    "invoiceHeader": {
+      "globalConfigVersion": "fixture",
+      "invoiceDateTime": "2099-01-01T00:00:00Z",
+      "invoiceNumber": "SYNTHETIC-MW-0001",
+      "sellerTIN": "PLACEHOLDER",
+      "siteId": "fixture",
+      "taxpayerConfigVersion": "fixture",
+      "terminalConfigVersion": "fixture"
+    },
+    "dateSubmitted": "2099-01-01T00:00:01Z",
+    "validationURL": "https://example.invalid/malawi-eis/synthetic",
+    "invoiceLineItems": [],
+    "invoiceSummary": {}
+  },
+  "errors": []
+}

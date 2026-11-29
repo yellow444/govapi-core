@@ -28,6 +28,7 @@ MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_E
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "ci": {"sales-invoice-certified": "FNE sales invoice certification recorded"},
     "pl": {"upo-matched": "Invoice receipt matched"},
     "ie": {"submission-accepted": "Submission accepted for processing",
            "transaction-already-accepted": "Transaction previously accepted", "submission-rejected": "Submission rejected"},
@@ -37,6 +38,7 @@ RECEIPT_LABELS = {
     "mu": {"invoice-fiscalised": "Invoice fiscalised", "invoice-fiscalisation-failed": "Invoice fiscalisation failed"},
     "pa": {"invoice-use-authorized": "Invoice use authorized"},
     "pk": {"invoice-number-issued": "FBR invoice number issued"},
+    "np": {"bill-report-succeeded": "Bill reporting succeeded", "bill-number-already-exists": "Bill number already exists"},
     "jo": {"invoice-submitted": "Invoice submitted to JoFotara",
            "invoice-already-submitted": "Invoice previously submitted to JoFotara"},
 }
@@ -302,8 +304,10 @@ class Handler(BaseHTTPRequestHandler):
                                           "timestamp": item["received_at"]})
                 if len(notifications) == limit:
                     break
-        self.json_response(HTTPStatus.OK, {"country": feed["country"], "environment": feed["environment"],
-                                          "notifications": notifications})
+        output = {"country": feed["country"], "environment": feed["environment"], "notifications": notifications}
+        if feed["country"] == "np":
+            output["environment_source"] = feed["environment_source"]
+        self.json_response(HTTPStatus.OK, output)
 
     def provider_status_response(self, params):
         if (params.keys() - {"country", "reference", "watch"} or any(len(values) != 1 for values in params.values())
@@ -360,9 +364,11 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         observations = country in NOTIFY_HOSTS or country in RECEIPT_LABELS or country in PUBLIC_STATES
+        if country == "np" and feed.get("environment_source") != "operator-declared":
+            raise ValueError("Missing CBMS environment declaration.")
         if country in ("fr", "jo") or country in PUBLIC_STATES:
             allowed_envs = ("prod",)
-        elif country not in ("pk", "pl") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country == "nl"):
+        elif country not in ("ci", "pk", "pl") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country == "nl"):
             allowed_envs = ("test", "prod")
         else:
             allowed_envs = ("test",)
@@ -407,8 +413,11 @@ class BellExport:
                 subject = item["subject"]
             items.append({"id": item["id"], "subject": subject, "received_at": stamp})
         items.sort(key=lambda entry: entry["received_at"], reverse=True)
-        return {"schema": 1, "country": country, "organization": organization, "environment": environment,
-                "items": items}
+        output = {"schema": 1, "country": country, "organization": organization, "environment": environment,
+                  "items": items}
+        if country == "np":
+            output["environment_source"] = feed["environment_source"]
+        return output
 
 
 def load_feeds(paths, plugins):

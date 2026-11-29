@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "ci",
+  "country": "Côte d’Ivoire",
+  "platform": "DGI · FNE TEST",
+  "summary": "Read a saved sales invoice certification for one participating company's test invoice.",
+  "bell": true,
+  "fields": {"description": "Demo invoice description"},
+  "steps": [
+    {"title": "Find the issued test invoice", "detail": "Take the seller NCC, FNE reference and QR verification identifier from the billing record.", "source": "DGI integration procedure", "url": "https://www.dgi.gouv.ci/assets/documents/FNE-procedureapi.pdf"},
+    {"title": "Read the certification receipt", "detail": "Import the sales exchange into Bell and open the matching notification.", "source": "DGI invoicing procedures", "url": "https://www.fne.dgi.gouv.ci/facturation.php"}
+  ]
+}
