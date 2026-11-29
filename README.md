@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is the shared local interface for GovAPI Hub. It shows connected country plugins, connection guides, and demo application receipts. It can also display a synthetic feed exported by GovAPI Bell.
+GovAPI Core is a local interface for government services. Choose a country to find its official connection guide, read supported statuses with your own access, or view a connected Bell archive. Germany also supports synthetic submissions through FIT-Connect TEST.
 
 ## Quick start
 
@@ -9,10 +9,10 @@ Use Git and Python 3.11 or later. The demo uses the Python standard library. Run
 ```powershell
 git clone https://github.com/yellow444/govapi-core.git
 Set-Location govapi-core
-python .\serve.py --plugin .\plugins\ru.json --plugin .\plugins\kz.json --plugin .\plugins\de.json
+python .\serve.py --all-plugins
 ```
 
-Open <http://127.0.0.1:8765>. Select **Russia**, **Kazakhstan**, or **Germany** to see its connection guide. In **Demo application**, enter sample values and select **Get receipt**. A successful result starts with `DEMO-`. The receipt is generated locally and does not submit an application to a government service.
+Open <http://127.0.0.1:8765> and select a country to read its guide. To try the local form, enter sample values under **Demo application** and select **Get receipt**. A local receipt starts with `DEMO-`. Provider operations become available when you configure access for the selected service. Use repeated `--plugin <manifest>` arguments to load a specific set of countries.
 
 To verify the API from a second PowerShell terminal:
 
@@ -23,7 +23,7 @@ $body = '{"country":"ru","fields":{"organization":"ORG-DEMO","service":"demo-001
 Invoke-RestMethod "$base/api/mock" -Method Post -ContentType 'application/json' -Body $body
 ```
 
-The first command lists `ru`, `kz`, and `de`. The second returns `mode: demo`, `country: ru`, and a receipt ID. Stop the server with Ctrl+C. If the port is already in use, pass `--port 8766` and use that port in the URL.
+The first request lists all loaded country codes. The second returns `mode: demo`, `country: ru`, and a receipt ID. Stop the server with Ctrl+C. If the port is already in use, pass `--port 8766` and use that port in the URL.
 
 ## Send a Germany TEST application
 
@@ -61,6 +61,9 @@ Choose an existing record that your organization is authorized to read. The prov
 | `no.json` | `GOVAPI_NO_STATUS_TOKEN` | Altinn Dialogporten TEST dialog UUID accessible to the service owner |
 | `pl.json` | `GOVAPI_PL_STATUS_MAILBOX`, `GOVAPI_PL_STATUS_TOKEN` | Dispatch task from the organization's Polish e-Doręczenia INT mailbox |
 | `my.json` | `GOVAPI_MY_STATUS_TOKEN` | Existing sandbox MyInvois e-invoice batch belonging to the submitting ERP |
+| `it.json` | `GOVAPI_IT_STATUS_KEY` | Existing App IO message and permitted test recipient in the operator's restricted service |
+| `fi.json` | `GOVAPI_FI_STATUS_TOKEN`, `GOVAPI_FI_STATUS_SERVICE` | Sent QA message from the configured Suomi.fi sender service |
+| `ec.json` | The certification document access key stays in the local alias mapping | Previously submitted SRI certification document from the authorized issuer |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 

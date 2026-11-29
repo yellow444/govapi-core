@@ -9,6 +9,7 @@ from govapi_mcp.contracts import LOCAL_REFERENCE
 
 
 COUNTRY_ADAPTERS = {
+    "ec": "sri-certification",
     "fr": "demarches-numeriques",
     "gb": "notify-status",
     "ca": "notify-status",
@@ -33,6 +34,10 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "ec":
+        from adapters.ecuador_sri import SriCertification, SriStatusError
+
+        return SriCertification(), SriStatusError, "tax document authorization"
     if country == "fr":
         from adapters.demarches_numeriques import DemarchesNumeriques, DemarchesNumeriquesError
 

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "it",
+  "country": "Italy",
+  "platform": "App IO test service",
+  "summary": "Read the sending status of a message from an authorized service to its test recipient.",
+  "bell": false,
+  "status_adapter": "app-io-message",
+  "fields": {"message": "Sample message label"},
+  "steps": [
+    {
+      "title": "Select an authorized test service",
+      "detail": "Use a service key for a message already sent to an approved test recipient on App IO.",
+      "source": "Test a service on IO",
+      "url": "https://developer.pagopa.it/app-io/guides/io-guida-tecnica/funzionalita/pubblicare-un-servizio/provare-un-servizio-in-test"
+    },
+    {
+      "title": "Read message sending status",
+      "detail": "Map the test recipient fiscal code and message ID to one neutral local alias. Only the standard sending status appears in Core.",
+      "source": "Get Message",
+      "url": "https://developer.pagopa.it/app-io/guides/io-guida-tecnica/api-e-specifiche/api-messaggi/get-message"
+    }
+  ]
+}

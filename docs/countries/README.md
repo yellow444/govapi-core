@@ -10,12 +10,14 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Czechia](cz/README.md) | ISDS, Datové schránky | Authorized TEST delivery status | [Read-only](../../plugins/cz.json) |
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
 | [Uzbekistan](uz/README.md) | MyGov, License, interagency exchange | Finding the Way for Private IP to Licensing Status | — |
-| [Finland](fi/README.md) | Suomi.fi Messages REST | Verify messaging and organization access | — |
+| [Finland](fi/README.md) | Suomi.fi Messages REST | Observe matching outbound message events in QA | [Read-only](../../plugins/fi.json) |
+| [Italy](it/README.md) | App IO | Read a test service's message sending status | [Read-only](../../plugins/it.json) |
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
 | [Moldova](md/README.md) | MConnect and MNotify | Check staging and rights to the desired stream | — |
 | [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Authorized TEST service-owner dialog status | [Read-only](../../plugins/no.json) |
 | [Poland](pl/README.md) | e-Doręczenia UA API | Read sender-side dispatch task status in INT | [Read-only](../../plugins/pl.json) |
 | [Malaysia](my/README.md) | MyInvois | Read the validation state of an existing sandbox e-invoice batch | [Read-only](../../plugins/my.json) |
+| [Ecuador](ec/README.md) | SRI electronic tax documents | Read a certification document's authorization state | [Read-only](../../plugins/ec.json) |
 | [France](fr/README.md) | Démarche Numérique | Authorized dossier status | [Read-only](../../plugins/fr.json) |
 | [United Kingdom](gb/README.md) | GOV.UK Forms and Notify | Authorized notification delivery status | [Read-only](../../plugins/gb.json) |
 | [Canada](ca/README.md) | GC Notify | Authorized notification delivery status and Bell observations | [Read-only](../../plugins/ca.json) |

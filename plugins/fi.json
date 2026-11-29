@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "fi",
+  "country": "Finland",
+  "platform": "Suomi.fi Messages QA",
+  "summary": "See outbound QA message events for a configured message sent by your service.",
+  "bell": false,
+  "status_adapter": "suomi-qa-events",
+  "fields": {"message": "Sample QA message label"},
+  "steps": [
+    {
+      "title": "Connect your service to QA",
+      "detail": "Use the approved organization system, network address and service ID to obtain a QA access token.",
+      "source": "DVV testing instructions",
+      "url": "https://kehittajille.suomi.fi/services/messages/deployment/technical-deployment/testing-instructions"
+    },
+    {
+      "title": "Read events for a sent message",
+      "detail": "Select a neutral alias for the message ID. Core filters the organization event stream by service and sent message.",
+      "source": "Monitoring message states",
+      "url": "https://kehittajille.suomi.fi/services/messages/functionalities/monitoring-the-state-information-of-messages"
+    }
+  ]
+}

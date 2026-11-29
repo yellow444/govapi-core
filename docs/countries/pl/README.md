@@ -15,6 +15,8 @@ Poland's e-Doręczenia service provides electronic registered delivery. The User
 
 ## Free and open-source alternatives
 
+Poland also provides a separate public fiscal integration environment for e-invoice submission, processing status and the official UPO receipt. [KSeF TEST contract and pilot procedure](KSEF_TEST.md)
+
 A third-party MIT-licensed PHP SDK covers mailbox operations and authentication. Its maintainers describe verification against official specifications and list live INT verification as outstanding. [Public PHP SDK](https://github.com/b44x/edoreczenia-php)
 
 ## Verification

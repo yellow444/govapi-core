@@ -322,7 +322,9 @@ def load_feeds(paths, plugins):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--plugin", type=Path, action="append", default=[])
+    manifests = parser.add_mutually_exclusive_group()
+    manifests.add_argument("--plugin", type=Path, action="append", default=[])
+    manifests.add_argument("--all-plugins", action="store_true", help="Load all bundled country manifests.")
     parser.add_argument("--feed", type=Path, action="append", default=[])
     parser.add_argument("--notify-feed", type=Path, action="append", default=[],
                         help="Read a local Bell Notify export for one UK or Canadian service.")
@@ -336,7 +338,7 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     try:
-        plugins = load_plugins(args.plugin)
+        plugins = load_plugins(sorted((WEB.parent / "plugins").glob("*.json")) if args.all_plugins else args.plugin)
         provider_statuses = ProviderStatuses(args.status_config, plugins)
         feeds = load_feeds(args.feed, plugins)
         notify_feeds = {}

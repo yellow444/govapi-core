@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "ec",
+  "country": "Ecuador",
+  "platform": "SRI electronic tax documents",
+  "summary": "Read the authorization status of an existing electronic tax document in SRI certification.",
+  "bell": false,
+  "status_adapter": "sri-certification",
+  "fields": {"document": "Demo document description"},
+  "steps": [
+    {
+      "title": "Select a certification document",
+      "detail": "Use a synthetic electronic tax document your organization has already sent through its SRI certification workflow.",
+      "source": "SRI electronic invoicing",
+      "url": "https://www.sri.gob.ec/facturacion-electronica"
+    },
+    {
+      "title": "Read the authorization result",
+      "detail": "Configure the document's access key privately in Core and query its local alias.",
+      "source": "SRI certification authorization WSDL",
+      "url": "https://celcer.sri.gob.ec/comprobantes-electronicos-ws/AutorizacionComprobantesOffline?wsdl"
+    }
+  ]
+}

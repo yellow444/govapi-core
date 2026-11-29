@@ -1,6 +1,6 @@
 # Country plugin contract v1
 
-A country plugin is a UTF-8 JSON manifest passed explicitly to `serve.py --plugin <file>`. Core accepts multiple plugin arguments and presents them in argument order. Restart Core to change the manifest set. Plugin IDs must be unique across the loaded files. A rejected manifest or duplicate ID stops startup and reports the file.
+A country plugin is a UTF-8 JSON manifest. Pass one or more `--plugin <file>` arguments to `serve.py` to load selected manifests in argument order, or use `--all-plugins` to load the bundled manifests in filename order. Restart Core to change the manifest set. Plugin IDs must be unique across the loaded files. A rejected manifest or duplicate ID stops startup and reports the file.
 
 ## Manifest fields
 
