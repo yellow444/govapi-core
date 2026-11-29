@@ -27,8 +27,8 @@ def path_reference(value):
     return quote(value, safe="")
 
 
-def get_json(host, path, token=None, *, api_key=None, body_limit=BODY_LIMIT):
-    auth = {"Ocp-Apim-Subscription-Key": api_key} if api_key is not None else {"Authorization": f"Bearer {token}"}
+def get_json(host, path, token=None, *, api_key=None, api_key_header="Ocp-Apim-Subscription-Key", body_limit=BODY_LIMIT):
+    auth = {api_key_header: api_key} if api_key is not None else {"Authorization": f"Bearer {token}"}
     connection = HTTPSConnection(host, timeout=12)
     try:
         connection.request("GET", path, headers={**auth, "Accept": "application/json"})

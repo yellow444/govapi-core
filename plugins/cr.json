@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "cr",
+  "country": "Costa Rica",
+  "platform": "Hacienda Comprobantes Electrónicos Sandbox",
+  "summary": "Read the tax authority's validation state for one previously issued sandbox document.",
+  "bell": false,
+  "status_adapter": "hacienda-sandbox",
+  "fields": {"document": "Sample fiscal document label"},
+  "steps": [
+    {
+      "title": "Use the taxpayer's sandbox access",
+      "detail": "Get an access token for the taxpayer's test environment and find the clave of an existing synthetic fiscal document.",
+      "source": "Hacienda integration annex",
+      "url": "https://www.hacienda.go.cr/docs/ANEXOS_Y_ESTRUCTURAS_V4.4.pdf"
+    },
+    {
+      "title": "Read document validation",
+      "detail": "Configure the 50-digit clave under a neutral local alias and choose the alias to read the tax authority's validation status.",
+      "source": "Comprobantes Electrónicos API",
+      "url": "https://www.hacienda.go.cr/docs/ComprobantesElectronicosAPI.html"
+    }
+  ]
+}

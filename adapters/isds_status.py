@@ -14,6 +14,9 @@ SOAP = "http://schemas.xmlsoap.org/soap/envelope/"
 ISDS = "http://isds.czechpoint.cz/v20"
 NS = {"soap": SOAP, "isds": ISDS}
 MAX_RESPONSE = 262_144
+# Public destination published by DIA for the Registry of Contracts in ISDS TEST.
+REGISTRY_TEST_BOX = "avbq58e"
+MESSAGE_ID = r"[1-9][0-9]{0,19}"
 STATES = {
     "1": "Submitted",
     "2": "Timestamped",
@@ -41,6 +44,9 @@ EVENT_TYPES = {
 }
 
 
+REGISTRY_REPLY_EVENT = "Registry reply reached mailbox"
+
+
 class IsdsStatusError(Exception):
     """ISDS TEST did not return accessible delivery metadata."""
 
@@ -54,8 +60,24 @@ class IsdsTestStatus:
         self._authorization = "Basic " + b64encode(f"{username}:{password}".encode()).decode("ascii")
 
     def status(self, reference: str) -> dict:
-        if not isinstance(reference, str) or not re.fullmatch(r"[1-9][0-9]{0,19}", reference):
-            raise ValueError("Enter a valid numeric ISDS TEST sent-message ID.")
+        if not isinstance(reference, str):
+            raise ValueError("Use an ISDS TEST reference.")
+        pair = re.fullmatch(rf"registry:({MESSAGE_ID})/({MESSAGE_ID})", reference)
+        if not pair and not re.fullmatch(MESSAGE_ID, reference):
+            raise ValueError("Use a sent-message ID or a registry request and reply pair.")
+        if pair and pair[1] == pair[2]:
+            raise ValueError("The request and reply must be different ISDS messages.")
+        try:
+            if pair:
+                sent = self._delivery(pair[1])
+                if sent.findtext("isds:dmDm/isds:dbIDRecipient", namespaces=NS) != REGISTRY_TEST_BOX:
+                    raise IsdsStatusError("The request was not sent to the TEST Registry.")
+                return _registry_reply(sent, self._delivery(pair[2]), pair[1])
+            return _delivery_status(self._delivery(reference))
+        except (OSError, HTTPException, ValueError, KeyError, OverflowError, ElementTree.ParseError):
+            raise IsdsStatusError("ISDS TEST returned unavailable or invalid delivery metadata.") from None
+
+    def _delivery(self, reference):
         body = (
             f'<soap:Envelope xmlns:soap="{SOAP}" xmlns:isds="{ISDS}"><soap:Body>'
             f"<isds:GetDeliveryInfo><isds:dmID>{reference}</isds:dmID></isds:GetDeliveryInfo>"
@@ -66,21 +88,18 @@ class IsdsTestStatus:
             "SOAPAction": '""',
             "Authorization": self._authorization,
         }
-        try:
-            with closing(HTTPSConnection(HOST, timeout=15)) as connection:
-                connection.request("POST", ENDPOINT, body=body, headers=headers)
-                with connection.getresponse() as response:
-                    if response.status in (401, 403):
-                        raise IsdsStatusError("ISDS TEST denied the delivery status request.")
-                    if response.status != 200:
-                        raise IsdsStatusError("ISDS TEST could not return the delivery status.")
-                    raw = response.read(MAX_RESPONSE + 1)
-            return _parse_delivery(raw, reference)
-        except (OSError, HTTPException, ValueError, KeyError, OverflowError, ElementTree.ParseError):
-            raise IsdsStatusError("ISDS TEST returned unavailable or invalid delivery metadata.") from None
+        with closing(HTTPSConnection(HOST, timeout=15)) as connection:
+            connection.request("POST", ENDPOINT, body=body, headers=headers)
+            with connection.getresponse() as response:
+                if response.status in (401, 403):
+                    raise IsdsStatusError("ISDS TEST denied the delivery status request.")
+                if response.status != 200:
+                    raise IsdsStatusError("ISDS TEST could not return the delivery status.")
+                raw = response.read(MAX_RESPONSE + 1)
+        return _parse_delivery(raw, reference)
 
 
-def _parse_delivery(raw: bytes, reference: str) -> dict:
+def _parse_delivery(raw: bytes, reference: str) -> ElementTree.Element:
     if len(raw) > MAX_RESPONSE:
         raise ValueError("Oversized SOAP response.")
     xml = raw.decode("utf-8")
@@ -93,6 +112,28 @@ def _parse_delivery(raw: bytes, reference: str) -> dict:
     delivery = result.find("isds:dmDelivery", NS)
     if delivery is None or delivery.findtext("isds:dmDm/isds:dmID", namespaces=NS) != reference:
         raise ValueError("SOAP message ID does not match the request.")
+    return delivery
+
+
+def _registry_reply(sent, reply, request_id):
+    sender = sent.findtext("isds:dmDm/isds:dbIDSender", namespaces=NS)
+    if (not sender or sender == REGISTRY_TEST_BOX
+            or reply.findtext("isds:dmDm/isds:dbIDSender", namespaces=NS) != REGISTRY_TEST_BOX
+            or reply.findtext("isds:dmDm/isds:dbIDRecipient", namespaces=NS) != sender
+            or reply.findtext("isds:dmDm/isds:dmSenderRefNumber", namespaces=NS) != request_id):
+        raise IsdsStatusError("The TEST Registry reply does not match this request and sender.")
+    events = []
+    raw_time = reply.findtext("isds:dmDeliveryTime", namespaces=NS)
+    if raw_time:
+        timestamp = datetime.fromisoformat(raw_time)
+        if timestamp.utcoffset() is None:
+            raise ValueError("Missing registry delivery time zone.")
+        events.append({"type": REGISTRY_REPLY_EVENT,
+                       "timestamp": timestamp.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")})
+    return {"state": "Registry reply matched", "events": events}
+
+
+def _delivery_status(delivery):
     state = STATES[delivery.findtext("isds:dmMessageStatus", namespaces=NS)]
     milestones = []
     for event in delivery.findall("isds:dmEvents/isds:dmEvent", NS):

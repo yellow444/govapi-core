@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "nl",
+  "country": "Netherlands",
+  "platform": "Municipal Open Zaak",
+  "summary": "Read a municipal case's current status from your organization's configured Open Zaak deployment.",
+  "bell": false,
+  "status_adapter": "open-zaak-status",
+  "fields": {"case": "Sample municipal case label"},
+  "steps": [
+    {
+      "title": "Authorize a test deployment",
+      "detail": "Request read access for one municipal case type and its catalog on the same Open Zaak origin.",
+      "source": "Open Zaak administrator configuration",
+      "url": "https://open-zaak.readthedocs.io/en/latest/installation/config/openzaak_config.html"
+    },
+    {
+      "title": "Read the current case status",
+      "detail": "Map a synthetic case UUID to a local alias. Core resolves its current status and the corresponding catalog label.",
+      "source": "Zaken and Catalogi API specifications",
+      "url": "https://open-zaak.readthedocs.io/en/latest/api/index.html"
+    }
+  ]
+}

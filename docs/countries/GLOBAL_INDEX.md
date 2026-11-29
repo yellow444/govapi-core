@@ -8,6 +8,8 @@ For working Core plugins, Bell coverage, operator access and provider TEST evide
 
 The [comparison of public clients and free services](PUBLIC_CLIENTS.md) covers all 58 jurisdictions in the first technical table. It identifies published source, who qualifies for a hosted service, and where a free user-facing service or commercial product overlaps with Core or Bell.
 
+The [implementation queue](IMPLEMENTATION_QUEUE.md) covers the remaining 140 jurisdictions. Each entry identifies an operation to implement or the next item to obtain, such as the provider contract, operator approval or file specification.
+
 **Reference available** links to the API and access section. **Reviewed** links to country-level findings for the other 140 jurisdictions. Case status, fiscal document processing, and message delivery are listed separately. Tax and customs interfaces are identified by sector.
 
 [World Bank GovTech Dataset 2025, CC BY 4.0](https://datacatalog.worldbank.org/search/dataset/0037889/govtech-dataset) · [Original XLSX](https://datacatalogfiles.worldbank.org/ddh-published/0037889/DR0095721/WBG_GovTech_Dataset_Dec2025.xlsx) · [Review of UN 2026](https://ekap.desa.un.org/Reports/Detail/5)
@@ -16,9 +18,9 @@ The [comparison of public clients and free services](PUBLIC_CLIENTS.md) covers a
 
 | Jurisdiction | Interface type | Confirmed capability and access conditions | Source |
 |---|---|---|---|
-| [Russian Federation · RUS](ru/README.md) | Filing and status | The EPGU publishes a catalogue of applied contracts. The right to call depends on the service, the contour and the powers of the IP. | [Catalogue of EPSU](https://partners.gosuslugi.ru/catalog/api_for_gu) |
+| [Russian Federation · RUS](ru/README.md) | Filing and status | EPGU publishes service-specific API contracts. Calling a service requires the appropriate environment and application permissions. | [EPGU API catalogue](https://partners.gosuslugi.ru/catalog/api_for_gu) |
 | [Kazakhstan · KAZ](kz/README.md) | Exchange and answers | Smart Bridge describes the connection to a particular service and the delivery points for asynchronous responses. | [Connecting a Smart Bridge](https://new-sb.egov.kz/docs/ru/guides/kak-podklyuchitsya-k-servisu-na-smartbridge) |
-| [Germany · DEU](de/README.md) | Presentation and events | FIT-Connect publishes the Submission API, event log and public TEST. | [Submission API](https://docs.fitko.de/fit-connect/docs/apis/submission-api/) · [Journal of events](https://docs.fitko.de/fit-connect/docs/getting-started/event-log/overview/) · [Environments](https://docs.fitko.de/fit-connect/docs/getting-started/environments/) |
+| [Germany · DEU](de/README.md) | Submission and transport events | FIT-Connect publishes the Submission API, event log and public TEST. | [Submission API](https://docs.fitko.de/fit-connect/docs/apis/submission-api/) · [Event log](https://docs.fitko.de/fit-connect/docs/getting-started/event-log/overview/) · [Environments](https://docs.fitko.de/fit-connect/docs/getting-started/environments/) |
 | [Czech Republic · CZE](cz/README.md) | Government mailbox | ISDS supports third-party clients through official web services. | [ISDS web services](https://datovka.gov.cz/info/cs/help/15.3.text.html) |
 | [Kyrgyzstan · KGZ](kg/README.md) | Exchange and test adapters | Tunduk publishes the connection procedure and training adapters for the X-Road. Admission to the status of a particular service is still to be confirmed. | [Connection.](https://tunduk.gov.kg/en/be-user) · [An example of an adapter](https://wiki.tunduk.kg/doku.php?id=dotnet-adapters-demo) |
 | [Uzbekistan · UZB](uz/README.md) | Interagency exchanges | There's an exchange platform and a user status check, and a third-party interface to the status of a particular service has not yet been confirmed. | [Platform](https://dgov.uz/en/solution/detail/16/) · [Verification of the application](https://my.gov.uz/ru/page/checking-status-application) |
@@ -26,9 +28,9 @@ The [comparison of public clients and free services](PUBLIC_CLIENTS.md) covers a
 | Singapore · SGP | Identification and reporting | Singpass documents the application registration and test personas of Myinfo. Notifications through this interface have not yet been confirmed. In addition to Singpass, IRAS publishes the GST F5 filing API for tax integrators. To connect, a specific product is checked in the IRAS portal and the authority of the organization. | [Connection.](https://docs.developer.singpass.gov.sg/docs/getting-started/quick-start) · [Test personas](https://docs.developer.singpass.gov.sg/docs/testing/myinfo-test-personas) · [API GST F5](https://apiservices.iras.gov.sg/gst/f5) · [IRAS API Directory](https://apiservices.iras.gov.sg/iras/devportal/product?page=1) |
 | India · IND | Documents | DigiLocker publishes the procedure for connecting to the exchange of documents, access to UMANG statuses must be checked separately. | [DigiLocker Data Exchange](https://www.digilocker.gov.in/web/data-exchange) · [API Setu](https://apisetu.gov.in/about-marketplace) |
 | Republic of Korea · KOR | Benefits directory | The Ministry of the Interior and Safety publishes service descriptions and eligibility criteria. Its listed operations cover benefits discovery. A separate contract is required to track an individual claim. | [Benefits directory API](https://www.data.go.kr/data/15113968/openapi.do) |
-| Malaysia · MYS | Public exchange and e-infections | MyGDX documents participation and data exchange. No status or notification rights are set by the external system. MyInvois documents the transfer of signed invoices, sending details, and verification results on a separate account. It's an e-invoice service API for taxpayer systems. | [MyGDX Management](https://www.mygdx.gov.my/SOP/1772012073.MyGDX_F1_-_KIT_PENYERTAAN_MyGDX_%28Jan26%29.pdf) · [MyInvois e-Invoice APIs](https://sdk.myinvois.hasil.gov.my/einvoicingapi/) |
+| Malaysia · MYS | Government data exchange and e-invoicing | MyGDX documents participation and data exchange. No status or notification rights are set by the external system. MyInvois documents the transfer of signed invoices, sending details, and verification results on a separate account. It's an e-invoice service API for taxpayer systems. | [MyGDX Management](https://www.mygdx.gov.my/SOP/1772012073.MyGDX_F1_-_KIT_PENYERTAAN_MyGDX_%28Jan26%29.pdf) · [MyInvois e-Invoice APIs](https://sdk.myinvois.hasil.gov.my/einvoicingapi/) |
 | United Arab Emirates · ARE | Identification and catalogue | UAE PASS publishes staging for PoC, and the state maintains an API directory. Access to a specific industry service is agreed separately. | [Staging UAE PASS](https://docs.uaepass.ae/quick-start-guide-uae-pass-staging-environment/conduct-a-poc-with-uae-pass-authentication) · [API Marketplace](https://u.ae/en/about-the-uae/digital-uae/digital-transformation/platforms-and-apps/uae-api-marketplace) |
-| Saudi Arabia · SAU | Catalogue and e-factory test | API360 and the DGA guide provide a point of entry. The status API or incoming correspondence for a specific recipient has not yet been confirmed. In addition to API360, ZATCA documents the development outline and the Fatoora simulator for e-invoices. Access to work integration depends on device registration or taxpayer decision. | [API360](https://api360.sa/?lang=en) · [DGA leadership](https://dga.gov.sa/sites/default/files/2023-04/Guideline%20Application%20Programming%20Interfaces%20%28APIs%29%20%E2%80%93%20V1.0_2.pdf) · [ZATCA Developer's Guide](https://zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/DEVELOPER-PORTAL-MANUAL.pdf) |
+| Saudi Arabia · SAU | API catalogue and e-invoicing test environment | API360 and the DGA guide provide a point of entry. The status API or incoming correspondence for a specific recipient has not yet been confirmed. In addition to API360, ZATCA documents the development outline and the Fatoora simulator for e-invoices. Access to work integration depends on device registration or taxpayer decision. | [API360](https://api360.sa/?lang=en) · [DGA leadership](https://dga.gov.sa/sites/default/files/2023-04/Guideline%20Application%20Programming%20Interfaces%20%28APIs%29%20%E2%80%93%20V1.0_2.pdf) · [ZATCA Developer's Guide](https://zatca.gov.sa/en/E-Invoicing/Introduction/Guidelines/Documents/DEVELOPER-PORTAL-MANUAL.pdf) |
 | [Finland · FIN](fi/README.md) | Government mailbox | Suomi.fi Messages documents the REST API and the integration test procedure. Applicability depends on the role of the connected organization. | [Technical description](https://kehittajille.suomi.fi/services/messages/technical-description) · [Testing](https://kehittajille.suomi.fi/services/messages/deployment/technical-deployment/testing-instructions) |
 | [Norway · NOR](no/README.md) | Post and dialogue | Altinn publishes the Correspondence specification and guidance to the service owner.The third-party system operates within delegated authority. | [Specification](https://docs.altinn.studio/en/api/correspondence/spec/) · [Management of the service owner](https://docs.altinn.studio/en/correspondence/getting-started/developer-guides/serviceowner/) |
 | Denmark · DNK | Government mailbox | Digital Post documents the technical integration and connection procedure of an individual browsing client. | [Digital Post Guidelines](https://digst.dk/it-loesninger/digital-post/vejledninger/) · [Customer connection](https://digst.dk/it-loesninger/digital-post/bliv-visningsklient/) |
@@ -238,7 +240,7 @@ GTMI notes a transaction portal for 117 UN states, a bus for 99, both features f
 
 ### East Asia and the Pacific
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Australia | AUS | Transactional · <https://my.gov.au/> | Operational · [Australian Government Architecture](https://architecture.digital.gov.au/secure-data-exchange) | Available | [Reference available](#apis-and-access) |
 | Brunei Darussalam | BRN | Informational · <https://www.egnc.gov.bn/Pages/e-darussalam.aspx> | Absent in GTMI | Absent or unknown | [Reviewed](#review-results-for-140-jurisdictions) |
@@ -273,7 +275,7 @@ GTMI notes a transaction portal for 117 UN states, a bus for 99, both features f
 
 ### Europe and Central Asia
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Albania | ALB | Transactional · <https://e-albania.al/> | Operational · [Government Interoperability Platform (Government Gateway)](https://e-albania.al/) | Available | [Reviewed](#review-results-for-140-jurisdictions) |
 | Andorra | AND | Transactional · <https://www.e-tramits.ad/> | Absent in GTMI | Planned | [Reviewed](#review-results-for-140-jurisdictions) |
@@ -330,7 +332,7 @@ GTMI notes a transaction portal for 117 UN states, a bus for 99, both features f
 
 ### Latin America and the Caribbean
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Antigua and Barbuda | ATG | Informational · <https://ab.gov.ag/detail_page.php?page=30> | Absent in GTMI | Absent or unknown | [Reviewed](#review-results-for-140-jurisdictions) |
 | Argentina | ARG | Transactional · <https://tramitesadistancia.gob.ar/#/inicio> | Operational · [Interoperar](https://www.argentina.gob.ar/interoperar) | Available | [Reference available](#apis-and-access) |
@@ -368,7 +370,7 @@ GTMI notes a transaction portal for 117 UN states, a bus for 99, both features f
 
 ### Middle East and North Africa
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Algeria | DZA | Transactional · <https://www.mf.gov.dz/index.php/fr/e-service> | Absent in GTMI | Planned | [Reviewed](#review-results-for-140-jurisdictions) |
 | Bahrain | BHR | Transactional · <https://services.bahrain.bh/wps/portal/en/BSP/HomeeServicesPortal/> | Operational · [National Gateway Infrastructure](https://www.bahrain.bh/wps/portal/!ut/p/a0/hY5BDoIwFESv0g3rXyASXBJjNGxINEbshjT1BwrlF9pKPL7VC7iczHuTAQEtCJKb7mXQlqT5ZlF054YXaVZmdZnfcl41xeGyP_L0xHdwRYL6H9TCQ4_rKioQylLAd4AWe7st1gVpOqSED3bGhK8vrSZmNE0-4Qotm9F72ccmDMjQoArOklYsyuhoRgpM0pPpONq732m2ODtGzsMyne4fhs_qxw!!/) | Available | [Reviewed](#review-results-for-140-jurisdictions) |
@@ -393,14 +395,14 @@ GTMI notes a transaction portal for 117 UN states, a bus for 99, both features f
 
 ### North America
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Canada | CAN | Transactional · <https://www.canada.ca/en/government/sign-in-online-account.html> | Operational · [GC Service Bus, operated by the GCinterop program at Public Services and Procurement Canada (PSPC)](https://www.canada.ca/en/public-services-procurement.html) | Available | [Reference available](#apis-and-access) |
 | United States of America | USA | Transactional · <https://www.usa.gov/> | Operational · [Max.Gov](https://portal.max.gov/portal/home) | Available | [Reference available](#apis-and-access) |
 
 ### South Asia
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Afghanistan | AFG | Absent in GTMI | Absent in GTMI | Absent or unknown | [Reviewed](#review-results-for-140-jurisdictions) |
 | Bangladesh | BGD | Transactional · <https://www.mygov.bd/> | Operational · [BNDA Service bus](https://bnda.gov.bd/) | Available | [Reviewed](#review-results-for-140-jurisdictions) |
@@ -413,7 +415,7 @@ GTMI notes a transaction portal for 117 UN states, a bus for 99, both features f
 
 ### Sub-Saharan Africa
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Angola | AGO | Transactional · <https://www.sepe.gov.ao/> | Operational · [API.GOV.AO WSO2](https://servicos.api.gov.ao/) | Available | [Reviewed](#review-results-for-140-jurisdictions) |
 | Benin | BEN | Transactional · <https://service-public.bj/public/services/e-services> | Operational · [X-Road BJ](https://xroad.bj/) | Available | [Reviewed](#review-results-for-140-jurisdictions) |
@@ -466,7 +468,7 @@ GTMI notes a transaction portal for 117 UN states, a bus for 99, both features f
 
 ### Additional GTMI positions
 
-| Country or position of GTMI | The GTMI code | Portal according to GTMI | Tire according to GTMI | Framework | Source on access |
+| Country or GTMI jurisdiction | GTMI code | Portal according to GTMI | Service bus according to GTMI | Framework | Source on access |
 |---|---|---|---|---|---|
 | Hong Kong SAR, China | HKG | Transactional · <https://www.gov.hk/> | Absent in GTMI | Available | [Reviewed](#review-results-for-140-jurisdictions) |
 | Kosovo | KSV | Transactional · <https://ekosova.rks-gov.net/> | Operational · [Government Gateway (GG)](https://ashi-upi.rks-gov.net/en/) | Available | [Reviewed](#review-results-for-140-jurisdictions) |

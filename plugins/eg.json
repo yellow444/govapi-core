@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "eg",
+  "country": "Egypt",
+  "platform": "Egyptian Tax Authority eInvoicing PreProd",
+  "summary": "Read the overall validation status of an e-invoice batch from its submitting ERP.",
+  "bell": false,
+  "status_adapter": "eta-preprod",
+  "fields": {"batch": "Sample invoice batch label"},
+  "steps": [
+    {
+      "title": "Authorize the submitting ERP",
+      "detail": "Obtain the access token and existing submission reference for an ERP registered in ETA's PreProd environment.",
+      "source": "ETA onboarding",
+      "url": "https://sdk.preprod.invoicing.eta.gov.eg/start/"
+    },
+    {
+      "title": "Read batch validation",
+      "detail": "Select a configured batch alias to see its overall processing result.",
+      "source": "ETA Get Submission",
+      "url": "https://sdk.preprod.invoicing.eta.gov.eg/einvoicingapi/09-get-submission/"
+    }
+  ]
+}

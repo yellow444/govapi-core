@@ -4,7 +4,7 @@
   "country": "France",
   "platform": "Démarche numérique",
   "summary": "Read the status and recorded milestones of an authorized French administrative dossier.",
-  "bell": false,
+  "bell": true,
   "status_adapter": "demarches-numeriques",
   "fields": {
     "organization": "Demo organization",

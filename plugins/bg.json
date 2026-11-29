@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bg",
+  "country": "Bulgaria",
+  "platform": "Secure Electronic Delivery TEST",
+  "summary": "Read whether the recipient opened an existing message sent by an authorized institutional TEST account.",
+  "bell": false,
+  "status_adapter": "edelivery-test",
+  "fields": {"message": "Demo message description"},
+  "steps": [
+    {"title": "Prepare the sender certificate", "detail": "Use an approved institutional sender in TEST with its own message certificate.", "source": "Integration requirements", "url": "https://iaieu.web.egov.bg/agency-iaieu/horizontalni-sistemi/edelivery/regix.common.info"},
+    {"title": "Look up one sent message", "detail": "Map the existing TEST message ID to a local alias and read its delivery state.", "source": "Government integration client", "url": "https://github.com/governmentbg/EDelivery.IntegrationClientTest"}
+  ]
+}

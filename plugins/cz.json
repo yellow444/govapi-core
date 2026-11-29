@@ -3,8 +3,8 @@
   "id": "cz",
   "country": "Czechia",
   "platform": "ISDS TEST",
-  "summary": "Read delivery status and recorded events for a known sent message in Czech ISDS TEST.",
-  "bell": false,
+  "summary": "Read sent-message delivery metadata or match a known Registry of Contracts reply to your ISDS TEST request.",
+  "bell": true,
   "status_adapter": "isds-test-status",
   "fields": {
     "organization": "Demo organization",
@@ -22,6 +22,12 @@
       "detail": "Read its delivery metadata using GetDeliveryInfo.",
       "source": "ISDS delivery metadata WSDL",
       "url": "https://www.datovka-test.gov.cz/static/wsdl/v20/dm_info.wsdl"
+    },
+    {
+      "title": "Match a Registry of Contracts reply",
+      "detail": "Configure a local alias for a known outgoing TEST registry request and its reply. Core checks the registry's sender reference and both mailboxes.",
+      "source": "Registry TEST instructions",
+      "url": "https://www.dia.gov.cz/cs/nase-cinnosti/na-cem-pracujeme/registr-smluv/testovaci-prostredi-registru-smluv"
     }
   ]
 }

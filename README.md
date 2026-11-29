@@ -64,6 +64,12 @@ Choose an existing record that your organization is authorized to read. The prov
 | `it.json` | `GOVAPI_IT_STATUS_KEY` | Existing App IO message and permitted test recipient in the operator's restricted service |
 | `fi.json` | `GOVAPI_FI_STATUS_TOKEN`, `GOVAPI_FI_STATUS_SERVICE` | Sent QA message from the configured Suomi.fi sender service |
 | `ec.json` | The certification document access key stays in the local alias mapping | Previously submitted SRI certification document from the authorized issuer |
+| `cr.json` | `GOVAPI_CR_STATUS_TOKEN` | Document key from a prior Hacienda sandbox submission |
+| `eg.json` | `GOVAPI_EG_STATUS_TOKEN` | Submission UUID from the submitting ERP in ETA preproduction |
+| `cg.json` | `GOVAPI_CG_STATUS_KEY` | Existing SFEC sandbox invoice UUID from the authorized ERP |
+| `bg.json` | `GOVAPI_BG_CERT_THUMBPRINT` and the [Windows helper](docs/countries/bg/README.md) | Sent message ID from an institution's eDelivery TEST mailbox |
+| `hu.json` | [NAV technical user, signing key and software settings](docs/countries/hu/README.md) | Existing invoice-reporting transaction belonging to the taxpayer in TEST |
+| `nl.json` | `GOVAPI_NL_STATUS_ORIGIN`, `GOVAPI_NL_STATUS_TOKEN` | Case UUID on an authorized municipal Open Zaak deployment |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 
@@ -88,6 +94,10 @@ Notify tracks delivery of a message. A dossier or USCIS case status belongs to i
 2. Run Bell for the same country and alias. Use a database and JSON output path outside both checkouts. Each distinct delivery state is archived with its first local observation time. [Bell CLI guide](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#5-observe-a-notify-delivery)
 3. Restart Core with the same arguments and add `--notify-feed <absolute-path-to-bell-json>`. Select **Notifications** in the country view. After another Bell observation, select **Refresh** to read the updated export. The export is bound to its original country, organization and environment for the Core session.
 4. A bot can read the same archive with `list_notifications(country="gb", reference="pilot-message")`. Substitute `ca` for Canada and your own local alias.
+
+### Archive dated provider events
+
+France, Czechia and Finland expose dated milestones for an authorized case or sent message. Select the relevant provider and alias in Core, then run Bell with `--provider-events fr`, `cz` or `fi`. Supply the local alias, organization and export paths. Pass the resulting JSON file to Core with `--bell-feed <absolute-path>`. A bot can read the matching milestones with `list_notifications(country="cz", reference="pilot-message")`. The timestamp comes from the provider. [Bell commands and environments](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#6-archive-dated-provider-events)
 
 [Country directory](docs/countries/README.md) · [Roadmap](docs/project/ROADMAP.md) · [Research](docs/project/RND.md) · [Workflow](docs/project/WORKFLOW.md)
 

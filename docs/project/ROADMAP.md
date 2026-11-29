@@ -1,6 +1,6 @@
 # GovAPI Hub roadmap
 
-November 26, 2026
+November 29, 2026
 
 GovAPI Hub brings country plugins and Bell together in one interface. The public distribution supports one operator and organization. The team edition adds roles, multiple organizations, scheduling, routing, and an audit trail.
 
@@ -9,6 +9,7 @@ GovAPI Hub brings country plugins and Bell together in one interface. The public
 | **01 · Foundation** | Plugin and feed contracts, quick start, and reproducible local demo | A clean checkout runs without government credentials. Verify country switching, a demo receipt, and reimport without duplicates. |
 | **02 · Guides and R&D** | Step-by-step guides for Russia, Kazakhstan, and Germany, a single-organization Bell guide, and research on access and source availability | Another developer can reproduce the guide. The pilot has a current official contract, an eligible role, a TEST environment, and an observable result. |
 | **03 · Platform pilots** | One end-to-end operation in an official test environment, then one authorized notification source | Verify structured case status and notifications separately. Record permissions, identifiers, retries, and error handling. Evaluate the second adapter and team features afterward. |
+| **04 · International release** | Country plugins in one interface, Bell exports for a single organization, and an installable read-only MCP for bot operators | Ship the public source, English setup and provider-specific evidence. Track unresolved access dependencies by jurisdiction. |
 
 ## Current focus
 
@@ -19,6 +20,8 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 [Research](RND.md) · [Workflow](WORKFLOW.md) · [Country directory](../countries/README.md)
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
+
+The international release adds operator-configured status reads. Bell distinguishes locally observed delivery states in the UK and Canada from provider-dated milestones in France, Czechia and Finland. Bot operators can install the stdio MCP bridge from the public Core checkout. [Country coverage and access](COUNTRY_ROLLOUT.md) · [MCP installation](../../MCP.md) · [International tracking issue](https://github.com/yellow444/govapi-core/issues/14)
 
 ## International release goal
 

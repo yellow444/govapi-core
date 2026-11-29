@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "hu",
+  "country": "Hungary",
+  "platform": "NAV Online Invoice TEST",
+  "summary": "Read the invoice processing outcomes of an existing taxpayer transaction in NAV TEST.",
+  "bell": false,
+  "status_adapter": "nav-invoice-test",
+  "fields": {"transaction": "Demo transaction description"},
+  "steps": [
+    {"title": "Prepare the technical user", "detail": "Use the taxpayer's approved NAV TEST technical user and locally configured software identity.", "source": "NAV Online Invoice", "url": "https://github.com/nav-gov-hu/Online-Invoice"},
+    {"title": "Read report processing outcomes", "detail": "Select a local alias for a transaction that the taxpayer previously submitted in TEST.", "source": "NAV status request", "url": "https://github.com/nav-gov-hu/Online-Invoice/blob/master/sample/API%20sample/queryTransactionStatus.xml"}
+  ]
+}

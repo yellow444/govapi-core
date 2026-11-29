@@ -3,13 +3,14 @@ import argparse
 from http.client import HTTPConnection, HTTPException
 import json
 import re
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlencode
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+from govapi_mcp import __version__
 from govapi_mcp.contracts import EVENT_LABELS, LOCAL_REFERENCE
 
 APPLICATIONS = "/api/fit-connect/applications"
@@ -46,7 +47,7 @@ def short_reference(value):
 
 
 def create_server(port):
-    server = MCPServer("GovAPI Hub TEST")
+    server = MCPServer("GovAPI Hub", version=__version__)
 
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
@@ -72,19 +73,21 @@ def create_server(port):
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
-    def list_notifications(limit: int = 10, reference: str | None = None, country: str = "de") -> dict[str, Any]:
-        """Read archived German TEST transport events or UK/Canadian Notify delivery observations by local alias."""
+    def list_notifications(limit: int = 10, reference: str | None = None,
+                           country: Literal["de", "gb", "ca", "cz", "fi", "fr"] = "de") -> dict[str, Any]:
+        """Read archived Bell events or Notify delivery observations by country and optional local reference."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
-        if country in ("gb", "ca"):
+        if country in ("gb", "ca", "cz", "fi", "fr"):
             params = {"country": country, "limit": limit}
             if reference is not None:
                 if not LOCAL_REFERENCE.fullmatch(reference):
-                    raise ToolError("Use the local Notify alias configured in Core.")
+                    raise ToolError("Use the local alias configured in Core.")
                 params["reference"] = reference
-            return get_local(port, "/api/notify-archive?" + urlencode(params))
+            endpoint = "/api/notify-archive?" if country in ("gb", "ca") else "/api/bell-archive?"
+            return get_local(port, endpoint + urlencode(params))
         if country != "de":
-            raise ToolError("Choose a country with a connected Bell integration: de, gb or ca.")
+            raise ToolError("Choose a country with a connected Bell integration: ca, cz, de, fi, fr or gb.")
         selected = short_reference(reference)
         feed = get_local(port, NOTIFICATIONS)
         notifications = []

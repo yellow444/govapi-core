@@ -9,6 +9,12 @@ from govapi_mcp.contracts import LOCAL_REFERENCE
 
 
 COUNTRY_ADAPTERS = {
+    "nl": "open-zaak-status",
+    "cg": "sfec-sandbox",
+    "bg": "edelivery-test",
+    "hu": "nav-invoice-test",
+    "cr": "hacienda-sandbox",
+    "eg": "eta-preprod",
     "ec": "sri-certification",
     "fr": "demarches-numeriques",
     "gb": "notify-status",
@@ -34,6 +40,35 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "nl":
+        from adapters.open_zaak import OpenZaak, OpenZaakError
+
+        client = OpenZaak(setting("GOVAPI_NL_STATUS_ORIGIN"), setting("GOVAPI_NL_STATUS_TOKEN"))
+        return client, OpenZaakError, "municipal case"
+    if country == "cg":
+        from adapters.sfec import SfecSandbox, SubmissionStatusError
+
+        return SfecSandbox(setting("GOVAPI_CG_STATUS_KEY")), SubmissionStatusError, "fiscal certification"
+    if country == "bg":
+        from adapters.bg_delivery import BulgarianDelivery, BulgarianDeliveryError
+
+        return BulgarianDelivery(setting("GOVAPI_BG_CERT_THUMBPRINT")), BulgarianDeliveryError, "outbound delivery"
+    if country == "hu":
+        from adapters.hungary_nav import NavInvoiceTest, NavStatusError
+
+        client = NavInvoiceTest(setting("GOVAPI_HU_LOGIN"), setting("GOVAPI_HU_PASSWORD"),
+                                setting("GOVAPI_HU_TAX_NUMBER"), setting("GOVAPI_HU_SIGNING_KEY"),
+                                setting("GOVAPI_HU_SOFTWARE_ID"), setting("GOVAPI_HU_DEVELOPER_NAME"),
+                                setting("GOVAPI_HU_DEVELOPER_CONTACT"))
+        return client, NavStatusError, "invoice report processing"
+    if country == "cr":
+        from adapters.tax_validation import HaciendaSandbox, SubmissionStatusError
+
+        return HaciendaSandbox(setting("GOVAPI_CR_STATUS_TOKEN")), SubmissionStatusError, "tax document validation"
+    if country == "eg":
+        from adapters.tax_validation import EtaPreprod, SubmissionStatusError
+
+        return EtaPreprod(setting("GOVAPI_EG_STATUS_TOKEN")), SubmissionStatusError, "e-invoice batch"
     if country == "ec":
         from adapters.ecuador_sri import SriCertification, SriStatusError
 

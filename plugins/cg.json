@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "cg",
+  "country": "Republic of the Congo",
+  "platform": "SFEC electronic invoicing",
+  "summary": "Read the fiscal certification of an existing ERP invoice in the SFEC sandbox.",
+  "status_adapter": "sfec-sandbox",
+  "bell": false,
+  "fields": {"document": "Demo invoice description"},
+  "steps": [
+    {
+      "title": "Obtain ERP sandbox access",
+      "detail": "Use the sandbox credentials approved by DGID for your organization and an invoice already certified in that environment.",
+      "source": "SFEC authorization",
+      "url": "https://docs.sfec.gouv.cg/api/authentication"
+    },
+    {
+      "title": "Check an invoice's certification",
+      "detail": "Configure the invoice UUID under a private local alias and use Check status to read its certification result.",
+      "source": "SFEC single invoice",
+      "url": "https://docs.sfec.gouv.cg/api/invoices"
+    }
+  ]
+}

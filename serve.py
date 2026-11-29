@@ -12,10 +12,15 @@ from urllib.parse import parse_qs, urlsplit
 
 from adapters.fit_connect import FitConnectError, TestAdapter
 from adapters.fit_connect_bell import FitConnectBell
+from adapters.demarches_numeriques import EVENTS as DOSSIER_EVENTS
+from adapters.isds_status import EVENT_TYPES as ISDS_EVENTS, REGISTRY_REPLY_EVENT
+from adapters.message_status import FI_OUTBOUND
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
 
 WEB = Path(__file__).resolve().parent / "web"
+MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
+                    "fi": set(FI_OUTBOUND)}
 FIT_CONNECT_ADAPTERS = {"fit-connect", "fit-connect-v2"}
 FIT_CONNECT_DLLS = {
     2: WEB.parent / "adapters/fit-connect/bin/Release/net10.0/GovApi.FitConnect.dll",
@@ -111,8 +116,8 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(HTTPStatus.OK, list(profiles.values()))
         elif url.path == "/api/provider-status":
             self.provider_status_response(parse_qs(url.query, keep_blank_values=True))
-        elif url.path == "/api/notify-archive":
-            self.notify_archive_response(parse_qs(url.query, keep_blank_values=True))
+        elif url.path in ("/api/notify-archive", "/api/bell-archive"):
+            self.bell_archive_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/fit-connect/applications":
             self.fit_connect_response()
         elif url.path.startswith("/api/fit-connect/applications/"):
@@ -137,8 +142,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if country == "de" and self.server.fit_connect_bell:
                     feed = self.server.fit_connect_bell.refresh()
-                elif country in self.server.notify_feeds:
-                    feed = self.server.notify_feeds[country].read()
+                elif country in self.server.bell_exports:
+                    feed = self.server.bell_exports[country].read()
                 else:
                     feed = read_feed(path, country) if path else None
             except (OSError, ValueError, TypeError, KeyError, OverflowError, FitConnectError, sqlite3.Error):
@@ -203,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.json_response(HTTPStatus.OK, result)
 
-    def notify_archive_response(self, params):
+    def bell_archive_response(self, params):
         try:
             if params.keys() - {"country", "reference", "limit"} or any(len(v) != 1 for v in params.values()):
                 raise ValueError
@@ -216,20 +221,24 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Use a local alias and a limit from 1 to 25."})
             return
-        archive = self.server.notify_feeds.get(params.get("country", [""])[0])
+        archive = self.server.bell_exports.get(params.get("country", [""])[0])
         if archive is None:
-            self.json_response(HTTPStatus.NOT_FOUND, {"error": "This Notify archive is not connected."})
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "This Bell archive is not connected."})
             return
         try:
             feed = archive.read()
         except (ValueError, OSError, TypeError, KeyError, OverflowError):
-            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local Notify archive is unavailable."})
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local Bell archive is unavailable."})
             return
         notifications = []
         for item in feed["items"]:
-            _, alias, state = item["id"].split(":")
+            source, alias, value = item["id"].split(":")
             if reference is None or alias == reference:
-                notifications.append({"alias": alias, "status": state, "observed_at": item["received_at"]})
+                if source == "notify":
+                    notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
+                else:
+                    notifications.append({"alias": alias, "event": item["subject"].split(" · ", 1)[1],
+                                          "timestamp": item["received_at"]})
                 if len(notifications) == limit:
                     break
         self.json_response(HTTPStatus.OK, {"country": feed["country"], "environment": feed["environment"],
@@ -254,7 +263,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         if self.path.startswith("/api/fit-connect/"):
             self.log_message("FIT-Connect TEST %s %s", self.command, code)
-        elif self.path.startswith(("/api/provider-status", "/api/notify-archive")):
+        elif self.path.startswith(("/api/provider-status", "/api/notify-archive", "/api/bell-archive")):
             self.log_message("Provider status %s %s", self.command, code)
         else:
             super().log_request(code, size)
@@ -273,13 +282,13 @@ def read_feed(path, country):
     return feed
 
 
-class NotifyFeed:
+class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
     def __init__(self, path):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
-            raise ValueError("Keep Notify exports outside the Core checkout.")
+            raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
         feed = self.read()
         self.country = feed["country"]
@@ -288,21 +297,37 @@ class NotifyFeed:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
-        if (country not in NOTIFY_HOSTS or environment not in ("test", "prod")
+        allowed_envs = ("test", "prod") if country in NOTIFY_HOSTS else (("prod",) if country == "fr" else ("test",))
+        if (country not in NOTIFY_HOSTS and country not in MILESTONE_LABELS or environment not in allowed_envs
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", organization)
                 or type(feed.get("schema")) is not int or feed["schema"] != 1 or not isinstance(feed["items"], list)
                 or self.scope is not None and self.scope != (country, organization, environment)):
-            raise ValueError("Invalid Notify archive context.")
+            raise ValueError("Invalid Bell archive context.")
         items = []
         for item in feed["items"]:
-            match = re.fullmatch(r"notify:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
-            if not match or match[2] not in NOTIFY_STATES:
-                raise ValueError("Invalid Notify observation.")
+            if not isinstance(item, dict):
+                raise ValueError("Invalid Bell archive entry.")
             stamp = datetime.fromisoformat(item["received_at"])
             if stamp.utcoffset() is None:
                 raise ValueError("Invalid observation timestamp.")
-            items.append({"id": item["id"], "subject": f"Notify delivery · {match[1]} · {match[2]}",
-                          "received_at": stamp.astimezone(timezone.utc).isoformat()})
+            stamp = stamp.astimezone(timezone.utc).isoformat()
+            if country in NOTIFY_HOSTS:
+                match = re.fullmatch(r"notify:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
+                if not match or match[2] not in NOTIFY_STATES:
+                    raise ValueError("Invalid Notify observation.")
+                subject = f"Notify delivery · {match[1]} · {match[2]}"
+            else:
+                if not isinstance(item.get("subject"), str):
+                    raise ValueError("Invalid provider milestone label.")
+                alias, separator, label = item["subject"].partition(" · ")
+                if (not separator or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,31}", alias)
+                        or label not in MILESTONE_LABELS[country]):
+                    raise ValueError("Invalid provider milestone.")
+                digest = hashlib.sha256(f"{alias}|{label}|{stamp}".encode()).hexdigest()
+                if item["id"] != f"event:{alias}:{digest}":
+                    raise ValueError("The provider milestone does not match its identifier.")
+                subject = item["subject"]
+            items.append({"id": item["id"], "subject": subject, "received_at": stamp})
         items.sort(key=lambda entry: entry["received_at"], reverse=True)
         return {"schema": 1, "country": country, "organization": organization, "environment": environment,
                 "items": items}
@@ -326,8 +351,8 @@ def main():
     manifests.add_argument("--plugin", type=Path, action="append", default=[])
     manifests.add_argument("--all-plugins", action="store_true", help="Load all bundled country manifests.")
     parser.add_argument("--feed", type=Path, action="append", default=[])
-    parser.add_argument("--notify-feed", type=Path, action="append", default=[],
-                        help="Read a local Bell Notify export for one UK or Canadian service.")
+    parser.add_argument("--bell-feed", "--notify-feed", type=Path, action="append", default=[],
+                        help="Read an operator's local Bell export for a supported provider.")
     parser.add_argument("--fit-connect-state", type=Path,
                         help="Enable Germany FIT-Connect TEST with a local SQLite database outside this checkout.")
     parser.add_argument("--fit-connect-api", type=int, choices=(2, 3),
@@ -341,13 +366,13 @@ def main():
         plugins = load_plugins(sorted((WEB.parent / "plugins").glob("*.json")) if args.all_plugins else args.plugin)
         provider_statuses = ProviderStatuses(args.status_config, plugins)
         feeds = load_feeds(args.feed, plugins)
-        notify_feeds = {}
-        for path in args.notify_feed:
-            archive = NotifyFeed(path)
+        bell_exports = {}
+        for path in args.bell_feed:
+            archive = BellExport(path)
             country = archive.country
-            if country in feeds or country in notify_feeds or not plugins.get(country, {}).get("bell"):
-                raise ValueError("Load one Bell-enabled country manifest and one feed per Notify service.")
-            notify_feeds[country] = archive
+            if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
+                raise ValueError("Load one Bell-enabled country manifest and one export per country.")
+            bell_exports[country] = archive
         fit_connect = None
         fit_connect_bell = None
         if args.fit_connect_state:
@@ -367,7 +392,7 @@ def main():
     with server:
         server.plugins = plugins
         server.feeds = feeds
-        server.notify_feeds = notify_feeds
+        server.bell_exports = bell_exports
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
         server.provider_statuses = provider_statuses

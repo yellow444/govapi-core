@@ -1,0 +1,12 @@
+# Bulgaria · Secure Electronic Delivery TEST
+
+An approved institutional sender can query a single previously sent eDelivery message with `GetSentMessageStatus`. The test service uses SOAP 1.1, MTOM and an X.509 message credential over HTTPS. Core uses Windows Communication Foundation for this binding. [Government integration manual](https://iaieu.web.egov.bg/upload/140/30d8ee8fa96af426a3ecddbb2a88235db350fd67/EDelivery%2Bintegration%2B-%2Buser%2Bmanual-v5.6.pdf) · [TEST service metadata](https://edelivery-test-v2.egov.bg/Services/EDeliveryIntegrationService.svc?wsdl)
+
+1. Register your institution with eDelivery and arrange approval for its integration certificate in TEST. Use a certificate authorized for sender queries without an individual operator identifier. Install the certificate and its private key in the **Current User → Personal** Windows certificate store. [Agency onboarding](https://iaieu.web.egov.bg/agency-iaieu/horizontalni-sistemi/edelivery/regix.common.info)
+2. On Windows with the .NET SDK and .NET Framework 4.8 targeting pack, run `dotnet build adapters/bg-edelivery/GovApi.EDelivery.csproj -c Release` from the Core checkout. Set `GOVAPI_BG_CERT_THUMBPRINT` to the local certificate's SHA-1 thumbprint without spaces. The helper uses the installed private key in place.
+3. Outside Git, put `{"bg":{"sample-message":"<existing-sent-test-message-id>"}}` in the local status configuration, substituting the ID from your institution's own sent synthetic message. Start `python serve.py --plugin plugins/bg.json --status-config <absolute-path-to-local-file>`.
+4. Select **Bulgaria**, the configured alias and **Check status**. The sender-side query reports **Sent** or **Opened by recipient** based on the service's receipt date. It queries one message and discards recipient identities, titles and contents. Bots can call `get_provider_status` with the same country and alias.
+
+The government publishes its integration test client under GPL-3.0. Its developer portal also lists a state-commissioned eDelivery implementation on the government GitLab. The source listing alone does not identify the deployed version. [Test client and license](https://github.com/governmentbg/EDelivery.IntegrationClientTest) · [Government project listing](https://dev.egov.bg/PDev/softwareDevWebConsole.jsf?identSD=134&identVR=53)
+
+The TEST WSDL and local status handling were checked. A provider lookup needs a registered institutional certificate and the sender's own test message.

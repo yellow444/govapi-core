@@ -1,5 +1,9 @@
 # FIT-Connect TEST verification
 
+## November 29, 2026 — Codex chat
+
+The connected Codex MCP tools read the existing v3 TEST application from local Core. The status was **Submitted**, with **Create** and **Submit** in the FIT-Connect log. Using the short reference returned by that call, the chat read two Bell entries, **Created** and **Submitted**, for the same application. This run consisted of two reads. [MCP setup](../../../MCP.md)
+
 ## November 28, 2026 — local MCP
 
 The official Python MCP client started the GovAPI server over stdio and discovered two read-only tools. On an existing FIT-Connect TEST v3 application it read **Submitted** and retrieved the matching **Created** and **Submitted** notifications from Bell. Both local SQLite files had identical checksums before and after the calls. The replies exposed a short Core reference, event labels and timestamps.
