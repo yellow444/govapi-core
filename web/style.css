@@ -40,6 +40,7 @@ input { min-width: 0; padding: 8px 10px; border: 1px solid #aabac6; border-radiu
 .quiet { color: var(--accent); background: #fff; }
 .primary:disabled { opacity: .65; cursor: wait; }
 #fit-message { display: block; width: 100%; margin-bottom: 12px; }
+#provider-reference { display: block; width: 100%; margin-bottom: 12px; padding: 8px; font: inherit; }
 #fit-send label { margin-bottom: 5px; }
 #fit-applications, #fit-events { list-style: none; margin: 8px 0 14px; padding: 0; }
 #fit-applications li, #fit-events li { padding: 8px 0; border-bottom: 1px solid var(--line); }

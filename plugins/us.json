@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "us",
+  "country": "United States",
+  "platform": "USCIS Case Status Sandbox",
+  "summary": "Read the current immigration case status for a configured USCIS staging receipt.",
+  "bell": false,
+  "status_adapter": "uscis-sandbox",
+  "fields": {
+    "case": "Sample case label"
+  },
+  "steps": [
+    {
+      "title": "Configure a sandbox developer app",
+      "detail": "Select the Case Status API Sandbox product in the USCIS developer portal.",
+      "source": "USCIS Sandbox setup",
+      "url": "https://developer.uscis.gov/get-started/sandbox"
+    },
+    {
+      "title": "Choose a staging receipt",
+      "detail": "Add a published staging receipt to your local Core status configuration under a neutral label.",
+      "source": "USCIS Case Status API",
+      "url": "https://developer.uscis.gov/api/case-status"
+    }
+  ]
+}

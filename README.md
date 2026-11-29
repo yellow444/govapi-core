@@ -47,6 +47,45 @@ Select **Russia** and look for two entries under **Notifications**. To show even
 
 Create a JSON manifest using the [country plugin contract](PLUGIN_CONTRACT.md). Pass it as a separate `--plugin` argument on startup. The manifest provides guide content and a demo form. Access to official environments and live adapters is evaluated per service.
 
+## Read authorized provider status
+
+Choose an existing record that your organization is authorized to read. The provider determines what its status describes.
+
+| Manifest | Local environment settings | Reference |
+| --- | --- | --- |
+| `fr.json` | `GOVAPI_FR_STATUS_TOKEN` | Démarche Numérique dossier number in a procedure covered by a read-only token |
+| `us.json` | `GOVAPI_US_STATUS_CLIENT_ID`, `GOVAPI_US_STATUS_CLIENT_SECRET` | Documented USCIS Sandbox receipt number |
+| `gb.json` | `GOVAPI_GB_STATUS_KEY` | Queryable GOV.UK Notify notification UUID on the configured service |
+| `ca.json` | `GOVAPI_CA_STATUS_KEY` | Queryable GC Notify notification UUID on the configured service |
+| `cz.json` | `GOVAPI_CZ_STATUS_USERNAME`, `GOVAPI_CZ_STATUS_PASSWORD` | Previously sent synthetic ISDS TEST message ID |
+| `no.json` | `GOVAPI_NO_STATUS_TOKEN` | Altinn Dialogporten TEST dialog UUID accessible to the service owner |
+| `pl.json` | `GOVAPI_PL_STATUS_MAILBOX`, `GOVAPI_PL_STATUS_TOKEN` | Dispatch task from the organization's Polish e-Doręczenia INT mailbox |
+| `my.json` | `GOVAPI_MY_STATUS_TOKEN` | Existing sandbox MyInvois e-invoice batch belonging to the submitting ERP |
+
+Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
+
+```json
+{
+  "fr": {"pilot-dossier": "<authorized dossier number>"},
+  "us": {"pilot-receipt": "<sandbox receipt number>"},
+  "gb": {"test-delivery": "<notification UUID>"},
+  "ca": {"test-delivery": "<notification UUID>"},
+  "cz": {"test-delivery": "<sent TEST message ID>"},
+  "no": {"test-dialog": "<authorized dialog UUID>"}
+}
+```
+
+Include only the countries for which you have authorized credentials and a test reference. Pass the corresponding plugin manifests and `--status-config <absolute-local-file>` to `serve.py`. In the selected country, choose the local alias and select **Check status**. Agents can use the same aliases with the [local MCP](MCP.md).
+
+Notify tracks delivery of a message. A dossier or USCIS case status belongs to its own provider workflow. [UK Notify API](https://www.notifications.service.gov.uk/using-notify/api-documentation) · [GC Notify testing](https://documentation.notification.canada.ca/en/testing.html) · [Country rollout](docs/project/COUNTRY_ROLLOUT.md)
+
+### Show Notify delivery in Bell
+
+1. Start Core with the UK or Canadian plugin and your local status configuration. Select an existing message by its neutral alias and read its status.
+2. Run Bell for the same country and alias. Use a database and JSON output path outside both checkouts. Each distinct delivery state is archived with its first local observation time. [Bell CLI guide](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#5-observe-a-notify-delivery)
+3. Restart Core with the same arguments and add `--notify-feed <absolute-path-to-bell-json>`. Select **Notifications** in the country view. After another Bell observation, select **Refresh** to read the updated export. The export is bound to its original country, organization and environment for the Core session.
+4. A bot can read the same archive with `list_notifications(country="gb", reference="pilot-message")`. Substitute `ca` for Canada and your own local alias.
+
 [Country directory](docs/countries/README.md) · [Roadmap](docs/project/ROADMAP.md) · [Research](docs/project/RND.md) · [Workflow](docs/project/WORKFLOW.md)
 
 Core follows the approach pioneered by [EPGU](https://github.com/yellow444/epgu) and has its own code and release cycle.

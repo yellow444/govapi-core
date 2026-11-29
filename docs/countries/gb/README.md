@@ -1,19 +1,15 @@
-# United Kingdom · GB
+# United Kingdom · GOV.UK Notify
 
-Sources verified November 25, 2026.
+GOV.UK Forms accepts forms. Notify sends emails, SMS and letters for eligible public-sector services and exposes message delivery status to the sender. A department needs a separate source to expose the processing status of an application. [GOV.UK Forms](https://www.forms.service.gov.uk/about) · [Notify REST API](https://docs.notifications.service.gov.uk/rest-api.html)
 
-## Portal and interfaces
+## Read and archive one delivery
 
-GOV.UK Forms accepts forms. GOV.UK Notify provides email, SMS and email delivery APIs as well as trial mode. [GOV.UK Forms](https://www.forms.service.gov.uk/about) · [API Notify](https://www.notifications.service.gov.uk/using-notify/api-documentation) · [Trial](https://www.notifications.service.gov.uk/using-notify/trial-mode)
+1. Obtain the authorized service's test key and choose a queryable synthetic notification. Use the integration testing guidance for the message channel. [Testing](https://docs.notifications.service.gov.uk/rest-api.html#integration-testing) · [Eligibility](https://www.notifications.service.gov.uk/features/who-can-use-notify)
+2. Set `GOVAPI_GB_STATUS_KEY` for Core and map a local alias under `gb` to that notification's UUID in a file outside the checkout. Start Core with `--plugin plugins/gb.json --status-config <absolute-local-file>`.
+3. Select **United Kingdom**, choose the alias and click **Check status**. Bell can archive each distinct observed state for the same message. Connect the export to Core to read it from the notifications view or your bot. [Bell setup](../../../README.md#show-notify-delivery-in-bell)
 
-## Core and Bell use cases
+## Free service and public source
 
-Core can show the transfer of the result of one procedure to Notify and read the delivery status. Bell will require a separate incoming stream from the procedure owner. Notify is already closing the sending and tracking of the delivery.
+Eligible services can send email free of charge. SMS has an allowance and letters are chargeable. Both Notify's API and GOV.UK Forms have published source. [Notify pricing](https://www.notifications.service.gov.uk/pricing) · [Notify backend](https://github.com/alphagov/notifications-api) · [Forms](https://github.com/govuk-forms/forms)
 
-## Free and open-source alternatives
-
-Email via GOV.UK Notify is free for authorized users. There are source codes for GOV.UK Forms. The permission for the hosted service and the terms of the channel are checked separately. [Tariffs](https://www.notifications.service.gov.uk/pricing) · [Forms code](https://github.com/govuk-forms/forms)
-
-## Open questions
-
-Which agency provides incoming events in the case, what rights are needed for the integrator and what part of the process is already implemented in the departmental system.
+The adapter and archive have been exercised with local synthetic responses. A provider run requires an authorized test key and a queryable notification.

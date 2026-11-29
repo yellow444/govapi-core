@@ -9,10 +9,7 @@ import sqlite3
 import subprocess
 from uuid import UUID
 
-EVENT_LABELS = {
-    "Create": "Created", "Submit": "Submitted", "Notify": "Notified",
-    "Forward": "Forwarded", "Accept": "Accepted", "Reject": "Rejected", "Delete": "Deleted",
-}
+from govapi_mcp.contracts import EVENT_LABELS
 
 
 class FitConnectError(Exception):
@@ -41,7 +38,8 @@ class TestAdapter:
             raise ValueError("FIT-Connect state must be outside the Core checkout.")
         if not self.dlls[api_version].is_file():
             raise ValueError("Build the selected FIT-Connect TEST adapter before enabling it.")
-        self.env = os.environ.copy()
+        self.env = {key: value for key, value in os.environ.items()
+                    if not key.startswith("GOVAPI_") or key.startswith("GOVAPI_FIT_")}
         if any(not self.env.get(f"GOVAPI_FIT_{key}", "").strip()
                for key in ("CLIENT_ID", "CLIENT_SECRET", "SENDER_DESTINATION", "RECEIVER_DESTINATION")):
             raise ValueError("Set the four GOVAPI_FIT_* variables to enable FIT-Connect TEST.")

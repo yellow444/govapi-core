@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "ca",
+  "country": "Canada",
+  "platform": "GC Notify",
+  "summary": "Read delivery status for a message from an authorized GC Notify service.",
+  "bell": true,
+  "status_adapter": "notify-status",
+  "fields": {"notification": "Sample notification reference"},
+  "steps": [
+    {
+      "title": "Connect a test key",
+      "detail": "Create a test key in your authorized service. Use a queryable test notification.",
+      "source": "GC Notify testing",
+      "url": "https://documentation.notification.canada.ca/en/testing.html"
+    },
+    {
+      "title": "Read message delivery",
+      "detail": "Match an existing notification to a local alias for a status lookup.",
+      "source": "GC Notify message status",
+      "url": "https://documentation.notification.canada.ca/en/status.html"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "my",
+  "country": "Malaysia",
+  "platform": "MyInvois Sandbox",
+  "summary": "Read the overall validation status of an e-invoice batch sent by your taxpayer system.",
+  "bell": false,
+  "status_adapter": "myinvois-sandbox",
+  "fields": {"batch": "Sample submission label"},
+  "steps": [
+    {
+      "title": "Authorize the taxpayer ERP system",
+      "detail": "Use a bearer token from the sandbox identity service for the taxpayer system that submitted the batch.",
+      "source": "Taxpayer authentication",
+      "url": "https://sdk.myinvois.hasil.gov.my/api/07-login-as-taxpayer-system/"
+    },
+    {
+      "title": "Read the batch validation result",
+      "detail": "Choose a local alias for the original submission UID and check its overall processing status.",
+      "source": "MyInvois Get Submission",
+      "url": "https://sdk.myinvois.hasil.gov.my/einvoicingapi/06-get-submission/"
+    }
+  ]
+}

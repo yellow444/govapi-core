@@ -13,6 +13,12 @@ const fitFeedback = byId("fit-feedback");
 const fitApplications = byId("fit-applications");
 const fitStatus = byId("fit-status");
 const fitEvents = byId("fit-events");
+const providerEndpoint = "/api/provider-status";
+const providerForm = byId("provider-form");
+const providerReference = byId("provider-reference");
+const providerResult = byId("provider-result");
+const providerEvents = byId("provider-events");
+const providerCheck = byId("provider-check");
 let active;
 let pendingFit;
 let fitSelection;
@@ -43,7 +49,7 @@ async function refreshFeed(profile) {
       feedStatus.textContent = "The Bell feed is not connected.";
       return;
     }
-    const label = feed.environment === "test" ? "FIT-Connect TEST" : "Demo feed";
+    const label = feed.environment === "demo" ? "Demo feed" : profile.platform + " · " + feed.environment.toUpperCase();
     const warning = feed.unavailable ? " · Some cases could not be refreshed. Showing archived events." : "";
     feedStatus.textContent = label + " · " + feed.organization + warning;
     messages.replaceChildren(...feed.items.map(item => {
@@ -68,8 +74,10 @@ function select(profile) {
   byId("country").textContent = profile.country;
   byId("platform").textContent = profile.platform;
   byId("summary").textContent = profile.summary;
-  byId("demo-panel").hidden = Boolean(profile.test_enabled);
+  byId("demo-panel").hidden = Boolean(profile.test_enabled || profile.status_enabled);
   byId("fit-connect").hidden = !profile.test_enabled;
+  byId("provider-status").hidden = !profile.status_enabled;
+  if (profile.status_enabled) void loadProviderReferences(profile);
   if (profile.test_enabled) {
     byId("fit-heading").textContent = "FIT-Connect TEST application · API v" + profile.test_api_version;
     void refreshFitApplications();
@@ -101,6 +109,47 @@ function select(profile) {
   messages.replaceChildren();
   if (profile.bell) void refreshFeed(profile);
 }
+
+async function loadProviderReferences(profile) {
+  providerCheck.disabled = true;
+  providerReference.replaceChildren();
+  providerEvents.replaceChildren();
+  providerResult.textContent = "Loading local references…";
+  try {
+    const data = await api(providerEndpoint + "?country=" + encodeURIComponent(profile.id));
+    if (active !== profile) return;
+    byId("provider-heading").textContent = data.kind.charAt(0).toUpperCase() + data.kind.slice(1) + " status";
+    providerReference.replaceChildren(...data.references.map(reference => {
+      const option = node("option", reference);
+      option.value = reference;
+      return option;
+    }));
+    providerResult.textContent = "";
+    providerCheck.disabled = !data.references.length;
+  } catch (error) {
+    if (active === profile) providerResult.textContent = error.message;
+  }
+}
+
+providerForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (providerCheck.disabled || !providerReference.value) return;
+  const profile = active;
+  const query = new URLSearchParams({country: profile.id, reference: providerReference.value});
+  providerCheck.disabled = true;
+  providerEvents.replaceChildren();
+  providerResult.textContent = "Reading provider status…";
+  try {
+    const data = await api(providerEndpoint + "?" + query);
+    if (active !== profile) return;
+    providerResult.textContent = data.state;
+    providerEvents.replaceChildren(...data.events.map(e => node("li", e.type + " · " + e.timestamp)));
+  } catch (error) {
+    if (active === profile) providerResult.textContent = error.message;
+  } finally {
+    if (active === profile) providerCheck.disabled = false;
+  }
+});
 
 async function refreshFitApplications() {
   try {

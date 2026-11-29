@@ -4,6 +4,8 @@ The index covers **198 jurisdictions**, including **193 UN member states** and f
 
 The baseline uses World Bank GTMI 2025 indicators I-19 for online public service portals, I-4 for government service buses, and I-3 for interoperability frameworks. A portal or a service bus does not establish API access for an external system. GTMI links are starting points. No live government API calls were made for this review.
 
+For working Core plugins, Bell coverage, operator access and provider TEST evidence, see the [country rollout](../project/COUNTRY_ROLLOUT.md). It distinguishes case processing, dispatch tasks, tax submission validation and observed message delivery.
+
 **Reference available** links to the API and access section. **Reviewed** links to country-level findings for the other 140 jurisdictions. Case status, fiscal document processing, and message delivery are listed separately. Tax and customs interfaces are identified by sector.
 
 [World Bank GovTech Dataset 2025, CC BY 4.0](https://datacatalog.worldbank.org/search/dataset/0037889/govtech-dataset) · [Original XLSX](https://datacatalogfiles.worldbank.org/ddh-published/0037889/DR0095721/WBG_GovTech_Dataset_Dec2025.xlsx) · [Review of UN 2026](https://ekap.desa.un.org/Reports/Detail/5)

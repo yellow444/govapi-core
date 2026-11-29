@@ -1,35 +1,45 @@
 # GovAPI Hub MCP
 
-The local MCP server gives an agent two read-only tools for the configured Germany FIT-Connect TEST organization.
+The local MCP server gives an agent read-only access to the configured country adapters.
 
 | Tool | Inputs and result |
 | --- | --- |
 | `get_application_status` | Pass the eight-character reference shown in Core or omit it for the latest application. Returns the transport status and matching event types and timestamps. |
-| `list_notifications` | Pass an optional short reference and a limit from 1 to 25. Returns the latest matching entries among the 25 most recent notifications already archived in Bell. Use **Refresh** in Core to sync Bell before reading new events. |
+| `list_notifications` | Defaults to `country="de"`. An optional short reference selects events among the 25 most recent German TEST notifications in Bell. For `gb` or `ca`, an optional local alias selects observed delivery states from the connected Notify export. `observed_at` records the first time Bell saw that state. Set `limit` from 1 to 25. [Connect a Notify archive](README.md#show-notify-delivery-in-bell) |
+| `get_provider_status` | Pass `country` and a local `alias` for a provider configured in Core. Returns the status kind, current status, and available milestones. |
 
-## Setup
+## Install and connect a bot
 
-1. Start Core and connect the latest Bell checkout for one local organization. [Germany TEST and Bell setup](docs/countries/de/README.md#connect-bell-for-one-test-organization)
-2. Install the MCP dependency in a separate Python 3.11+ virtual environment:
+GitHub distributes the source. Each operator runs Core and the MCP bridge on the same machine. The bot's MCP client starts the bridge over stdio. This works on a workstation or on the bot operator's own server.
+
+1. Clone Core and start it with your organization's provider configuration. For German transport events, connect the Bell archive for that organization. Leave Core running. [Provider setup](README.md#read-authorized-provider-status) · [Germany TEST and Bell setup](docs/countries/de/README.md#connect-bell-for-one-test-organization)
+2. From the root of the Core checkout, install the bridge in a dedicated Python 3.11+ environment. On Windows:
 
    ```powershell
    python -m venv .venv
-   .\.venv\Scripts\python.exe -m pip install -r requirements-mcp.txt
+   .\.venv\Scripts\python.exe -m pip install .
+   .\.venv\Scripts\govapi-mcp.exe --help
    ```
 
-3. Configure your MCP client to launch the server as a local stdio subprocess. Use absolute paths and the port on which Core is running. This example uses the default Core port.
+   On Linux or macOS, use `python3 -m venv .venv`, `.venv/bin/python -m pip install .` and `.venv/bin/govapi-mcp --help`. The installed command runs from any working directory.
+
+3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:
 
    ```json
    {
      "mcpServers": {
        "govapi-test": {
-         "command": "C:/path/to/govapi-core/.venv/Scripts/python.exe",
-         "args": ["C:/path/to/govapi-core/mcp_server.py", "--core-port", "8765"]
+         "command": "C:/path/to/govapi-core/.venv/Scripts/govapi-mcp.exe",
+         "args": ["--core-port", "8765"]
        }
      }
    }
    ```
 
-4. Ask your agent to check the latest Germany TEST application and show its archived Bell notifications.
+4. Open the client's tool list and look for `get_application_status`, `list_notifications` and `get_provider_status`. With a configured Germany TEST case, ask the agent to read the latest application's status and show the Bell notifications for the same short reference.
 
-The MCP subprocess calls Core over loopback. Core keeps the FIT-Connect credentials, provider IDs and raw receipts on the operator's machine. MCP replies contain only the short Core reference, labels and timestamps. The tool set reads status and the existing Bell archive.
+The MCP subprocess calls Core over loopback. Core keeps provider credentials, IDs and raw receipts on the operator's machine. The Germany tools return short Core references, labels and timestamps. The provider tool returns the country, status type, status and available milestones.
+
+To use `get_provider_status`, [configure an authorized provider in Core](README.md#read-authorized-provider-status). Allow-list this tool in the MCP host if it only exposes selected tools. Provider references are resolved in Core from operator-defined aliases.
+
+For example, ask the agent to read the status of the authorized French dossier with the local alias `pilot-dossier`. That alias is configured by the operator.

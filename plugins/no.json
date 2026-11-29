@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "no",
+  "country": "Norway",
+  "platform": "Altinn Dialogporten TT02",
+  "summary": "Read the aggregate status of one configured staging dialog as its service owner.",
+  "bell": false,
+  "status_adapter": "dialogporten-test",
+  "fields": {
+    "dialog": "Sample dialog label"
+  },
+  "steps": [
+    {
+      "title": "Use an authorized service-owner token",
+      "detail": "Obtain a TT02 Maskinporten bearer token for the Dialogporten service-owner API.",
+      "source": "Dialogporten authentication",
+      "url": "https://docs.altinn.studio/en/dialogporten/user-guides/authenticating/"
+    },
+    {
+      "title": "Choose a dialog you own",
+      "detail": "Map a single dialog UUID in the staging environment to a neutral Core alias.",
+      "source": "Dialogporten OpenAPI",
+      "url": "https://docs.altinn.studio/en/dialogporten/reference/openapi/"
+    }
+  ]
+}

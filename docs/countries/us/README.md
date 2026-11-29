@@ -1,0 +1,9 @@
+# United States · USCIS Case Status Sandbox
+
+Core can retrieve the current status of one configured staging receipt from the USCIS Case Status Sandbox. The UI and MCP tool display the English status title under the operator's local reference. The status response contains no receipt number, descriptions or message content.
+
+1. Create a developer app and select **Case Status API - Sandbox**. The developer portal issues the OAuth client credentials. [USCIS Sandbox setup](https://developer.uscis.gov/get-started/sandbox)
+2. Set `GOVAPI_US_STATUS_CLIENT_ID` and `GOVAPI_US_STATUS_CLIENT_SECRET` in the local Core environment. Choose one of the published staging receipts and map it to a local alias in the file passed to `--status-config`. [Case Status API and staging receipts](https://developer.uscis.gov/api/case-status)
+3. Load `plugins/us.json` and select the configured case. [Read authorized provider status in Core](../../../README.md#read-authorized-provider-status)
+
+The adapter uses two fixed Sandbox endpoints. `POST /oauth/accesstoken` obtains the access token. `GET /case-status/{receiptNumber}` reads the case status. The status response has an empty event list because Core uses the current status title and leaves the provider's free-text history out of the result. An authenticated Sandbox run requires a developer app with the Case Status API enabled. [USCIS OAuth contract](https://developer.uscis.gov/article/how-get-access-tokens-client-credentials) · [OpenAPI specification](https://developer.uscis.gov/sites/default/files/apidoc_specs/swagger_3.yaml)

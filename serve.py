@@ -1,5 +1,6 @@
 """Serve the GovAPI Hub public workspace on loopback."""
 import argparse
+from datetime import datetime, timezone
 import hashlib
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,6 +12,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from adapters.fit_connect import FitConnectError, TestAdapter
 from adapters.fit_connect_bell import FitConnectBell
+from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
+from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
 
 WEB = Path(__file__).resolve().parent / "web"
 FIT_CONNECT_ADAPTERS = {"fit-connect", "fit-connect-v2"}
@@ -43,6 +46,8 @@ def load_plugins(paths):
             require(type(profile["bell"]) is bool and profile["steps"] and profile["fields"])
             require("test_adapter" not in profile or
                     (country == "de" and profile["test_adapter"] in FIT_CONNECT_ADAPTERS))
+            require("status_adapter" not in profile or
+                    (country in COUNTRY_ADAPTERS and profile["status_adapter"] == COUNTRY_ADAPTERS[country]))
             require(isinstance(profile["steps"], list) and isinstance(profile["fields"], dict))
             require(all(re.fullmatch(r"[a-z][a-z_]{0,39}", field) and
                        isinstance(label, str) and label.strip()
@@ -101,7 +106,13 @@ class Handler(BaseHTTPRequestHandler):
             profiles = {key: {**profile, "test_enabled": False} for key, profile in self.server.plugins.items()}
             if (adapter := self.server.fit_connect) is not None:
                 profiles["de"].update(test_enabled=True, test_api_version=adapter.api_version)
+            for country in self.server.provider_statuses.providers:
+                profiles[country]["status_enabled"] = True
             self.json_response(HTTPStatus.OK, list(profiles.values()))
+        elif url.path == "/api/provider-status":
+            self.provider_status_response(parse_qs(url.query, keep_blank_values=True))
+        elif url.path == "/api/notify-archive":
+            self.notify_archive_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/fit-connect/applications":
             self.fit_connect_response()
         elif url.path.startswith("/api/fit-connect/applications/"):
@@ -126,9 +137,11 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if country == "de" and self.server.fit_connect_bell:
                     feed = self.server.fit_connect_bell.refresh()
+                elif country in self.server.notify_feeds:
+                    feed = self.server.notify_feeds[country].read()
                 else:
                     feed = read_feed(path, country) if path else None
-            except (OSError, ValueError, TypeError, FitConnectError, sqlite3.Error):
+            except (OSError, ValueError, TypeError, KeyError, OverflowError, FitConnectError, sqlite3.Error):
                 self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The Bell feed is unavailable."})
                 return
             self.json_response(HTTPStatus.OK, feed)
@@ -190,9 +203,59 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.json_response(HTTPStatus.OK, result)
 
+    def notify_archive_response(self, params):
+        try:
+            if params.keys() - {"country", "reference", "limit"} or any(len(v) != 1 for v in params.values()):
+                raise ValueError
+            limit = int(params.get("limit", ["10"])[0])
+            if not 1 <= limit <= 25:
+                raise ValueError
+            reference = params.get("reference", [None])[0]
+            if reference is not None and not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,31}", reference):
+                raise ValueError
+        except ValueError:
+            self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Use a local alias and a limit from 1 to 25."})
+            return
+        archive = self.server.notify_feeds.get(params.get("country", [""])[0])
+        if archive is None:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "This Notify archive is not connected."})
+            return
+        try:
+            feed = archive.read()
+        except (ValueError, OSError, TypeError, KeyError, OverflowError):
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local Notify archive is unavailable."})
+            return
+        notifications = []
+        for item in feed["items"]:
+            _, alias, state = item["id"].split(":")
+            if reference is None or alias == reference:
+                notifications.append({"alias": alias, "status": state, "observed_at": item["received_at"]})
+                if len(notifications) == limit:
+                    break
+        self.json_response(HTTPStatus.OK, {"country": feed["country"], "environment": feed["environment"],
+                                          "notifications": notifications})
+
+    def provider_status_response(self, params):
+        if params.keys() - {"country", "reference"} or any(len(values) != 1 for values in params.values()):
+            self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Use one country and an optional local alias."})
+            return
+        country = params.get("country", [""])[0]
+        provider = self.server.provider_statuses
+        try:
+            result = (provider.status(country, params["reference"][0])
+                      if "reference" in params else provider.list(country))
+        except KeyError:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "This provider or local alias is unavailable."})
+        except ProviderStatusError as error:
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(error)})
+        else:
+            self.json_response(HTTPStatus.OK, result)
+
     def log_request(self, code="-", size="-"):
         if self.path.startswith("/api/fit-connect/"):
             self.log_message("FIT-Connect TEST %s %s", self.command, code)
+        elif self.path.startswith(("/api/provider-status", "/api/notify-archive")):
+            self.log_message("Provider status %s %s", self.command, code)
         else:
             super().log_request(code, size)
 
@@ -208,6 +271,41 @@ def read_feed(path, country):
                 for item in feed["items"])):
         raise ValueError(f"Invalid demo feed: {path}")
     return feed
+
+
+class NotifyFeed:
+    """Read Bell's atomic export, binding it to the initial country, organization and environment."""
+
+    def __init__(self, path):
+        self.path = path.resolve()
+        if self.path.is_relative_to(WEB.parent):
+            raise ValueError("Keep Notify exports outside the Core checkout.")
+        self.scope = None
+        feed = self.read()
+        self.country = feed["country"]
+        self.scope = (self.country, feed["organization"], feed["environment"])
+
+    def read(self):
+        feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
+        country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
+        if (country not in NOTIFY_HOSTS or environment not in ("test", "prod")
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", organization)
+                or type(feed.get("schema")) is not int or feed["schema"] != 1 or not isinstance(feed["items"], list)
+                or self.scope is not None and self.scope != (country, organization, environment)):
+            raise ValueError("Invalid Notify archive context.")
+        items = []
+        for item in feed["items"]:
+            match = re.fullmatch(r"notify:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
+            if not match or match[2] not in NOTIFY_STATES:
+                raise ValueError("Invalid Notify observation.")
+            stamp = datetime.fromisoformat(item["received_at"])
+            if stamp.utcoffset() is None:
+                raise ValueError("Invalid observation timestamp.")
+            items.append({"id": item["id"], "subject": f"Notify delivery · {match[1]} · {match[2]}",
+                          "received_at": stamp.astimezone(timezone.utc).isoformat()})
+        items.sort(key=lambda entry: entry["received_at"], reverse=True)
+        return {"schema": 1, "country": country, "organization": organization, "environment": environment,
+                "items": items}
 
 
 def load_feeds(paths, plugins):
@@ -226,17 +324,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plugin", type=Path, action="append", default=[])
     parser.add_argument("--feed", type=Path, action="append", default=[])
+    parser.add_argument("--notify-feed", type=Path, action="append", default=[],
+                        help="Read a local Bell Notify export for one UK or Canadian service.")
     parser.add_argument("--fit-connect-state", type=Path,
                         help="Enable Germany FIT-Connect TEST with a local SQLite database outside this checkout.")
     parser.add_argument("--fit-connect-api", type=int, choices=(2, 3),
                         help="Override the Submission API version for new Germany TEST applications.")
     parser.add_argument("--fit-connect-bell", type=Path, help="Path to the local GovAPI Bell bell.py importer.")
     parser.add_argument("--fit-connect-organization", help="Local organization alias for Germany TEST notifications.")
+    parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     try:
         plugins = load_plugins(args.plugin)
+        provider_statuses = ProviderStatuses(args.status_config, plugins)
         feeds = load_feeds(args.feed, plugins)
+        notify_feeds = {}
+        for path in args.notify_feed:
+            archive = NotifyFeed(path)
+            country = archive.country
+            if country in feeds or country in notify_feeds or not plugins.get(country, {}).get("bell"):
+                raise ValueError("Load one Bell-enabled country manifest and one feed per Notify service.")
+            notify_feeds[country] = archive
         fit_connect = None
         fit_connect_bell = None
         if args.fit_connect_state:
@@ -256,8 +365,10 @@ def main():
     with server:
         server.plugins = plugins
         server.feeds = feeds
+        server.notify_feeds = notify_feeds
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
+        server.provider_statuses = provider_statuses
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:
             server.serve_forever()

@@ -55,6 +55,16 @@
               <ul id="fit-events"></ul>
             </div>
           </section>
+          <section id="provider-status" class="card" aria-labelledby="provider-heading" hidden>
+            <h2 id="provider-heading">Provider status</h2>
+            <form id="provider-form">
+              <label for="provider-reference">Local reference</label>
+              <select id="provider-reference" required></select>
+              <button id="provider-check" type="submit" class="primary">Check status</button>
+            </form>
+            <p id="provider-result" role="status"></p>
+            <ul id="provider-events"></ul>
+          </section>
         </div>
         <section id="bell" class="card bell" hidden>
           <div class="bell-title">

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "cz",
+  "country": "Czechia",
+  "platform": "ISDS TEST",
+  "summary": "Read delivery status and recorded events for a known sent message in Czech ISDS TEST.",
+  "bell": false,
+  "status_adapter": "isds-test-status",
+  "fields": {
+    "organization": "Demo organization",
+    "message": "Sample sent TEST message ID"
+  },
+  "steps": [
+    {
+      "title": "Get an authorized TEST mailbox",
+      "detail": "Use a test mailbox account with permission to view delivery information.",
+      "source": "ISDS test mailbox help",
+      "url": "https://datovka.gov.cz/info/cs/help/8.9.text.html"
+    },
+    {
+      "title": "Select a previously sent synthetic message",
+      "detail": "Read its delivery metadata using GetDeliveryInfo.",
+      "source": "ISDS delivery metadata WSDL",
+      "url": "https://www.datovka-test.gov.cz/static/wsdl/v20/dm_info.wsdl"
+    }
+  ]
+}

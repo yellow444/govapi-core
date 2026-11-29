@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "fr",
+  "country": "France",
+  "platform": "Démarche numérique",
+  "summary": "Read the status and recorded milestones of an authorized French administrative dossier.",
+  "bell": false,
+  "status_adapter": "demarches-numeriques",
+  "fields": {
+    "organization": "Demo organization",
+    "dossier": "Sample dossier number"
+  },
+  "steps": [
+    {
+      "title": "Scope the API token",
+      "detail": "Ask the procedure administrator for a read-only token limited to the procedures you operate.",
+      "source": "Démarche numérique authentication",
+      "url": "https://doc.demarche.numerique.gouv.fr/api-graphql/jeton-dauthentification"
+    },
+    {
+      "title": "Choose one authorized dossier",
+      "detail": "Use the dossier number from the authorized procedure and read its state and recorded milestones.",
+      "source": "Démarche numérique dossier query",
+      "url": "https://doc.demarche.numerique.gouv.fr/api-graphql/cas-dusages-exemple-dimplementation/recuperer-un-dossier"
+    }
+  ]
+}

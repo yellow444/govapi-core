@@ -13,6 +13,7 @@ A country plugin is a UTF-8 JSON manifest passed explicitly to `serve.py --plugi
 | `fields` | Object | One or more entries. Keys match `[a-z][a-z_]{0,39}`. Values are non-blank form labels. |
 | `bell` | Boolean | Enables the notifications section for this country. You can load the plugin before connecting a feed. |
 | `test_adapter` | Optional string | Germany (`de`) supports `fit-connect` and uses v3 for new submissions. Existing `fit-connect-v2` manifests default to v2. Pass `--fit-connect-state` to enable it. The optional `--fit-connect-api` flag overrides the manifest's default for new submissions. |
+| `status_adapter` | Optional string | Declares a supported read-only country status adapter. Enable it locally with `--status-config` and the credentials needed for the provider. |
 
 Use [the bundled examples](plugins/) as a starting point. Copy an example, give it a new ID and appropriate guide text, and load it in a clean start with `--plugin path\to\country.json`. Check that the country appears and the demo form shows the declared fields. Keep credentials and account data outside the manifest. A manifest provides reference content and demo inputs. Official adapters and permissions are separate.
 
@@ -27,6 +28,8 @@ Use [the bundled examples](plugins/) as a starting point. Copy an example, give 
 | `POST /api/fit-connect/applications` | With the Core origin and `application/json`, send a synthetic `message` and a local UUID `reference`. Repeating a reference checks the recorded attempt. |
 | `GET /api/fit-connect/applications/{reference}` | Current FIT-Connect transport status and matching events for a recorded request. Returns HTTP 404 for unknown references. |
 | `GET /api/fit-connect/notifications` | Reads up to 25 recent entries from the configured Germany TEST Bell archive without syncing it. Returns HTTP 404 when the archive is disabled and HTTP 503 when it is unavailable. |
+| `GET /api/provider-status?country=fr&reference=pilot-dossier` | Reads a configured status using a local alias. Omit the reference to list aliases for the country. Unknown countries and aliases return HTTP 404. Status and milestone responses omit provider IDs. |
+| `GET /api/notify-archive?country=gb&reference=pilot-message&limit=10` | Reads a configured UK or Canadian Bell export. The optional alias filters before the limit (1 to 25). Each observation contains the alias, delivery status and time Bell first observed it. |
 
 For example, the Russia plugin accepts:
 

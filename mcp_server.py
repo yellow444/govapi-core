@@ -1,15 +1,16 @@
-"""Expose Germany FIT-Connect TEST status and archived Bell events over MCP stdio."""
+"""Read application status and Bell events from a local GovAPI Core over MCP stdio."""
 import argparse
 from http.client import HTTPConnection, HTTPException
 import json
 import re
 from typing import Any
+from urllib.parse import urlencode
 
 from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
-from adapters.fit_connect import EVENT_LABELS
+from govapi_mcp.contracts import EVENT_LABELS, LOCAL_REFERENCE
 
 APPLICATIONS = "/api/fit-connect/applications"
 NOTIFICATIONS = "/api/fit-connect/notifications"
@@ -24,13 +25,13 @@ def get_local(port, path):
         connection.request("GET", path, headers={"Accept": "application/json"})
         response = connection.getresponse()
         if response.status != 200:
-            raise ToolError("Core could not provide the requested TEST data. Check its local configuration.")
+            raise ToolError("Core could not provide the requested data. Check its local configuration.")
         body = response.read(MAX_RESPONSE + 1)
         if len(body) > MAX_RESPONSE:
             raise ToolError("The local Core response exceeded the read limit.")
         return json.loads(body)
     except (OSError, HTTPException, ValueError):
-        raise ToolError("Could not read local Core. Check that the TEST server is running on the configured port.") from None
+        raise ToolError("Could not read local Core. Check that it is running on the configured port.") from None
     finally:
         connection.close()
 
@@ -71,10 +72,19 @@ def create_server(port):
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
-    def list_notifications(limit: int = 10, reference: str | None = None) -> dict[str, Any]:
-        """Read recent Germany TEST transport notifications already archived in Bell. Refresh the archive in Core."""
+    def list_notifications(limit: int = 10, reference: str | None = None, country: str = "de") -> dict[str, Any]:
+        """Read archived German TEST transport events or UK/Canadian Notify delivery observations by local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
+        if country in ("gb", "ca"):
+            params = {"country": country, "limit": limit}
+            if reference is not None:
+                if not LOCAL_REFERENCE.fullmatch(reference):
+                    raise ToolError("Use the local Notify alias configured in Core.")
+                params["reference"] = reference
+            return get_local(port, "/api/notify-archive?" + urlencode(params))
+        if country != "de":
+            raise ToolError("Choose a country with a connected Bell integration: de, gb or ca.")
         selected = short_reference(reference)
         feed = get_local(port, NOTIFICATIONS)
         notifications = []
@@ -86,6 +96,17 @@ def create_server(port):
             if state in EVENT_LABELS.values() and (selected is None or selected == application):
                 notifications.append({"application": application, "status": state, "timestamp": item["received_at"]})
         return {"environment": "test", "notifications": notifications[:limit]}
+
+    @server.tool(annotations=ToolAnnotations(
+        read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
+    ))
+    def get_provider_status(country: str, alias: str) -> dict[str, Any]:
+        """Read a status by the country code and local alias configured in Core."""
+        if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
+            raise ToolError("Use a supported country and the local alias configured in Core.")
+        query = urlencode({"country": country, "reference": alias})
+        status = get_local(port, "/api/provider-status?" + query)
+        return {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
 
     return server
 

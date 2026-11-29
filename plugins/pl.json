@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "pl",
+  "country": "Poland",
+  "platform": "e-Doręczenia INT",
+  "summary": "Read the processing state of a dispatch task in your test mailbox.",
+  "bell": false,
+  "status_adapter": "edoreczenia-int-task",
+  "fields": {"task": "Sample dispatch task label"},
+  "steps": [
+    {
+      "title": "Connect an INT mailbox",
+      "detail": "Use an approved organization and its registered external system to obtain a test mailbox and access token.",
+      "source": "INT access and integration instructions",
+      "url": "https://www.gov.pl/web/e-doreczenia/srodowisko-testowe-dla-podmiotow-publicznych-i-niepublicznych"
+    },
+    {
+      "title": "Read an existing dispatch task",
+      "detail": "Map an existing sender-side message task to a local alias. Check whether processing is pending or finished.",
+      "source": "Official UA API contract",
+      "url": "https://www.gov.pl/web/e-doreczenia/interfejsy-api"
+    }
+  ]
+}

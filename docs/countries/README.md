@@ -1,25 +1,29 @@
 # Public Services and Public APIs by Country
 
-[Global index](GLOBAL_INDEX.md) It covers 193 UN member states and five additional GTMI positions, with 58 separate official sources for interfaces, documentation and clearance. [check-up](GLOBAL_INDEX.md#review-results-for-140-jurisdictions) The cards below describe specific interfaces, tolerances, and the first scenario that can be verified for GovAPI Core or Bell.
+The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
 | [Russia](ru/README.md) | EPSU, ESIA, GUSMEV and State Post | Example of EPGU and Bell | [Demo](../../plugins/ru.json) |
 | [Kazakhstan](kz/README.md) | eGov, Smart Bridge and eLicense | Pilot for one structured response | [Demo](../../plugins/kz.json) |
-| [Germany](de/README.md) | FIT-Connect, Filing and Event Journal | The first adapter in the available official TEST | [Demo](../../plugins/de.json) |
-| [Czechia](cz/README.md) | ISDS, Datové schránky | Direct open analogue of Bell and commercial landmark | — |
+| [Germany](de/README.md) | FIT-Connect Submission API and event log | Submit, read transport status and correlate a Bell event in TEST | [TEST adapter](../../plugins/de.json) |
+| [Czechia](cz/README.md) | ISDS, Datové schránky | Authorized TEST delivery status | [Read-only](../../plugins/cz.json) |
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
 | [Uzbekistan](uz/README.md) | MyGov, License, interagency exchange | Finding the Way for Private IP to Licensing Status | — |
 | [Finland](fi/README.md) | Suomi.fi Messages REST | Verify messaging and organization access | — |
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
 | [Moldova](md/README.md) | MConnect and MNotify | Check staging and rights to the desired stream | — |
-| [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Open analogue and example of supplier authorization | — |
-| [Poland](pl/README.md) | e-Doręczenia API | Check the test box, archive and delivery status | — |
-| [United Kingdom](gb/README.md) | GOV.UK Forms and Notify | Open components of receiving forms and sending notifications | — |
+| [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Authorized TEST service-owner dialog status | [Read-only](../../plugins/no.json) |
+| [Poland](pl/README.md) | e-Doręczenia UA API | Read sender-side dispatch task status in INT | [Read-only](../../plugins/pl.json) |
+| [Malaysia](my/README.md) | MyInvois | Read the validation state of an existing sandbox e-invoice batch | [Read-only](../../plugins/my.json) |
+| [France](fr/README.md) | Démarche Numérique | Authorized dossier status | [Read-only](../../plugins/fr.json) |
+| [United Kingdom](gb/README.md) | GOV.UK Forms and Notify | Authorized notification delivery status | [Read-only](../../plugins/gb.json) |
+| [Canada](ca/README.md) | GC Notify | Authorized notification delivery status and Bell observations | [Read-only](../../plugins/ca.json) |
+| [United States](us/README.md) | USCIS Case Status | Authorized Sandbox receipt status | [Read-only](../../plugins/us.json) |
 | [Austria](at/README.md) | Mein Postkorb Web Service | Check the rules of automatic receipt of state mail | — |
-| [Sweden](se/README.md) | Mina Meddelanden | Contradict the contracts of the sender and the operator of the box | — |
+| [Sweden](se/README.md) | Mina Meddelanden | Identify the sender and mailbox operator contracts | — |
 | [Spain](es/README.md) | DEHú, LEMA and FACE | Check receipt of state mail and a separate cycle of public procurement accounts | — |
 | [Egypt](eg/README.md) | ETA eInvoicing and eReceipt | Check Filing, Status and Callback | — |
 | [Costa Rica](cr/README.md) | Comprobantes Electrónicos | Comparison of filing, status and result of processing | — |
 
-When adding countries, use [cardboard](TEMPLATE.md)For public sources, record the date and version of the contract when it is published; confirm rights to read statements and notifications for a specific role; publish the SDK code, free product tariff and permission to request real data are three separate properties.
+For a new entry, record the official contract, eligible operator role and permitted operations. Document public source, free service access and authorization to read records separately. [Country guide template](TEMPLATE.md)
