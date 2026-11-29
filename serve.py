@@ -15,16 +15,20 @@ from adapters.fit_connect_bell import FitConnectBell
 from adapters.demarches_numeriques import EVENTS as DOSSIER_EVENTS
 from adapters.isds_status import EVENT_TYPES as ISDS_EVENTS, REGISTRY_REPLY_EVENT
 from adapters.message_status import FI_OUTBOUND
+from adapters.slovak_edesk import NOTICE_RECEIVED
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
 
 WEB = Path(__file__).resolve().parent / "web"
 MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
-                    "fi": set(FI_OUTBOUND)}
+                    "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}}
 RECEIPT_LABELS = {
     "ie": {"submission-accepted": "Submission accepted for processing",
            "transaction-already-accepted": "Transaction previously accepted", "submission-rejected": "Submission rejected"},
     "is": {"reference-registered": "Document reference registered", "registration-rejected": "Document registration rejected"},
+    "sg": {"invoice-received": "Invoice received for validation", "invoice-processing": "Invoice processing",
+           "invoice-rejected": "Invoice rejected", "invoice-paid": "Invoice reported paid"},
+    "mu": {"invoice-fiscalised": "Invoice fiscalised", "invoice-fiscalisation-failed": "Invoice fiscalisation failed"},
 }
 FIT_CONNECT_ADAPTERS = {"fit-connect", "fit-connect-v2"}
 FIT_CONNECT_DLLS = {

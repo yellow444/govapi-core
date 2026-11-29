@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "sk",
+  "country": "Slovakia",
+  "platform": "ÚPVS eDesk",
+  "summary": "Match an existing mailbox delivery notice to its expected consignment through a local gateway.",
+  "bell": true,
+  "status_adapter": "edesk-delivery-notice",
+  "fields": {"organization": "Demo organization", "notice": "Sample notice alias"},
+  "steps": [
+    {
+      "title": "Connect an authorized FIX mailbox",
+      "detail": "Ask NASES for the FIX network setup, test identity and mailbox permissions.",
+      "source": "NASES integration guide",
+      "url": "https://nove.slovensko.sk/pomoc-podpora/integracie"
+    },
+    {
+      "title": "Match a known delivery notice",
+      "detail": "Use your local Slovensko.Digital gateway to read an existing notice and check the original consignment it identifies.",
+      "source": "Slovensko.Digital gateway contract",
+      "url": "https://github.com/slovensko-digital/slovensko-sk-api/blob/master/public/openapi.yaml"
+    }
+  ]
+}

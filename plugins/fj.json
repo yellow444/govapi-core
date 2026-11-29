@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "fj",
+  "country": "Fiji",
+  "platform": "FRCS TaxCore VMS sandbox",
+  "summary": "Check whether Fiji's virtual Sales Data Controller returns the signed invoice for a known POS request.",
+  "status_adapter": "vms-sandbox-signed-invoice",
+  "bell": false,
+  "fields": {"description": "Demo POS invoice description"},
+  "steps": [
+    {"title": "Select a sandbox POS request", "detail": "Use the request ID and corresponding SDC invoice number from an authorized sandbox POS. Configure its local client certificate and PAC.", "source": "FRCS POS developer guide", "url": "https://tap.sandbox.vms.frcs.org.fj/Help/view/131140990/Developing-a-POS/en-US"},
+    {"title": "Check the retained signed result", "detail": "Choose the local alias and select Check status while the controller retains the result.", "source": "FRCS Get Last Signed Invoice", "url": "https://tap.sandbox.vms.frcs.org.fj/Help/view/148373445/Get-Last-Signed-Invoice/en-US"}
+  ]
+}

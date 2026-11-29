@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "mu",
+  "country": "Mauritius",
+  "platform": "MRA e-Invoicing",
+  "summary": "Read the outcome recorded in the organization's saved fiscalisation response for one invoice.",
+  "bell": true,
+  "fields": {"description": "Demo invoice description"},
+  "steps": [
+    {"title": "Obtain the original EBS response", "detail": "Use the invoice transmission response for one known invoice and request. Keep the response, identifiers and QR code local.", "source": "MRA technical guidelines, section 6.1", "url": "https://www.mra.mu/download/InvoicingRegulations.pdf"},
+    {"title": "Read the fiscalisation outcome", "detail": "Map the local alias, import the receipt through Bell and open Notifications.", "source": "Mauritius operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/mu/README.md"}
+  ]
+}

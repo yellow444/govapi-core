@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "cv",
+  "country": "Cabo Verde",
+  "platform": "DNRE e-Fatura TEST repository",
+  "summary": "Read authorization or cancellation recorded for a known TEST fiscal document.",
+  "status_adapter": "dnre-test-iud",
+  "bell": false,
+  "fields": {"description": "Demo fiscal document description"},
+  "steps": [
+    {
+      "title": "Select an existing TEST document",
+      "detail": "Use a taxpayer-authorized access token with the single-IUD read scope and a synthetic document in repository 3.",
+      "source": "DNRE technical manual",
+      "url": "https://ep.efatura.cv/assets/files/manual-tecnico-da-fatura-eletronica-v11.0-be67e62c7fb34552fbcc8eeea966e217.pdf"
+    },
+    {
+      "title": "Read the document state",
+      "detail": "Map the IUD to a local alias, then choose Check status. Core reports only the observed document state.",
+      "source": "Official DNRE OpenAPI",
+      "url": "https://services.efatura.cv/openapi"
+    }
+  ]
+}

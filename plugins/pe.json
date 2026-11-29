@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "pe",
+  "country": "Peru",
+  "platform": "SUNAT · electronic invoice batch",
+  "summary": "Read the processing outcome of one existing BETA submission ticket.",
+  "bell": false,
+  "status_adapter": "sunat-beta-ticket",
+  "fields": {"batch": "Sample batch description"},
+  "steps": [
+    {"title": "Choose an existing test ticket", "detail": "Use the ticket returned to your taxpayer software for a BETA summary or batch.", "source": "SUNAT environments", "url": "https://orientacion.sunat.gob.pe/guias-manuales-y-servicios-web"},
+    {"title": "Check processing", "detail": "Select the configured alias to see whether the batch is processing, completed successfully or completed with errors.", "source": "Peru operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/pe/README.md"}
+  ]
+}

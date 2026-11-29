@@ -1,6 +1,6 @@
 # Public Services and Public APIs by Country
 
-The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
+The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
@@ -38,5 +38,13 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Spain](es/README.md) | DEHú, LEMA and FACE | Check receipt of state mail and a separate cycle of public procurement accounts | — |
 | [Egypt](eg/README.md) | ETA eInvoicing | Read an existing preproduction e-invoice submission's status | [Read-only](../../plugins/eg.json) |
 | [Costa Rica](cr/README.md) | Comprobantes Electrónicos | Read a sandbox tax document's validation state | [Read-only](../../plugins/cr.json) |
+| [Romania](ro/README.md) | ANAF RO e-Factura TEST | Read the processing result of one uploaded invoice | [Read-only adapter](../../plugins/ro.json) |
+| [Slovakia](sk/README.md) | eDesk FIX delivery notice | Match a received eDesk delivery notice to its original consignment and archive its timestamp in Bell | [Read-only adapter](../../plugins/sk.json) |
+| [Angola](ao/README.md) | AGT homologation | Read the processing result of one invoice filing batch | [Read-only adapter](../../plugins/ao.json) |
+| [Cabo Verde](cv/README.md) | DNRE e-Fatura TEST | Check authorization, cancellation or presence of one fiscal document | [Read-only adapter](../../plugins/cv.json) |
+| [Peru](pe/README.md) | SUNAT BETA | Read processing for one asynchronous fiscal batch ticket | [Read-only adapter](../../plugins/pe.json) |
+| [Fiji](fj/README.md) | FRCS V-SDC sandbox | Retrieve a retained signed-invoice record and match the expected SDC invoice number | [Read-only adapter](../../plugins/fj.json) |
+| [Singapore](sg/README.md) | Vendors@Gov InvoiceNow | Import one government buyer's response to a commercial invoice | [Local receipt import](../../plugins/sg.json) |
+| [Mauritius](mu/README.md) | MRA e-Invoicing | Import the fiscalisation result of one invoice from the billing system's response | [Local receipt import](../../plugins/mu.json) |
 
 For a new entry, record the official contract, eligible operator role and permitted operations. Document public source, free service access and authorization to read records separately. [Country guide template](TEMPLATE.md)

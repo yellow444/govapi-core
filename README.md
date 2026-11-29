@@ -75,6 +75,12 @@ Choose an existing record that your organization is authorized to read. The prov
 | `ru.json` | `GOVAPI_RU_GATEWAY_PORT`, `GOVAPI_RU_GATEWAY_SESSION` | One existing authorized EPGU TEST order through the operator's local public gateway. [Setup](docs/countries/ru/README.md) |
 | `ge.json` | `GOVAPI_GE_STATUS_USERNAME`, `GOVAPI_GE_STATUS_PASSWORD` | An electronic waybill ID belonging to the authorized Revenue Service user |
 | `zw.json` | [Local device settings and client certificate](docs/countries/zw/README.md) | Date and original operation ID of one existing FDMS TEST file upload |
+| `ro.json` | [Local settings and credentials](docs/countries/ro/README.md) | Read the processing result of one uploaded invoice |
+| `sk.json` | [Local settings and credentials](docs/countries/sk/README.md) | Match a received eDesk delivery notice to its original consignment and archive its timestamp in Bell |
+| `ao.json` | [Local settings and credentials](docs/countries/ao/README.md) | Read the processing result of one invoice filing batch |
+| `cv.json` | [Local settings and credentials](docs/countries/cv/README.md) | Check authorization, cancellation or presence of one fiscal document |
+| `pe.json` | [Local settings and credentials](docs/countries/pe/README.md) | Read processing for one asynchronous fiscal batch ticket |
+| `fj.json` | [Local settings and credentials](docs/countries/fj/README.md) | Retrieve a retained signed-invoice record and match the expected SDC invoice number |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 
@@ -102,11 +108,11 @@ Notify tracks delivery of a message. A dossier or USCIS case status belongs to i
 
 ### Archive dated provider events
 
-France, Czechia and Finland expose dated milestones for an authorized case or sent message. Select the relevant provider and alias in Core, then run Bell with `--provider-events fr`, `cz` or `fi`. Supply the local alias, organization and export paths. Pass the resulting JSON file to Core with `--bell-feed <absolute-path>`. A bot can read the matching milestones with `list_notifications(country="cz", reference="pilot-message")`. The timestamp comes from the provider. [Bell commands and environments](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#6-archive-dated-provider-events)
+France, Czechia, Finland and Slovakia expose dated milestones for an authorized case or sent message. Select the relevant provider and alias in Core, then run Bell with `--provider-events fr`, `cz`, `fi` or `sk`. Supply the local alias, organization and export paths. Pass the resulting JSON file to Core with `--bell-feed <absolute-path>`. A bot can read the matching milestones with `list_notifications(country="cz", reference="pilot-message")`. The timestamp comes from the provider. [Bell commands and environments](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#6-archive-dated-provider-events)
 
 ### Read a previously obtained receipt
 
-In Ireland and Iceland an operator can import an official receipt that their own system has already received. Bell matches it against an expected local record and exports its outcome under a neutral alias. Load the country's manifest and `--bell-feed <absolute-path>` in Core. A bot can read the result through `list_notifications`. Ireland reports customs message acceptance for processing. Iceland reports registration of a document reference in Digital Mailbox. [Ireland](docs/countries/ie/README.md) · [Iceland](docs/countries/is/README.md)
+Operators in Ireland, Iceland, Mauritius and Singapore can import an official response already delivered to their organization. Bell matches it to a known record and exports the outcome under a local alias. Load the country manifest and `--bell-feed <absolute-path>` in Core. Bots can call `list_notifications`. Ireland reports customs intake, Iceland reports document-reference registration, Mauritius reports invoice fiscalisation, and Singapore reports government invoice processing or payment. [Ireland](docs/countries/ie/README.md) · [Iceland](docs/countries/is/README.md) · [Singapore](docs/countries/sg/README.md) · [Mauritius fiscalisation receipts](docs/countries/mu/README.md)
 
 [Country directory](docs/countries/README.md) · [Roadmap](docs/project/ROADMAP.md) · [Research](docs/project/RND.md) · [Workflow](docs/project/WORKFLOW.md)
 

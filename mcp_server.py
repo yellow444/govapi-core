@@ -74,11 +74,11 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["de", "gb", "ca", "cz", "fi", "fr", "ie", "is"] = "de") -> dict[str, Any]:
+                           country: Literal["de", "gb", "ca", "cz", "fi", "fr", "ie", "is", "mu", "sg", "sk"] = "de") -> dict[str, Any]:
         """Read archived Bell events, delivery observations or imported receipts by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
-        if country in ("gb", "ca", "cz", "fi", "fr", "ie", "is"):
+        if country != "de":
             params = {"country": country, "limit": limit}
             if reference is not None:
                 if not LOCAL_REFERENCE.fullmatch(reference):
@@ -86,8 +86,6 @@ def create_server(port):
                 params["reference"] = reference
             endpoint = "/api/notify-archive?" if country in ("gb", "ca") else "/api/bell-archive?"
             return get_local(port, endpoint + urlencode(params))
-        if country != "de":
-            raise ToolError("Choose a country with a connected Bell integration: ca, cz, de, fi, fr, gb, ie or is.")
         selected = short_reference(reference)
         feed = get_local(port, NOTIFICATIONS)
         notifications = []

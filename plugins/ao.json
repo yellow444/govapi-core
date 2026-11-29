@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "ao",
+  "country": "Angola",
+  "platform": "AGT electronic invoicing homologation",
+  "summary": "Read the processing result of a previously registered invoice batch.",
+  "status_adapter": "agt-homologation",
+  "bell": false,
+  "fields": {"description": "Demo invoice filing description"},
+  "steps": [
+    {
+      "title": "Prepare an authorized lookup",
+      "detail": "Arrange homologation credentials, the certified software signature and an issuer signature for the original registration request ID.",
+      "source": "AGT authentication",
+      "url": "https://portaldoparceiro.minfin.gov.ao/doc-agt/doc-agt/2/api.html"
+    },
+    {
+      "title": "Read the batch result",
+      "detail": "Configure the local alias and select Check status. The result applies to the batch.",
+      "source": "AGT obterEstado contract",
+      "url": "https://quiosqueagt.minfin.gov.ao/doc-agt/doc-agt/2/servicos/servicos_obter_estado.html"
+    }
+  ]
+}

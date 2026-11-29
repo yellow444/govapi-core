@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "ro",
+  "country": "Romania",
+  "platform": "RO e-Factura TEST",
+  "summary": "Check ANAF processing of one previously uploaded TEST invoice.",
+  "bell": false,
+  "status_adapter": "anaf-invoice-test",
+  "fields": {"organization": "Demo organization", "invoice": "Sample invoice alias"},
+  "steps": [
+    {
+      "title": "Confirm the organization's access",
+      "detail": "Use the registered OAuth application and the authorized certificate holder's access to the organization.",
+      "source": "ANAF OAuth registration",
+      "url": "https://www.anaf.ro/InregOauth/"
+    },
+    {
+      "title": "Select an existing TEST upload",
+      "detail": "Map the upload receipt's index to a local alias. Read the status of this invoice.",
+      "source": "Ministry of Finance e-Factura API",
+      "url": "https://mfinante.gov.ro/static/10/eFactura/prezentare%20api%20efactura.pdf"
+    }
+  ]
+}

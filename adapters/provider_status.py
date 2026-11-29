@@ -9,6 +9,12 @@ from govapi_mcp.contracts import LOCAL_REFERENCE
 
 
 COUNTRY_ADAPTERS = {
+    "pe": "sunat-beta-ticket",
+    "fj": "vms-sandbox-signed-invoice",
+    "ro": "anaf-invoice-test",
+    "sk": "edesk-delivery-notice",
+    "cv": "dnre-test-iud",
+    "ao": "agt-homologation",
     "ge": "rs-waybill",
     "zw": "fdms-test-file",
     "ru": "epgu-test-gateway",
@@ -45,6 +51,44 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "pe":
+        from adapters.peru_sunat import SunatBeta, SubmissionStatusError
+
+        return SunatBeta(setting("GOVAPI_PE_BETA_USERNAME"), setting("GOVAPI_PE_BETA_PASSWORD")), SubmissionStatusError, "fiscal batch processing"
+    if country == "fj":
+        from adapters.fiji_taxcore import FijiTaxCoreSandbox, SubmissionStatusError
+
+        client = FijiTaxCoreSandbox(
+            setting("GOVAPI_FJ_STATUS_ORIGIN"), setting("GOVAPI_FJ_STATUS_PAC"),
+            setting("GOVAPI_FJ_STATUS_CERT_FILE"), setting("GOVAPI_FJ_STATUS_KEY_FILE"),
+            os.environ.get("GOVAPI_FJ_STATUS_KEY_PASSWORD"), os.environ.get("GOVAPI_FJ_STATUS_CA_FILE"),
+        )
+        return client, SubmissionStatusError, "signed fiscal invoice"
+    if country == "ro":
+        from adapters.anaf_status import AnafInvoiceTest, SubmissionStatusError
+
+        return AnafInvoiceTest(setting("GOVAPI_RO_STATUS_TOKEN")), SubmissionStatusError, "invoice processing"
+    if country == "sk":
+        from adapters.slovak_edesk import EdeskNotice, SubmissionStatusError
+
+        if os.environ.get("UPVS_ENV") != "fix":
+            raise ValueError("Set UPVS_ENV=fix from your dedicated Slovak FIX gateway configuration.")
+        try:
+            client = EdeskNotice(setting("GOVAPI_SK_GATEWAY_PORT"), setting("GOVAPI_SK_GATEWAY_SUBJECT"),
+                                 setting("GOVAPI_SK_GATEWAY_KEY"))
+        except ImportError:
+            raise ValueError("Install cryptography in the Core environment to use the Slovak gateway.") from None
+        return client, SubmissionStatusError, "eDesk delivery notice"
+    if country == "cv":
+        from adapters.lusophone_fiscal import CaboVerdeDfeTest, SubmissionStatusError
+
+        return CaboVerdeDfeTest(setting("GOVAPI_CV_STATUS_TOKEN")), SubmissionStatusError, "fiscal document"
+    if country == "ao":
+        from adapters.lusophone_fiscal import AngolanFilingHomologation, SubmissionStatusError
+
+        client = AngolanFilingHomologation(setting("GOVAPI_AO_STATUS_USERNAME"), setting("GOVAPI_AO_STATUS_PASSWORD"),
+                                          setting("GOVAPI_AO_STATUS_PROFILE"))
+        return client, SubmissionStatusError, "invoice filing batch"
     if country == "ge":
         from adapters.georgia_waybill import GeorgiaWaybill, WaybillStatusError
 
@@ -171,7 +215,7 @@ class ProviderStatuses:
             try:
                 client, errors, kind = bind_provider(country, references)
             except ValueError as error:
-                if str(error).startswith("Set GOVAPI_"):
+                if str(error).startswith(("Set GOVAPI_", "Set UPVS_ENV", "Install cryptography in the Core environment")):
                     raise
                 raise ValueError(f"Invalid local provider credentials for {country}.") from None
             self.providers[country] = (client, errors, kind, references)
@@ -190,4 +234,7 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
-        return {"kind": kind, "state": result["state"], "events": result["events"]}
+        output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "sk":
+            output["environment"] = "test"
+        return output

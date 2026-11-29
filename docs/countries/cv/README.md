@@ -1,0 +1,12 @@
+# Cabo Verde · DNRE e-Fatura TEST
+
+An authorized taxpayer can retrieve an electronic fiscal document (DFE) they issued or received. The current OpenAPI defines a single-document JSON lookup and separate fields for authorization and cancellation. The service shares its host across repositories. Core selects repository **3 (TEST)** in the identifier, request header and response. [DNRE OpenAPI](https://services.efatura.cv/openapi) · [Technical manual, sections 6.2, 10 and 11.5](https://ep.efatura.cv/assets/files/manual-tecnico-da-fatura-eletronica-v11.0-be67e62c7fb34552fbcc8eeea966e217.pdf) · [Access by issuer or recipient](https://efatura.cv/docs/manual/servicos-eletronicos/)
+
+1. Ask an authorized issuer or recipient to select one existing synthetic TEST document and provide its 45-character IUD locally. The IUD embeds taxpayer and document identifiers. Keep it outside Git.
+2. Use the taxpayer-authorized software's OAuth flow to obtain an access token with scope `cv_ef_dfe_read_iud`. Set `GOVAPI_CV_STATUS_TOKEN` in the local Core environment.
+3. In a local JSON file outside the checkout, add `{"cv":{"pilot-document":"<existing TEST IUD>"}}`. Start `python serve.py --plugin plugins/cv.json --status-config <private-file>`. Choose **Cabo Verde** and **Check status**, or call the MCP tool `get_provider_status` with country `cv` and alias `pilot-document`.
+4. Core calls `GET /v1/dfe/{Id}` with `cv-ef-repository-code: 3` and asks for JSON. It requires `succeeded: true`, an exact `payload.Id` and integer `payload.RepositoryCode: 3`. A valid `CanceledDateTime` gives **Cancellation recorded**. Otherwise a valid `AuthorizedDateTime` gives **Authorization recorded**. A successful lookup with neither date gives **Document retrieved**. The output contains none of the invoice lines, personal data, amounts or cancellation references.
+
+DNRE documents its own middleware and GUI. The independent Kriolos project publishes Java client, model and core modules under Apache-2.0. The operator still needs consent and TEST access to read taxpayer documents on the hosted service. [Middleware manual, section 11](https://ep.efatura.cv/assets/files/manual-tecnico-da-fatura-eletronica-v11.0-be67e62c7fb34552fbcc8eeea966e217.pdf) · [Kriolos e-Fatura](https://github.com/kriolos/kriolos-efatura)
+
+Synthetic response fixtures cover the three results, failed lookups and mismatched documents and repositories. Confirmation against DNRE requires an authorized operator and an existing TEST document.
