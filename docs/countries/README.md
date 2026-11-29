@@ -11,6 +11,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Germany](de/README.md) | FIT-Connect Submission API and event log | Submit, read transport status and correlate a Bell event in TEST | [TEST adapter](../../plugins/de.json) |
 | [Brazil](br/README.md) | NF-e NfeConsultaProtocolo | Read one operator-saved protocol result by access key | [Local reader](../../plugins/br.json) |
 | [Dominican Republic](do/README.md) | DGCP open procurement data | Match a specific supplier to an active award in a saved release and read the award date | [Bell award event](../../plugins/do.json) |
+| [Uruguay](uy/README.md) | ARCE historical procurement data | Match a supplier to one active award in the original monthly package and read its award date | [Bell award event](../../plugins/uy.json) |
+| [Zambia](zm/README.md) | ZPPA e-GP public procurement | Match the supplier's registration scheme and identifier to an active award and read the original decision date | [Bell award event](../../plugins/zm.json) |
 | [Estonia](ee/README.md) | Rahvaalgatus public initiatives | Read the phase of a public citizens' initiative without credentials | [Public read](../../plugins/ee.json) |
 | [Denmark](dk/README.md) | Folketinget Open Data | Read a parliamentary resolution proposal's published status without credentials | [Public read](../../plugins/dk.json) |
 | [Czechia](cz/README.md) | ISDS, Datové schránky | Authorized TEST delivery status | [Read-only](../../plugins/cz.json) |
@@ -39,7 +41,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Armenia](am/README.md) | SRC cash-register service | Prepare access to the TEST register and the original returned receipt | [Guide and local demo](../../plugins/am.json) |
 | [Malta](mt/README.md) | MITA Notifications Platform | Read the operator's delivery report for one previously sent message | [Read-only](../../plugins/mt.json) |
 | [Bangladesh](bd/README.md) | D-Nothi training | Read movement of one known DAK receipt after confirming the provider's HTTPS training route | [Read-only](../../plugins/bd.json) |
-| [Ireland](ie/README.md) | Irish Revenue customs | Import and read an existing customs transport receipt | [Bell receipt](../../plugins/ie.json) |
+| [Ireland](ie/README.md) | Commission planning appeals and Revenue customs | Read a [published planning appeal decision](ie/PLANNING_APPEALS.md) or import a customs transport receipt | [Core and Bell](../../plugins/ie.json) |
 | [Iceland](is/README.md) | Digital Mailbox | Import and read a document-reference registration outcome | [Bell receipt](../../plugins/is.json) |
 | [Georgia](ge/README.md) | Revenue Service WayBill | Read a known electronic transport waybill's state | [Read-only](../../plugins/ge.json) |
 | [Zimbabwe](zw/README.md) | ZIMRA FDMS TEST | Read the processing state of a fiscal device upload | [Read-only](../../plugins/zw.json) |

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "zm",
+  "country": "Zambia",
+  "platform": "ZPPA · e-GP procurement awards",
+  "summary": "Match an award-stage decision to one registered supplier in an official monthly record package.",
+  "bell": true,
+  "fields": {"award": "Fictional procurement award label"},
+  "steps": [
+    {"title": "Save the monthly record package", "detail": "Choose the month of the first release and extract one original JSON file from the publisher's ZIP.", "source": "ZPPA record packages", "url": "https://www.zppa.org.zm/record-packages"},
+    {"title": "Read the award decision", "detail": "Bell matches the process, award and supplier registration scheme and number. The date comes from the award-stage release.", "source": "GovAPI Zambia guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/zm/README.md"}
+  ]
+}

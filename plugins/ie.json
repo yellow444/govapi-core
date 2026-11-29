@@ -2,11 +2,13 @@
   "schema": 1,
   "id": "ie",
   "country": "Ireland",
-  "platform": "Revenue customs submission receipts",
-  "summary": "Read locally imported ROS transport acknowledgements for transactions filed by your organization.",
+  "platform": "Planning appeals and Revenue customs receipts",
+  "summary": "Read a published planning appeal decision or view a customs transport acknowledgement imported by your organization.",
   "bell": true,
+  "status_adapter": "pleanala-public-case",
   "fields": {"filing": "Example customs filing description"},
   "steps": [
+    {"title": "Read a planning appeal decision", "detail": "Map your public case number to a local alias, then use Check status to read the signed decision and its calendar date.", "source": "Commission case search", "url": "https://www.pleanala.ie/"},
     {"title": "Locate the acknowledgement", "detail": "Use the original synchronous MessageAcknowledgement XML saved by your authorized ROS customs client.", "source": "Revenue web service specification", "url": "https://www.revenue.ie/en/online-services/support/software-developers/documents/customs-excise-web-services-common-specification.pdf"},
     {"title": "Read the matching receipt", "detail": "Match the transaction locally in Bell, connect its export, and read the observed processing acceptance or rejection.", "source": "Ireland receipt guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ie/README.md"}
   ]

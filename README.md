@@ -18,6 +18,8 @@ Other services have their own access requirements. To try a local form, choose a
 
 Luxembourg also offers a no-account lookup of public petitions. Its result includes the official dataset's edition date so readers can tell how old the reported phase is. [Luxembourg guide](docs/countries/lu/README.md)
 
+If you have an Irish planning appeal number, map it to a local alias and choose **Ireland → Check status** to read the Commission's published decision and signature date. For a supplier tracking a public procurement award, Bell can import the dated award from an official release in the Dominican Republic, Uruguay or Zambia. [Irish appeal guide](docs/countries/ie/PLANNING_APPEALS.md) · [Procurement and delivery guides](https://github.com/yellow444/govapi-bell/blob/v0.8.0/SINGLE_ORGANIZATION.md#procurement-and-delivery-records)
+
 To verify the API from a second PowerShell terminal:
 
 ```powershell

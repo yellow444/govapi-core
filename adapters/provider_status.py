@@ -63,6 +63,7 @@ COUNTRY_ADAPTERS = {
     "my": "myinvois-sandbox",
     "mw": "malawi-eis-record-lookup",
     "md": "mnotify-test",
+    "ie": "pleanala-public-case",
     "us": "uscis-sandbox",
 }
 
@@ -314,6 +315,10 @@ def bind_provider(country, references):
 
         return MNotifyTestStore(setting("GOVAPI_MD_TEST_DIR"), None,
                                  setting("GOVAPI_MD_TEST_CERT"), setting("GOVAPI_MD_TEST_KEY")), SubmissionStatusError, "MNotify TEST notification"
+    if country == "ie":
+        from adapters.ireland_planning import IrelandPlanningCaseReader, SubmissionStatusError
+
+        return IrelandPlanningCaseReader(), SubmissionStatusError, "An Coimisiún Pleanála public case"
     return NotifyStatus(country, setting(f"GOVAPI_{country.upper()}_STATUS_KEY")), NotifyStatusError, "delivery"
 
 
@@ -380,6 +385,8 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "ie" and "decision_date" in result:
+            output["decision_date"] = result["decision_date"]
         if country in ("si", "sk", "se"):
             output["environment"] = "test"
         return output

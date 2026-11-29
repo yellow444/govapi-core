@@ -30,7 +30,7 @@ FISCAL_RECEIPT_COUNTRIES = {"al", "me"}
 MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
                     "ua": {"Complaint submitted", "Complaint decision recorded", "Complaint cancellation recorded"},
                     "at": {"ERV delivery confirmed"},
-                    "do": {"Supplier listed on active procurement award"},
+                    **{country: {"Supplier listed on active procurement award"} for country in ("do", "uy", "zm")},
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
@@ -405,7 +405,7 @@ class BellExport:
         observations = country == "md" or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or country in PUBLIC_STATES
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
-        if country in ("do", "fr", "jo", "ua") or country in PUBLIC_STATES:
+        if country in ("do", "fr", "jo", "ua", "uy", "zm") or country in PUBLIC_STATES:
             allowed_envs = ("prod",)
         elif country not in ("ci", "es", "md", "pk", "pl", "se") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country in ("at", "nl")):
             allowed_envs = ("test", "prod")

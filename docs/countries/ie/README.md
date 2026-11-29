@@ -1,5 +1,8 @@
 # Ireland · Revenue customs submission receipt
 
+For a separate read-only planning route, see [An Coimisiún Pleanála case
+read](PLANNING_APPEALS.md). It does not change this Revenue/Bell receipt flow.
+
 When a trader files an import or export message, Revenue Online Service (ROS) returns a synchronous XML acknowledgement. Bell can import this saved response for a single operator-owned transaction. A positive result records acceptance for processing. Customs clearance and the business decision arrive separately. [Revenue Customs & Excise common specification, sections 3–5](https://www.revenue.ie/en/online-services/support/software-developers/documents/customs-excise-web-services-common-specification.pdf)
 
 1. In your organization's authorized customs client, locate the original XML `MessageAcknowledgement` and expected transaction UUID for an existing filing. Start with a synthetic filing from Public Interface Testing (PIT). Keep both outside the repositories. [Revenue PIT environments and public sample messages](https://www.revenue.ie/en/online-services/support/software-developers/pit/index.aspx)

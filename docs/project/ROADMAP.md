@@ -21,7 +21,9 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-The international release includes operator-configured status reads and two local receipt importers. Bell distinguishes observed Notify states, dated provider milestones and imported transport or registration outcomes. Bot operators can install the stdio bridge from Core. The next partner pilots are a Dutch municipal case and an independent German TEST run. [Coverage and access](COUNTRY_ROLLOUT.md) · [MCP installation](../../MCP.md) · [Netherlands pilot](https://github.com/yellow444/govapi-core/issues/15) · [Germany reproduction](https://github.com/yellow444/govapi-core/issues/16) · [International tracking issue](https://github.com/yellow444/govapi-core/issues/14)
+Germany and Poland have completed a synthetic filing, a status read and a matching Bell event in provider TEST. The v0.8.0 release covers 70 country profiles, with 52 status readers and Bell routes in 33 countries. People and bots can also follow selected public records without government credentials. Bell distinguishes provider-dated decisions from the time the local organization first observed a delivery state. The rollout records the evidence for each service and the access needed to reproduce it. [Coverage and access](COUNTRY_ROLLOUT.md) · [MCP installation](../../MCP.md)
+
+Partner pilots include a Dutch municipal case, an independent German TEST run and a Moldovan organization with permission to use the MNotify staging network and an operator-owned mailbox. The open-data work can proceed independently using published records. [Netherlands pilot](https://github.com/yellow444/govapi-core/issues/15) · [Germany reproduction](https://github.com/yellow444/govapi-core/issues/16) · [Moldova guide](../countries/md/README.md) · [International tracking issue](https://github.com/yellow444/govapi-core/issues/14)
 
 ## International release goal
 

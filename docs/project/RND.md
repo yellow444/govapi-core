@@ -4,7 +4,7 @@ Decision recorded November 26, 2026. **First pilot: FIT-Connect TEST in Germany.
 
 ## Pilot opportunities after the first release
 
-The German team completed the v3 workflow. The following are pilot hypotheses. Each one has an identifiable operator and a result that another team could reproduce. [Germany run record](../countries/de/TEST_PILOT.md) · [Current coverage](COUNTRY_ROLLOUT.md)
+Germany's FIT-Connect v3 and Poland's KSeF TEST pilots both produced a provider response that Bell correlated to the same filing. For a no-account experiment, a saved public DGCP release from the Dominican Republic has already yielded a dated, supplier-specific award event through the installed MCP. The partner pilots below address operations that require organization-specific access. [Germany](../countries/de/TEST_PILOT.md) · [Poland](../countries/pl/KSEF_TEST.md) · [Dominican Republic](../countries/do/README.md) · [Current coverage](COUNTRY_ROLLOUT.md)
 
 | Who can try it | Existing options | What the pilot would establish |
 |---|---|---|

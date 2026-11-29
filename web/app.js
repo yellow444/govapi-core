@@ -218,7 +218,9 @@ providerForm.addEventListener("submit", async event => {
   try {
     const data = await api(providerEndpoint + "?" + query);
     if (active !== profile) return;
-    providerResult.textContent = data.state;
+    providerResult.textContent = data.decision_date
+      ? data.state + " · Decision signed " + data.decision_date
+      : data.state;
     providerEvents.replaceChildren(...data.events.map(e => node("li", e.type + " · " + e.timestamp)));
   } catch (error) {
     if (active === profile) providerResult.textContent = error.message;

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "uy",
+  "country": "Uruguay",
+  "platform": "ARCE · historical procurement awards",
+  "summary": "Match one named supplier to an active award in ARCE's saved monthly publication and read the published award date.",
+  "bell": true,
+  "fields": {"award": "Fictional award label for the local demo"},
+  "steps": [
+    {"title": "Choose the award month", "detail": "Extract the monthly award JSON from ARCE's historical archive. Keep the original package and supplier identifiers locally.", "source": "ARCE historical procurement data", "url": "https://catalogodatos.gub.uy/dataset/arce-datos-historicos-de-compras"},
+    {"title": "Match the award and its supplier", "detail": "Bell verifies the publisher markers and selects one process, award and supplier. The timestamp represents the date recorded on the award.", "source": "ARCE Open Contracting", "url": "https://www.gub.uy/agencia-reguladora-compras-estatales/datos-y-estadisticas/datos/open-contracting"}
+  ]
+}
