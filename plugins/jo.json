@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "jo",
+  "country": "Jordan",
+  "platform": "JoFotara · invoice submission receipt",
+  "summary": "Read a saved JoFotara response for one submitted invoice by its original UBL number and UUID.",
+  "bell": true,
+  "fields": {"description": "Demo invoice description"},
+  "steps": [
+    {"title": "Find the issuer's existing receipt", "detail": "Find the successful HTTP exchange in the billing system and both identifiers in the issuer's original UBL invoice.", "source": "ISTD linking manual", "url": "https://www.istd.gov.jo/ebv4.0/root_storage/en/eb_list_page/procedure_manual_for_linking_to_the_jordanian_national_electronic_invoicing_system.pdf"},
+    {"title": "Read the Bell notification", "detail": "Match the saved submission result to that invoice and import the redacted event.", "source": "ISTD technical guide", "url": "https://istd.gov.jo/ebv4.0/root_storage/ar/eb_list_page/%D8%A7%D9%84%D8%AF%D9%84%D9%8A%D9%84_%D8%A7%D9%84%D8%AA%D9%82%D9%86%D9%8A_%D9%84%D9%84%D8%B1%D8%A8%D8%B7_%D9%85%D8%B9_%D9%86%D8%B8%D8%A7%D9%85_%D8%A7%D9%84%D9%81%D9%88%D8%AA%D8%B1%D8%A9_%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A.pdf"}
+  ]
+}

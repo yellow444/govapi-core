@@ -1,0 +1,9 @@
+# Chile · SII certification upload status
+
+An authorized taxpayer or its operator can query the status of a previously uploaded DTE file. Core uses `getEstUp` on the certification host. The result describes the upload as a whole. Use the original receipt or the provider's per-document workflow for individual invoice decisions. [SII developer manual](https://www.sii.cl/servicios_online/docs/estado_envio.pdf) · [Certification WSDL](https://maullin.sii.cl/DTEWS/QueryEstUp.jws?WSDL)
+
+1. In your certificate-enabled SII software, obtain a certification session token for the taxpayer and locate a TrackId from that taxpayer's existing synthetic upload. Store the token in `GOVAPI_CL_TOKEN` and the RUT including its hyphen and check digit in `GOVAPI_CL_RUT`.
+2. Put `{"cl":{"my-upload":"<TrackId>"}}` in a local JSON file outside the checkout. Run `python serve.py --plugin plugins/cl.json --status-config "<file>"`. Select **Chile**, choose the alias and click **Check status**.
+3. Bots can call `get_provider_status(country="cl", alias="my-upload")`. Supported stages cover schema and cover-sheet validation, rejection for invalid schema, signature or cover sheet, and completed upload processing. SII's processed (EPR) response must echo the expected TrackId. Some earlier states carry no TrackId. Provider lookup and authorization errors produce an unavailable result.
+
+The deployed certification WSDL supplies the RPC binding. Synthetic SOAP responses exercise decoding and correlation. An authenticated result requires a taxpayer token and existing certification upload. SII also offers its own free invoicing system and LibreDTE publishes a PHP library. [SII invoice system](https://www.sii.cl/factura_electronica/factura_sii.htm) · [LibreDTE source and terms](https://github.com/LibreDTE/libredte-lib-core)

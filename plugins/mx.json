@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mx",
+  "country": "Mexico",
+  "platform": "SAT · CFDI verification",
+  "summary": "Read whether an electronic invoice held by your organization is valid or cancelled.",
+  "status_adapter": "sat-cfdi-status",
+  "bell": false,
+  "fields": {"description": "Sample invoice label"},
+  "steps": [
+    {"title": "Select one invoice", "detail": "Keep the complete original CFDI 3.3 or 4.0 verification expression from its QR code in the local alias mapping.", "source": "SAT verification service", "url": "https://verificacfdi.facturaelectronica.sat.gob.mx/"},
+    {"title": "Read its fiscal status", "detail": "Select the alias and check the current status in SAT. This operation queries the regular verification service.", "source": "SAT service contract", "url": "https://www.sat.gob.mx/minisitio/Factura/documentos/cancelacion/consulta_cfdi.pdf"}
+  ]
+}

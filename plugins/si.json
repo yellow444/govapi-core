@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "si",
+  "country": "Slovenia",
+  "platform": "FURS eDavki beta",
+  "summary": "Read an incoming tax authority reply's recorded status and match it to the original request.",
+  "bell": true,
+  "status_adapter": "furs-incoming-reply",
+  "fields": {"organization": "Demo organization", "reply": "Sample reply alias"},
+  "steps": [
+    {
+      "title": "Confirm beta mailbox access",
+      "detail": "Obtain a beta SOAP session and certificate with permission to view the response form.",
+      "source": "FURS web services",
+      "url": "https://edavki.durs.si/EdavkiPortal/OpenPortal/CommonPages/Opdynp/PageD.aspx?category=technicals_webservice"
+    },
+    {
+      "title": "Match the incoming document",
+      "detail": "Supply the original request number, expected reply number and form code under a local alias.",
+      "source": "FURS reply lookup",
+      "url": "https://beta.edavki.durs.si/EdavkiPortal/OpenPortal/Pages/WebService/API/GetReceivedDocumentListByReferenceEdpNumber.html"
+    }
+  ]
+}

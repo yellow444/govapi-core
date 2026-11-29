@@ -2,21 +2,32 @@
 
 The local MCP server gives an agent read-only access to the configured country adapters.
 
+For a live first call, run Core with `--all-plugins`, connect the bridge and ask the bot to call `get_provider_status(country="ee", alias="public-example")`. This reads the phase of a published Estonian citizens' initiative. Choose `dk` to read a Danish resolution proposal instead. New South Wales development applications (`au`) and Canterbury resource consents (`nz`) offer the same no-credential sample. To follow the same record over time, save a fixed local alias using the country guide. [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
+
 | Tool | Inputs and result |
 | --- | --- |
-| `get_application_status` | Pass the eight-character reference shown in Core or omit it for the latest application. Returns the transport status and matching event types and timestamps. |
+| `get_application_status` | Defaults to German FIT-Connect TEST. Pass the eight-character Core reference for transport status and matching events. For Poland KSeF TEST use `country="pl"` and the local operation alias for receipt-matching status. Omit the reference to read the latest local operation for the selected country. |
 | `list_notifications` | Defaults to `country="de"`. An optional short reference selects events among the 25 most recent German TEST notifications in Bell. For `gb` or `ca`, an optional local alias selects observed delivery states from the connected Notify export. `observed_at` records the first time Bell saw that state. Set `limit` from 1 to 25. [Connect a Notify archive](README.md#show-notify-delivery-in-bell) |
 | `get_provider_status` | Pass `country` and a local `alias` for a provider configured in Core. Returns the status kind, current status, and available milestones. |
 
-For `fr`, `cz`, `fi` and `sk`, `list_notifications` reads the operator's connected Bell export and returns the provider event name and timestamp for each matching local alias. [Connect a provider event archive](README.md#archive-dated-provider-events)
+For `fr`, `cz`, `fi`, `si` and `sk`, `list_notifications` reads the operator's connected Bell export and returns the provider event name and timestamp for each matching local alias. [Connect a provider event archive](README.md#archive-dated-provider-events)
 
-For `ie`, `is`, `mu` and `sg`, the tool reads the matched outcome of a receipt imported by the operator. `observed_at` is the time Bell first saw that outcome for the alias. [Import a local receipt](README.md#read-a-previously-obtained-receipt)
+For `ie`, `is`, `mu`, `pa` and `sg`, the tool reads the matched outcome of a receipt imported by the operator. `observed_at` is the time Bell first saw that outcome for the alias. [Import a local receipt](README.md#read-a-previously-obtained-receipt)
+
+For `al` and `me`, the operation returns the registration acknowledgement and provider timestamp from an imported signed fiscal response. [Albania](docs/countries/al/README.md) · [Montenegro](docs/countries/me/README.md)
+
+For Poland, use `list_notifications(country="pl", reference="<local-alias>")` after Bell has archived the matched UPO from Core. In Pakistan and Jordan, the same tool reads a previously imported response for one invoice. Pakistan accepts sandbox evidence and Jordan accepts an operator's saved production response. [Poland](docs/countries/pl/KSEF_TEST.md#run-the-pilot) · [Pakistan](docs/countries/pk/README.md) · [Jordan](docs/countries/jo/README.md)
+
+For `nl`, import a status notification received by an authorized municipal subscriber. The tool reports its provider timestamp. The separate `get_provider_status` tool can fetch the current case status when the municipality has granted access. [Netherlands](docs/countries/nl/README.md#import-a-municipal-case-notification)
+
+
+For `au`, `dk`, `ee` and `nz`, `list_notifications` reads public status observations from Bell. Each item includes a fixed local alias, the published status and the first time Bell observed that status. [Connect a public register to Bell](docs/PUBLIC_STATUS_OBSERVATIONS.md)
 
 ## Install and connect a bot
 
 GitHub distributes the source. Each operator runs Core and the MCP bridge on the same machine. The bot's MCP client starts the bridge over stdio. This works on a workstation or on the bot operator's own server.
 
-For a reproducible installation, clone Core with `git clone --branch v0.4.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.4.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.5.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.5.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 1. Clone Core and start it with your organization's provider configuration. For German transport events, connect the Bell archive for that organization. Leave Core running. [Provider setup](README.md#read-authorized-provider-status) · [Germany TEST and Bell setup](docs/countries/de/README.md#connect-bell-for-one-test-organization)
 2. From the root of the Core checkout, install the bridge in a dedicated Python 3.11+ environment. On Windows:

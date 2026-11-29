@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "pk",
+  "country": "Pakistan",
+  "platform": "FBR · Digital Invoicing sandbox",
+  "summary": "Read a saved sandbox posting receipt for one invoice issued an FBR number.",
+  "bell": true,
+  "fields": {"description": "Demo invoice description"},
+  "steps": [
+    {"title": "Find the existing sandbox posting", "detail": "Use the licensed integrator's saved submission and the FBR number independently recorded against the invoice.", "source": "FBR digital invoicing documentation", "url": "https://fbr.gov.pk/di-technical-assistance/173967/173970"},
+    {"title": "Read the Bell receipt", "detail": "Match the FBR number and each expected invoice line before opening the local notification.", "source": "FBR integration options", "url": "https://www.fbr.gov.pk/faqs/173967/173969"}
+  ]
+}

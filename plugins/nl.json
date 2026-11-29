@@ -4,7 +4,7 @@
   "country": "Netherlands",
   "platform": "Municipal Open Zaak",
   "summary": "Read a municipal case's current status from your organization's configured Open Zaak deployment.",
-  "bell": false,
+  "bell": true,
   "status_adapter": "open-zaak-status",
   "fields": {"case": "Sample municipal case label"},
   "steps": [

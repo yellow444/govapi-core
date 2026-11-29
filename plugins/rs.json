@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "rs",
+  "country": "Serbia",
+  "platform": "SEF demo sales invoices",
+  "summary": "Read the current SEF status of one outgoing invoice belonging to the configured demo organization.",
+  "status_adapter": "sef-demo-sales-invoice",
+  "bell": false,
+  "fields": {"invoice": "Example invoice description"},
+  "steps": [
+    {"title": "Connect the demo organization", "detail": "Use its demo API key and map one existing sales invoice to a local alias.", "source": "SEF operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/rs/README.md"},
+    {"title": "Read the invoice status", "detail": "Select the alias to read the sales invoice's current workflow state.", "source": "SEF demo OpenAPI", "url": "https://demoefaktura.mfin.gov.rs/swagger/public_v1/swagger.json"}
+  ]
+}

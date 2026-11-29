@@ -14,6 +14,11 @@ const fitFeedback = byId("fit-feedback");
 const fitApplications = byId("fit-applications");
 const fitStatus = byId("fit-status");
 const fitEvents = byId("fit-events");
+const ksefEndpoint = "/api/ksef-test/applications";
+const ksefPanel = byId("ksef-test");
+const ksefSubmit = byId("ksef-submit");
+const ksefFeedback = byId("ksef-feedback");
+const ksefApplications = byId("ksef-applications");
 const providerEndpoint = "/api/provider-status";
 const providerForm = byId("provider-form");
 const providerReference = byId("provider-reference");
@@ -24,6 +29,7 @@ let active;
 let pendingFit;
 let fitSelection;
 let feedSelection;
+let ksefPending = false;
 
 async function api(url, options) {
   const response = await fetch(url, options);
@@ -77,12 +83,14 @@ function select(profile) {
   byId("summary").textContent = profile.summary;
   byId("demo-panel").hidden = Boolean(profile.test_enabled || profile.status_enabled);
   byId("fit-connect").hidden = !profile.test_enabled;
+  ksefPanel.hidden = !(profile.id === "pl" && profile.ksef_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
   if (profile.test_enabled) {
     byId("fit-heading").textContent = "FIT-Connect TEST application · API v" + profile.test_api_version;
     void refreshFitApplications();
   }
+  if (profile.id === "pl" && profile.ksef_test_enabled) void refreshKsefApplications();
   receipt.hidden = true;
   for (const button of countries.children) {
     button.setAttribute("aria-pressed", String(button.dataset.country === profile.id));
@@ -110,6 +118,44 @@ function select(profile) {
   messages.replaceChildren();
   if (profile.bell) void refreshFeed(profile);
 }
+
+async function refreshKsefApplications() {
+  try {
+    const list = await api(ksefEndpoint);
+    ksefApplications.replaceChildren(...list.map(application => {
+      const row = node("li", application.operation + " · " + application.state + " · "
+        + new Date(application.completed_utc).toLocaleString());
+      return row;
+    }));
+    if (!list.length) ksefApplications.append(node("li", "No local TEST operations yet."));
+  } catch (error) {
+    ksefApplications.replaceChildren(node("li", error.message));
+  }
+}
+
+ksefSubmit.addEventListener("click", async () => {
+  if (ksefPending || !active?.ksef_test_enabled || active.id !== "pl") return;
+  if (!window.confirm("Send exactly one synthetic FA(3) invoice to the Poland KSeF TEST host?")) return;
+  ksefPending = true;
+  ksefSubmit.disabled = true;
+  ksefFeedback.textContent = "Sending one synthetic FA(3) to KSeF TEST…";
+  try {
+    const result = await api(ksefEndpoint, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({confirm: "send-one-fa3", attempt: crypto.randomUUID().replaceAll("-", "")}),
+    });
+    ksefFeedback.textContent = result.state === "acknowledged"
+      ? "The TEST receipt matches the submitted invoice."
+      : "Recorded TEST operation: " + result.state + ". Check its local record.";
+    await refreshKsefApplications();
+  } catch (error) {
+    ksefFeedback.textContent = error.message;
+  } finally {
+    ksefPending = false;
+    ksefSubmit.disabled = false;
+  }
+});
 
 async function loadProviderReferences(profile) {
   providerCheck.disabled = true;

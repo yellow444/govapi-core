@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "ee",
+  "country": "Estonia",
+  "platform": "Rahvaalgatus · collective initiatives",
+  "summary": "Read the current phase of a public citizens' initiative. The public-example alias works without an account and may select a different record on a later lookup.",
+  "status_adapter": "rahvaalgatus-initiative",
+  "bell": true,
+  "fields": {"initiative": "Sample initiative description"},
+  "steps": [
+    {"title": "Check a public initiative", "detail": "Choose public-example and click Check status to read one public initiative addressed to parliament.", "source": "Rahvaalgatus public API", "url": "https://rahvaalgatus.ee/api"},
+    {"title": "Follow a specific initiative", "detail": "Bind your local alias to the initiative's public UUID to read the same record again.", "source": "Estonia guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ee/README.md"}
+  ]
+}

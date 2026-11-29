@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "nz",
+  "country": "New Zealand",
+  "platform": "Environment Canterbury · regional resource consents",
+  "summary": "Read the published stage of a regional resource consent. The built-in example is in the Christchurch area.",
+  "status_adapter": "canterbury-resource-consent",
+  "bell": true,
+  "fields": {"description": "Demo resource consent description"},
+  "steps": [
+    {"title": "Try a Christchurch-area consent", "detail": "Choose public-example and select Check status. No account is needed.", "source": "Regional resource consent layer", "url": "https://gis.ecan.govt.nz/arcgis/rest/services/Public/Resource_Consents_Active/MapServer/45"},
+    {"title": "Follow a Canterbury consent", "detail": "Select a CRC consent number from the council register and map it to a private alias.", "source": "Environment Canterbury consent search", "url": "https://www.ecan.govt.nz/data/consent-search"}
+  ]
+}

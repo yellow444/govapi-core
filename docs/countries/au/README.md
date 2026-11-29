@@ -1,0 +1,13 @@
+# Australia · Track a New South Wales development application
+
+For a particular NSW application, Bell records when it first observes each stage under a fixed local alias, while the City of Sydney sample rotates. [Public status observations](../../PUBLIC_STATUS_OBSERVATIONS.md)
+
+Residents can look up a development application's published stage in the NSW Planning Portal. In Core, the built-in example comes from the **Council of the City of Sydney**. You can also follow a particular application from any NSW council represented in the state tracking layer. [NSW Planning Portal tracker](https://www.planningportal.nsw.gov.au/map) · [NSW application tracking layer and fields](https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/Planning_Portal_Application_Tracking/MapServer/0)
+
+1. From the Core checkout, run `python serve.py --plugin plugins/au.json`. Open the printed local URL, choose **Australia**, select **public-example** and click **Check status**. This makes an anonymous read of the most recently updated City of Sydney development application with a published stage and a Planning Portal number. The example can change between reads.
+2. To follow one application, find its **Planning Portal application number** in the NSW tracker. Use the `PAN-` number followed by digits. Create a private JSON file outside the checkout with `{"au":{"my-application":"<Planning Portal number>"}}` and replace the placeholder locally.
+3. Restart Core with `python serve.py --plugin plugins/au.json --status-config "<file>"`. Select **my-application** and click **Check status**. The lookup matches the full number and the record type `Development Application`. A missing or ambiguous record produces an unavailable result.
+
+**Reading the result.** `Under Assessment` and `On Exhibition` are application stages. `Determined` records a decision. Core appends the published outcome when it recognizes one, for example `Determined (Approved)` or `Determined (Refused)`. The status comes from `STATUS` and the outcome from the agency's field `ASSESMENT_RESULT`. The read returns a status snapshot. It requests no applicant names, addresses or geometry. [Layer query operation](https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/Planning_Portal_Application_Tracking/MapServer/0/query)
+
+**Existing free option.** OpenAustralia Foundation's Planning Alerts already lets residents search nearby applications and sign up for emails about new ones. Its web application source is public under the GNU GPL v2. Core adds a read of one existing NSW application's official stage through a local alias. [Planning Alerts](https://www.planningalerts.org.au/) · [Application source and license](https://github.com/openaustralia/planningalerts)

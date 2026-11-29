@@ -1,8 +1,10 @@
 # Global directory of government services and APIs
 
+Look up an individual service, submission rights, status and notification channel in the [operations matrix covering all 198 jurisdictions](OPERATIONS.md).
+
 The index covers **198 jurisdictions**, including **193 UN member states** and five additional GTMI jurisdictions. The index includes separate technical references for 58 jurisdictions and [review results for the other 140](#review-results-for-140-jurisdictions), including source code availability.
 
-The baseline uses World Bank GTMI 2025 indicators I-19 for online public service portals, I-4 for government service buses, and I-3 for interoperability frameworks. A portal or a service bus does not establish API access for an external system. GTMI links are starting points. No live government API calls were made for this review.
+The baseline uses World Bank GTMI 2025 indicators I-19 for online public service portals, I-4 for government service buses, and I-3 for interoperability frameworks. A portal or a service bus does not establish API access for an external system. GTMI links are starting points. Provider reads and TEST runs performed after the baseline review are recorded in the rollout.
 
 For working Core plugins, Bell coverage, operator access and provider TEST evidence, see the [country rollout](../project/COUNTRY_ROLLOUT.md). It distinguishes case processing, dispatch tasks, tax submission validation and observed message delivery.
 

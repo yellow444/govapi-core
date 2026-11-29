@@ -2,12 +2,19 @@
   "schema": 1,
   "id": "pl",
   "country": "Poland",
-  "platform": "e-Doręczenia INT",
-  "summary": "Read the processing state of a dispatch task in your test mailbox.",
-  "bell": false,
+  "platform": "e-Doręczenia INT and KSeF TEST",
+  "summary": "Read a test mailbox dispatch or submit one synthetic FA(3) invoice to KSeF TEST and archive its receipt.",
+  "bell": true,
+  "test_adapter": "ksef-fa3",
   "status_adapter": "edoreczenia-int-task",
   "fields": {"task": "Sample dispatch task label"},
   "steps": [
+    {
+      "title": "Try one synthetic KSeF invoice",
+      "detail": "Enable the KSeF TEST state directory and confirm one FA(3). Use the local reference to read the outcome and archive the matched UPO.",
+      "source": "Ministry of Finance integration environments",
+      "url": "https://github.com/CIRFMF/ksef-api/blob/main/srodowiska.md"
+    },
     {
       "title": "Connect an INT mailbox",
       "detail": "Use an approved organization and its registered external system to obtain a test mailbox and access token.",

@@ -32,6 +32,32 @@ The official `OnlineSessionE2ETests.OnlineSessionAsync_FullIntegrationFlow_AllSt
 
 The test read the session status before and after closing it (codes 100 and 200), checked that the session contained exactly one invoice, and matched that invoice's KSeF number to its UPO. It downloaded the receipt using the URL in the invoice metadata. The separate single-invoice status and UPO endpoints above are documented alternatives. The public evidence omits taxpayer numbers, references, signing material and raw receipts. [Exact SDK test](https://github.com/CIRFMF/ksef-client-csharp/blob/dcea0984ac71f6971a6a583f39116d64c8cdff7c/KSeF.Client.Tests.Core/E2E/OnlineSession/OnlineSessionE2ETests.cs)
 
-## Next step
+## Core pilot evidence
 
-The next integration step is a human-initiated FA(3) TEST submission from Core and a read-only view of that invoice's processing result and receipt. Use a fresh synthetic NIP and retain only the references returned for that run in local operator storage. [Integrator support](https://ksef.podatki.gov.pl/ksef-na-okres-obligatoryjny/wsparcie-dla-integratorow/)
+On November 29, the released Core HTTP workflow sent a synthetic FA(3) to ministry TEST. The operation reached invoice status 200 and fetched its UPO via the SDK using the session and individual invoice references. The receipt matched the invoice hash, session and KSeF number. Replaying the same local attempt returned the original result. Two Bell imports produced one notification. A separately installed MCP package read both `acknowledged` and `upo-matched` for the same local alias over stdio.
+
+The isolated `adapters/ksef-test` runner completed one additional deliberate FA(3) operation against the same TEST host on 2026-11-29. Its redacted local summary records authentication, submission, post-send status, session close, invoice listing, UPO retrieval, and `correlation_verified=true`: the UPO document hash matched the exact source invoice bytes, its session reference matched the opened session, and its KSeF number matched the listed invoice. The raw UPO and all provider identifiers remain in a protected operator directory outside Git; no identifier is reproduced here. The Core UI route is enabled only by an explicit external state-directory option and exposes read-only redacted status to Bell/MCP; sending is not an MCP operation.
+
+## Operator boundary
+
+### Run the pilot
+
+1. Install Git, PowerShell, Python 3.11+ and the .NET 10 SDK. The first send downloads the pinned ministry SDK and restores its NuGet dependencies. From the Core checkout, choose a local state directory outside both public repositories.
+
+   ```powershell
+   $state = Join-Path $env:LOCALAPPDATA 'GovAPI/KSeF'
+   python serve.py --plugin plugins/pl.json --ksef-test-state $state
+   ```
+
+2. Open <http://127.0.0.1:8765>, select **Poland** and confirm one synthetic FA(3). Wait for `acknowledged` and copy the displayed local alias. It identifies the local operation. The runner creates a fresh synthetic identity. On an uncertain outcome, consult `operator.log` and the receipt files in the external operation directory before starting a new attempt. Restarting Core preserves the existing attempt.
+3. From the Bell checkout, archive the match for one organization. Enter the alias displayed in Core when prompted. Repeating the archive command with the same alias is safe.
+
+   ```powershell
+   $state = Join-Path $env:LOCALAPPDATA 'GovAPI/KSeF'
+   $alias = Read-Host 'Local operation alias from Core'
+   python bell.py --ksef-receipt --organization pilot --environment test --reference $alias --db "$state/pl.sqlite" --output "$state/pl-feed.json"
+   ```
+
+4. Restart Core with the original arguments and add `--bell-feed "$state/pl-feed.json"`. Select **Poland** and view **Notifications**. The timestamp for **Invoice receipt matched** is the time GovAPI finished matching the UPO. The [local MCP bridge](../../../MCP.md) exposes the same results through `get_application_status(country="pl", reference="<local-alias>")` and `list_notifications(country="pl", reference="<local-alias>")`.
+
+Core enables the pilot only with an explicitly supplied operator state directory outside the checkout and a loaded Poland manifest. The button is human-confirmed and one-shot; read-only status is redacted. Use a fresh synthetic NIP and retain provider references and raw UPO only in protected local storage. [Integrator support](https://ksef.podatki.gov.pl/ksef-na-okres-obligatoryjny/wsparcie-dla-integratorow/)

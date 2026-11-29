@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to find its official connection guide, read supported statuses with your own access, or view a connected Bell archive. Germany also supports synthetic submissions through FIT-Connect TEST.
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland also support human-confirmed synthetic submissions in TEST. [Service and access matrix for 198 jurisdictions](docs/countries/OPERATIONS.md)
 
 ## Quick start
 
@@ -12,7 +12,9 @@ Set-Location govapi-core
 python .\serve.py --all-plugins
 ```
 
-Open <http://127.0.0.1:8765> and select a country to read its guide. To try the local form, enter sample values under **Demo application** and select **Get receipt**. A local receipt starts with `DEMO-`. Provider operations become available when you configure access for the selected service. Use repeated `--plugin <manifest>` arguments to load a specific set of countries.
+Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
+
+Other services have their own access requirements. To try a local form, choose a country with a **Demo application**, enter sample values and select **Get receipt**. A local receipt starts with `DEMO-`. Use repeated `--plugin <manifest>` arguments to load a specific set of countries.
 
 To verify the API from a second PowerShell terminal:
 
@@ -31,7 +33,11 @@ The Germany plugin can submit a synthetic application to an authorized FIT-Conne
 
 ## Read TEST status and notifications through MCP
 
-Run the [local MCP server](MCP.md) to let an agent read an application status or archived Bell notifications for the configured Germany TEST organization.
+Install the local MCP bridge to let an agent read a case, a provider status or your organization's Bell archive. A bot operator runs Core and the bridge with their own local configuration. [MCP installation and examples](MCP.md)
+
+## Send one Polish TEST e-invoice
+
+Enable the Poland plugin with an external state directory, confirm one synthetic FA(3) in Core and read its matched UPO receipt in Bell. The Polish e-Doręczenia dispatch status uses separate credentials and a different service. [KSeF operator steps](docs/countries/pl/KSEF_TEST.md#run-the-pilot)
 
 ## Add the Bell demo feed
 
@@ -80,7 +86,17 @@ Choose an existing record that your organization is authorized to read. The prov
 | `ao.json` | [Local settings and credentials](docs/countries/ao/README.md) | Read the processing result of one invoice filing batch |
 | `cv.json` | [Local settings and credentials](docs/countries/cv/README.md) | Check authorization, cancellation or presence of one fiscal document |
 | `pe.json` | [Local settings and credentials](docs/countries/pe/README.md) | Read processing for one asynchronous fiscal batch ticket |
+| `ar.json` | [ARCA homologation access and WSAA ticket](docs/countries/ar/README.md) | Confirm the authorization of an individual voucher by type, point of sale and number |
 | `fj.json` | [Local settings and credentials](docs/countries/fj/README.md) | Retrieve a retained signed-invoice record and match the expected SDC invoice number |
+| `lt.json` | [Local access settings](docs/countries/lt/README.md) | Read the processing state of an uploaded VAT invoice register file |
+| `si.json` | [Local access settings](docs/countries/si/README.md) | Read a matching incoming reply and archive its deposit timestamp in Bell |
+| `sv.json` | [Local access settings](docs/countries/sv/README.md) | Confirm reception and processing of an existing electronic invoice |
+| `gt.json` | [Local access settings](docs/countries/gt/README.md) | Confirm a certified invoice exists under the expected taxpayer and UUID |
+| `cl.json` | [Local access settings](docs/countries/cl/README.md) | Read schema, cover-sheet, signature or processing status for a known upload |
+| `py.json` | [Local access settings](docs/countries/py/README.md) | Read batch progress and a matched electronic document's decision |
+| `gr.json` | [myDATA DEV subscription](docs/countries/gr/README.md) | Exact MARK of the issuer's transmitted invoice |
+| `mx.json` | [Original QR expression](docs/countries/mx/README.md) | An existing CFDI 3.3 or 4.0 invoice held by the operator |
+| `rs.json` | [SEF DEMO access](docs/countries/rs/README.md) | Existing sales invoice belonging to the authorized organization |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 
@@ -108,11 +124,13 @@ Notify tracks delivery of a message. A dossier or USCIS case status belongs to i
 
 ### Archive dated provider events
 
-France, Czechia, Finland and Slovakia expose dated milestones for an authorized case or sent message. Select the relevant provider and alias in Core, then run Bell with `--provider-events fr`, `cz`, `fi` or `sk`. Supply the local alias, organization and export paths. Pass the resulting JSON file to Core with `--bell-feed <absolute-path>`. A bot can read the matching milestones with `list_notifications(country="cz", reference="pilot-message")`. The timestamp comes from the provider. [Bell commands and environments](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#6-archive-dated-provider-events)
+France, Czechia, Finland, Slovenia and Slovakia expose dated milestones for an authorized case or sent message. Select the relevant provider and alias in Core, then run Bell with `--provider-events fr`, `cz`, `fi`, `si` or `sk`. Supply the local alias, organization and export paths. Pass the resulting JSON file to Core with `--bell-feed <absolute-path>`. A bot can read the matching milestones with `list_notifications(country="cz", reference="pilot-message")`. The timestamp comes from the provider. [Bell commands and environments](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#6-archive-dated-provider-events)
 
 ### Read a previously obtained receipt
 
 Operators in Ireland, Iceland, Mauritius and Singapore can import an official response already delivered to their organization. Bell matches it to a known record and exports the outcome under a local alias. Load the country manifest and `--bell-feed <absolute-path>` in Core. Bots can call `list_notifications`. Ireland reports customs intake, Iceland reports document-reference registration, Mauritius reports invoice fiscalisation, and Singapore reports government invoice processing or payment. [Ireland](docs/countries/ie/README.md) · [Iceland](docs/countries/is/README.md) · [Singapore](docs/countries/sg/README.md) · [Mauritius fiscalisation receipts](docs/countries/mu/README.md)
+
+For Pakistan and Jordan, Bell matches an invoice to the response saved by the connected billing system. Dutch organizations can import a municipal case status notification. [Pakistan](docs/countries/pk/README.md) · [Jordan](docs/countries/jo/README.md) · [Netherlands](docs/countries/nl/README.md) · [Complete Bell guide](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md)
 
 [Country directory](docs/countries/README.md) · [Roadmap](docs/project/ROADMAP.md) · [Research](docs/project/RND.md) · [Workflow](docs/project/WORKFLOW.md)
 

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "pa",
+  "country": "Panama",
+  "platform": "DGI · PAC electronic invoice protocol",
+  "summary": "Read a local PAC authorization for the use of one electronic invoice.",
+  "bell": true,
+  "fields": {"description": "Demo fiscal invoice description"},
+  "steps": [
+    {"title": "Obtain an existing PAC receipt", "detail": "Ask the organization's authorized provider for the XML protocol and keep the original invoice references local.", "source": "DGI authorized providers", "url": "https://dgi.mef.gob.pa/_7FacturaElectronica/Proveedorespac"},
+    {"title": "Import the authorization", "detail": "Match the CUFE, environment and the original digest or authorization number. Open the redacted Bell notification.", "source": "DGI PAC specifications", "url": "https://dgi.mef.gob.pa/_7facturaelectronica/ftPAC"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "dk",
+  "country": "Denmark",
+  "platform": "Folketinget · resolution proposals",
+  "summary": "Read the official Danish parliamentary status of a resolution proposal. The public-example alias selects the proposal with the highest public case ID.",
+  "status_adapter": "folketinget-resolution",
+  "bell": true,
+  "fields": {"proposal": "Sample proposal description"},
+  "steps": [
+    {"title": "Read a public record", "detail": "Choose public-example and click Check status. The value is the Danish wording from Folketinget.", "source": "Folketinget open data", "url": "https://www.ft.dk/dokumenter/aabne_data"},
+    {"title": "Follow one resolution", "detail": "Select a Beslutningsforslag in the data browser and map its public case ID to a local alias.", "source": "Folketinget data browser", "url": "https://oda.ft.dk/"}
+  ]
+}

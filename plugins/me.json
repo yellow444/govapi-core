@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "me",
+  "country": "Montenegro",
+  "platform": "EFI fiscal-service registration receipts",
+  "summary": "Read the Central Invoice Register's signed acknowledgement for an existing invoice registration.",
+  "bell": true,
+  "fields": {"invoice": "Example invoice description"},
+  "steps": [
+    {"title": "Locate an EFI response", "detail": "Obtain the signed version 1 invoice registration response and its original request UUID from the issuer.", "source": "Tax Administration electronic fiscalization", "url": "https://www.gov.me/poreskauprava/elektronska-fiskalizacija"},
+    {"title": "Read the acknowledgement", "detail": "Import the receipt under a verified EFI signer profile in Bell and connect the local feed to Core.", "source": "Montenegro receipt guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/me/README.md"}
+  ]
+}

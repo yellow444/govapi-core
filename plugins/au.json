@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "au",
+  "country": "Australia",
+  "platform": "NSW Planning Portal · development applications",
+  "summary": "Read the published stage of a New South Wales development application. The built-in example comes from the City of Sydney.",
+  "status_adapter": "nsw-development-application",
+  "bell": true,
+  "fields": {"description": "Demo planning proposal description"},
+  "steps": [
+    {"title": "Try a City of Sydney application", "detail": "Choose public-example and select Check status. No account is needed.", "source": "NSW application tracking layer", "url": "https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/Planning_Portal_Application_Tracking/MapServer/0"},
+    {"title": "Follow an application in NSW", "detail": "Copy its Planning Portal PAN number into a private mapping under a neutral alias.", "source": "NSW planning application tracker", "url": "https://www.planningportal.nsw.gov.au/map"}
+  ]
+}

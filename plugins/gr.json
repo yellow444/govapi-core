@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "gr",
+  "country": "Greece",
+  "platform": "AADE myDATA development ERP",
+  "summary": "Confirm registration of one previously transmitted sales invoice using its exact MARK.",
+  "status_adapter": "mydata-dev-transmitted-invoice",
+  "bell": false,
+  "fields": {"invoice": "Example invoice description"},
+  "steps": [
+    {"title": "Connect the development account", "detail": "Map one existing invoice MARK to a local alias for the ERP user who transmitted it.", "source": "myDATA operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gr/README.md"},
+    {"title": "Confirm the invoice record", "detail": "Select the alias to check whether AADE returns that transmitted invoice in its single-MARK range.", "source": "AADE ERP specifications", "url": "https://www.aade.gr/en/mydata/technical-specifications-versions-mydata"}
+  ]
+}

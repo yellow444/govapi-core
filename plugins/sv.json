@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "sv",
+  "country": "El Salvador",
+  "platform": "Ministerio de Hacienda · DTE test service",
+  "summary": "Read the reception result for one existing electronic factura in the issuer's test account.",
+  "status_adapter": "dte-test-reception",
+  "bell": false,
+  "fields": {"description": "Demo factura description"},
+  "steps": [
+    {"title": "Select an existing test factura", "detail": "Use the authorized issuer's test token, unhyphenated NIT and generation UUID for document type 01.", "source": "Ministry technical documents", "url": "https://factura.gob.sv/informacion-tecnica-y-funcional/"},
+    {"title": "Read the reception result", "detail": "Select the local alias and check whether the Ministry returned a processed DTE and reception seal.", "source": "Operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sv/README.md"}
+  ]
+}

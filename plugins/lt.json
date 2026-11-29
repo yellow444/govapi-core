@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "lt",
+  "country": "Lithuania",
+  "platform": "VMI i.SAF DEMO",
+  "summary": "Check processing of a previously uploaded VAT invoice register file by its VMI tracking number.",
+  "bell": false,
+  "status_adapter": "vmi-isaf-demo",
+  "fields": {"organization": "Demo organization", "receipt": "Sample register file alias"},
+  "steps": [
+    {
+      "title": "Obtain i.SAF DEMO access",
+      "detail": "Use a DEMO web-service certificate authorized for the reporting taxpayer.",
+      "source": "VMI i.SAF technical guidance",
+      "url": "https://www.vmi.lt/evmi/i.saf2"
+    },
+    {
+      "title": "Read one existing register file",
+      "detail": "Map the tracking number from its upload receipt to a local alias and check the processing state.",
+      "source": "VMI i.SAF web-service specification",
+      "url": "https://www.vmi.lt/evmi/documents/20142/847717/i.SAF%2B%C5%BEiniatinklio%2Bpaslaug%C5%B3%2Bspecifikacija.pdf/ff12eaa8-3906-b4f3-c48e-a9f7ae7625e1"
+    }
+  ]
+}

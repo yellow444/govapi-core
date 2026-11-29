@@ -1,16 +1,34 @@
 """Connect operator-configured aliases to provider-specific read-only status adapters."""
 
+import hashlib
 import json
 import os
 from pathlib import Path
 
 from adapters.notify_status import NotifyStatus, NotifyStatusError
+from adapters.public_cases import CanterburyResourceConsent, DanishResolution, EstonianInitiative, EXAMPLE, EXAMPLE_ALIAS, NswDevelopmentApplication
+from adapters.submission_status import SubmissionStatusError as PublicReadError
 from govapi_mcp.contracts import LOCAL_REFERENCE
+from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "ar": "arca-wsfe-homologation",
+    "mx": "sat-cfdi-status",
+    "gr": "mydata-dev-transmitted-invoice",
+    "rs": "sef-demo-sales-invoice",
+    "cl": "sii-certification-upload",
+    "py": "sifen-test-batch",
+    "ee": "rahvaalgatus-initiative",
+    "dk": "folketinget-resolution",
+    "au": "nsw-development-application",
+    "nz": "canterbury-resource-consent",
+    "lt": "vmi-isaf-demo",
+    "si": "furs-incoming-reply",
     "pe": "sunat-beta-ticket",
     "fj": "vms-sandbox-signed-invoice",
+    "sv": "dte-test-reception",
+    "gt": "digifact-test-invoice",
     "ro": "anaf-invoice-test",
     "sk": "edesk-delivery-notice",
     "cv": "dnre-test-iud",
@@ -51,10 +69,71 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "ar":
+        from adapters.argentina_wsfe import ArgentinaVoucher, SubmissionStatusError
+
+        client = ArgentinaVoucher(setting("GOVAPI_AR_HOMO_CUIT"), setting("GOVAPI_AR_HOMO_TOKEN"),
+                                  setting("GOVAPI_AR_HOMO_SIGN"))
+        return client, SubmissionStatusError, "electronic voucher authorization"
+    if country == "mx":
+        from adapters.mexico_cfdi import CfdiStatus, SubmissionStatusError
+
+        return CfdiStatus(), SubmissionStatusError, "CFDI fiscal invoice"
+    if country == "gr":
+        from adapters.greece_mydata import MyDataReader, SubmissionStatusError
+
+        client = MyDataReader(setting("GOVAPI_GR_DEV_USER"), setting("GOVAPI_GR_DEV_SUBSCRIPTION_KEY"))
+        return client, SubmissionStatusError, "transmitted invoice registration"
+    if country == "rs":
+        from adapters.serbia_sef import SefStatus, SubmissionStatusError
+
+        return SefStatus(setting("GOVAPI_RS_DEMO_KEY")), SubmissionStatusError, "SEF sales invoice"
+    if country == "cl":
+        from adapters.southern_cone import ChileanUpload, SubmissionStatusError
+
+        return ChileanUpload(setting("GOVAPI_CL_RUT"), setting("GOVAPI_CL_TOKEN")), SubmissionStatusError, "DTE upload"
+    if country == "py":
+        from adapters.southern_cone import ParaguayBatch, SubmissionStatusError
+
+        client = ParaguayBatch(setting("GOVAPI_PY_CERT_FILE"), setting("GOVAPI_PY_KEY_FILE"),
+                               os.environ.get("GOVAPI_PY_KEY_PASSWORD"), setting("GOVAPI_PY_SEQUENCE_DB"),
+                               setting("GOVAPI_PY_SEQUENCE_FIRST"), setting("GOVAPI_PY_SEQUENCE_LAST"))
+        return client, SubmissionStatusError, "SIFEN document in batch"
+    if country == "au":
+        return NswDevelopmentApplication(), PublicReadError, "NSW development application"
+    if country == "nz":
+        return CanterburyResourceConsent(), PublicReadError, "Environment Canterbury resource consent"
+    if country == "ee":
+        return EstonianInitiative(), PublicReadError, "Rahvaalgatus initiative"
+    if country == "dk":
+        return DanishResolution(), PublicReadError, "Folketinget resolution proposal"
+    if country == "lt":
+        from adapters.lithuanian_isaf import IsafDemo, SubmissionStatusError
+
+        client = IsafDemo(setting("GOVAPI_LT_CERT_FILE"), setting("GOVAPI_LT_KEY_FILE"),
+                          os.environ.get("GOVAPI_LT_KEY_PASSWORD"))
+        return client, SubmissionStatusError, "VAT invoice register file"
+    if country == "si":
+        from adapters.slovenian_edavki import EdavkiBetaReply, SubmissionStatusError
+
+        client = EdavkiBetaReply(setting("GOVAPI_SI_SESSION_HANDLE"), setting("GOVAPI_SI_CERT_FILE"),
+                                 setting("GOVAPI_SI_KEY_FILE"), os.environ.get("GOVAPI_SI_KEY_PASSWORD"))
+        return client, SubmissionStatusError, "incoming tax authority reply"
     if country == "pe":
         from adapters.peru_sunat import SunatBeta, SubmissionStatusError
 
         return SunatBeta(setting("GOVAPI_PE_BETA_USERNAME"), setting("GOVAPI_PE_BETA_PASSWORD")), SubmissionStatusError, "fiscal batch processing"
+    if country == "sv":
+        from adapters.central_american_invoices import SalvadoranDteTest, SubmissionStatusError
+
+        client = SalvadoranDteTest(setting("GOVAPI_SV_STATUS_TOKEN"), setting("GOVAPI_SV_STATUS_ISSUER"))
+        return client, SubmissionStatusError, "DTE reception"
+    if country == "gt":
+        from adapters.central_american_invoices import GuatemalanDigifactTest, SubmissionStatusError
+
+        client = GuatemalanDigifactTest(setting("GOVAPI_GT_STATUS_TOKEN"), setting("GOVAPI_GT_STATUS_ISSUER"),
+                                        setting("GOVAPI_GT_STATUS_USERNAME"))
+        return client, SubmissionStatusError, "certifier invoice record"
     if country == "fj":
         from adapters.fiji_taxcore import FijiTaxCoreSandbox, SubmissionStatusError
 
@@ -192,6 +271,10 @@ def bind_provider(country, references):
 class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
+        for country in ("ee", "dk", "au", "nz"):
+            if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
+                references = {EXAMPLE_ALIAS: EXAMPLE}
+                self.providers[country] = (*bind_provider(country, references), references)
         if path is None:
             return
         path = path.resolve()
@@ -207,9 +290,10 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
+            max_length = 512 if country == "mx" else 120
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
-                        or not 1 <= len(value.strip()) <= 120 or alias == value.strip().lower()
+                        or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
                         for alias, value in references.items())):
                 raise ValueError("Configure each provider reference under a separate local alias.")
             try:
@@ -224,17 +308,26 @@ class ProviderStatuses:
         _, _, kind, references = self.providers[country]
         return {"kind": kind, "references": list(references)}
 
-    def status(self, country, alias):
+    def status(self, country, alias, watch=False):
         client, error, kind, references = self.providers[country]
         if alias not in references:
             raise KeyError("Unknown local status alias.")
+        reference = references[alias].strip()
+        if watch and (country not in PUBLIC_LABELS or not fixed_alias(alias) or reference == EXAMPLE):
+            raise KeyError("A public observation requires a fixed local alias.")
         try:
-            result = client.status(references[alias].strip())
+            result = client.status(reference)
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if watch:
+            state = result["state"]
+            if state not in PUBLIC_LABELS[country]:
+                raise ProviderStatusError("The public register returned an unfamiliar status.")
+            binding = hashlib.sha256(f"{country}|{reference.lower()}".encode()).hexdigest()
+            return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
-        if country == "sk":
+        if country in ("si", "sk"):
             output["environment"] = "test"
         return output

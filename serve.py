@@ -16,19 +16,29 @@ from adapters.demarches_numeriques import EVENTS as DOSSIER_EVENTS
 from adapters.isds_status import EVENT_TYPES as ISDS_EVENTS, REGISTRY_REPLY_EVENT
 from adapters.message_status import FI_OUTBOUND
 from adapters.slovak_edesk import NOTICE_RECEIVED
+from adapters.slovenian_edavki import REPLY_DEPOSITED
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
+from public_case_watch import PUBLIC_STATES, fixed_alias
+from adapters.ksef_test_status import KsefTestStore
 
 WEB = Path(__file__).resolve().parent / "web"
+FISCAL_RECEIPT_COUNTRIES = {"al", "me"}
 MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
-                    "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}}
+                    "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
+                    **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "pl": {"upo-matched": "Invoice receipt matched"},
     "ie": {"submission-accepted": "Submission accepted for processing",
            "transaction-already-accepted": "Transaction previously accepted", "submission-rejected": "Submission rejected"},
     "is": {"reference-registered": "Document reference registered", "registration-rejected": "Document registration rejected"},
     "sg": {"invoice-received": "Invoice received for validation", "invoice-processing": "Invoice processing",
            "invoice-rejected": "Invoice rejected", "invoice-paid": "Invoice reported paid"},
     "mu": {"invoice-fiscalised": "Invoice fiscalised", "invoice-fiscalisation-failed": "Invoice fiscalisation failed"},
+    "pa": {"invoice-use-authorized": "Invoice use authorized"},
+    "pk": {"invoice-number-issued": "FBR invoice number issued"},
+    "jo": {"invoice-submitted": "Invoice submitted to JoFotara",
+           "invoice-already-submitted": "Invoice previously submitted to JoFotara"},
 }
 FIT_CONNECT_ADAPTERS = {"fit-connect", "fit-connect-v2"}
 FIT_CONNECT_DLLS = {
@@ -59,7 +69,8 @@ def load_plugins(paths):
                        for key in ("country", "platform", "summary")))
             require(type(profile["bell"]) is bool and profile["steps"] and profile["fields"])
             require("test_adapter" not in profile or
-                    (country == "de" and profile["test_adapter"] in FIT_CONNECT_ADAPTERS))
+                    (country == "de" and profile["test_adapter"] in FIT_CONNECT_ADAPTERS) or
+                    (country == "pl" and profile["test_adapter"] == "ksef-fa3"))
             require("status_adapter" not in profile or
                     (country in COUNTRY_ADAPTERS and profile["status_adapter"] == COUNTRY_ADAPTERS[country]))
             require(isinstance(profile["steps"], list) and isinstance(profile["fields"], dict))
@@ -117,14 +128,21 @@ class Handler(BaseHTTPRequestHandler):
             name, content_type = ASSETS[url.path]
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
         elif url.path == "/api/plugins":
-            profiles = {key: {**profile, "test_enabled": False} for key, profile in self.server.plugins.items()}
+            profiles = {key: {**profile, "test_enabled": False, "ksef_test_enabled": False}
+                        for key, profile in self.server.plugins.items()}
             if (adapter := self.server.fit_connect) is not None:
                 profiles["de"].update(test_enabled=True, test_api_version=adapter.api_version)
+            if self.server.ksef_test is not None and "pl" in profiles:
+                profiles["pl"].update(ksef_test_enabled=True)
             for country in self.server.provider_statuses.providers:
                 profiles[country]["status_enabled"] = True
             self.json_response(HTTPStatus.OK, list(profiles.values()))
         elif url.path == "/api/provider-status":
             self.provider_status_response(parse_qs(url.query, keep_blank_values=True))
+        elif url.path == "/api/ksef-test/applications":
+            self.ksef_test_response()
+        elif url.path.startswith("/api/ksef-test/applications/"):
+            self.ksef_test_response(url.path.removeprefix("/api/ksef-test/applications/"))
         elif url.path in ("/api/notify-archive", "/api/bell-archive"):
             self.bell_archive_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/fit-connect/applications":
@@ -166,11 +184,12 @@ class Handler(BaseHTTPRequestHandler):
         if not self.check_host():
             return
         live = self.path == "/api/fit-connect/applications"
-        if not live and self.path != "/api/mock":
+        ksef_test = self.path == "/api/ksef-test/applications"
+        if not live and not ksef_test and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
         origin = self.headers.get("Origin")
-        if (live or origin) and origin != "http://" + self.headers["Host"]:
+        if (live or ksef_test or origin) and origin != "http://" + self.headers["Host"]:
             self.json_response(HTTPStatus.FORBIDDEN, {"error": "The request came from a different origin."})
             return
         if self.headers.get_content_type() != "application/json":
@@ -181,6 +200,21 @@ class Handler(BaseHTTPRequestHandler):
             if not 1 <= size <= 8192:
                 raise ValueError("The request size must be 1 to 8192 bytes.")
             request = json.loads(self.rfile.read(size))
+            if ksef_test:
+                if (not isinstance(request, dict) or set(request) != {"confirm", "attempt"}
+                        or request["confirm"] != "send-one-fa3" or not isinstance(request["attempt"], str)
+                        or not re.fullmatch(r"[a-f0-9]{32}", request["attempt"])):
+                    raise ValueError("Confirm one deliberate synthetic FA(3) TEST operation.")
+                if self.server.ksef_test is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "Poland KSeF TEST is disabled."})
+                    return
+                try:
+                    result = self.server.ksef_test.send(request["attempt"])
+                except RuntimeError as error:
+                    self.json_response(HTTPStatus.CONFLICT, {"error": str(error)})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
             if live:
                 self.fit_connect_response(request=request)
                 return
@@ -193,6 +227,21 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(HTTPStatus.BAD_REQUEST, {"error": str(error)})
             return
         self.json_response(HTTPStatus.OK, receipt)
+
+    def ksef_test_response(self, alias=None):
+        if self.server.ksef_test is None:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "Poland KSeF TEST is disabled."})
+            return
+        try:
+            results = self.server.ksef_test.list()
+            if alias is None:
+                self.json_response(HTTPStatus.OK, results)
+            elif record := next((row for row in results if row["operation"] == alias), None):
+                self.json_response(HTTPStatus.OK, record)
+            else:
+                self.json_response(HTTPStatus.NOT_FOUND, {"error": "Unknown local KSeF TEST reference."})
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local KSeF TEST state is unavailable."})
 
     def fit_connect_response(self, ref=None, request=None):
         adapter = self.server.fit_connect
@@ -245,6 +294,9 @@ class Handler(BaseHTTPRequestHandler):
             if reference is None or alias == reference:
                 if source in ("notify", "receipt"):
                     notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
+                elif source == "watch":
+                    notifications.append({"alias": alias, "status": PUBLIC_STATES[feed["country"]][value],
+                                          "observed_at": item["received_at"]})
                 else:
                     notifications.append({"alias": alias, "event": item["subject"].split(" · ", 1)[1],
                                           "timestamp": item["received_at"]})
@@ -254,13 +306,14 @@ class Handler(BaseHTTPRequestHandler):
                                           "notifications": notifications})
 
     def provider_status_response(self, params):
-        if params.keys() - {"country", "reference"} or any(len(values) != 1 for values in params.values()):
+        if (params.keys() - {"country", "reference", "watch"} or any(len(values) != 1 for values in params.values())
+                or "watch" in params and (params["watch"] != ["1"] or "reference" not in params)):
             self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Use one country and an optional local alias."})
             return
         country = params.get("country", [""])[0]
         provider = self.server.provider_statuses
         try:
-            result = (provider.status(country, params["reference"][0])
+            result = (provider.status(country, params["reference"][0], watch="watch" in params)
                       if "reference" in params else provider.list(country))
         except KeyError:
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "This provider or local alias is unavailable."})
@@ -272,7 +325,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         if self.path.startswith("/api/fit-connect/"):
             self.log_message("FIT-Connect TEST %s %s", self.command, code)
-        elif self.path.startswith(("/api/provider-status", "/api/notify-archive", "/api/bell-archive")):
+        elif self.path.startswith(("/api/provider-status", "/api/notify-archive", "/api/bell-archive", "/api/ksef-test/")):
             self.log_message("Provider status %s %s", self.command, code)
         else:
             super().log_request(code, size)
@@ -306,8 +359,13 @@ class BellExport:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
-        observations = country in NOTIFY_HOSTS or country in RECEIPT_LABELS
-        allowed_envs = ("test", "prod") if observations else (("prod",) if country == "fr" else ("test",))
+        observations = country in NOTIFY_HOSTS or country in RECEIPT_LABELS or country in PUBLIC_STATES
+        if country in ("fr", "jo") or country in PUBLIC_STATES:
+            allowed_envs = ("prod",)
+        elif country not in ("pk", "pl") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country == "nl"):
+            allowed_envs = ("test", "prod")
+        else:
+            allowed_envs = ("test",)
         if (not observations and country not in MILESTONE_LABELS or environment not in allowed_envs
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", organization)
                 or type(feed.get("schema")) is not int or feed["schema"] != 1 or not isinstance(feed["items"], list)
@@ -326,6 +384,11 @@ class BellExport:
                 if not match or match[2] not in NOTIFY_STATES:
                     raise ValueError("Invalid Notify observation.")
                 subject = f"Notify delivery · {match[1]} · {match[2]}"
+            elif country in PUBLIC_STATES:
+                match = re.fullmatch(r"watch:([a-z0-9_-]+):([a-z0-9-]+)", item["id"])
+                if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country]:
+                    raise ValueError("Invalid public status observation.")
+                subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
             elif country in RECEIPT_LABELS:
                 match = re.fullmatch(r"receipt:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
                 if not match or match[2] not in RECEIPT_LABELS[country]:
@@ -374,6 +437,8 @@ def main():
                         help="Override the Submission API version for new Germany TEST applications.")
     parser.add_argument("--fit-connect-bell", type=Path, help="Path to the local GovAPI Bell bell.py importer.")
     parser.add_argument("--fit-connect-organization", help="Local organization alias for Germany TEST notifications.")
+    parser.add_argument("--ksef-test-state", type=Path,
+                        help="Enable Poland KSeF TEST with a local operation directory outside this checkout.")
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
@@ -390,6 +455,7 @@ def main():
             bell_exports[country] = archive
         fit_connect = None
         fit_connect_bell = None
+        ksef_test = None
         if args.fit_connect_state:
             plugin_adapter = plugins.get("de", {}).get("test_adapter")
             if plugin_adapter not in FIT_CONNECT_ADAPTERS:
@@ -401,6 +467,10 @@ def main():
                     or not args.fit_connect_organization or "de" in feeds):
                 raise ValueError("Configure Germany TEST, the Bell importer and one organization alias together.")
             fit_connect_bell = FitConnectBell(fit_connect, args.fit_connect_bell, args.fit_connect_organization)
+        if args.ksef_test_state:
+            if plugins.get("pl", {}).get("test_adapter") != "ksef-fa3":
+                raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
+            ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError) as error:
         parser.error(str(error))
@@ -410,6 +480,7 @@ def main():
         server.bell_exports = bell_exports
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
+        server.ksef_test = ksef_test
         server.provider_statuses = provider_statuses
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:

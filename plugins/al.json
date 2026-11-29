@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "al",
+  "country": "Albania",
+  "platform": "Fiscalization Service registration receipts",
+  "summary": "Read the tax administration's signed acknowledgement for an existing invoice registration.",
+  "bell": true,
+  "fields": {"invoice": "Example invoice description"},
+  "steps": [
+    {"title": "Locate a signed receipt", "detail": "Use the original version 3 registration response and the issuing organization's request UUID.", "source": "Tax Administration fiscalization documentation", "url": "https://tatime.gov.al/fiskalizimi/"},
+    {"title": "Import the acknowledgement", "detail": "Select the matching service signer profile in Bell and connect the resulting local feed to Core.", "source": "Albania receipt guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/al/README.md"}
+  ]
+}

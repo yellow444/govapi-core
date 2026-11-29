@@ -1,5 +1,7 @@
 # Public Services and Public APIs by Country
 
+Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific service, submission channel, available status, notifications and access conditions for each jurisdiction.
+
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
 | Country | Integration | Priority for the project | Plugin |
@@ -7,6 +9,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Russia](ru/README.md) | EPGU and ESIA | Read one authorized TEST order's status through the public local EPGU gateway | [Read-only](../../plugins/ru.json) |
 | [Kazakhstan](kz/README.md) | eGov, Smart Bridge and eLicense | Pilot for one structured response | [Demo](../../plugins/kz.json) |
 | [Germany](de/README.md) | FIT-Connect Submission API and event log | Submit, read transport status and correlate a Bell event in TEST | [TEST adapter](../../plugins/de.json) |
+| [Estonia](ee/README.md) | Rahvaalgatus public initiatives | Read the phase of a public citizens' initiative without credentials | [Public read](../../plugins/ee.json) |
+| [Denmark](dk/README.md) | Folketinget Open Data | Read a parliamentary resolution proposal's published status without credentials | [Public read](../../plugins/dk.json) |
 | [Czechia](cz/README.md) | ISDS, Datové schránky | Authorized TEST delivery status | [Read-only](../../plugins/cz.json) |
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
 | [Uzbekistan](uz/README.md) | MyGov, License, interagency exchange | Finding the Way for Private IP to Licensing Status | — |
@@ -15,7 +19,10 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
 | [Moldova](md/README.md) | MConnect and MNotify | Check staging and rights to the desired stream | — |
 | [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Authorized TEST service-owner dialog status | [Read-only](../../plugins/no.json) |
-| [Poland](pl/README.md) | e-Doręczenia UA API | Read sender-side dispatch task status in INT | [Read-only](../../plugins/pl.json) |
+| [Poland](pl/README.md) | e-Doręczenia UA API and [KSeF TEST](pl/KSEF_TEST.md) | Read a dispatch task in INT or send a synthetic FA(3) and match its UPO in KSeF TEST | [Core and Bell](../../plugins/pl.json) |
+| [Pakistan](pk/README.md) | FBR Digital Invoicing | Match an authorized sandbox invoice-number response to the saved request | [Bell receipt](../../plugins/pk.json) |
+| [Jordan](jo/README.md) | JoFotara | Match the saved production response to one invoice | [Bell receipt](../../plugins/jo.json) |
+| [Nepal](np/README.md) | IRD CBMS | Obtain a matched request and reply to establish invoice-level correlation | Operator evidence needed |
 | [Malaysia](my/README.md) | MyInvois | Read the validation state of an existing sandbox e-invoice batch | [Read-only](../../plugins/my.json) |
 | [Ecuador](ec/README.md) | SRI electronic tax documents | Read a certification document's authorization state | [Read-only](../../plugins/ec.json) |
 | [Republic of the Congo](cg/README.md) | SFEC sandbox | Confirm an existing invoice's certification | [Read-only](../../plugins/cg.json) |
@@ -43,8 +50,24 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Angola](ao/README.md) | AGT homologation | Read the processing result of one invoice filing batch | [Read-only adapter](../../plugins/ao.json) |
 | [Cabo Verde](cv/README.md) | DNRE e-Fatura TEST | Check authorization, cancellation or presence of one fiscal document | [Read-only adapter](../../plugins/cv.json) |
 | [Peru](pe/README.md) | SUNAT BETA | Read processing for one asynchronous fiscal batch ticket | [Read-only adapter](../../plugins/pe.json) |
+| [Argentina](ar/README.md) | ARCA WSFEv1 homologation | Confirm authorization for one existing fiscal voucher by type, point of sale and number | [Read-only adapter](../../plugins/ar.json) |
 | [Fiji](fj/README.md) | FRCS V-SDC sandbox | Retrieve a retained signed-invoice record and match the expected SDC invoice number | [Read-only adapter](../../plugins/fj.json) |
 | [Singapore](sg/README.md) | Vendors@Gov InvoiceNow | Import one government buyer's response to a commercial invoice | [Local receipt import](../../plugins/sg.json) |
 | [Mauritius](mu/README.md) | MRA e-Invoicing | Import the fiscalisation result of one invoice from the billing system's response | [Local receipt import](../../plugins/mu.json) |
+
+| [Australia](au/README.md) | NSW development applications | Read the published status of a development application in New South Wales | [Live public read via Core](../../plugins/au.json) |
+| [New Zealand](nz/README.md) | Environment Canterbury resource consents | Read the regional council's published status for a consent | [Live public read via Core](../../plugins/nz.json) |
+| [Lithuania](lt/README.md) | VMI i.SAF DEMO | Read the processing state of an uploaded VAT invoice register file | [Read-only adapter](../../plugins/lt.json) |
+| [Slovenia](si/README.md) | FURS eDavki beta | Read a matching incoming reply and archive its deposit timestamp in Bell | [Read-only adapter](../../plugins/si.json) |
+| [El Salvador](sv/README.md) | Hacienda DTE TEST | Confirm reception and processing of an existing electronic invoice | [Read-only adapter](../../plugins/sv.json) |
+| [Guatemala](gt/README.md) | Digifact FEL TEST | Confirm a certified invoice exists under the expected taxpayer and UUID | [Read-only adapter](../../plugins/gt.json) |
+| [Panama](pa/README.md) | DGI / PAC | Import a saved PAC authorization for one invoice | [Local receipt import](../../plugins/pa.json) |
+| [Albania](al/README.md) | Tax Administration fiscalization | Read a signed acknowledgement of invoice registration | [Local receipt import](../../plugins/al.json) |
+| [Montenegro](me/README.md) | EFI fiscalization | Read a signed acknowledgement of invoice registration | [Local receipt import](../../plugins/me.json) |
+| [Chile](cl/README.md) | SII DTE certification | Read schema, cover-sheet, signature or processing status for a known upload | [Read-only adapter](../../plugins/cl.json) |
+| [Paraguay](py/README.md) | DNIT SIFEN TEST | Read batch progress and a matched electronic document's decision | [Read-only adapter](../../plugins/py.json) |
+| [Mexico](mx/README.md) | SAT CFDI | Verify an invoice held by the operator through its QR expression | [Read-only adapter](../../plugins/mx.json) |
+| [Greece](gr/README.md) | AADE myDATA DEV | Confirm that one transmitted invoice with the specified MARK is present | [Read-only adapter](../../plugins/gr.json) |
+| [Serbia](rs/README.md) | SEF DEMO | Read the status of one sales invoice issued by the operator | [Read-only adapter](../../plugins/rs.json) |
 
 For a new entry, record the official contract, eligible operator role and permitted operations. Document public source, free service access and authorization to read records separately. [Country guide template](TEMPLATE.md)

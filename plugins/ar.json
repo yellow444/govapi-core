@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ar",
+  "country": "Argentina",
+  "platform": "ARCA WSFEv1 homologation",
+  "summary": "Confirm fiscal authorization of one existing voucher for a represented taxpayer in ARCA's test environment.",
+  "status_adapter": "arca-wsfe-homologation",
+  "bell": false,
+  "fields": {
+    "voucher": "Example voucher description"
+  },
+  "steps": [
+    {
+      "title": "Connect the authorized test issuer",
+      "detail": "Use the issuer's existing WSAA wsfe ticket and map a single numbered voucher to a local alias.",
+      "source": "Argentina setup guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ar/README.md"
+    },
+    {
+      "title": "Check voucher authorization",
+      "detail": "Read the authorization recorded for the voucher type, point of sale and number.",
+      "source": "ARCA homologation operation",
+      "url": "https://wswhomo.afip.gov.ar/wsfev1/service.asmx?op=FECompConsultar"
+    }
+  ]
+}

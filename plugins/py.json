@@ -1,0 +1,9 @@
+{
+  "schema": 1, "id": "py", "country": "Paraguay", "platform": "SIFEN · electronic documents in TEST",
+  "summary": "Read processing for an existing batch and the decision on one matching electronic tax document.",
+  "status_adapter": "sifen-test-batch", "bell": false, "fields": {"batch": "Sample batch description"},
+  "steps": [
+    {"title": "Choose your document", "detail": "Use the taxpayer's TEST certificate and the original batch protocol and document control code.", "source": "DNIT e-Kuatia", "url": "https://www.dnit.gov.py/web/e-kuatia"},
+    {"title": "Read its result", "detail": "Allocate query control numbers for this operator, configure the reference, then check processing in Core.", "source": "Paraguay operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/py/README.md"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schema": 1, "id": "cl", "country": "Chile", "platform": "SII · electronic tax document upload",
+  "summary": "Read the certification status of one electronic tax document upload using its original TrackId.",
+  "status_adapter": "sii-certification-upload", "bell": false, "fields": {"upload": "Sample upload description"},
+  "steps": [
+    {"title": "Select a certification upload", "detail": "Use an upload already sent by your taxpayer in the certification environment.", "source": "SII web service manual", "url": "https://www.sii.cl/servicios_online/docs/estado_envio.pdf"},
+    {"title": "Read the upload result", "detail": "Set your certification token and taxpayer identity locally and select the upload alias.", "source": "Chile operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/cl/README.md"}
+  ]
+}

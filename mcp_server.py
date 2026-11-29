@@ -52,8 +52,21 @@ def create_server(port):
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
     ))
-    def get_application_status(reference: str | None = None) -> dict[str, Any]:
-        """Read the Germany TEST status and events for a short Core reference. Defaults to the latest application."""
+    def get_application_status(reference: str | None = None, country: Literal["de", "pl"] = "de") -> dict[str, Any]:
+        """Read Germany FIT-Connect or Poland KSeF TEST by local reference. Defaults to the latest operation."""
+        if country == "pl":
+            endpoint = "/api/ksef-test/applications"
+            if reference is None:
+                records = get_local(port, endpoint)
+                if not records:
+                    raise ToolError("No local KSeF TEST operation was found.")
+                record = records[0]
+            else:
+                if not LOCAL_REFERENCE.fullmatch(reference):
+                    raise ToolError("Use the local KSeF TEST alias shown in Core.")
+                record = get_local(port, endpoint + "/" + reference)
+            return {"country": "pl", "environment": "test", "application": record["operation"],
+                    "status": record["state"], "recorded_at": record["completed_utc"]}
         selected = short_reference(reference)
         applications = get_local(port, APPLICATIONS)
         candidates = [app for app in applications if app["reference"][:8] == selected] if selected else applications[:1]
@@ -74,8 +87,9 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["de", "gb", "ca", "cz", "fi", "fr", "ie", "is", "mu", "sg", "sk"] = "de") -> dict[str, Any]:
-        """Read archived Bell events, delivery observations or imported receipts by country and optional local alias."""
+                           country: Literal["al", "au", "ca", "cz", "de", "dk", "ee", "fi", "fr", "gb", "ie", "is",
+                                            "jo", "me", "mu", "nl", "nz", "pa", "pk", "pl", "sg", "si", "sk"] = "de") -> dict[str, Any]:
+        """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
         if country != "de":

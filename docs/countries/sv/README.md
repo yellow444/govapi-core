@@ -1,0 +1,10 @@
+# El Salvador · electronic invoice reception in TEST
+
+The Ministry's May 2026 *Manual Tecnológico para la Integración del Sistema de Transmisión*, v2.0, section 4.3.1, specifies the read-only `consultadte` operation. GovAPI covers existing **Factura Electrónica** documents (type `01`). The Ministry also publishes a free signing service and its source code, and offers an online DTE issuer and a public document lookup. The source download concerns the signer. [Current manual and signer download](https://factura.gob.sv/informacion-tecnica-y-funcional/) · [Public lookup](https://admin.factura.gob.sv/consultaPublica) · [Government description of the free signer and source](https://www.taiia.gob.sv/wp-content/uploads/2023/03/FE-TAIIA-v2-28-03-2023-con-videos.pdf)
+
+1. Use an issuer authorized for the Ministry's test environment and its current test access token. Select an existing synthetic type 01 DTE. Copy its generation UUID from the issuer's own transaction record.
+2. Set `GOVAPI_SV_STATUS_ISSUER` to the issuer's NIT without hyphens and `GOVAPI_SV_STATUS_TOKEN` to the token value without the `Bearer ` prefix. Put `{"sv":{"pilot-factura":"<generation UUID>"}}` in the local status configuration outside the checkout.
+3. Start `python serve.py --plugin plugins/sv.json --status-config <private-file>`. Select **El Salvador → Check status**, or call `get_provider_status(country="sv", alias="pilot-factura")`.
+4. Core sends a lookup POST to `https://apitest.dtes.mh.gob.sv/fesv/recepcion/consultadte` with `nitEmisor`, `tdte` and `codigoGeneracion`. A successful read must return HTTP 200, environment `00`, the same UUID, state `PROCESADO` and an electronic reception seal. Core reports **DTE received and processed** and discards the seal and messages. A rejected lookup, a missing seal or an unrelated response gives no confirmed status.
+
+This read describes reception at processing time. Subsequent adjustments and invalidation use different operations. The integration was tested with synthetic responses. An issuer-authorized TEST read is pending.

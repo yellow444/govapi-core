@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "gt",
+  "country": "Guatemala",
+  "platform": "FEL · Digifact TEST",
+  "summary": "Retrieve the certifier's record of one existing FEL invoice by its authorization UUID.",
+  "status_adapter": "digifact-test-invoice",
+  "bell": false,
+  "fields": {"description": "Demo FEL invoice description"},
+  "steps": [
+    {"title": "Arrange certifier test access", "detail": "Obtain a Digifact test token and an authorization UUID for an existing FACT document under the same issuer.", "source": "Digifact access requirements", "url": "https://digifact.com/Preguntas/Preguntas"},
+    {"title": "Read the certified record", "detail": "Choose the local alias and check for the single matching certified invoice.", "source": "Digifact Guatemala API", "url": "https://documentacion.digifact.com/gt/api"}
+  ]
+}
