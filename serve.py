@@ -5,6 +5,7 @@ import hashlib
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -21,13 +22,23 @@ from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STA
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
 from public_case_watch import PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
+from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
+from adapters.submission_status import SubmissionStatusError
 
 WEB = Path(__file__).resolve().parent / "web"
 FISCAL_RECEIPT_COUNTRIES = {"al", "me"}
 MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
+                    "ua": {"Complaint submitted", "Complaint decision recorded", "Complaint cancellation recorded"},
+                    "at": {"ERV delivery confirmed"},
+                    "do": {"Supplier listed on active procurement award"},
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "es": {"invoice-registered": "Invoice registered at FACe", "accounting-register": "Invoice entered in the accounting register",
+           "obligation-recognized": "Payment obligation recognized", "invoice-paid": "Invoice reported paid",
+           "invoice-rejected": "Invoice rejected", "invoice-cancelled": "Invoice cancelled"},
+    "se": {"distribution-pending": "Distribution pending", "mailbox-delivered": "Delivered to mailbox operator",
+           "delivery-failed": "Digital delivery failed"},
     "ci": {"sales-invoice-certified": "FNE sales invoice certification recorded"},
     "pl": {"upo-matched": "Invoice receipt matched"},
     "ie": {"submission-accepted": "Submission accepted for processing",
@@ -138,6 +149,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["pl"].update(ksef_test_enabled=True)
             for country in self.server.provider_statuses.providers:
                 profiles[country]["status_enabled"] = True
+            if self.server.mnotify_test is not None and "md" in profiles:
+                profiles["md"].update(mnotify_test_enabled=self.server.mnotify_test_send_enabled)
             self.json_response(HTTPStatus.OK, list(profiles.values()))
         elif url.path == "/api/provider-status":
             self.provider_status_response(parse_qs(url.query, keep_blank_values=True))
@@ -145,6 +158,8 @@ class Handler(BaseHTTPRequestHandler):
             self.ksef_test_response()
         elif url.path.startswith("/api/ksef-test/applications/"):
             self.ksef_test_response(url.path.removeprefix("/api/ksef-test/applications/"))
+        elif url.path == "/api/mnotify-test/notifications":
+            self.mnotify_test_response()
         elif url.path in ("/api/notify-archive", "/api/bell-archive"):
             self.bell_archive_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/fit-connect/applications":
@@ -187,11 +202,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         live = self.path == "/api/fit-connect/applications"
         ksef_test = self.path == "/api/ksef-test/applications"
-        if not live and not ksef_test and self.path != "/api/mock":
+        mnotify_test = self.path == "/api/mnotify-test/notifications"
+        if not live and not ksef_test and not mnotify_test and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
         origin = self.headers.get("Origin")
-        if (live or ksef_test or origin) and origin != "http://" + self.headers["Host"]:
+        if (live or ksef_test or mnotify_test or origin) and origin != "http://" + self.headers["Host"]:
             self.json_response(HTTPStatus.FORBIDDEN, {"error": "The request came from a different origin."})
             return
         if self.headers.get_content_type() != "application/json":
@@ -214,6 +230,20 @@ class Handler(BaseHTTPRequestHandler):
                     result = self.server.ksef_test.send(request["attempt"])
                 except RuntimeError as error:
                     self.json_response(HTTPStatus.CONFLICT, {"error": str(error)})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
+            if mnotify_test:
+                if (not isinstance(request, dict) or set(request) != {"confirm"}
+                        or request["confirm"] != "send-one-email"):
+                    raise ValueError("Confirm one synthetic MNotify TEST Email operation.")
+                if self.server.mnotify_test is None or not self.server.mnotify_test_send_enabled:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "MNotify TEST is not configured."})
+                    return
+                try:
+                    result = self.server.mnotify_test.send_one("operator-test")
+                except (OSError, SubmissionStatusError):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local MNotify TEST operation is unavailable."})
                     return
                 self.json_response(HTTPStatus.OK, result)
                 return
@@ -244,6 +274,15 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_response(HTTPStatus.NOT_FOUND, {"error": "Unknown local KSeF TEST reference."})
         except (OSError, ValueError, TypeError, json.JSONDecodeError):
             self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local KSeF TEST state is unavailable."})
+
+    def mnotify_test_response(self):
+        if self.server.mnotify_test is None:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "MNotify TEST is not configured."})
+            return
+        try:
+            self.json_response(HTTPStatus.OK, self.server.mnotify_test.status("operator-test"))
+        except (OSError, ValueError, TypeError, KeyError, SubmissionStatusError):
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local MNotify TEST operation is unavailable."})
 
     def fit_connect_response(self, ref=None, request=None):
         adapter = self.server.fit_connect
@@ -363,12 +402,12 @@ class BellExport:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
-        observations = country in NOTIFY_HOSTS or country in RECEIPT_LABELS or country in PUBLIC_STATES
+        observations = country == "md" or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or country in PUBLIC_STATES
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
-        if country in ("fr", "jo") or country in PUBLIC_STATES:
+        if country in ("do", "fr", "jo", "ua") or country in PUBLIC_STATES:
             allowed_envs = ("prod",)
-        elif country not in ("ci", "pk", "pl") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country == "nl"):
+        elif country not in ("ci", "es", "md", "pk", "pl", "se") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country in ("at", "nl")):
             allowed_envs = ("test", "prod")
         else:
             allowed_envs = ("test",)
@@ -385,9 +424,10 @@ class BellExport:
             if stamp.utcoffset() is None:
                 raise ValueError("Invalid observation timestamp.")
             stamp = stamp.astimezone(timezone.utc).isoformat()
-            if country in NOTIFY_HOSTS:
+            if country in NOTIFY_HOSTS or country == "md":
                 match = re.fullmatch(r"notify:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
-                if not match or match[2] not in NOTIFY_STATES:
+                states = {state.lower() for state in MNOTIFY_STATUSES} if country == "md" else NOTIFY_STATES
+                if not match or match[2] not in states:
                     raise ValueError("Invalid Notify observation.")
                 subject = f"Notify delivery · {match[1]} · {match[2]}"
             elif country in PUBLIC_STATES:
@@ -449,6 +489,8 @@ def main():
     parser.add_argument("--ksef-test-state", type=Path,
                         help="Enable Poland KSeF TEST with a local operation directory outside this checkout.")
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
+    parser.add_argument("--mnotify-test-send", action="store_true",
+                        help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     try:
@@ -480,6 +522,12 @@ def main():
             if plugins.get("pl", {}).get("test_adapter") != "ksef-fa3":
                 raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
             ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
+        mnotify = provider_statuses.providers["md"][0] if "md" in provider_statuses.providers else None
+        if args.mnotify_test_send:
+            keys = ("GOVAPI_MD_TEST_DIR", "GOVAPI_MD_TEST_MAILBOX", "GOVAPI_MD_TEST_CERT", "GOVAPI_MD_TEST_KEY")
+            if plugins.get("md", {}).get("status_adapter") != "mnotify-test" or not all(os.environ.get(k) for k in keys):
+                raise ValueError("Load the Moldova manifest and configure its TEST directory, mailbox, certificate and key.")
+            mnotify = MNotifyTestStore(*(os.environ[k] for k in keys))
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError) as error:
         parser.error(str(error))
@@ -490,6 +538,8 @@ def main():
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
+        server.mnotify_test = mnotify
+        server.mnotify_test_send_enabled = args.mnotify_test_send
         server.provider_statuses = provider_statuses
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:

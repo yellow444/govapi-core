@@ -87,8 +87,8 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "au", "ca", "ci", "cz", "de", "dk", "ee", "fi", "fr", "gb", "ie", "is",
-                                            "jo", "me", "mu", "nl", "np", "nz", "pa", "pk", "pl", "sg", "si", "sk"] = "de") -> dict[str, Any]:
+                           country: Literal["al", "at", "au", "ca", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "ie", "is",
+                                            "jo", "md", "me", "mu", "nl", "np", "nz", "pa", "pk", "pl", "se", "sg", "si", "sk", "ua"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")

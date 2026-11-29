@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "ua",
+  "country": "Ukraine",
+  "platform": "Prozorro · procurement complaints",
+  "summary": "Read a published formal complaint concerning a tender or its award and archive its dated milestones.",
+  "status_adapter": "prozorro-public-complaint",
+  "bell": true,
+  "fields": {"complaint": "Fictional complaint label for the local demo"},
+  "steps": [
+    {"title": "Choose a formal complaint", "detail": "Map a published tender and complaint to a local alias. Include the award ID when the complaint concerns a particular award.", "source": "Prozorro complaint model", "url": "https://prozorro-api-docs.readthedocs.io/en/master/standard/complaint.html"},
+    {"title": "Read the record", "detail": "Use Check status to see the recorded phase and available submission, decision or cancellation dates.", "source": "Tender complaint API", "url": "https://prozorro-api-docs.readthedocs.io/uk/latest/tendering/basic-actions/complaints-tender.html"}
+  ]
+}

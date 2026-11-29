@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "do",
+  "country": "Dominican Republic",
+  "platform": "DGCP · published supplier awards",
+  "summary": "Match one supplier to a specific active procurement award in a saved official open-data release, and see the recorded award date.",
+  "bell": true,
+  "fields": {"award": "Fictional award label for the local demo"},
+  "steps": [
+    {"title": "Save a single DGCP release", "detail": "Keep the original OCDS package in your organization's local data store. Identify the procurement, award and supplier from your own records.", "source": "DGCP API documentation", "url": "https://datosabiertos.dgcp.gob.do/datos-abiertos/apidgcp/docs"},
+    {"title": "Read the matched supplier award", "detail": "Bell checks the published award status and supplier list. The timestamp is the award date in the source release.", "source": "DGCP awards dataset", "url": "https://datos.gob.do/dataset/adjudicaciones-secp"}
+  ]
+}

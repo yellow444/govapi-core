@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "co",
+  "country": "Colombia",
+  "platform": "DIAN electronic invoice ApplicationResponse",
+  "summary": "Read one operator-saved DIAN ApplicationResponse and correlate its CUFE.",
+  "bell": false,
+  "status_adapter": "dian-saved-validation",
+  "fields": {"invoice": "Fictional invoice label for the local demo"},
+  "steps": [{"title": "Save the DIAN response", "detail": "Retain the signed ApplicationResponse received through the authorized DIAN/provider channel outside Git as <CUFE>.xml.", "source": "DIAN electronic-invoice model", "url": "https://factura-electronica.dian.gov.co/modelo-operacion-19.html"}, {"title": "Read the matched result", "detail": "Core validates DocumentReference UUID and exposes only code 02 (validated) or 04 (rejected), as defined by DIAN.", "source": "DIAN technical annex", "url": "https://www.dian.gov.co/impuestos/factura-electronica/Documents/Anexo-Tecnico-Factura-Electronica-de-Venta-vr-1-9.pdf"}]
+}

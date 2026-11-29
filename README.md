@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland also support human-confirmed synthetic submissions in TEST. [Service and access matrix for 198 jurisdictions](docs/countries/OPERATIONS.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [Service and access matrix for 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 ## Quick start
 

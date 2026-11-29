@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "se",
+  "country": "Sweden",
+  "platform": "Mina meddelanden · Message v3 TEST",
+  "summary": "Check a public sender's existing TEST distribution to one organization and archive the observed digital delivery result.",
+  "bell": true,
+  "status_adapter": "mina-meddelanden-test",
+  "fields": {"message": "Fictional letter label for the local demo"},
+  "steps": [
+    {"title": "Find the original TEST distribution", "detail": "The enrolled sender needs its TEST certificate, the distribution ID issued by the intermediary and the original recipient organization.", "source": "Digg sender integration", "url": "https://www.digg.se/digitala-tjanster/digital-post/digital-post-for-dig-som-offentlig-aktor/anslut/genomfor-tekniska-tester"},
+    {"title": "Read the delivery result", "detail": "Core asks the intermediary about the distribution. Delivered means it reached the recipient's mailbox operator. Bell timestamps the first local observation.", "source": "Digg sender contract", "url": "https://www.digg.se/download/18.4108354619edc5db0f8f3/1790239037722/SOAP-API-senderdispatcher.pdf"}
+  ]
+}

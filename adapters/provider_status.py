@@ -13,6 +13,11 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "se": "mina-meddelanden-test",
+    "ua": "prozorro-public-complaint",
+    "pt": "feap-preprod-invoice",
+    "br": "sefaz-saved-nfe",
+    "co": "dian-saved-validation",
     "bi": "obr-ebms-test-invoice",
     "lu": "chd-petition-edition",
     "ar": "arca-wsfe-homologation",
@@ -57,6 +62,7 @@ COUNTRY_ADAPTERS = {
     "fi": "suomi-qa-events",
     "my": "myinvois-sandbox",
     "mw": "malawi-eis-record-lookup",
+    "md": "mnotify-test",
     "us": "uscis-sandbox",
 }
 
@@ -72,6 +78,29 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "se":
+        from adapters.sweden_digital_mail import MinaMessageStatus, SubmissionStatusError
+
+        client = MinaMessageStatus(setting("GOVAPI_SE_SENDER"), setting("GOVAPI_SE_TEST_CERT"),
+                                   setting("GOVAPI_SE_TEST_KEY"), os.environ.get("GOVAPI_SE_TEST_KEY_PASSWORD"), references)
+        return client, SubmissionStatusError, "Mina meddelanden distribution"
+    if country == "ua":
+        from adapters.ukraine_prozorro import ProcurementComplaint, SubmissionStatusError
+
+        return ProcurementComplaint(), SubmissionStatusError, "Prozorro procurement complaint"
+    if country == "pt":
+        from adapters.portugal_feap import FeapPreproduction, SubmissionStatusError
+
+        client = FeapPreproduction(setting("GOVAPI_PT_PPR_TOKEN"), setting("GOVAPI_PT_SUPPLIER_VAT"))
+        return client, SubmissionStatusError, "FE-AP invoice"
+    if country == "br":
+        from adapters.brazil_nfe import BrazilNfeProtocolReader, SubmissionStatusError
+
+        return BrazilNfeProtocolReader(setting("GOVAPI_BR_STATUS_DIR")), SubmissionStatusError, "saved NF-e protocol"
+    if country == "co":
+        from adapters.colombia_dian import DianApplicationResponseReader, SubmissionStatusError
+
+        return DianApplicationResponseReader(setting("GOVAPI_CO_STATUS_DIR")), SubmissionStatusError, "saved DIAN validation"
     if country == "bi":
         from adapters.burundi_ebms import EbmsTestInvoice, SubmissionStatusError
 
@@ -280,6 +309,11 @@ def bind_provider(country, references):
         from adapters.malawi_eis import MalawiInvoiceLookup, SubmissionStatusError
 
         return MalawiInvoiceLookup(setting("GOVAPI_MW_STATUS_DIR")), SubmissionStatusError, "saved MRA invoice lookup"
+    if country == "md":
+        from adapters.mnotify import MNotifyTestStore, SubmissionStatusError
+
+        return MNotifyTestStore(setting("GOVAPI_MD_TEST_DIR"), None,
+                                 setting("GOVAPI_MD_TEST_CERT"), setting("GOVAPI_MD_TEST_KEY")), SubmissionStatusError, "MNotify TEST notification"
     return NotifyStatus(country, setting(f"GOVAPI_{country.upper()}_STATUS_KEY")), NotifyStatusError, "delivery"
 
 
@@ -328,7 +362,7 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
-        if watch and (country not in PUBLIC_LABELS or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country != "ua") or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         try:
             result = client.status(reference, alias) if country == "mw" else client.status(reference)
@@ -337,12 +371,15 @@ class ProviderStatuses:
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
         if watch:
+            binding = hashlib.sha256(f"{country}|{reference.lower()}".encode()).hexdigest()
+            if country == "ua":
+                return {"country": country, "environment": "prod", "kind": kind,
+                        "binding": binding, "events": result["events"]}
             state = result["state"]
             if state not in PUBLIC_LABELS[country]:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
-            binding = hashlib.sha256(f"{country}|{reference.lower()}".encode()).hexdigest()
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
-        if country in ("si", "sk"):
+        if country in ("si", "sk", "se"):
             output["environment"] = "test"
         return output

@@ -9,6 +9,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Russia](ru/README.md) | EPGU and ESIA | Read one authorized TEST order's status through the public local EPGU gateway | [Read-only](../../plugins/ru.json) |
 | [Kazakhstan](kz/README.md) | eGov, Smart Bridge and eLicense | Pilot for one structured response | [Demo](../../plugins/kz.json) |
 | [Germany](de/README.md) | FIT-Connect Submission API and event log | Submit, read transport status and correlate a Bell event in TEST | [TEST adapter](../../plugins/de.json) |
+| [Brazil](br/README.md) | NF-e NfeConsultaProtocolo | Read one operator-saved protocol result by access key | [Local reader](../../plugins/br.json) |
+| [Dominican Republic](do/README.md) | DGCP open procurement data | Match a specific supplier to an active award in a saved release and read the award date | [Bell award event](../../plugins/do.json) |
 | [Estonia](ee/README.md) | Rahvaalgatus public initiatives | Read the phase of a public citizens' initiative without credentials | [Public read](../../plugins/ee.json) |
 | [Denmark](dk/README.md) | Folketinget Open Data | Read a parliamentary resolution proposal's published status without credentials | [Public read](../../plugins/dk.json) |
 | [Czechia](cz/README.md) | ISDS, Datové schránky | Authorized TEST delivery status | [Read-only](../../plugins/cz.json) |
@@ -17,7 +19,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Finland](fi/README.md) | Suomi.fi Messages REST | Observe matching outbound message events in QA | [Read-only](../../plugins/fi.json) |
 | [Italy](it/README.md) | App IO | Read a test service's message sending status | [Read-only](../../plugins/it.json) |
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
-| [Moldova](md/README.md) | MConnect and MNotify | Check staging and rights to the desired stream | — |
+| [Moldova](md/README.md) | MNotify | Send one fixed synthetic TEST Email and read its canonical status | [Core TEST + read-only](../../plugins/md.json) |
+| [Ukraine](ua/README.md) | Prozorro | Read a formal procurement complaint and archive its published milestones | [Core and Bell](../../plugins/ua.json) |
 | [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Authorized TEST service-owner dialog status | [Read-only](../../plugins/no.json) |
 | [Poland](pl/README.md) | e-Doręczenia UA API and [KSeF TEST](pl/KSEF_TEST.md) | Read a dispatch task in INT or send a synthetic FA(3) and match its UPO in KSeF TEST | [Core and Bell](../../plugins/pl.json) |
 | [Pakistan](pk/README.md) | FBR Digital Invoicing | Match an authorized sandbox invoice-number response to the saved request | [Bell receipt](../../plugins/pk.json) |
@@ -26,6 +29,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Jordan](jo/README.md) | JoFotara | Match the saved production response to one invoice | [Bell receipt](../../plugins/jo.json) |
 | [Nepal](np/README.md) | IRD CBMS | Match a saved sale POST and its response to the issuer's independent billing record | Bell receipt import · offline fixture, operator-declared environment |
 | [Malaysia](my/README.md) | MyInvois | Read the validation state of an existing sandbox e-invoice batch | [Read-only](../../plugins/my.json) |
+| [Colombia](co/README.md) | DIAN ApplicationResponse | Read one operator-saved validation result by CUFE | [Local reader](../../plugins/co.json) |
 | [Ecuador](ec/README.md) | SRI electronic tax documents | Read a certification document's authorization state | [Read-only](../../plugins/ec.json) |
 | [Republic of the Congo](cg/README.md) | SFEC sandbox | Confirm an existing invoice's certification | [Read-only](../../plugins/cg.json) |
 | [Bulgaria](bg/README.md) | Secure Electronic Delivery | Read the receipt state of a previously sent TEST message | [Read-only](../../plugins/bg.json) |
@@ -43,9 +47,10 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [United Kingdom](gb/README.md) | GOV.UK Forms and Notify | Authorized notification delivery status | [Read-only](../../plugins/gb.json) |
 | [Canada](ca/README.md) | GC Notify | Authorized notification delivery status and Bell observations | [Read-only](../../plugins/ca.json) |
 | [United States](us/README.md) | USCIS Case Status | Authorized Sandbox receipt status | [Read-only](../../plugins/us.json) |
-| [Austria](at/README.md) | Mein Postkorb Web Service | Check the rules of automatic receipt of state mail | — |
-| [Sweden](se/README.md) | Mina Meddelanden | Identify the sender and mailbox operator contracts | — |
-| [Spain](es/README.md) | DEHú, LEMA and FACE | Check receipt of state mail and a separate cycle of public procurement accounts | — |
+| [Austria](at/README.md) | eZustellung / ERV | Verify a sender's archived ERV confirmation against its dispatch and signing certificate | [Bell event](../../plugins/at.json) |
+| [Sweden](se/README.md) | Mina meddelanden | Read one TEST distribution to an organization and archive its observed digital delivery result | [Core and Bell](../../plugins/se.json) |
+| [Spain](es/README.md) | FACe procurement invoices | Import one staging supplier status query and match the filing registry number | [Bell receipt](../../plugins/es.json) |
+| [Portugal](pt/README.md) | FE-AP procurement invoices | Read the buyer's preproduction invoice state by its original business key | [Read-only adapter](../../plugins/pt.json) |
 | [Egypt](eg/README.md) | ETA eInvoicing | Read an existing preproduction e-invoice submission's status | [Read-only](../../plugins/eg.json) |
 | [Costa Rica](cr/README.md) | Comprobantes Electrónicos | Read a sandbox tax document's validation state | [Read-only](../../plugins/cr.json) |
 | [Romania](ro/README.md) | ANAF RO e-Factura TEST | Read the processing result of one uploaded invoice | [Read-only adapter](../../plugins/ro.json) |

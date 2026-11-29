@@ -1,0 +1,25 @@
+# Portugal · Read a public procurement invoice in FE-AP
+
+Portugal's public-sector shared services agency, eSPap, exposes a supplier read operation for an invoice previously sent to a participating public buyer. Core reads the preproduction service for ordinary invoices of type `380` with Portuguese supplier and buyer VAT numbers. An operator chooses a local alias in the UI or MCP. [Supplier integration guide, sections 3, 7.3.5 and 9](https://www.espap.gov.pt/Imagens/Documento.ashx?id=1219)
+
+1. Obtain access through eSPap supplier onboarding. The supplier completes a questionnaire and the parties agree on tests in the preproduction environment. Use a current JWT issued to the supplier's authorized test integration and an invoice that the integration previously sent. Section 7.3.1 describes token acquisition. [eSPap onboarding and authentication](https://www.espap.gov.pt/Imagens/Documento.ashx?id=1219)
+2. Take the identifiers from the original CIUS-PT invoice. Set `GOVAPI_PT_PPR_TOKEN` and `GOVAPI_PT_SUPPLIER_VAT` in the local Core process. The latter is the accounting supplier's country-prefixed VAT ID. Save the following mapping outside the checkout. Replace the placeholders with the buyer's country-prefixed VAT ID, ISO invoice issue date and case-sensitive invoice number.
+
+   ```json
+   {"pt":{"test-invoice":"<buyer VAT>|<YYYY-MM-DD>|<original invoice number>"}}
+   ```
+
+3. Start `python serve.py --plugin plugins/pt.json --status-config "<mapping.json>"`. Choose **Portugal → test-invoice** or call `get_provider_status(country="pt", alias="test-invoice")`.
+4. Core calls `GET /Doc.WebApi.Services/api/DocumentPull/statusByBusinessKey/…` on `ppr-svc.feap.gov.pt`. The business key represents the document across resubmissions. The technical result of a specific upload has a separate request-ID operation. The adapter checks the returned CIUS-PT 1.2.0 document reference, original issue date, ordinary invoice type and both VAT roles. An ambiguous response, a different profile or an unknown state yields no status. [Business key, XML and preproduction endpoint, pp. 27–31](https://www.espap.gov.pt/Imagens/Documento.ashx?id=1219#page=27)
+
+| FE-AP code | Meaning shown by Core |
+|---|---|
+| `ACCEPTED` / `ERROR` | Passed / failed technical validation |
+| `1` | Received by the buyer's FE-AP portal |
+| `14` / `22` | Adjustment requested / returned by buyer |
+| `11` | Processed by buyer |
+| `33` | Submitted for payment. Bank settlement requires separate evidence. |
+
+**Existing free access.** The B2AP portal lets suppliers track deliveries and subsequent states. Suppliers issuing fewer than 250 documents a year can use the Microportal for participating customers. eSPap says it charges neither party for FE-AP or Microportal use pending approval of the official tariff. Its guide and CIUS-PT specifications are public. A reusable open-source client for this specific status operation was not verified. [eSPap supplier FAQ](https://www.espap.gov.pt/FrontEnd/Paginas/Areas/SP_Fin/SP_Fin_FEAP_FAQ_tpl_1.aspx) · [CIUS-PT semantic model](https://www.espap.gov.pt/Imagens/Documento.ashx?id=283)
+
+Verification used synthetic CIUS-PT responses through Core and MCP and the published supplier guide v1.5.2. The preproduction Swagger page was unreachable during this review. A live read requires an enrolled supplier's preproduction access and existing invoice. The separate Government Messaging Platform (GAP) onboards agencies for their own message streams. [GAP onboarding](https://guias.mosaico.gov.pt/plataformas-comuns-da-administracao-publica/plataforma-de-mensagens-gap/qual-o-processo-de-adesao)

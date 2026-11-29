@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "br",
+  "country": "Brazil",
+  "platform": "NF-e NfeConsultaProtocolo",
+  "summary": "Read one operator-saved NF-e protocol response and correlate its 44-digit access key.",
+  "bell": false,
+  "status_adapter": "sefaz-saved-nfe",
+  "fields": {"invoice": "Fictional invoice label for the local demo"},
+  "steps": [{"title": "Save a protocol response", "detail": "Use the authorized state SEFAZ NfeConsultaProtocolo4 client and retain the raw response outside Git as <access-key>.xml.", "source": "Portal NF-e web-services list", "url": "https://www.nfe.fazenda.gov.br/portal/webservices.aspx?AspxAutoDetectCookieSupport=1"}, {"title": "Read the matched result", "detail": "Core validates chNFe and exposes only the supported protocol result label; it does not submit NF-e.", "source": "Manual de Orientação do Contribuinte", "url": "https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?AspxAutoDetectCookieSupport=1&conteudo=nebWFce4X9o%3D"}]
+}

@@ -19,6 +19,9 @@ const ksefPanel = byId("ksef-test");
 const ksefSubmit = byId("ksef-submit");
 const ksefFeedback = byId("ksef-feedback");
 const ksefApplications = byId("ksef-applications");
+const mnotifyPanel = byId("mnotify-test");
+const mnotifySubmit = byId("mnotify-submit");
+const mnotifyFeedback = byId("mnotify-feedback");
 const providerEndpoint = "/api/provider-status";
 const providerForm = byId("provider-form");
 const providerReference = byId("provider-reference");
@@ -30,6 +33,7 @@ let pendingFit;
 let fitSelection;
 let feedSelection;
 let ksefPending = false;
+let mnotifyPending = false;
 
 async function api(url, options) {
   const response = await fetch(url, options);
@@ -86,6 +90,7 @@ function select(profile) {
   byId("demo-panel").hidden = Boolean(profile.test_enabled || profile.status_enabled);
   byId("fit-connect").hidden = !profile.test_enabled;
   ksefPanel.hidden = !(profile.id === "pl" && profile.ksef_test_enabled);
+  mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
   if (profile.test_enabled) {
@@ -156,6 +161,28 @@ ksefSubmit.addEventListener("click", async () => {
   } finally {
     ksefPending = false;
     ksefSubmit.disabled = false;
+  }
+});
+
+mnotifySubmit.addEventListener("click", async () => {
+  if (mnotifyPending || !active?.mnotify_test_enabled || active.id !== "md") return;
+  if (!window.confirm("Send exactly one synthetic Email to the locally configured MNotify TEST mailbox?")) return;
+  mnotifyPending = true;
+  mnotifySubmit.disabled = true;
+  mnotifyFeedback.textContent = "Sending one synthetic Email to MNotify TEST…";
+  try {
+    const result = await api("/api/mnotify-test/notifications", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({confirm: "send-one-email"}),
+    });
+    mnotifyFeedback.textContent = result.state === "Outcome unknown"
+      ? "Outcome unknown. Read the existing local operation before acting again."
+      : "Recorded MNotify TEST operation: " + result.state + ".";
+  } catch (error) {
+    mnotifyFeedback.textContent = error.message;
+  } finally {
+    mnotifyPending = false;
+    mnotifySubmit.disabled = false;
   }
 });
 

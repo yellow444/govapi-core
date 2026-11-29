@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "md",
+  "country": "Moldova",
+  "platform": "MNotify",
+  "summary": "Send one synthetic Email notification only to the operator's configured MNotify TEST mailbox, then read its canonical status.",
+  "status_adapter": "mnotify-test",
+  "bell": true,
+  "fields": {"operation": "Local operation alias"},
+  "steps": [
+    {"title": "Register the TEST client", "detail": "MNotify requires a registered STISC client certificate and allowlisted egress IP. Configure the certificate, key, external operation directory and one fixed TEST mailbox locally.", "source": "MNotify integration development", "url": "https://egov-moldova.github.io/egov4dev/en/guides/mnotify/integration-development/"},
+    {"title": "Read one notification", "detail": "Core performs GET /api/Notification/{id} on the fixed staging host and exposes Sent, Delivered and Read as distinct states without recipients or message body.", "source": "MNotify API reference", "url": "https://egov-moldova.github.io/egov4dev/en/guides/mnotify/api-reference/"}
+  ]
+}

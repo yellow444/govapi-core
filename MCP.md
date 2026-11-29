@@ -33,7 +33,9 @@ In Luxembourg, `get_provider_status(country="lu", alias="public-example")` retur
 
 GitHub distributes the source. Each operator runs Core and the MCP bridge on the same machine. The bot's MCP client starts the bridge over stdio. This works on a workstation or on the bot operator's own server.
 
-For a reproducible installation, clone Core with `git clone --branch v0.6.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.6.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.7.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.7.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+
+Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedish TEST distribution, a Moldovan TEST notification, a Portuguese preproduction invoice, or a saved fiscal result in Brazil and Colombia. `list_notifications` also reads imported Spanish FACe and Austrian ERV outcomes, and decisions listing a specific supplier on a Dominican public procurement award. Each guide identifies who can access the source and whether Bell reports a provider timestamp or a local observation. [Country guides](docs/countries/README.md)
 
 1. Clone Core and start it with your organization's provider configuration. For German transport events, connect the Bell archive for that organization. Leave Core running. [Provider setup](README.md#read-authorized-provider-status) · [Germany TEST and Bell setup](docs/countries/de/README.md#connect-bell-for-one-test-organization)
 2. From the root of the Core checkout, install the bridge in a dedicated Python 3.11+ environment. On Windows:

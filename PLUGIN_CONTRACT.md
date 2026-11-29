@@ -19,6 +19,8 @@ Luxembourg provides a public petition snapshot with an edition date. Its sample 
 
 Poland (`pl`) declares `test_adapter: "ksef-fa3"`. Enable it with `--ksef-test-state <external-directory>`. Core then sets `ksef_test_enabled` on the loaded manifest.
 
+Moldova (`md`) declares `status_adapter: "mnotify-test"`. A separate runtime capability, `mnotify_test_enabled`, identifies an enabled sender for one preconfigured TEST mailbox. MCP exposes the corresponding status and Bell archive reads. [Operator settings](docs/countries/md/README.md)
+
 Use [the bundled examples](plugins/) as a starting point. Copy an example, give it a new ID and appropriate guide text, and load it in a clean start with `--plugin path\to\country.json`. Check that the country appears and the demo form shows the declared fields. Keep credentials and account data outside the manifest. A manifest provides reference content and demo inputs. Official adapters and permissions are separate.
 
 ## Local HTTP endpoints
@@ -34,6 +36,8 @@ Use [the bundled examples](plugins/) as a starting point. Copy an example, give 
 | `GET /api/fit-connect/notifications` | Reads up to 25 recent entries from the configured Germany TEST Bell archive without syncing it. Returns HTTP 404 when the archive is disabled and HTTP 503 when it is unavailable. |
 | `POST /api/ksef-test/applications` | Human-confirmed TEST send from the Core origin with `confirm: "send-one-fa3"` and an `attempt` of 32 lowercase hexadecimal characters. Reusing an attempt reads its existing operation. |
 | `GET /api/ksef-test/applications` | Lists local Polish TEST operations. Append the displayed local alias to retrieve one record. An acknowledged record has a matched UPO. |
+| `POST /api/mnotify-test/notifications` | Human-confirmed action from the Core origin with `{"confirm":"send-one-email"}`. Reserves one local operation before sending to the configured mailbox. Repeating the action reuses that operation. |
+| `GET /api/mnotify-test/notifications` | Returns the state of the reserved TEST notification, including an unknown outcome if acceptance could not be established. |
 | `GET /api/provider-status?country=fr&reference=pilot-dossier` | Reads a configured status using a local alias. Omit the reference to list aliases for the country. Unknown countries and aliases return HTTP 404. Status and milestone responses omit provider IDs. |
 | `GET /api/notify-archive?country=gb&reference=pilot-message&limit=10` | Reads a configured UK or Canadian Bell export. The optional alias filters before the limit (1 to 25). Each observation contains the alias, delivery status and time Bell first observed it. |
 | `GET /api/bell-archive?country=fi&reference=pilot-message` | Reads a connected Bell export. Milestones in France, Czechia and Finland return a local alias, event label and provider timestamp. The Notify format and filtering rules apply for the UK and Canada. |

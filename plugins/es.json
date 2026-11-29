@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "es",
+  "country": "Spain",
+  "platform": "FACe · public procurement invoices",
+  "summary": "Read the processing state from an existing supplier's saved FACe staging invoice inquiry.",
+  "bell": true,
+  "fields": {"description": "Demo invoice description"},
+  "steps": [
+    {"title": "Locate the original registry receipt", "detail": "Use the staging registry number and a trusted saved single-invoice SOAP status query.", "source": "FACe supplier integration", "url": "https://administracionelectronica.gob.es/ctt/face/descargas"},
+    {"title": "Import the status into Bell", "detail": "Open the notification under the local alias and read the processing state recorded at the inquiry.", "source": "Public invoice states", "url": "https://www.boe.es/buscar/pdf/2014/BOE-A-2014-10660-consolidado.pdf"}
+  ]
+}

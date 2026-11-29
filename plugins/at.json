@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "at",
+  "country": "Austria",
+  "platform": "eZustellung · ERV delivery confirmation",
+  "summary": "Import a sending authority's previously received ERV delivery confirmation using the delivery system's pinned signing certificate.",
+  "bell": true,
+  "fields": {"letter": "Fictional delivery label for the local demo"},
+  "steps": [
+    {"title": "Locate the signed confirmation", "detail": "Use the sender's original ZUSEMSG 2.4 XML proof and matching dispatch record. Keep the unmodified proof under the sender's control.", "source": "Federal Chancellery technical information", "url": "https://www.bundeskanzleramt.gv.at/agenda/digitalisierung/elektronische-zustellung/e-zustellung-technische-informationen.html"},
+    {"title": "Read the matched ERV event", "detail": "Bell verifies the pinned signature and matches the sender, delivery identifiers and ERV routing code before recording the signed event time.", "source": "ZUSEMSG 2.4 section 9.4", "url": "https://www.a-sit.at/wp-content/uploads/2026/05/zusemsg_2.4.0.pdf"}
+  ]
+}
