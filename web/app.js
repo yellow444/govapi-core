@@ -2,6 +2,7 @@
 
 const byId = (id) => document.getElementById(id);
 const countries = byId("countries");
+const countrySearch = byId("country-search");
 const workspace = byId("workspace");
 const form = byId("demo");
 const receipt = byId("receipt");
@@ -251,6 +252,18 @@ form.addEventListener("submit", async (event) => {
 
 byId("refresh").addEventListener("click", () => refreshFeed(active));
 
+function filterCountries() {
+  const term = countrySearch.value.trim().toLowerCase();
+  let visible = 0;
+  for (const button of countries.children) {
+    button.hidden = !button.dataset.search.includes(term);
+    if (!button.hidden) visible++;
+  }
+  byId("country-empty").hidden = !countries.children.length || visible > 0;
+}
+
+countrySearch.addEventListener("input", filterCountries);
+
 api("/api/plugins").then(profiles => {
   if (!profiles.length) {
     byId("status").textContent = "No plugins are connected. Pass a manifest when starting Core.";
@@ -259,9 +272,11 @@ api("/api/plugins").then(profiles => {
   for (const profile of profiles) {
     const button = node("button", profile.country);
     button.dataset.country = profile.id;
+    button.dataset.search = [profile.country, profile.platform, profile.id].join(" ").toLowerCase();
     button.addEventListener("click", () => select(profile));
     countries.append(button);
   }
+  filterCountries();
   select(profiles.find(profile => profile.id === "ru") || profiles[0]);
 }).catch(error => {
   byId("status").textContent = "Could not load countries. " + error.message;

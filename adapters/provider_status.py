@@ -9,6 +9,9 @@ from govapi_mcp.contracts import LOCAL_REFERENCE
 
 
 COUNTRY_ADAPTERS = {
+    "ge": "rs-waybill",
+    "zw": "fdms-test-file",
+    "ru": "epgu-test-gateway",
     "mt": "mita-delivery-report",
     "bd": "nothi-training",
     "nl": "open-zaak-status",
@@ -42,6 +45,25 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "ge":
+        from adapters.georgia_waybill import GeorgiaWaybill, WaybillStatusError
+
+        client = GeorgiaWaybill(setting("GOVAPI_GE_STATUS_USERNAME"), setting("GOVAPI_GE_STATUS_PASSWORD"))
+        return client, WaybillStatusError, "waybill"
+    if country == "zw":
+        from adapters.zimbabwe_fdms import FdmsFileTest, FdmsStatusError
+
+        client = FdmsFileTest(
+            setting("GOVAPI_ZW_STATUS_DEVICE"), setting("GOVAPI_ZW_STATUS_MODEL"),
+            setting("GOVAPI_ZW_STATUS_VERSION"), setting("GOVAPI_ZW_STATUS_CERT_FILE"),
+            setting("GOVAPI_ZW_STATUS_KEY_FILE"), os.environ.get("GOVAPI_ZW_STATUS_KEY_PASSWORD"),
+        )
+        return client, FdmsStatusError, "fiscal file processing"
+    if country == "ru":
+        from adapters.epgu_gateway import EpguTestGateway, SubmissionStatusError
+
+        client = EpguTestGateway(setting("GOVAPI_RU_GATEWAY_PORT"), setting("GOVAPI_RU_GATEWAY_SESSION"))
+        return client, SubmissionStatusError, "EPGU application"
     if country == "mt":
         from adapters.malta_notifications import MaltaNotifications, SubmissionStatusError
 

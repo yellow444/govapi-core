@@ -1,6 +1,6 @@
 # Implementation queue for the 140 additional jurisdictions
 
-This queue covers the 140 jurisdictions in the [country review](GLOBAL_INDEX.md#country-table). Each appears once. Country links point to the authority or source cited for that jurisdiction. Three rows in the underlying review have no primary link and are marked explicitly. The other 58 jurisdictions have a separate [comparison of clients and free alternatives](PUBLIC_CLIENTS.md).
+This queue covers the 140 jurisdictions in the [country review](GLOBAL_INDEX.md#country-table). Each appears once. Country links point to the authority or source cited for that jurisdiction. The other 58 jurisdictions have a separate [comparison of clients and free alternatives](PUBLIC_CLIENTS.md).
 
 ## Which routes to start first
 
@@ -13,10 +13,10 @@ This queue covers the 140 jurisdictions in the [country review](GLOBAL_INDEX.md#
 | Disposition | Jurisdictions | What it means for implementation |
 |---|---:|---|
 | Contract | 26 | A named operation has published technical material. Implement or extend that operation against the cited contract. The provider run still requires the correct role, environment and a usable record. |
-| Access first | 15 | A plausible integration channel exists. Obtain the specific contract, participant role or access profile before choosing an operation. |
+| Access first | 16 | A plausible integration channel exists. Obtain the specific contract, participant role or access profile before choosing an operation. |
 | File workflow | 10 | The evidence documents structured manifests, client imports or a lodgment pilot. A local file tool can help a carrier where a format is published. Check the transport and acknowledgment before advertising remote filing. |
 | Adjacent | 7 | The confirmed capability concerns payments, identity, technical routing, a fiscal device, or a gateway catalogue. A case or mailbox integration needs another service-specific contract. |
-| Discovery | 82 | The reviewed materials establish a portal, sector, policy or insufficient evidence. A service may offer additional interfaces to registered participants. |
+| Discovery | 81 | The reviewed materials establish a portal, sector, policy or insufficient evidence. A service may offer additional interfaces to registered participants. |
 
 A result can mean a delivery receipt, fiscal certification, transport document state or administrative case status. Keep that distinction in the country plugin. A submission flow belongs in Core and needs an authorized environment and operator action. Any MCP tool remains read-only. Published examples permit local development where licenses allow. Only a recorded provider call qualifies as a TEST result.
 
@@ -34,7 +34,7 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 | [Micronesia (FSM)](https://dofa.gov.fm/news/pohnpei-businesses-adopt-rms-for-faster-paperless-tax-returns/), [Mongolia (MNG)](https://e-invoice.ebarimt.mn/), [Viet Nam (VNM)](https://www.gdt.gov.vn/) | Discovery | Revenue or invoicing guidance establishes the taxpayer workflow. Obtain the specific integration manual and named return, invoice or receipt operation before implementing a client. |
 | [Papua New Guinea (PNG)](https://www.ict.gov.pg/png-joins-global-50-in-5-campaign-to-accelerate-digital-public-infrastructure-transformation/) | Discovery | SevisDEx describes an exchange platform. Identify a participating service, its operation and the role assigned to the consuming organization. |
 | [Kiribati (KIR)](https://www.mict.gov.ki/node/112), [Nauru (NRU)](https://naoero.gov.nr/government/departments/department-of-telecommunications.aspx), [Samoa (WSM)](https://mygov.gov.ws/service/business-license/), [Tuvalu (TUV)](https://finance.gov.tv/business/) | Discovery | The materials concern digital government, a service directory or forms. Start with one agency and one transaction, then locate the external integration specification. |
-| North Korea (PRK) | Discovery | The baseline row has no linked primary source. Identify an authority and a public technical reference before making an access claim. |
+| [North Korea (PRK)](https://digitaldevelopmentcompass.undp.org/country/PRK) | Discovery | UNDP provides a country-level baseline. Identify a named public-service operator and obtain its technical contract before proposing a connector. |
 
 ## Europe and Central Asia
 
@@ -90,7 +90,7 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 | [Pakistan (PAK)](https://fbr.gov.pk/di-technical-assistance/173967/173970) | Contract | FBR publishes digital invoicing validation and submission materials. Choose the applicable sandbox scenario and start with validation for an onboarded taxpayer or licensed integrator. |
 | [Bhutan (BTN)](https://tech.gov.bt/the-e-gif-portal/), [Maldives (MDV)](https://developer.gov.mv/) | Adjacent | Bhutan's DataHub describes authorized data exchange. Maldives documents eFaas identity and a developing notification service. Locate a released service-specific operation, covered records and access process. |
 | [Sri Lanka (LKA)](https://www.customs.gov.lk/about-us/directorates-and-divisions/ict-directorate/) | Discovery | The customs infrastructure is documented. Identify a machine message and acknowledgment for an authorized external declarant. |
-| Afghanistan (AFG) | Discovery | The baseline row has no linked primary source. Identify a named authority and an external technical reference. |
+| [Afghanistan (AFG)](https://passport.moi.gov.af/Home) | Discovery | The Ministry of Interior provides an online passport application. Afghan Post offers delivery tracking. Establish whether either agency authorizes a third party to read structured status for a known application or shipment. [Postal tracking](https://www.afghanpost.gov.af/en/passport-track) |
 
 ## Sub-Saharan Africa
 
@@ -112,7 +112,7 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 | [Cameroon (CMR)](https://www.guichetunique.cm/en/faq-2/), [Central African Republic (CAF)](https://edouanes.cf/), [Chad (TCD)](https://douanes.td/e-douane/acces-au-systeme-sydonia-world/), [Comoros (COM)](https://douane.gov.km/douane-comorienne/pages/douane-digitale.php), [Eritrea (ERI)](https://www.undp.org/eritrea/news/eritrea-launches-landmark-digital-customs-system-modernizing-trade), [The Gambia (GMB)](https://asycuda.gra.gm/asyworld/public/services), [Liberia (LBR)](https://revenue.lra.gov.lr/customs-profile/asycuda-access/), [Mali (MLI)](https://douanes.ml/index.html), [Somalia (SOM)](https://mof.gov.so/sites/default/files/Publications/Standard%20Operating%20Procedures%20on%20the%20Process%20of%20Customs%20Declarations%20Through%20SOMCAS_0.pdf), [Sudan (SDN)](https://web.customs.gov.sd/index/), [Sao Tome and Principe (STP)](https://guce.gov.st/) | Discovery | The evidence concerns customs systems, trade windows or their launch. For each country, identify a specific declarant interface and the form of a machine-readable acknowledgment. Access to the portal alone leaves this unresolved. |
 | [Burkina Faso (BFA)](https://service-public.gov.bf/actualites/esintax-declarez-vos-impots-en-ligne), [Democratic Republic of the Congo (COD)](https://dgi.gouv.cd/reforme-de-la-facture-normalisee/), [Gabon (GAB)](https://dgi.ga/e-fact/), [Guinea (GIN)](https://mbudget.gov.gn/2020/10/communique-relatif-au-lancement-officiel-du-portail-de-paiement-en-ligne-des-impots-et-taxes/), [Lesotho (LSO)](https://www.gov.ls/development/rsl-launches-e-payment-e-taxation-platforms/), [Madagascar (MDG)](https://e-hetra.impots.mg/), [Mozambique (MOZ)](https://www.at.gov.mz/), [Namibia (NAM)](https://www.namra.org.na/), [Senegal (SEN)](https://www.dgid.sn/articles/dgid-digitale-la-nouvelle-plateforme-pour-vos-demandes-de-services-et-de-documents-en-ligne), [Sierra Leone (SLE)](https://ims.nra.gov.sl/TaxpayerRegistration), [South Sudan (SSD)](https://etax.nra.gov.ss/), [Togo (TGO)](https://www.otr.tg/index.php/fr/blog/avis-communiques/521-document-pour-faciliter-le-processus-de-la-facture-normalisee.html) | Discovery | The sources describe tax portals, payment, registration, fiscal reforms or user requests. Select a program with a willing taxpayer or agency and obtain one external operation, test rights and a response contract. |
 | [Botswana (BWA)](https://www.1gov.gov.bw), [Equatorial Guinea (GNQ)](https://minhacienda-gob.com/ventanilla-unica/), [Ethiopia (ETH)](https://www.eservices.gov.et/en/getting-started), [Mauritania (MRT)](https://khidmaty.gov.mr/), [Seychelles (SYC)](https://eservice.egov.sc/egateway/homepage.aspx) | Discovery | General online services or limited evidence leave the external transaction unidentified. Start from a named authority and one decision, receipt or message that an eligible operator needs to read. |
-| Guinea-Bissau (GNB) | Discovery | The baseline row has no linked primary source. Confirm the authority and obtain a technical source before proposing a connector. |
+| [Guinea-Bissau (GNB)](https://asycuda.org/en/guinea-bissau-launches-asycudaworld-to-strengthen-customs-digitalization/) | Access first | UNCTAD confirms an operational ASYCUDAWorld installation and external interfaces. Obtain the national customs broker profile, TEST conditions and declaration acknowledgment schema. |
 
 ## Additional GTMI jurisdictions
 

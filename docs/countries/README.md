@@ -4,7 +4,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
-| [Russia](ru/README.md) | EPSU, ESIA, GUSMEV and State Post | Example of EPGU and Bell | [Demo](../../plugins/ru.json) |
+| [Russia](ru/README.md) | EPGU and ESIA | Read one authorized TEST order's status through the public local EPGU gateway | [Read-only](../../plugins/ru.json) |
 | [Kazakhstan](kz/README.md) | eGov, Smart Bridge and eLicense | Pilot for one structured response | [Demo](../../plugins/kz.json) |
 | [Germany](de/README.md) | FIT-Connect Submission API and event log | Submit, read transport status and correlate a Bell event in TEST | [TEST adapter](../../plugins/de.json) |
 | [Czechia](cz/README.md) | ISDS, Datové schránky | Authorized TEST delivery status | [Read-only](../../plugins/cz.json) |
@@ -25,6 +25,10 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Malawi](mw/README.md) | MRA EIS | Invoice lookup is documented. A distinct processing status or official receipt contract is still needed. | — |
 | [Malta](mt/README.md) | MITA Notifications Platform | Read the operator's delivery report for one previously sent message | [Read-only](../../plugins/mt.json) |
 | [Bangladesh](bd/README.md) | D-Nothi training | Read movement of one known DAK receipt after confirming the provider's HTTPS training route | [Read-only](../../plugins/bd.json) |
+| [Ireland](ie/README.md) | Irish Revenue customs | Import and read an existing customs transport receipt | [Bell receipt](../../plugins/ie.json) |
+| [Iceland](is/README.md) | Digital Mailbox | Import and read a document-reference registration outcome | [Bell receipt](../../plugins/is.json) |
+| [Georgia](ge/README.md) | Revenue Service WayBill | Read a known electronic transport waybill's state | [Read-only](../../plugins/ge.json) |
+| [Zimbabwe](zw/README.md) | ZIMRA FDMS TEST | Read the processing state of a fiscal device upload | [Read-only](../../plugins/zw.json) |
 | [France](fr/README.md) | Démarche Numérique | Authorized dossier status | [Read-only](../../plugins/fr.json) |
 | [United Kingdom](gb/README.md) | GOV.UK Forms and Notify | Authorized notification delivery status | [Read-only](../../plugins/gb.json) |
 | [Canada](ca/README.md) | GC Notify | Authorized notification delivery status and Bell observations | [Read-only](../../plugins/ca.json) |

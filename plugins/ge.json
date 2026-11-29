@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "ge",
+  "country": "Georgia",
+  "platform": "Revenue Service electronic waybills",
+  "summary": "Read the document-level state of one existing electronic waybill.",
+  "status_adapter": "rs-waybill",
+  "bell": false,
+  "fields": {"description": "Demo waybill description"},
+  "steps": [
+    {
+      "title": "Identify the authorized waybill",
+      "detail": "Arrange a Revenue Service waybill service user and a synthetic record authorized for testing. The published SOAP host is shared.",
+      "source": "Revenue Service waybill protocol",
+      "url": "https://eservices.rs.ge/Docs/el-zednadebis_protokoli.pdf"
+    },
+    {
+      "title": "Read its current state",
+      "detail": "Map the existing document ID to a neutral local alias and select Check status.",
+      "source": "Official get_waybill operation",
+      "url": "https://services.rs.ge/WayBillService/WayBillService.asmx?op=get_waybill"
+    }
+  ]
+}

@@ -3,8 +3,9 @@
   "id": "ru",
   "country": "Russia",
   "platform": "EPGU",
-  "summary": "Connect an organization's information system to Gosuslugi.",
+  "summary": "Connect an organization's information system to Gosuslugi and read an existing TEST application's status through its local gateway.",
   "bell": true,
+  "status_adapter": "epgu-test-gateway",
   "fields": {
     "organization": "Demo organization name",
     "service": "Service code"

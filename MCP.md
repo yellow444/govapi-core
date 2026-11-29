@@ -10,11 +10,13 @@ The local MCP server gives an agent read-only access to the configured country a
 
 For `fr`, `cz` and `fi`, `list_notifications` reads the operator's connected Bell export and returns the provider event name and timestamp for each matching local alias. [Connect a provider event archive](README.md#archive-dated-provider-events)
 
+For `ie` and `is`, the tool reads the matched outcome of a receipt imported by the operator. `observed_at` is the time Bell first saw that outcome for the alias. [Import a local receipt](README.md#read-a-previously-obtained-receipt)
+
 ## Install and connect a bot
 
 GitHub distributes the source. Each operator runs Core and the MCP bridge on the same machine. The bot's MCP client starts the bridge over stdio. This works on a workstation or on the bot operator's own server.
 
-For a reproducible installation, clone Core with `git clone --branch v0.2.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.2.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.3.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.3.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 1. Clone Core and start it with your organization's provider configuration. For German transport events, connect the Bell archive for that organization. Leave Core running. [Provider setup](README.md#read-authorized-provider-status) · [Germany TEST and Bell setup](docs/countries/de/README.md#connect-bell-for-one-test-organization)
 2. From the root of the Core checkout, install the bridge in a dedicated Python 3.11+ environment. On Windows:

@@ -1,0 +1,16 @@
+# Zimbabwe · ZIMRA fiscal file processing in TEST
+
+FDMS processes fiscal files uploaded by devices operating in offline mode. Section 4.10 of ZIMRA's contract calls the lookup `getFileStatus`. It returns the processing result of the uploaded file. Individual receipt validation and fiscal-day closure have their own operations. [ZIMRA device contract](https://www.zimra.co.zw/downloads/9-domestic-taxes?download=3807:fiscalisation-apidocumentation) · [Official TEST Swagger](https://fdmsapitest.zimra.co.zw/swagger/index.html)
+
+## Connect an existing upload
+
+1. Use an active offline-mode fiscal device registered in ZIMRA TEST, its assigned model name and version, and its device certificate and key. Obtain the upload's local calendar date and the **original submitFile operation ID** from the operator. The status query receives its own operation ID. [ZIMRA contract, sections 4.9, 4.10 and 7.3](https://www.zimra.co.zw/downloads/9-domestic-taxes?download=3807:fiscalisation-apidocumentation)
+2. Set `GOVAPI_ZW_STATUS_DEVICE`, `GOVAPI_ZW_STATUS_MODEL` and `GOVAPI_ZW_STATUS_VERSION` in Core's process environment. Set `GOVAPI_ZW_STATUS_CERT_FILE` and `GOVAPI_ZW_STATUS_KEY_FILE` to the local PEM certificate and private key outside the checkout. Set `GOVAPI_ZW_STATUS_KEY_PASSWORD` when the key is encrypted. Keep these values on the device operator's machine.
+3. Add `{"zw":{"pilot-upload":"YYYY-MM-DD/<original upload operation ID>"}}` to the local configuration, replacing the placeholders. Start `python serve.py --plugin plugins/zw.json --status-config <private-file>`. Choose **Zimbabwe**, the alias and **Check status**. Bots call `get_provider_status` with the same country and alias.
+4. Core sends a GET to the dedicated TEST host, with an exact original operation ID and an upload-date window of one day. It returns a state only if exactly one result identifies both the configured device and that upload. Results distinguish processing, successful processing, processing with errors, and waiting for the previous file. Receipt details, filenames and device identifiers stay out of the result.
+
+## Contract and verification
+
+The public device specification describes a `fileStatus` array. A public community snapshot of the Device OpenAPI contract describes the wire operation as `GET /Device/v1/{deviceID}/SubmittedFileList`, returning `total` and `rows`. The adapter recognizes the two published status vocabularies and compares the upload ID within the matched row. The top-level ID describes the status request. [ZIMRA contract](https://www.zimra.co.zw/downloads/9-domestic-taxes?download=3807:fiscalisation-apidocumentation) · [Public OpenAPI snapshot](https://github.com/phoscoder/zimra-fdms-mock-server/blob/main/swagger/Device-1.json)
+
+Local synthetic responses exercise both formats. The deployed TEST operation schema was unavailable during this review. The path and paginated response above come from the community snapshot. A live check requires an eligible operator, a TEST device certificate and an existing upload. The mock server provides a local integration option. An MIT-licensed ERPNext app also implements Zimbabwean fiscalization. [Mock server](https://github.com/phoscoder/zimra-fdms-mock-server) · [ERPNext integration](https://github.com/mohsinalimat/zw_compliance)

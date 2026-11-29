@@ -16,6 +16,7 @@ aside { padding: 30px 20px; background: #132a40; color: #fff; }
 nav { margin-top: 50px; }
 .nav-label { color: #b6c9d8; font-size: .85rem; }
 #countries { display: grid; gap: 5px; margin-top: 12px; }
+#country-search { width: 100%; margin: 6px 0 0; }
 button { font: inherit; cursor: pointer; }
 #countries button { padding: 9px 12px; color: #e7eef4; background: none; border: 0; border-radius: 6px; text-align: left; }
 #countries button:hover, #countries button[aria-pressed="true"] { background: #27465e; color: #fff; }

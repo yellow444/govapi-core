@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "ie",
+  "country": "Ireland",
+  "platform": "Revenue customs submission receipts",
+  "summary": "Read locally imported ROS transport acknowledgements for transactions filed by your organization.",
+  "bell": true,
+  "fields": {"filing": "Example customs filing description"},
+  "steps": [
+    {"title": "Locate the acknowledgement", "detail": "Use the original synchronous MessageAcknowledgement XML saved by your authorized ROS customs client.", "source": "Revenue web service specification", "url": "https://www.revenue.ie/en/online-services/support/software-developers/documents/customs-excise-web-services-common-specification.pdf"},
+    {"title": "Read the matching receipt", "detail": "Match the transaction locally in Bell, connect its export, and read the observed processing acceptance or rejection.", "source": "Ireland receipt guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ie/README.md"}
+  ]
+}

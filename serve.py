@@ -21,6 +21,11 @@ from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, Prov
 WEB = Path(__file__).resolve().parent / "web"
 MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
                     "fi": set(FI_OUTBOUND)}
+RECEIPT_LABELS = {
+    "ie": {"submission-accepted": "Submission accepted for processing",
+           "transaction-already-accepted": "Transaction previously accepted", "submission-rejected": "Submission rejected"},
+    "is": {"reference-registered": "Document reference registered", "registration-rejected": "Document registration rejected"},
+}
 FIT_CONNECT_ADAPTERS = {"fit-connect", "fit-connect-v2"}
 FIT_CONNECT_DLLS = {
     2: WEB.parent / "adapters/fit-connect/bin/Release/net10.0/GovApi.FitConnect.dll",
@@ -234,7 +239,7 @@ class Handler(BaseHTTPRequestHandler):
         for item in feed["items"]:
             source, alias, value = item["id"].split(":")
             if reference is None or alias == reference:
-                if source == "notify":
+                if source in ("notify", "receipt"):
                     notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
                 else:
                     notifications.append({"alias": alias, "event": item["subject"].split(" · ", 1)[1],
@@ -297,8 +302,9 @@ class BellExport:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
-        allowed_envs = ("test", "prod") if country in NOTIFY_HOSTS else (("prod",) if country == "fr" else ("test",))
-        if (country not in NOTIFY_HOSTS and country not in MILESTONE_LABELS or environment not in allowed_envs
+        observations = country in NOTIFY_HOSTS or country in RECEIPT_LABELS
+        allowed_envs = ("test", "prod") if observations else (("prod",) if country == "fr" else ("test",))
+        if (not observations and country not in MILESTONE_LABELS or environment not in allowed_envs
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", organization)
                 or type(feed.get("schema")) is not int or feed["schema"] != 1 or not isinstance(feed["items"], list)
                 or self.scope is not None and self.scope != (country, organization, environment)):
@@ -316,6 +322,11 @@ class BellExport:
                 if not match or match[2] not in NOTIFY_STATES:
                     raise ValueError("Invalid Notify observation.")
                 subject = f"Notify delivery · {match[1]} · {match[2]}"
+            elif country in RECEIPT_LABELS:
+                match = re.fullmatch(r"receipt:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
+                if not match or match[2] not in RECEIPT_LABELS[country]:
+                    raise ValueError("Invalid receipt observation.")
+                subject = f"{match[1]} · {RECEIPT_LABELS[country][match[2]]}"
             else:
                 if not isinstance(item.get("subject"), str):
                     raise ValueError("Invalid provider milestone label.")

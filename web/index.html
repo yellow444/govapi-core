@@ -12,8 +12,10 @@
     <aside>
       <div class="brand"><span class="mark" aria-hidden="true">G</span>GovAPI Hub</div>
       <nav aria-label="Connected countries">
-        <span class="nav-label">Connected countries</span>
+        <label class="nav-label" for="country-search">Connected countries</label>
+        <input type="search" id="country-search" aria-controls="countries" placeholder="Find a country or service">
         <div id="countries"></div>
+        <span class="nav-label" id="country-empty" role="status" hidden>No matching plugins.</span>
       </nav>
     </aside>
     <main>

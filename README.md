@@ -72,6 +72,9 @@ Choose an existing record that your organization is authorized to read. The prov
 | `nl.json` | `GOVAPI_NL_STATUS_ORIGIN`, `GOVAPI_NL_STATUS_TOKEN` | Case UUID on an authorized municipal Open Zaak deployment |
 | `mt.json` | `GOVAPI_MT_STATUS_KEY`, `GOVAPI_MT_STATUS_SECRET` | UUID of a message sent by the configured MITA service |
 | `bd.json` | `GOVAPI_BD_STATUS_TOKEN` | DAK receipt belonging to the participating office in D-Nothi training. [HTTPS access requirement](docs/countries/bd/README.md) |
+| `ru.json` | `GOVAPI_RU_GATEWAY_PORT`, `GOVAPI_RU_GATEWAY_SESSION` | One existing authorized EPGU TEST order through the operator's local public gateway. [Setup](docs/countries/ru/README.md) |
+| `ge.json` | `GOVAPI_GE_STATUS_USERNAME`, `GOVAPI_GE_STATUS_PASSWORD` | An electronic waybill ID belonging to the authorized Revenue Service user |
+| `zw.json` | [Local device settings and client certificate](docs/countries/zw/README.md) | Date and original operation ID of one existing FDMS TEST file upload |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 
@@ -100,6 +103,10 @@ Notify tracks delivery of a message. A dossier or USCIS case status belongs to i
 ### Archive dated provider events
 
 France, Czechia and Finland expose dated milestones for an authorized case or sent message. Select the relevant provider and alias in Core, then run Bell with `--provider-events fr`, `cz` or `fi`. Supply the local alias, organization and export paths. Pass the resulting JSON file to Core with `--bell-feed <absolute-path>`. A bot can read the matching milestones with `list_notifications(country="cz", reference="pilot-message")`. The timestamp comes from the provider. [Bell commands and environments](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md#6-archive-dated-provider-events)
+
+### Read a previously obtained receipt
+
+In Ireland and Iceland an operator can import an official receipt that their own system has already received. Bell matches it against an expected local record and exports its outcome under a neutral alias. Load the country's manifest and `--bell-feed <absolute-path>` in Core. A bot can read the result through `list_notifications`. Ireland reports customs message acceptance for processing. Iceland reports registration of a document reference in Digital Mailbox. [Ireland](docs/countries/ie/README.md) · [Iceland](docs/countries/is/README.md)
 
 [Country directory](docs/countries/README.md) · [Roadmap](docs/project/ROADMAP.md) · [Research](docs/project/RND.md) · [Workflow](docs/project/WORKFLOW.md)
 

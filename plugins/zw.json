@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "zw",
+  "country": "Zimbabwe",
+  "platform": "ZIMRA Fiscal Device Management System",
+  "summary": "Read how FDMS TEST processed a previously uploaded file for an authorized fiscal device.",
+  "status_adapter": "fdms-test-file",
+  "bell": false,
+  "fields": {"description": "Demo fiscal file description"},
+  "steps": [
+    {
+      "title": "Select an existing TEST upload",
+      "detail": "Use an active offline-mode TEST device and its certificate. Take the original upload operation ID and date from the operator's own record.",
+      "source": "ZIMRA FDMS device contract",
+      "url": "https://www.zimra.co.zw/downloads/9-domestic-taxes?download=3807:fiscalisation-apidocumentation"
+    },
+    {
+      "title": "Read the file processing state",
+      "detail": "Configure the device locally, select the upload alias and choose Check status.",
+      "source": "FDMS TEST Swagger",
+      "url": "https://fdmsapitest.zimra.co.zw/swagger/index.html"
+    }
+  ]
+}

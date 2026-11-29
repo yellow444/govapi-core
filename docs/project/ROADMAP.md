@@ -21,7 +21,7 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-The international release adds operator-configured status reads. Bell distinguishes locally observed delivery states in the UK and Canada from provider-dated milestones in France, Czechia and Finland. Bot operators can install the stdio MCP bridge from the public Core checkout. [Country coverage and access](COUNTRY_ROLLOUT.md) · [MCP installation](../../MCP.md) · [International tracking issue](https://github.com/yellow444/govapi-core/issues/14)
+The international release includes operator-configured status reads and two local receipt importers. Bell distinguishes observed Notify states, dated provider milestones and imported transport or registration outcomes. Bot operators can install the stdio bridge from Core. The next partner pilots are a Dutch municipal case and an independent German TEST run. [Coverage and access](COUNTRY_ROLLOUT.md) · [MCP installation](../../MCP.md) · [Netherlands pilot](https://github.com/yellow444/govapi-core/issues/15) · [Germany reproduction](https://github.com/yellow444/govapi-core/issues/16) · [International tracking issue](https://github.com/yellow444/govapi-core/issues/14)
 
 ## International release goal
 

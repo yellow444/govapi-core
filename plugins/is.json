@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "is",
+  "country": "Iceland",
+  "platform": "Digital Mailbox registration receipts",
+  "summary": "Read a locally imported result from registering a document reference for an authorized public-sector sender.",
+  "bell": true,
+  "fields": {"document": "Example document description"},
+  "steps": [
+    {"title": "Locate the registration response", "detail": "Use the result of the document provider's original Skjalatilkynning registration for one recipient and document.", "source": "Government publisher interface", "url": "https://docs.devland.is/products/postholf/postholf-02-interface-skjalatilkynning.md"},
+    {"title": "Read the matching receipt", "detail": "Match the document and owner locally in Bell and connect its redacted export to Core.", "source": "Iceland receipt guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/is/README.md"}
+  ]
+}

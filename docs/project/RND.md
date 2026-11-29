@@ -2,6 +2,19 @@
 
 Decision recorded November 26, 2026. **First pilot: FIT-Connect TEST in Germany.** Submit one synthetic application to an authorized TEST destination, then retrieve a structured event for the same case. Start with an official SDK and record the result before designing an adapter. The local GovAPI form is a separate smoke check.
 
+## Pilot opportunities after the first release
+
+The German team completed the v3 workflow. The following are pilot hypotheses. Each one has an identifiable operator and a result that another team could reproduce. [Germany run record](../countries/de/TEST_PILOT.md) · [Current coverage](COUNTRY_ROLLOUT.md)
+
+| Who can try it | Existing options | What the pilot would establish |
+|---|---|---|
+| A small integrator already operating a German FIT-Connect TEST sender | FITKO provides an SDK and TEST environment. | Can a second operator install public Core, Bell and MCP, submit one synthetic case from Core, and answer a status question from a bot using only its own access? [Setup](../countries/de/README.md) |
+| A Dutch municipal software supplier with access to Open Zaak | Open Zaak implements the case APIs. Open Inwoner provides a citizen portal. Both publish source. | Can staff retrieve the current status of an authorized case from the same bot they use for other countries? [Municipal setup and alternatives](../countries/nl/README.md) |
+| A team serving the UK and Canada with access to both Notify services | Both providers publish their API backends and offer free service allowances to eligible organizations. | Can staff look up the locally archived delivery history by alias across both services, including when a state was first observed? [UK](../countries/gb/README.md) · [Canada](../countries/ca/README.md) |
+| A Czech data-box user evaluating Bell | Datovka has a public CLI. Dokkio advertises a free single-company mailbox and paid API/MCP access. | Would free local bot access to delivery milestones or a matched Registry of Contracts TEST reply solve a specific workflow the operator would otherwise handle manually? [Comparison](../countries/PUBLIC_CLIENTS.md) · [Czech setup](../countries/cz/README.md) |
+
+Costa Rica already has an MIT-licensed electronic invoicing SDK, CLI and MCP. For prospects who only need that tax workflow, it is a direct free alternative. Compare the cross-country interface with their current workflow before proposing a pilot. [Costa Rica guide and source](../countries/cr/README.md)
+
 ## Compare the application interfaces
 
 | Candidate | Documented TEST and access | Decision |

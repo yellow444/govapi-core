@@ -1,6 +1,6 @@
 # Country rollout
 
-Sources reviewed November 28, 2026. The [global index](../countries/GLOBAL_INDEX.md) lists jurisdictions and official sources. This page tracks specific integration routes and the access needed to use them.
+Updated November 29, 2026. The global index lists jurisdictions and official sources. This page tracks implemented operations, local receipt imports, provider TEST evidence and access requirements. [Global index](../countries/GLOBAL_INDEX.md)
 
 | Stage | Country and route | What the route exposes | Access needed |
 |---|---|---|---|
@@ -24,6 +24,11 @@ Sources reviewed November 28, 2026. The [global index](../countries/GLOBAL_INDEX
 | Read-only adapter | Netherlands · Open Zaak | Read the current municipal case status and its timestamp. | A municipal deployment, authorized client and an existing case on that deployment. [Setup and public equivalents](../countries/nl/README.md) |
 | Read-only adapter | Malta · MITA Notifications Platform | Read one sent message's delivery report. | An approved organization's MITA API credentials and its message UUID. [Access and contract](../countries/mt/README.md) |
 | Read-only adapter, HTTPS route pending | Bangladesh · D-Nothi training | Read recorded movement for a known DAK receipt. | An eligible sending office's training token and receipt. Confirm the secure endpoint with the provider before using credentials. [Access and contract](../countries/bd/README.md) |
+| Read-only adapter | Russia · EPGU TEST | Read the status code of one known order through the operator's local public EPGU gateway. | A dedicated gateway configured for TEST, a session with the approved service grant, and an existing order accessible to that operator. [Access and contract](../countries/ru/README.md) |
+| Local receipt import | Ireland · Revenue | Match an existing customs transport acknowledgment to the operator's transaction. | A receipt from the trader's own system. [Receipt import](../countries/ie/README.md) |
+| Local receipt import | Iceland · Digital Mailbox | Match the registration outcome of a document reference for the expected recipient. | An existing response from the registered document provider's own system. [Receipt import](../countries/is/README.md) |
+| Read-only adapter | Georgia · Revenue Service | Read the state of one existing electronic goods waybill. | Use service-user credentials and an authorized waybill on the documented SOAP service. [Access and contract](../countries/ge/README.md) |
+| Read-only adapter, provider wire format pending | Zimbabwe · ZIMRA FDMS TEST | Read processing status of one previously uploaded fiscal device file. | An enrolled test device, mTLS certificate and original upload operation ID. Confirm the deployed response format during the operator pilot. [Setup and contract versions](../countries/zw/README.md) |
 
 These read-only routes require operator access for provider verification. Bell archives locally observed delivery states for the UK and Canada. In France, Czechia and Finland it archives milestones with provider timestamps. Czech operators can also match a known Registry of Contracts TEST reply to its original request using envelope metadata. USCIS and Démarche Numérique report case status in their respective services. Dialogporten reports the service owner's dialog status.
 
