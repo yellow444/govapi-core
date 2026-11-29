@@ -23,6 +23,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Hungary](hu/README.md) | NAV Online Invoice | Read a TEST reporting transaction's invoice processing results | [Read-only](../../plugins/hu.json) |
 | [Netherlands](nl/README.md) | Municipal Open Zaak | Read the current status of an authorized case on a configured deployment | [Read-only](../../plugins/nl.json) |
 | [Malawi](mw/README.md) | MRA EIS | Invoice lookup is documented. A distinct processing status or official receipt contract is still needed. | — |
+| [Malta](mt/README.md) | MITA Notifications Platform | Read the operator's delivery report for one previously sent message | [Read-only](../../plugins/mt.json) |
+| [Bangladesh](bd/README.md) | D-Nothi training | Read movement of one known DAK receipt after confirming the provider's HTTPS training route | [Read-only](../../plugins/bd.json) |
 | [France](fr/README.md) | Démarche Numérique | Authorized dossier status | [Read-only](../../plugins/fr.json) |
 | [United Kingdom](gb/README.md) | GOV.UK Forms and Notify | Authorized notification delivery status | [Read-only](../../plugins/gb.json) |
 | [Canada](ca/README.md) | GC Notify | Authorized notification delivery status and Bell observations | [Read-only](../../plugins/ca.json) |

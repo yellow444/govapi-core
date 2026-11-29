@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bd",
+  "country": "Bangladesh",
+  "platform": "D-Nothi training",
+  "summary": "Read the latest movement step of an existing DAK filed by a participating government office.",
+  "bell": false,
+  "status_adapter": "nothi-training",
+  "fields": {"receipt": "Example DAK description"},
+  "steps": [
+    {"title": "Arrange training access", "detail": "Use an approved office integration with a registered system IP, training token and verified HTTPS access to the tracking host.", "source": "D-Nothi integration manual", "url": "https://integration-training.nothi.gov.bd/integration-with-nothi"},
+    {"title": "Check a DAK movement", "detail": "Map the receipt of a DAK filed by this office to an alias. Core shows the latest movement step for that receipt.", "source": "D-Nothi DAK Track API", "url": "https://integration-training.nothi.gov.bd/integration-with-nothi"}
+  ]
+}

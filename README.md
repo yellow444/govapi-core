@@ -70,6 +70,8 @@ Choose an existing record that your organization is authorized to read. The prov
 | `bg.json` | `GOVAPI_BG_CERT_THUMBPRINT` and the [Windows helper](docs/countries/bg/README.md) | Sent message ID from an institution's eDelivery TEST mailbox |
 | `hu.json` | [NAV technical user, signing key and software settings](docs/countries/hu/README.md) | Existing invoice-reporting transaction belonging to the taxpayer in TEST |
 | `nl.json` | `GOVAPI_NL_STATUS_ORIGIN`, `GOVAPI_NL_STATUS_TOKEN` | Case UUID on an authorized municipal Open Zaak deployment |
+| `mt.json` | `GOVAPI_MT_STATUS_KEY`, `GOVAPI_MT_STATUS_SECRET` | UUID of a message sent by the configured MITA service |
+| `bd.json` | `GOVAPI_BD_STATUS_TOKEN` | DAK receipt belonging to the participating office in D-Nothi training. [HTTPS access requirement](docs/countries/bd/README.md) |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 

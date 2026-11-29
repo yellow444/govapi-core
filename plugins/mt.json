@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mt",
+  "country": "Malta",
+  "platform": "MITA Notifications Platform",
+  "summary": "Read the delivery report for one message sent by an authorized government service.",
+  "bell": false,
+  "status_adapter": "mita-delivery-report",
+  "fields": {"message": "Example message description"},
+  "steps": [
+    {"title": "Prepare the service key", "detail": "Ask the government service's account administrator for a current API key and secret with permission to read messages.", "source": "MITA portal manual", "url": "https://mita.gov.mt/wp-content/uploads/2024/01/Notifications-Portal-User-Manual-v13.pdf"},
+    {"title": "Read the delivery report", "detail": "Map an existing outbound message UUID to a local alias. Query the report for that single message.", "source": "MITA OpenAPI specification", "url": "https://notifications-api.gov.mt/swagger/v1/swagger.json"}
+  ]
+}

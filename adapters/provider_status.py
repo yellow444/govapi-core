@@ -9,6 +9,8 @@ from govapi_mcp.contracts import LOCAL_REFERENCE
 
 
 COUNTRY_ADAPTERS = {
+    "mt": "mita-delivery-report",
+    "bd": "nothi-training",
     "nl": "open-zaak-status",
     "cg": "sfec-sandbox",
     "bg": "edelivery-test",
@@ -40,6 +42,15 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "mt":
+        from adapters.malta_notifications import MaltaNotifications, SubmissionStatusError
+
+        client = MaltaNotifications(setting("GOVAPI_MT_STATUS_KEY"), setting("GOVAPI_MT_STATUS_SECRET"))
+        return client, SubmissionStatusError, "outbound delivery"
+    if country == "bd":
+        from adapters.nothi_tracking import NothiTraining, SubmissionStatusError
+
+        return NothiTraining(setting("GOVAPI_BD_STATUS_TOKEN")), SubmissionStatusError, "DAK movement"
     if country == "nl":
         from adapters.open_zaak import OpenZaak, OpenZaakError
 
