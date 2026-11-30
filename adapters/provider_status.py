@@ -148,6 +148,7 @@ COUNTRY_ADAPTERS = {
     "in": "cci-combination-approval",
     "ng": "nafdac-greenbook",
     "bh": "bahrain-tender-opening",
+    "dm": "physical-planning-subdivision-decision",
     "ga": "mining-permit-gazette",
     "hr": "constitutional-complaint-gazette",
     "tr": "rekabet-merger-decision",
@@ -727,6 +728,12 @@ def bind_provider(country, references, config_dir=None):
         from adapters.bahrain_opening import BahrainOpening
 
         return BahrainOpening(setting("GOVAPI_BH_REPORTS_DIR")), PublicReadError, "Retained supplier bid opening report"
+    if country == "dm":
+        from adapters.dominica_subdivision import SubdivisionDecision, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return SubdivisionDecision(), PublicReadError, "Land subdivision application"
     if country == "ga":
         from adapters.gabon_mining_permit import GabonMiningPermit
 
@@ -812,7 +819,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"ad": 155, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"ad": 155, "dm": 535, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -1197,6 +1204,8 @@ class ProviderStatuses:
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
         if country == "et":
             output.update((key, result[key]) for key in ("source", "source_url", "environment", "retrieval"))
+        if country == "dm":
+            output.update((key, result[key]) for key in ("source", "source_url", "retrieval", "decision_date", "decision_date_printed") if key in result)
         if country == "ga":
             output.update((key, result[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in result)
         if country == "mz":
