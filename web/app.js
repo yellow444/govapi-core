@@ -102,6 +102,7 @@ function select(profile) {
   byId("mydata-pilot").hidden = !(profile.id === "gr" && profile.mydata_dev_enabled);
   byId("anaf-pilot").hidden = !(profile.id === "ro" && profile.anaf_test_enabled);
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
+  byId("emecef-pilot").hidden = !(profile.id === "bj" && profile.emecef_test_enabled);
   byId("cy-notify-pilot").hidden = !(profile.id === "cy" && profile.cy_notify_test_enabled);
   byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
@@ -223,6 +224,16 @@ byId("ssev-submit").addEventListener("click", event => submitPreparedRequest(
   "/api/ssev-test/send", "send-one-ssev-test-message", "Sending the SSeV TEST message…"
 ));
 
+byId("emecef-create").addEventListener("click", event => submitPreparedRequest(
+  event, "bj", active?.emecef_test_enabled, byId("emecef-feedback"),
+  "Create one synthetic 100 XOF sale for the configured issuer and device in DGI TEST?",
+  "/api/emecef-test/create", "create-one-emecef-test-sale", "Creating the TEST sale…"
+));
+byId("emecef-confirm").addEventListener("click", event => submitPreparedRequest(
+  event, "bj", active?.emecef_test_enabled, byId("emecef-feedback"),
+  "Confirm this one matched 100 XOF TEST sale and request its fiscal security elements?",
+  "/api/emecef-test/confirm", "confirm-one-emecef-test-sale", "Confirming the TEST sale…"
+));
 byId("cy-notify-send").addEventListener("click", event => submitPreparedRequest(
   event, "cy", active?.cy_notify_test_enabled, byId("cy-notify-feedback"),
   "Send one synthetic email through CY Notify TEST to the controlled mailbox configured for this department?",

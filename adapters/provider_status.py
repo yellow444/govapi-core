@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 
+from adapters.benin_emecef import ALIAS as BJ_ALIAS, PILOT as BJ_PILOT
 from adapters.cyprus_notify import ALIAS as CY_ALIAS, PILOT as CY_PILOT
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT
 from adapters.bg_pilot import ALIAS as BG_ALIAS, PILOT as BG_PILOT
@@ -22,6 +23,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 
 COUNTRY_ADAPTERS = {
+    "bj": "emecef-test-sale",
     "cy": "cy-notify-test",
     "la": "fdd-laoreg-registered-product",
     "ae": "moiat-ecas-certificate",
@@ -363,6 +365,8 @@ def bind_provider(country, references):
 
         client = OpenZaak(setting("GOVAPI_NL_STATUS_ORIGIN"), setting("GOVAPI_NL_STATUS_TOKEN"))
         return client, OpenZaakError, "municipal case"
+    if country == "bj":
+        raise ValueError("Use --emecef-test-dir for the single e-MECeF TEST sale.")
     if country == "cy":
         raise ValueError("Use --cy-notify-test-dir for the fixed CY Notify TEST receipt.")
     if country == "cg":
@@ -630,8 +634,10 @@ class ProviderStatuses:
             raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("bj", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
+        if country == "bj" and (reference != BJ_PILOT or alias != BJ_ALIAS):
+            raise KeyError("Choose the configured e-MECeF TEST sale.")
         if country == "cy" and (reference != CY_PILOT or alias != CY_ALIAS):
             raise KeyError("Select the controlled CY Notify TEST email.")
         if watch and country == "gr" and (reference != GR_PILOT or alias != GR_ALIAS):
@@ -660,6 +666,14 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "bj":
+            if watch:
+                try:
+                    binding = client.archive_binding()
+                except ValueError:
+                    raise ProviderStatusError("The e-MECeF TEST sale has no matched confirmation receipt.") from None
+                return {"country": country, "binding": binding, **result}
+            return result
         if country == "cy":
             public = {"kind": kind, **{key: result[key] for key in ("state", "source", "environment", "events")}}
             if watch:

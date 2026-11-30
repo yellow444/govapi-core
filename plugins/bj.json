@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "bj",
+  "country": "Benin",
+  "platform": "DGI · e-MECeF TEST",
+  "summary": "Create a synthetic sale, follow its pending request and confirm it separately to receive the DGI security elements.",
+  "status_adapter": "emecef-test-sale",
+  "bell": true,
+  "fields": {
+    "sale": "Example sale description"
+  },
+  "steps": [
+    {
+      "title": "Prepare developer TEST access",
+      "detail": "Use a DGI-approved integration account with a TEST bearer token, issuer and device.",
+      "source": "DGI developer registration",
+      "url": "https://developper.impots.bj/sygmef-emcf/registration"
+    },
+    {
+      "title": "Create and check a synthetic sale",
+      "detail": "Create the fixed 100 XOF sale and select its alias to read the UID-scoped pending result.",
+      "source": "Official SDK and examples",
+      "url": "https://developper.impots.bj/sygmef-emcf/authorized/Sdk.html"
+    },
+    {
+      "title": "Confirm the sale",
+      "detail": "Confirm separately. Bell records the first time your organization observes the returned fiscal security elements.",
+      "source": "DGI e-MECeF",
+      "url": "https://e-mecef.impots.bj/"
+    }
+  ]
+}
