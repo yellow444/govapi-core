@@ -101,7 +101,7 @@ For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")`
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
-For a reproducible installation, clone Core with `git clone --branch v0.39.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.39.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.40.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.40.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 In Lesotho, `get_provider_status(country="ls", alias="my-receipt")` checks a retained signed acknowledgement. An authorized TEST device can use a separate alias for its offline file. `list_notifications(country="ls", reference="my-receipt")` reads the first local receipt observation. [Lekuka setup](docs/countries/ls/LEKUKA.md)
 
@@ -125,7 +125,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.39.0/govapi_mcp-0.39.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.40.0/govapi_mcp-0.40.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:
