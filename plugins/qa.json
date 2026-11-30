@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "qa",
+  "country": "Qatar",
+  "platform": "WIPO · Qatar domain name disputes",
+  "summary": "Read the published outcome for your organization's .qa domain dispute.",
+  "status_adapter": "wipo-qa-domain-case",
+  "bell": true,
+  "fields": {"description": "Example Qatar domain dispute"},
+  "steps": [
+    {"title": "Find your case", "detail": "Search the WIPO case number and match the complainant and domain to your own record.", "source": "WIPO case search", "url": "https://www.wipo.int/en/web/amc/domain-name-disputes/search/index"},
+    {"title": "Read the result", "detail": "Set a private alias to read a transfer order or a termination. Bell can retain the result for one organization.", "source": "Qatar setup", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/qa/README.md"}
+  ]
+}

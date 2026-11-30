@@ -111,7 +111,7 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["ad", "ae", "al", "at", "au", "az", "bb", "bd", "bf", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "by", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "dm", "do", "ee", "es", "et", "fi", "fr", "gb", "ls", "gd", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "ir", "is", "it",
-                                            "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm", "be", "lt", "lu", "mt"] = "de",
+                                            "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "qa", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm", "be", "lt", "lu", "mt"] = "de",
                            source: Literal["country", "vies"] = "country") -> dict[str, Any]:
         """Read a local Bell archive. For a manual VIES observation, specify source="vies" and the counterparty alias."""
         if not 1 <= limit <= 25:
@@ -171,6 +171,8 @@ def create_server(port):
         if country == "us" and "retrieval" in status:
             output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "created_date_local",
                                                         "last_modified_date_local", "closed_date_local") if key in status)
+        if country == "qa":
+            output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval", "decision_date") if key in status)
         if country == "et":
             output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval"))
         if country == "dm":
