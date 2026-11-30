@@ -72,6 +72,8 @@ The response contains `mode: "demo"`, `country: "ru"`, and `receipt: "DEMO-…"`
 
 For Niger, `get_provider_status` returns `receipt_issued_local` with the declared `demo`, `test` or `prod` environment. The Bell archive remains bound to the original digests, issuer and activated device. Its UTC observation records when the local operator first matched that receipt. [Niger SECeF](docs/countries/ne/README.md)
 
+Eswatini’s `notice_published_on` dates the first publication of an intention to award. Saint Lucia’s `register_as_of` dates the register edition containing the selected annotation. Azerbaijan dates the selected licence issue or revocation. Clients should display these source dates with their meanings and label Bell’s `observed_at` as the first local observation. [Eswatini](docs/countries/sz/README.md) · [Saint Lucia](docs/countries/lc/README.md) · [Azerbaijan](docs/countries/az/README.md)
+
 Uzbekistan binds one NAPP crypto-exchange licence by number, legal name, form and issue date. Core exposes the reissue reason, `order_date`, `licence_issue_date` and live or saved retrieval. Kuwait exposes the Small or Large e-money class on the named provider’s live CBK card. Bell’s `observed_at` is a local UTC timestamp in both cases. [Uzbekistan](docs/countries/uz/README.md) · [Kuwait](docs/countries/kw/README.md)
 
 For Liechtenstein, the saved FMA report supplies the licence outcome, `licence_change_date` from the printed row and `report_as_of` from the dated report heading. Bell records its first local observation in `observed_at`. Keep the company name and the PDF digest in the operator’s local configuration. [Liechtenstein](docs/countries/li/README.md)

@@ -2,6 +2,8 @@
 
 The local MCP server gives an agent read-only access to the configured country adapters.
 
+For an Azerbaijani payment institution, read the public date of issue or revocation for the selected licence. For an Eswatini supplier, read the first publication date of an ENPF intention to award. For a Saint Lucian insurer, the date identifies the edition of the register that carries the judicial-management annotation. Once a Bell archive is connected, ask separately when your organization first saw the record. [Azerbaijan](docs/countries/az/README.md) · [Eswatini](docs/countries/sz/README.md) · [Saint Lucia](docs/countries/lc/README.md)
+
 To see which countries this Core instance has loaded, use the MCP client's resource browser or call `resources/read` with the URI `govapi://local/capabilities`. The JSON lists the available read tools for each country. An empty `tools` list means the profile is loaded for its guide or demo. Where `public_example` is present, pass that value to `get_provider_status` as the alias for a first lookup. For other cases, the operator supplies the local alias privately. The list reflects local configuration. Reading a case checks the provider's response.
 
 Desktop hosts that support MCPB v0.4 can install the local bridge from a tagged GitHub Release. [MCPB installation and release guide](packaging/mcpb/README.md)
