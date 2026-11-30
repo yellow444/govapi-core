@@ -38,10 +38,17 @@ class FitConnectBell:
         return self.run_importer(["--read"])
 
     def run_importer(self, mode, payload=None):
-        env = {key: value for key, value in self.adapter.env.items() if not key.startswith("GOVAPI_FIT_")}
+        env = {key: value for key, value in self.adapter.env.items() if not key.startswith("GOVAPI_")}
+        # Isolated Python omits even the script's directory. Add only the configured Bell checkout.
+        launch = (
+            "import os, runpy, sys\n"
+            "sys.argv = sys.argv[1:]\n"
+            "sys.path.insert(0, os.path.dirname(sys.argv[0]))\n"
+            "runpy.run_path(sys.argv[0], run_name='__main__')"
+        )
         try:
             result = subprocess.run(
-                [sys.executable, "-I", str(self.importer), "--db", str(self.database),
+                [sys.executable, "-I", "-c", launch, str(self.importer), "--db", str(self.database),
                  *mode, "--output", "-"], input=payload, stdin=subprocess.DEVNULL if payload is None else None,
                 text=True,
                 encoding="utf-8", capture_output=True, timeout=15, check=True, env=env,
