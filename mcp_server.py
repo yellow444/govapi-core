@@ -110,7 +110,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["ae", "al", "at", "au", "az", "bb", "bd", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "ir", "is", "it",
+                           country: Literal["ae", "al", "at", "au", "az", "bb", "bd", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "by", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "ir", "is", "it",
                                             "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -146,7 +146,9 @@ def create_server(port):
         status = get_local(port, "/api/provider-status?" + query, timeout={"gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "ir":
-            output.update((key, status[key]) for key in ("processing_status", "submission_acknowledged", "environment", "environment_source",
+            if status.get("submission_acknowledged") is True:
+                output["submission_acknowledged"] = True
+            output.update((key, status[key]) for key in ("processing_status", "environment", "environment_source",
                                                          "retrieval", "source", "source_url"))
         if country == "tn":
             output.update((key, status[key]) for key in ("source", "environment", "environment_source", "reference_date_printed"))
@@ -213,7 +215,10 @@ def create_server(port):
         if country == "lc":
             output.update(source=status["source"], source_url=status["source_url"], retrieval=status["retrieval"],
                           class_of_business=status["class_of_business"], register_as_of=status["register_as_of"])
-        if country in ("gm", "kh", "kw"):
+        if country == "by":
+            fields = ("registration_date",) if "registration_date" in status else ("environment", "environment_source", "receipt_time_local")
+            output.update((key, status[key]) for key in fields)
+        if country in ("by", "gm", "kh", "kw"):
             output.update(source=status["source"], source_url=status["source_url"], retrieval=status["retrieval"])
         if country == "li":
             output.update(source=status["source"], retrieval=status["retrieval"],
