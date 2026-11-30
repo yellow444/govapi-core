@@ -7,3 +7,7 @@ Core can retrieve the current status of one configured staging receipt from the 
 3. Load `plugins/us.json` and select the configured case. [Read authorized provider status in Core](../../../README.md#read-authorized-provider-status)
 
 The adapter uses two fixed Sandbox endpoints. `POST /oauth/accesstoken` obtains the access token. `GET /case-status/{receiptNumber}` reads the case status. The status response has an empty event list because Core uses the current status title and leaves the provider's free-text history out of the result. An authenticated Sandbox run requires a developer app with the Case Status API enabled. [USCIS OAuth contract](https://developer.uscis.gov/article/how-get-access-tokens-client-credentials) · [OpenAPI specification](https://developer.uscis.gov/sites/default/files/apidoc_specs/swagger_3.yaml)
+
+## Other federal filing services
+
+A federal commenter can follow the difference between GSA’s submission acknowledgement and agency publication. An FECfile+ tester can compare a processed test committee registration with the email that carries its ID. [Regulations.gov comments and FECfile+ test filing](COMMENTS_AND_FECFILE.md)
