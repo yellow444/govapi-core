@@ -41,3 +41,7 @@ Portugal's public-sector shared services agency, eSPap, exposes a supplier read 
 **Existing free access.** The B2AP portal lets suppliers track deliveries and subsequent states. Suppliers issuing fewer than 250 documents a year can use the Microportal for participating customers. eSPap says it charges neither party for FE-AP or Microportal use pending approval of the official tariff. Its guide and CIUS-PT specifications are public. A reusable open-source client for this specific status operation was not verified. [eSPap supplier FAQ](https://www.espap.gov.pt/FrontEnd/Paginas/Areas/SP_Fin/SP_Fin_FEAP_FAQ_tpl_1.aspx) · [CIUS-PT semantic model](https://www.espap.gov.pt/Imagens/Documento.ashx?id=283)
 
 Verification used synthetic CIUS-PT responses through Core and MCP and the published supplier guide v1.5.2. The preproduction Swagger page was unreachable during this review. A live read requires an enrolled supplier's preproduction access and existing invoice. The separate Government Messaging Platform (GAP) onboards agencies for their own message streams. [GAP onboarding](https://guias.mosaico.gov.pt/plataformas-comuns-da-administracao-publica/plataforma-de-mensagens-gap/qual-o-processo-de-adesao)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

@@ -24,3 +24,7 @@ An organization with an authorized VNG Notificaties subscriber can import one sa
 ## Verification
 
 The Core route was exercised with synthetic fixtures, including a case with no status, cross-case links and a redirect. A live read requires an authorized deployment, a token and a corresponding synthetic case. External catalogs on another origin require a separate integration.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

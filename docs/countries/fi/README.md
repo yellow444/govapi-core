@@ -22,3 +22,7 @@ DVV publishes the QA OpenAPI and lists commercial and organizational integration
 ## Verification
 
 The adapter was exercised with synthetic multipage QA responses. A provider run requires a whitelisted address, a current system token and an existing synthetic message from that service.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

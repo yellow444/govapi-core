@@ -7,3 +7,7 @@ Core supports reading the status of one authorized dossier through the published
 3. Read the normalized status and available milestones using the local alias. The GraphQL request uses the configured dossier number and asks only for the state and timestamps for filing, review and processing. The result represents those recorded dates. [Single-dossier query](https://doc.demarche.numerique.gouv.fr/api-graphql/cas-dusages-exemple-dimplementation/recuperer-un-dossier) · [Dossier schema](https://demarche.numerique.gouv.fr/graphql/schema/types/Dossier)
 
 The adapter was verified against local response fixtures. Live provider verification requires a scoped token and an authorized synthetic dossier. The official endpoint is the provider's production service.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

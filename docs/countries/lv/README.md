@@ -23,3 +23,7 @@ Latvia's State Construction Control Bureau publishes the stage of construction c
 | Izbeigta | Proceedings ended |
 
 The last stage alone does not establish why proceedings ended. Core queries only the case number and stage from the publisher's current CKAN DataStore resource. The response to the bot contains the stage. Filing, private documents and official notifications belong to the authenticated BIS workflow. Residents can also search the official BIS portal or download the free CSV directly. CKAN publishes its platform source under AGPL-3.0. Public source for the BIS case-management system has not been confirmed. [Bureau's guide to the free CSV](https://bis.gov.lv/lv/faq/items?id=31) · [CKAN source](https://github.com/ckan/ckan)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

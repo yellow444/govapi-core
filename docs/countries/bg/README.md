@@ -39,3 +39,7 @@ python bell.py --provider-events bg --reference my-ssev-test --organization loca
 Before opening, a successful poll adds zero observations. After opening, Bell saves the provider’s `opened_at` and the UTC time of its own first observation. Repeat the poll and restart Core with the same journal and `--bell-feed "<private-directory>/feed.json"`. Bots can call `get_provider_status(country="bg", alias="my-ssev-test")` and `list_notifications(country="bg", reference="my-ssev-test")`. The certificate, official ID, recipient UUID, BULSTAT, title and message body stay local.
 
 **Verification.** On 30 November 2026 the official TEST single WSDL returned HTTP 200. The .NET Framework 4.8 client compiled, and a local WCF/MTOM exchange exercised the official operation names, parameter order, synthetic send, and sender-side lookup. Chromium confirmed one send. Successive Bell polls added zero, one and zero observations, and the installed MCP returned the same opening after a restart. Credentialed provider acceptance remains open. The sender’s administrator and the controlled recipient can repeat steps 1–5 and compare the provider timestamp with the recipient’s actual opening. [Official TEST WSDL](https://edelivery-test-v2.egov.bg/Services/EDeliveryIntegrationService.svc?singleWsdl)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

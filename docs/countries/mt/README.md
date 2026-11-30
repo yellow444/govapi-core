@@ -8,3 +8,7 @@ The sending service can retrieve the delivery report for one SMS or email with `
 4. If an early read fails, wait and read the existing alias again. MITA documents a temporary 404 while the message is still queued. A replacement send can duplicate the message. [MITA message lookup, section 6.1.1](https://mita.gov.mt/wp-content/uploads/2025/02/Notifications-Platform-Web-API-Integration-Document-v8.pdf)
 
 The public OpenAPI schema confirms the UUID path parameter, a single delivery report and the published numeric status codes. The signed request and response filtering were exercised with synthetic fixtures. Provider acceptance needs an activated service key and a message issued to that account. The public reference names the service host; a separately accessible developer sandbox and a source release of the platform were not established. MITA also provides its own web portal for authorized public officials. [Live OpenAPI contract](https://notifications-api.gov.mt/swagger/v1/swagger.json) · [Government portal and API](https://mita.gov.mt/portfolio/notifications-platform/)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

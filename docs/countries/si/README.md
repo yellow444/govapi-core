@@ -20,3 +20,7 @@ Bell archives **Reply deposited** using the incoming document's `depositedTimest
 **Existing software.** FURS distributes C# and Java example clients. The independent `edavki-soap-client` project publishes SOAP client source, and the MIT-licensed `edavki-xml-converter` generates dividend reporting XML. The latter covers preparation of a filing. [FURS client examples](https://edavki.durs.si/EdavkiPortal/OpenPortal/CommonPages/Opdynp/PageD.aspx?category=technicals_webservice) · [Public SOAP client](https://github.com/docknight/edavki-soap-client) · [Open-source converter](https://github.com/rmilosic/edavki-xml-converter)
 
 **Verification.** The beta WSDL and DocumentInfo XSD were retrieved from FURS. Synthetic responses were exercised through Core and Bell. An authorized beta session, certificate and correlated incoming reply are required to confirm the result against FURS.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

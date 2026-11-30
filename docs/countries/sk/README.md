@@ -19,3 +19,7 @@ python bell.py --provider-events sk --reference sample-notice --organization sam
 Bell requires a FIX-configured Core response and a time-zone-aware notice timestamp. A missing timestamp yields no event. A timestamp without a time zone makes the lookup unavailable. Repeated imports keep one entry for the same alias, event and instant. Add `--bell-feed <external-slovak.json>` on the next Core start to display the notice in **Slovakia**. Agents can call `list_notifications(country="sk", reference="sample-notice")`. [GovAPI Bell](https://github.com/yellow444/govapi-bell)
 
 The EUPL-1.2 gateway already implements eDesk access and can be used independently. The GovAPI integration exposes a narrower operation for an agent or human working with one approved mailbox. Synthetic gateway fixtures exercised the Core route. An authorized institution with FIX connectivity and an existing delivery notice is needed for a provider-side result. [Gateway license and project](https://github.com/slovensko-digital/slovensko-sk-api)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

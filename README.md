@@ -8,7 +8,7 @@ GovAPI helps people and businesses follow government applications and check offi
 - **For local businesses.** A small supplier in Ghana can check whether a public buyer named it in an award notice and when the buyer approved the award. Bell keeps the first time the business saw that result. [Check a contract award](docs/countries/gh/README.md)
 - **For businesses working across borders.** Before placing an order with a supplier in the UAE, an overseas buyer can match the product type and certificate holder against the ministry's register and read the printed expiry date. The buyer and supplier can refer to the same official record. [Check a product certificate](docs/countries/ae/README.md)
 
-Each country guide names the source and the access it requires. The index covers 285 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+Each country guide names the source and the access it requires. The index covers 313 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
@@ -25,6 +25,8 @@ python .\serve.py --all-plugins
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
 Open **Find a government service** to explore filing routes, status checks, notifications, free alternatives and published source code in all 198 jurisdictions. The directory works with any set of connected plugins. For example, choose **Cuba (CUB)** to find the official birth certificate form and case tracker. The applicant enters the case code and PIN directly in the ministry’s tracker. [Cuba guide](docs/countries/cu/README.md)
+
+For cross-border trade, open an EU country profile or the UK profile for Northern Ireland. The VIES panel checks a customer’s VAT registration. The two official test examples work without an account. [Cross-border VAT guide](docs/countries/VIES.md)
 
 The catalog contains 153 country profiles. Core reads provider or case status in 132 countries. The read-only MCP can query Bell archives for 116 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 
