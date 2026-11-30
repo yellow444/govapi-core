@@ -9,3 +9,7 @@ The Chamber of Deputies publishes petition numbers and their recorded stage as o
 The public run returned `Inadmissible (edition 2025-03-28)`. It establishes the state recorded in that publication. The edition date is the publisher's file update date. Individual case decisions and filing times have their own dates.
 
 An existing community application, PETINDER, also helps people discover petitions. The portal lists the project as a reuse of public data. The listing describes its user interface and leaves its code license unspecified. [PETINDER listing](https://data.public.lu/en/reuses/petinder/)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

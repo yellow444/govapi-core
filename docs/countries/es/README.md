@@ -37,3 +37,7 @@ Facturae-PHP already offers an MIT-licensed FACe supplier client, including sing
 ## Open questions
 
 For a future DEHú connector, ask the LEMA operator which TEST operation lists notices for a recipient and which action formally acknowledges delivery. A FACe push connector would require the current callback contract and enrollment for that supplier.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

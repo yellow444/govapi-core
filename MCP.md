@@ -10,6 +10,8 @@ For an Azerbaijani payment institution, read the public date of issue or revocat
 
 To see which countries this Core instance has loaded, use the MCP client's resource browser or call `resources/read` with the URI `govapi://local/capabilities`. The JSON lists the available read tools for each country. An empty `tools` list means the profile is loaded for its guide or demo. Where `public_example` is present, pass that value to `get_provider_status` as the alias for a first lookup. For other cases, the operator supplies the local alias privately. The list reflects local configuration. Reading a case checks the provider's response.
 
+Call `get_vat_registration(country="de", alias="test-valid")` for the Commission’s hosted VAT example. It returns validity, the issuer, the environment and the check date. For a real qualifying trade use a counterparty alias from the operator’s private configuration. The same read works for all 27 EU profiles and Northern Ireland (UK profile). [VIES guide](docs/countries/VIES.md)
+
 Desktop hosts that support MCPB v0.4 can install the local bridge from a tagged GitHub Release. [MCPB installation and release guide](packaging/mcpb/README.md)
 
 For a live first call, run Core with `--all-plugins`, connect the bridge and ask the bot to call `get_provider_status(country="ee", alias="public-example")`. This reads the phase of a published Estonian citizens' initiative. Choose `dk` to read a Danish resolution proposal instead. New South Wales development applications (`au`) and Canterbury resource consents (`nz`) offer the same no-credential sample. To follow the same record over time, save a fixed local alias using the country guide. [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)

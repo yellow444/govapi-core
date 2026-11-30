@@ -16,3 +16,7 @@ The reader checks the canonical case URL and the regional reference displayed on
 MyPermit Urban provides the official electronic filing workflow. OpenPermits already provides free public case search and weekly email alerts for public inquiries in a chosen area. The publisher states its application source is public. A source repository and reuse licence for that application have not been independently confirmed. [MyPermit Urban](https://mypermit.urban.brussels/) · [OpenPermits email alerts](https://openpermits.brussels/fr/email) · [Publisher's open-source statement](https://openpermits.brussels/fr/about)
 
 For integrations requiring a GIS feed, the publisher links the Nova `PlanningPermits` WFS layer from its technical overview. The GovAPI connector uses the published individual HTML record. The WFS endpoint reset the connection from the pilot host. The case lookup sends no application and does not subscribe anyone to alerts. [Technical overview and WFS links](https://openpermits.brussels/fr/about) · [Regional privacy notice](https://openpermits.brussels/fr/legal)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

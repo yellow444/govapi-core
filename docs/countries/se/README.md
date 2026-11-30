@@ -20,3 +20,7 @@ The adapter uses the exact published TEST address `https://notarealhost.skatteve
 ## Free and open alternatives
 
 For an eligible company wanting to read its mail, the official business portal lists free mailbox choices, including Min myndighetspost. For integration teams, Sundsvall municipality publishes its Digital Mail Sender under MIT as part of its Messaging system. That code and Digg's public contracts can be studied independently of sender enrollment. [Mailbox options](https://verksamt.se/en/about-verksamt/contact/digital-mailbox) · [Sundsvall's MIT source](https://github.com/Sundsvallskommun/api-service-digital-mail-sender)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

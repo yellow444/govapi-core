@@ -81,3 +81,7 @@ This feed reads transport events for your TEST submissions. It does not pick up 
 FITKO documents Java, .NET, and JavaScript SDKs and provides public SDK resources. This guide makes no claim about the availability of source for the full service. [SDK overview](https://docs.fitko.de/fit-connect/docs/sdks/overview/)
 
 [Pilot decision and alternatives](../../project/RND.md)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

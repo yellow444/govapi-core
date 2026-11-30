@@ -56,3 +56,7 @@ The local browser pilot used the official TEST contracts to validate both reques
 4. **Registry reply matched** confirms that the registry issued a reply to this particular request. Core shows the mailbox delivery time when ISDS supplies it. To learn whether the registry accepted or rejected publication, inspect the machine-readable XML confirmation previously received in your authorized mailbox workflow. [Registry reply format](https://smlouvy.gov.cz/stranka/popis-aplikacniho-rozhrani-isrs)
 
 Core's correlation and mismatch handling were exercised with local SOAP fixtures. A provider run requires an authorized TEST mailbox and the two IDs from one pilot transaction. The MCP bridge exposes the same read-only lookup by local alias.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

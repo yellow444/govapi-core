@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "et",
+  "country": "Ethiopia",
+  "platform": "Ministry of Revenues · receipt-book orders",
+  "summary": "Check whether the ministry marks a specific order of preprinted receipt books as printed.",
+  "status_adapter": "mor-receipt-book-order",
+  "bell": true,
+  "fields": {"description": "Example receipt-book order"},
+  "steps": [
+    {"title": "Select your order", "detail": "Search the ministry form using the main taxpayer number. Match the full taxpayer name, order number and serial range.", "source": "Ministry receipt-order form", "url": "https://www.mor.gov.et/qr"},
+    {"title": "Read the print status", "detail": "Use a local alias to check whether the order is marked Printed or Not Printed. Bell records the first local observation of each reported status.", "source": "Ethiopia guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/et/README.md"}
+  ]
+}
