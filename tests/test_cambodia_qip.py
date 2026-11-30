@@ -1,11 +1,12 @@
 from email.message import EmailMessage
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
 from adapters.cambodia_qip import (
-    CdcVerification, FRAME_TITLE, KHMER_ISSUER, KHMER_VALID, SubmissionStatusError,
+    CdcVerification, FRAME_TITLE, KHMER_ISSUER, KHMER_VALID, KH_ISSUED, SubmissionStatusError,
     binding, selector, verify_capture,
 )
 
@@ -37,6 +38,42 @@ def snapshot(verdict=KHMER_VALID, issuer=KHMER_ISSUER, certificate="Qualified In
 
 
 class CdcDocumentTests(TestCase):
+    def test_synthetic_holder_pdf_and_saved_verdict(self):
+        from pypdf import PdfWriter
+        from pypdf.annotations import Link
+        from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+        writer = PdfWriter()
+        page = writer.add_blank_page(width=600, height=800)
+        font = DictionaryObject({NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
+                                 NameObject("/BaseFont"): NameObject("/Helvetica")})
+        page[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})})
+        lines = ("Council for the Development of Cambodia", "Investment Registration Certificate of Qualified Investment Project",
+                 "- Name of the Company: Example Company", "- Registration Number: CDC-XYZ-000")
+        stream = DecodedStreamObject()
+        stream.set_data(("BT /F1 10 Tf 12 TL 10 750 Td " + " T* ".join(f"({line}) Tj" for line in lines) + " ET").encode())
+        page[NameObject("/Contents")] = stream
+        writer.add_annotation(0, Link(rect=(10, 10, 180, 30), url=ORIGIN))
+        pdf = BytesIO()
+        writer.write(pdf)
+        with TemporaryDirectory() as folder:
+            data = pdf.getvalue()
+            doc_hash = sha256(data).hexdigest()
+            root = Path(folder)
+            (root / (doc_hash + ".pdf")).write_bytes(data)
+            reader = CdcVerification(root)
+            for name in ("Example Company", "Different Company"):
+                capture = snapshot(certificate="Qualified Investment Project", company=name, registration="CDC-XYZ-000")
+                web_hash = sha256(capture).hexdigest()
+                (root / (web_hash + ".mhtml")).write_bytes(capture)
+                reference = f"issued|{doc_hash}|1|{web_hash}"
+                if name == "Example Company":
+                    result = reader.status(reference)
+                    self.assertEqual((result["state"], result["retrieval"], result["events"]), (KH_ISSUED, "operator-saved", []))
+                else:
+                    with self.assertRaises(SubmissionStatusError):
+                        reader.status(reference)
+
     def test_matched_sample_and_exact_issued_form(self):
         verify_capture(snapshot(), "sample", ORIGIN, COMPANY, REGISTRATION)
         name, number = "Example Company", "CDC-XYZ-000"
