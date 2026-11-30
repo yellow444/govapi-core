@@ -23,9 +23,11 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-For the 71 jurisdictions still awaiting a first Core profile after v0.25, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies which public records or published contracts can be investigated immediately and which operations need an authorized operator.
+For the 65 jurisdictions still awaiting a first Core profile after v0.27, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies which public records or published contracts can be investigated immediately and which operations need an authorized operator.
 
-Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.25.0 covers 127 profiles, status readers in 108 countries and Bell archives accessible through the read-only MCP in 93. The operations and deferred human queues each contain 245 services across 198 jurisdictions. This release adds the Bhutan Ministry bid acceptance, Kosovo archived supplier award and live FSA insurance register in Saint Vincent and the Grenadines. [Bhutan](../countries/bt/MOIT_ACCEPTANCE.md) · [Kosovo](../countries/xk/README.md) · [Saint Vincent and the Grenadines](../countries/vc/README.md)
+Version 0.27.0 covers 133 profiles, status readers in 112 countries and Bell archives accessible through the read-only MCP in 97. The operations index and operator queue each cover 249 services across 198 jurisdictions. Three entries in Liechtenstein’s June 2026 FMA report verified how the reader distinguishes full grants, restricted grants and returned trust-company licences. [Liechtenstein](../countries/li/README.md) · [Operations](../countries/OPERATIONS.md) · [Operator queue](HUMAN_TEST_QUEUE.md)
+
+Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.25.0 covered 127 profiles, status readers in 108 countries and Bell archives accessible through the read-only MCP in 93. Its operations and deferred human queues each contained 245 services across 198 jurisdictions. It added the Bhutan Ministry bid acceptance, Kosovo archived supplier award and live FSA insurance register in Saint Vincent and the Grenadines. [Bhutan](../countries/bt/MOIT_ACCEPTANCE.md) · [Kosovo](../countries/xk/README.md) · [Saint Vincent and the Grenadines](../countries/vc/README.md)
 
 Version 0.24.0 had 124 profiles, status readers in 105 countries and read-only MCP access to Bell archives in 90 countries. The operations matrix and operator queue covered 243 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
 

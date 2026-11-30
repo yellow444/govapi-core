@@ -72,6 +72,8 @@ The response contains `mode: "demo"`, `country: "ru"`, and `receipt: "DEMO-…"`
 
 For Niger, `get_provider_status` returns `receipt_issued_local` with the declared `demo`, `test` or `prod` environment. The Bell archive remains bound to the original digests, issuer and activated device. Its UTC observation records when the local operator first matched that receipt. [Niger SECeF](docs/countries/ne/README.md)
 
+For Liechtenstein, the saved FMA report supplies the licence outcome, `licence_change_date` from the printed row and `report_as_of` from the dated report heading. Bell records its first local observation in `observed_at`. Keep the company name and the PDF digest in the operator’s local configuration. [Liechtenstein](docs/countries/li/README.md)
+
 For Bhutan, a selected Department of Surface Transport bid acceptance exposes its letter date as `decision_date`. For Kosovo the selected archived award exposes its own `award_date`. Saint Vincent and the Grenadines returns `licence_period_start` and `licence_period_end` from the FSA notice. Bell records each local first observation independently of the public source dates. [Bhutan](docs/countries/bt/MOIT_ACCEPTANCE.md) · [Kosovo](docs/countries/xk/README.md) · [Saint Vincent and the Grenadines](docs/countries/vc/README.md)
 
 ## Bell feed

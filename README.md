@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [248 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [249 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
@@ -16,7 +16,9 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
-The catalog contains 132 country profiles. Core reads provider or case status in 111 countries. The read-only MCP can query Bell archives for 96 countries.
+The catalog contains 133 country profiles. Core reads provider or case status in 112 countries. The read-only MCP can query Bell archives for 97 countries.
+
+In Liechtenstein, select a trust company in a saved FMA quarterly report to read a full or restricted licence grant or a licence return. The result shows the date of the change and the date of the report. [Liechtenstein guide](docs/countries/li/README.md)
 
 To follow a public procurement award, save the original file from Liberia's guest portal and read the selected supplier's award in Core or your MCP client. The guide explains how to distinguish the award date, the publication date and the first time your organization observed the record. [Follow a supplier award](docs/countries/FOLLOW_A_SUPPLIER_AWARD.md)
 

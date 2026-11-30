@@ -1,20 +1,19 @@
 # Jurisdictions still awaiting a Core profile
 
-**66 of 198 jurisdictions have no Core country manifest in v0.26.** This queue gives each one a service to investigate, the evidence available, and the next deliverable. A country manifest indicates coverage of at least one workflow. Submission, status and notifications have separate evidence in the [operations matrix](OPERATIONS.md).
+**65 of 198 jurisdictions have no Core country manifest in v0.27.** This queue gives each one a service to investigate, the evidence available, and the next deliverable. A country manifest indicates coverage of at least one workflow. Submission, status and notifications have separate evidence in the [operations matrix](OPERATIONS.md).
 
 | Reconciliation | Jurisdictions | With a profile | Remaining |
 | --- | ---: | ---: | ---: |
 | Original technical review | 58 | 57 | 1 |
-| Additional country review | 140 | 75 | 65 |
-| Total | 198 | 132 | 66 |
+| Additional country review | 140 | 76 | 64 |
+| Total | 198 | 133 | 65 |
 
-The regional tables in the [global index](GLOBAL_INDEX.md) and the operations matrix contain the same 198 three-letter jurisdiction codes. Counting each code once removes multi-service duplicates. The [old implementation queue](IMPLEMENTATION_QUEUE.md) identifies the 140-country review cohort. Uzbekistan is the remaining jurisdiction from the first cohort. The v0.22 baseline has 114 distinct [manifest IDs](../../plugins). The v0.23 snapshot adds Benin, Laos, Macao, Samoa and Vanuatu. The v0.24 profiles add Papua New Guinea, Solomon Islands, Tonga, DR Congo and Niger. The v0.25 profiles add Bhutan, Kosovo and Saint Vincent and the Grenadines. The v0.26 profiles add Antigua and Barbuda, the Bahamas, Belize, Kyrgyzstan and Liberia. The [rollout](../project/COUNTRY_ROLLOUT.md) retains their operation-specific evidence. For the join, the project's `KSV` maps to `xk` and `WBG` to `ps`. Hong Kong, Macao and Taiwan each keep their own entry. The counts describe this release snapshot.
+The regional tables in the [global index](GLOBAL_INDEX.md) and the operations matrix contain the same 198 three-letter jurisdiction codes. Counting each code once removes multi-service duplicates. The [old implementation queue](IMPLEMENTATION_QUEUE.md) identifies the 140-country review cohort. Uzbekistan is the remaining jurisdiction from the first cohort. The v0.22 baseline has 114 distinct [manifest IDs](../../plugins). The v0.23 snapshot adds Benin, Laos, Macao, Samoa and Vanuatu. The v0.24 profiles add Papua New Guinea, Solomon Islands, Tonga, DR Congo and Niger. The v0.25 profiles add Bhutan, Kosovo and Saint Vincent and the Grenadines. The v0.26 profiles add Antigua and Barbuda, the Bahamas, Belize, Kyrgyzstan and Liberia. The v0.27 Liechtenstein profile reads [FMA licence changes](li/README.md). The [rollout](../project/COUNTRY_ROLLOUT.md) retains their operation-specific evidence. For the join, the project's `KSV` maps to `xk` and `WBG` to `ps`. Hong Kong, Macao and Taiwan each keep their own entry. The counts describe this release snapshot.
 
 ## Next public reads and local contract checks
 
 1. **Tunisia — electronic invoice.** An issuer can ask TTN for the participant pack and confirm which response identifies the processing result of one El Fatoora invoice. [Issuer guide](tn/README.md)
-2. **Liechtenstein — electronic VAT return.** Identify the administration's receipt format, who can retrieve it and whether the submission reference stays visible on a later return lookup. [Tax administration](https://www.llv.li/de/landesverwaltung/steuerverwaltung/mehrwertsteuer/e-mwst)
-3. **Uzbekistan — application tracking.** Identify a named service whose issued receipt supplies the reference accepted by MyGov. A person with their own application can verify the actual response and delivery channel. [Country guide](uz/README.md)
+2. **Uzbekistan — application tracking.** Identify a named service whose issued receipt supplies the reference accepted by MyGov. A person with their own application can verify the actual response and delivery channel. [Country guide](uz/README.md)
 
 ## Evidence and completion criteria
 
@@ -22,7 +21,7 @@ The remaining rows summarize the cited research. The [rollout](../project/COUNTR
 
 For a public reader, retain only the exact case or entity state supported by the source. A company record shows legal registration status, a procurement award identifies a selected supplier, and a manifest XSD tests file structure. Each is a different operation. A local Bell first observation needs a repeatable source and a stable case key. A provider notification needs evidence of the message itself. The [human test queue](../project/HUMAN_TEST_QUEUE.md) records deferred checks with eligible roles.
 
-## Find the official operation or response contract (48)
+## Find the official operation or response contract (47)
 
 These are autonomous research tasks. Each ends with a named public contract, procedure or specimen, or a documented gap in the named source.
 
@@ -52,7 +51,6 @@ These are autonomous research tasks. Each ends with a named public contract, pro
 | Lebanon (LBN) | The Finance Ministry offers tax e-services and taxpayer registration. A specific filing result is not documented here. | Select a VAT return in the ministry's public guides and locate its submission reference, acknowledgement and eligible account role. | [Source](https://eservices.finance.gov.lb/login.aspx) |
 | Lesotho (LSO) | Revenue Services Lesotho publicizes e-services for tax filing. The catalogue has no transaction specification. | Select one return in RSL guidance and check for an acknowledgement download, return period and software integration terms. | [Source](https://www.gov.ls/development/rsl-launches-e-payment-e-taxation-platforms/) |
 | Libya (LBY) | Customs lists electronic declarations in ASYCUDA. The cited portal does not show a broker's clearance response. | Locate office-specific declarant instructions and the authority's registration or release message for one goods declaration. | [Source](https://customs.gov.ly/services/asycuda-libya/) |
-| Liechtenstein (LIE) | The Tax Administration documents e-MWST electronic VAT filing. The matrix records a web submission only. | Find the VAT filing guide's acknowledgement/download step and check whether a retained receipt can be matched to one return and tax period. | [Source](https://www.llv.li/de/landesverwaltung/steuerverwaltung/mehrwertsteuer/e-mwst) |
 | Madagascar (MDG) | The DGI e-Hetra portal serves taxpayers. The catalogued page supplies no receipt contract. | Find the DGI's VAT declaration instructions, exact receipt format and who may retrieve a previously filed return. | [Source](https://e-hetra.impots.mg/) |
 | Mali (MLI) | Customs describes electronic procedures. The recorded source does not expose a case reply. | Locate the national import declaration guide and a response that carries the registered declaration number and authority state. | [Source](https://douanes.ml/index.html) |
 | Mozambique (MOZ) | The Tax Authority provides taxpayer e-services. The catalogue does not establish access for accounting software. | Select the VAT return workflow. Look for a published upload schema and a distinct authority acknowledgement with the reporting period. | [Source](https://www.at.gov.mz/) |

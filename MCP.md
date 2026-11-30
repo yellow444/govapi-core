@@ -16,6 +16,8 @@ For `fr`, `cz`, `fi`, `si` and `sk`, `list_notifications` reads the operator's c
 
 For `ie`, `is`, `mu`, `pa` and `sg`, the tool reads the matched outcome of a receipt imported by the operator. `observed_at` is the time Bell first saw that outcome for the alias. [Import a local receipt](README.md#read-a-previously-obtained-receipt)
 
+For Liechtenstein, configure a local alias for one corporate trustee and a saved FMA quarterly report. Status returns the type of licence change, its printed date and the report’s as-of date. Notifications include the organization’s first local observation time. [Liechtenstein setup](docs/countries/li/README.md)
+
 For Liberia, use a compiled release saved from the PPCC guest portal. For Kyrgyzstan, use a record extracted from the historical Ministry of Finance archive. Both return an award and a separate publication or compilation date. For the Bahamas, select a credit union or electronic money service provider in the October 23, 2026 Central Bank register. Each route supports the same local status and Bell tools. [Procurement walkthrough](docs/countries/FOLLOW_A_SUPPLIER_AWARD.md) · [Bahamas setup](docs/countries/bs/README.md)
 
 For `al` and `me`, the operation returns the registration acknowledgement and provider timestamp from an imported signed fiscal response. [Albania](docs/countries/al/README.md) · [Montenegro](docs/countries/me/README.md)
