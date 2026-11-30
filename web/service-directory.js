@@ -40,6 +40,16 @@
         }
         section.append(fields);
         addSources(section, service.sources);
+        const check = service.deferred_check;
+        if (check) {
+          const details = node("details", "");
+          const instructions = node("dl", "");
+          instructions.append(node("dt", "Eligible operator and access"), node("dd", check.role_and_access),
+            node("dt", "What to verify"), node("dd", check.instructions));
+          details.append(node("summary", "Deferred operator check"), instructions);
+          addSources(details, check.additional_sources);
+          section.append(details);
+        }
         results.append(section);
       }
       if (alternatives.length) results.append(node("h3", "Existing tools, access and pricing"));

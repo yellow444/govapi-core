@@ -16,11 +16,11 @@ def table_rows(filename):
             yield [cell.strip() for cell in line.strip("|").split("|")]
 
 
-def source_links(*cells):
+def source_links(*cells, base=SOURCE_BASE):
     links = {}
     for cell in cells:
         for label, target in LINK.findall(cell):
-            url = urljoin(SOURCE_BASE, target)
+            url = urljoin(base, target)
             parts = urlsplit(url)
             if parts.scheme == "https" and parts.hostname and parts.username is None:
                 links.setdefault(url, {"label": label, "url": url})
@@ -42,6 +42,17 @@ def evidence_text(text):
 @lru_cache(maxsize=1)
 def service_directory():
     countries = {}
+    checks = {}
+    queue_base = urljoin(SOURCE_BASE, "../project/HUMAN_TEST_QUEUE.md")
+    for row in table_rows("../project/HUMAN_TEST_QUEUE.md"):
+        match = COUNTRY.fullmatch(row[0])
+        if match:
+            _, guide, role, task = row
+            service, separator, _ = guide.partition(" · [")
+            key = match[2], service
+            if not separator or key in checks:
+                raise ValueError(f"Missing source or duplicate operator check for {key}")
+            checks[key] = (role, task, source_links(guide, role, task, base=queue_base))
     for cells in table_rows("OPERATIONS.md"):
         match = COUNTRY.fullmatch(cells[0])
         if not match:
@@ -49,10 +60,20 @@ def service_directory():
         country, code = match.groups()
         _, name, submission, status, notification, access, references = cells
         entry = countries.setdefault(code, {"code": code, "country": country, "services": [], "alternatives": []})
+        role, task, check_sources = checks.pop((code, name))
+        sources = source_links(references)
+        service_urls = {link["url"] for link in sources}
         entry["services"].append({
             "name": name, "submission": plain(submission), "status": plain(status),
-            "notification": plain(notification), "access": plain(access), "sources": source_links(references),
+            "notification": plain(notification), "access": plain(access), "sources": sources,
+            "deferred_check": {
+                "role_and_access": plain(role),
+                "instructions": evidence_text(task),
+                "additional_sources": [link for link in check_sources if link["url"] not in service_urls],
+            },
         })
+    if checks:
+        raise ValueError("The operator queue contains services missing from the operations matrix")
     for row in table_rows("FREE_ACCESS.md"):
         if row[0] in countries:
             code, reference, route, software, access = row
