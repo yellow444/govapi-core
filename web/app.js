@@ -416,6 +416,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "mh" && data.report_as_of) {
       providerResult.textContent += " · Existence date " + data.existence_date + " · Report as of " + data.report_as_of;
     }
+    if (profile.id === "tl" && data.notice_published_on) providerResult.textContent += " · BCTL announcement published " + data.notice_published_on;
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
