@@ -3,11 +3,12 @@
   "id": "pt",
   "country": "Portugal",
   "platform": "eSPap · FE-AP preproduction",
-  "summary": "Read the public buyer's reported status for one ordinary procurement invoice.",
+  "summary": "Submit one signed preproduction invoice, track its processing and read matched supplier queue messages.",
   "status_adapter": "feap-preprod-invoice",
-  "bell": false,
+  "bell": true,
   "fields": {"description": "Demo invoice description"},
   "steps": [
+    {"title": "Submit a signed synthetic invoice", "detail": "An enrolled supplier can track the preproduction upload by request ID. Buyer messages arrive in a separate queue.", "source": "eSPap supplier integration guide v1.6.0", "url": "https://www.espap.gov.pt/Imagens/Documento.ashx?id=269"},
     {"title": "Identify the existing preproduction invoice", "detail": "Use the supplier and buyer VAT numbers, issue date and number from the original invoice.", "source": "eSPap supplier integration guide", "url": "https://www.espap.gov.pt/Imagens/Documento.ashx?id=1219"},
     {"title": "Read the buyer's reported invoice state", "detail": "Use the local alias associated with the enrolled supplier's invoice.", "source": "GovAPI guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/pt/README.md"}
   ]

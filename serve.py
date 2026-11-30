@@ -41,6 +41,8 @@ from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
 from adapters.bg_pilot import ALIAS as BG_ALIAS, PILOT as BG_PILOT, OPENED as BG_OPENED, SsevPilot, valid_stamp
 from adapters.bg_delivery import BulgarianDeliveryError
+from adapters.feap_pilot import FeapPilot, ALIAS as PT_ALIAS, PILOT as PT_PILOT, PROCESS as PT_PROCESS, QUEUE_SOURCE
+from adapters.portugal_feap import STATES as PT_MESSAGES
 from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT, KIND as RO_KIND, MATCHED as RO_MATCHED, AnafPilot
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT, CERTIFIED as CG_CERTIFIED, SfecPilot
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATED as IO_CREATED, AppIoPilot
@@ -179,6 +181,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["no"]["correspondence_test_enabled"] = True
             if getattr(self.server, "ssev_pilot", None) is not None:
                 profiles["bg"]["ssev_test_enabled"] = True
+            if getattr(self.server, "feap_pilot", None) is not None:
+                profiles["pt"]["feap_test_enabled"] = True
             if getattr(self.server, "anaf_pilot", None) is not None:
                 profiles["ro"]["anaf_test_enabled"] = True
             if getattr(self.server, "sfec_pilot", None) is not None:
@@ -271,6 +275,7 @@ class Handler(BaseHTTPRequestHandler):
         isds_test = self.path == "/api/isds-test/send"
         no_test = self.path == "/api/altinn-tt02/send"
         ssev = self.path == "/api/ssev-test/send"
+        feap = self.path == "/api/feap-test/upload"
         anaf = self.path == "/api/anaf-test/upload"
         sfec = self.path == "/api/sfec-test/certify"
         cy_test = self.path == "/api/cy-notify-test/send"
@@ -279,7 +284,7 @@ class Handler(BaseHTTPRequestHandler):
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
         nav = self.path == "/api/nav-test/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf, ssev))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf, ssev, feap))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -305,6 +310,19 @@ class Handler(BaseHTTPRequestHandler):
                     result = self.server.ssev_pilot.send_one()
                 except (OSError, sqlite3.Error, BulgarianDeliveryError):
                     self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the TEST recipient, certificate and local journal."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
+            if feap:
+                if request != {"confirm": "send-one-feap-test-invoice"}:
+                    raise ValueError("Confirm the FE-AP preproduction invoice upload.")
+                if self.server.feap_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The FE-AP preproduction sender is disabled."})
+                    return
+                try:
+                    result = self.server.feap_pilot.send_one()
+                except (OSError, sqlite3.Error):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the private FE-AP journal."})
                     return
                 self.json_response(HTTPStatus.OK, result)
                 return
@@ -567,6 +585,8 @@ class Handler(BaseHTTPRequestHandler):
                 if source == "kipris":
                     notifications.append({"alias": alias, **korean_observation(value, feed["environment"]),
                                           "observed_at": item["received_at"]})
+                elif source == "feap":
+                    notifications.append({"alias": alias, **feap_observation(value), "observed_at": item["received_at"]})
                 elif source == "sunat":
                     notifications.append({"alias": alias, **cdr_observation(value), "observed_at": item["received_at"]})
                 elif source == "ssev":
@@ -645,10 +665,19 @@ def read_feed(path, country):
     return feed
 
 
+def feap_observation(value):
+    if value in PT_PROCESS:
+        return {"status": PT_PROCESS[value], "source": "FE-AP processing monitor"}
+    code, separator, day = value.partition("-")
+    if code not in PT_MESSAGES or not separator or datetime.fromisoformat(day).date().isoformat() != day:
+        raise ValueError("Invalid FE-AP message date or code.")
+    return {"status": PT_MESSAGES[code], "source": QUEUE_SOURCE, "message_date": day}
+
+
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -662,6 +691,7 @@ class BellExport:
         self.case_sources["rw"] = (rw_provider[3], self.rw_reader.binding) if rw_provider else (None, None)
         self.ssev_pilot = ssev_pilot
         self.case_sources["bg"] = ({BG_ALIAS: BG_PILOT}, ssev_pilot.reference_binding) if ssev_pilot else (None, None)
+        self.case_sources["pt"] = ({PT_ALIAS: PT_PILOT}, feap_pilot.binding) if feap_pilot else (None, None)
         self.case_sources["ro"] = ({RO_ALIAS: RO_PILOT}, anaf_pilot.reference_binding) if anaf_pilot else (None, None)
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
         self.case_sources["pe"] = (pe_provider[3], pe_provider[0].binding) if pe_provider else (None, None)
@@ -682,7 +712,7 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("bg", "cy", "md", "pe", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        observations = country in ("bg", "cy", "md", "pe", "pt", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
         if country == "rw" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
@@ -727,6 +757,8 @@ class BellExport:
                 raise ValueError("The TT02 archive can contain only one publication.")
         if country in self.case_sources:
             references, make_binding = self.case_sources[country]
+            if country == "pt" and references is None:
+                raise ValueError("Load the original FE-AP preproduction journal for this archive.")
             if country == "pe" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Select one authorized SUNAT summary for this archive.")
             if country == "bg" and (references is None or len(feed["items"]) > 1):
@@ -761,7 +793,20 @@ class BellExport:
             if stamp.utcoffset() is None:
                 raise ValueError("Invalid observation timestamp.")
             stamp = stamp.astimezone(timezone.utc).isoformat()
-            if country == "pe":
+            if country == "pt":
+                prefix, alias, value = item["id"].split(":")
+                observation = feap_observation(value)
+                parts = [alias, observation["status"]]
+                if "message_date" in observation:
+                    parts.append(observation["message_date"])
+                subject = " · ".join(parts)
+                if (prefix != "feap" or alias != PT_ALIAS or alias != pair[0] or subject != item.get("subject")
+                        or item["id"] in seen_ids or value in PT_PROCESS and "technical" in seen_ids):
+                    raise ValueError("Invalid FE-AP observation for this invoice.")
+                seen_ids.add(item["id"])
+                if value in PT_PROCESS:
+                    seen_ids.add("technical")
+            elif country == "pe":
                 prefix, alias, value = item["id"].split(":")
                 observation = cdr_observation(value)
                 subject = f"{alias} · {observation['status']} · {observation['cdr_date']}"
@@ -911,6 +956,7 @@ def main():
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
     parser.add_argument("--altinn-tt02-dir", type=Path, help="Enable one controlled TT02 correspondence to a synthetic organization.")
     parser.add_argument("--ssev-test-dir", type=Path, help="Enable one synthetic message to the controlled Bulgarian TEST institution.")
+    parser.add_argument("--feap-test-dir", type=Path, help="Submit one signed synthetic invoice to FE-AP preproduction.")
     parser.add_argument("--anaf-test-dir", type=Path, help="Enable a single prepared UBL invoice upload to ANAF TEST.")
     parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
@@ -1006,6 +1052,18 @@ def main():
                                    os.environ.get("GOVAPI_BG_TEST_RECIPIENT_SUBJECT", ""))
             references[BG_ALIAS] = BG_PILOT
             provider_statuses.providers["bg"] = (ssev_pilot, (BulgarianDeliveryError, sqlite3.Error), "outbound delivery", references)
+        feap_pilot = None
+        if args.feap_test_dir:
+            if plugins.get("pt", {}).get("status_adapter") != "feap-preprod-invoice":
+                raise ValueError("Load the Portugal manifest before enabling the FE-AP sender.")
+            existing = provider_statuses.providers.get("pt")
+            references = dict(existing[3]) if existing else {}
+            if PT_ALIAS in references or any(v.strip() == PT_PILOT for v in references.values()):
+                raise ValueError("The FE-AP pilot alias and internal reference are reserved.")
+            feap_pilot = FeapPilot(os.environ.get("GOVAPI_PT_PPR_TOKEN", ""), args.feap_test_dir,
+                                   os.environ.get("GOVAPI_PT_SUPPLIER_VAT", ""), os.environ.get("GOVAPI_PT_BUYER_VAT", ""))
+            references[PT_ALIAS] = PT_PILOT
+            provider_statuses.providers["pt"] = (feap_pilot, (SubmissionStatusError, sqlite3.Error), "FE-AP invoice", references)
         anaf_pilot = None
         if args.anaf_test_dir:
             if plugins.get("ro", {}).get("status_adapter") != "anaf-invoice-test":
@@ -1072,7 +1130,7 @@ def main():
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
                                  cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"),
-                                 bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot,
+                                 bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot, feap_pilot=feap_pilot,
                                  gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"))
             country = archive.country
@@ -1111,6 +1169,7 @@ def main():
         server.ksef_test = ksef_test
         server.no_pilot = no_pilot
         server.ssev_pilot = ssev_pilot
+        server.feap_pilot = feap_pilot
         server.anaf_pilot = anaf_pilot
         server.sfec_pilot = sfec_pilot
         server.cy_pilot = cy_pilot

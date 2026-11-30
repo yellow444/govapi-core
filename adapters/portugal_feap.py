@@ -60,6 +60,9 @@ class FeapPreproduction:
                 f"{encoded}/INVOICE/{issued}")
         raw, _ = exchange(None, "ppr-svc.feap.gov.pt", 443, "GET", path,
                           {"Accept": "application/xml", "Authorization": f"Bearer {self.token}"})
+        return {"state": STATES[self.document_status(raw, buyer, issued, number)], "events": []}
+
+    def document_status(self, raw, buyer, issued, number):
         root = parse_xml(raw)
         if root.tag != DOCUMENT_STATUS or value(root, "CustomizationID") != "urn:feap.gov.pt:MSGSTS_CIUS-PT:1.2.0":
             raise SubmissionStatusError("Expected a CIUS-PT 1.2.0 status message.")
@@ -71,4 +74,4 @@ class FeapPreproduction:
         code = value(child(result, CAC + "Response"), "ResponseCode")
         if code not in STATES:
             raise SubmissionStatusError("The status code is not supported for ordinary invoices.")
-        return {"state": STATES[code], "events": []}
+        return code

@@ -98,6 +98,7 @@ function select(profile) {
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
   byId("altinn-pilot").hidden = !(profile.id === "no" && profile.correspondence_test_enabled);
   byId("ssev-pilot").hidden = !(profile.id === "bg" && profile.ssev_test_enabled);
+  byId("feap-pilot").hidden = !(profile.id === "pt" && profile.feap_test_enabled);
   byId("anaf-pilot").hidden = !(profile.id === "ro" && profile.anaf_test_enabled);
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
   byId("cy-notify-pilot").hidden = !(profile.id === "cy" && profile.cy_notify_test_enabled);
@@ -225,6 +226,11 @@ byId("cy-notify-send").addEventListener("click", event => submitPreparedRequest(
   event, "cy", active?.cy_notify_test_enabled, byId("cy-notify-feedback"),
   "Send one synthetic email through CY Notify TEST to the controlled mailbox configured for this department?",
   "/api/cy-notify-test/send", "send-one-controlled-cy-test-email", "Sending the TEST email…"
+));
+byId("feap-submit").addEventListener("click", event => submitPreparedRequest(
+  event, "pt", active?.feap_test_enabled, byId("feap-feedback"),
+  "Send the prepared signed invoice to your controlled buyer in FE-AP preproduction?",
+  "/api/feap-test/upload", "send-one-feap-test-invoice"
 ));
 byId("anaf-submit").addEventListener("click", event => submitPreparedRequest(
   event, "ro", active?.anaf_test_enabled, byId("anaf-feedback"),
@@ -386,6 +392,9 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "bd" && data.retrieval === "retained") providerResult.textContent += " · Saved BPPA original";
     if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
     if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";
+    if (profile.id === "pt" && data.message_status) {
+      providerResult.textContent += " · Supplier queue: " + [data.message_status, data.message_date, data.message_source].filter(Boolean).join(" · ");
+    }
     if (data.receipt_matched === true && profile.id === "ro") providerResult.textContent += " · Returned original matched";
     if (profile.id === "pe" && data.cdr_state) {
       providerResult.textContent += " · Summary receipt: " + data.cdr_state + (data.cdr_date ? " · " + data.cdr_date : "");
