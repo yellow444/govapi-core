@@ -9,6 +9,7 @@ from adapters.cyprus_notify import ALIAS as CY_ALIAS, PILOT as CY_PILOT
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT
 from adapters.bg_pilot import ALIAS as BG_ALIAS, PILOT as BG_PILOT
 from adapters.feap_pilot import ALIAS as PT_ALIAS, PILOT as PT_PILOT
+from adapters.mydata_pilot import ALIAS as GR_ALIAS, PILOT as GR_PILOT
 from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT
@@ -611,10 +612,12 @@ class ProviderStatuses:
             raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe", "bg", "pt")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if country == "cy" and (reference != CY_PILOT or alias != CY_ALIAS):
             raise KeyError("Select the controlled CY Notify TEST email.")
+        if watch and country == "gr" and (reference != GR_PILOT or alias != GR_ALIAS):
+            raise KeyError("Select the original myDATA development ERP invoice.")
         if watch and country == "bg" and (reference != BG_PILOT or alias != BG_ALIAS):
             raise KeyError("Choose the SSeV TEST pilot to watch one message.")
         if watch and country == "pt" and (reference != PT_PILOT or alias != PT_ALIAS):
@@ -646,6 +649,14 @@ class ProviderStatuses:
                     raise ProviderStatusError("No matched CY Notify TEST gateway receipt.")
                 return {"country": country, **public, "binding": result["binding"]}
             return public
+        if country == "gr" and reference == GR_PILOT:
+            if watch:
+                try:
+                    binding = client.reference_binding(reference)
+                except ValueError:
+                    raise ProviderStatusError("The ERP invoice has no confirmed development MARK.") from None
+                return {"country": country, "binding": binding, **result}
+            return result
         if country == "bg" and reference == BG_PILOT:
             if watch:
                 try:

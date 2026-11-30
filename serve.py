@@ -43,6 +43,7 @@ from adapters.bg_pilot import ALIAS as BG_ALIAS, PILOT as BG_PILOT, OPENED as BG
 from adapters.bg_delivery import BulgarianDeliveryError
 from adapters.feap_pilot import FeapPilot, ALIAS as PT_ALIAS, PILOT as PT_PILOT, PROCESS as PT_PROCESS, QUEUE_SOURCE
 from adapters.portugal_feap import STATES as PT_MESSAGES
+from adapters.mydata_pilot import ALIAS as GR_ALIAS, PILOT as GR_PILOT, MATCHED as GR_MATCHED, MyDataPilot
 from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT, KIND as RO_KIND, MATCHED as RO_MATCHED, AnafPilot
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT, CERTIFIED as CG_CERTIFIED, SfecPilot
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATED as IO_CREATED, AppIoPilot
@@ -60,6 +61,7 @@ MILESTONE_LABELS = {"cg": {CG_CERTIFIED}, "no": {NO_PUBLISHED}, "it": {IO_CREATE
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "gr": {"invoice-matched": GR_MATCHED},
     "ro": {"original-matched": RO_MATCHED},
     "bo": {"pending": "Batch validation pending", "observations": "Batch validation has observations", "validated": "Batch validated"},
     "jp": {"notice-listed": "Selected application notice listed"},
@@ -183,6 +185,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["bg"]["ssev_test_enabled"] = True
             if getattr(self.server, "feap_pilot", None) is not None:
                 profiles["pt"]["feap_test_enabled"] = True
+            if getattr(self.server, "mydata_pilot", None) is not None:
+                profiles["gr"]["mydata_dev_enabled"] = True
             if getattr(self.server, "anaf_pilot", None) is not None:
                 profiles["ro"]["anaf_test_enabled"] = True
             if getattr(self.server, "sfec_pilot", None) is not None:
@@ -276,6 +280,7 @@ class Handler(BaseHTTPRequestHandler):
         no_test = self.path == "/api/altinn-tt02/send"
         ssev = self.path == "/api/ssev-test/send"
         feap = self.path == "/api/feap-test/upload"
+        mydata = self.path == "/api/mydata-dev/send"
         anaf = self.path == "/api/anaf-test/upload"
         sfec = self.path == "/api/sfec-test/certify"
         cy_test = self.path == "/api/cy-notify-test/send"
@@ -284,7 +289,7 @@ class Handler(BaseHTTPRequestHandler):
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
         nav = self.path == "/api/nav-test/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf, ssev, feap))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf, ssev, feap, mydata))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -323,6 +328,19 @@ class Handler(BaseHTTPRequestHandler):
                     result = self.server.feap_pilot.send_one()
                 except (OSError, sqlite3.Error):
                     self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the private FE-AP journal."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
+            if mydata:
+                if request != {"confirm": "send-one-mydata-dev-invoice"}:
+                    raise ValueError("Confirm the synthetic myDATA development invoice.")
+                if self.server.mydata_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The myDATA development sender is disabled."})
+                    return
+                try:
+                    result = self.server.mydata_pilot.send_one()
+                except (OSError, sqlite3.Error):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the private myDATA journal."})
                     return
                 self.json_response(HTTPStatus.OK, result)
                 return
@@ -599,7 +617,7 @@ class Handler(BaseHTTPRequestHandler):
                     _, state, stamp = item["subject"].split(" · ")
                     notifications.append({"alias": alias, "status": state, "provider_time": stamp,
                                           "observed_at": item["received_at"]})
-                elif source == "receipt" and feed["country"] in ("bo", "ro"):
+                elif source == "receipt" and feed["country"] in ("bo", "gr", "ro"):
                     notifications.append({"alias": alias, "status": RECEIPT_LABELS[feed["country"]][value], "observed_at": item["received_at"]})
                 elif source in ("notify", "receipt"):
                     notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
@@ -677,7 +695,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -692,6 +710,8 @@ class BellExport:
         self.ssev_pilot = ssev_pilot
         self.case_sources["bg"] = ({BG_ALIAS: BG_PILOT}, ssev_pilot.reference_binding) if ssev_pilot else (None, None)
         self.case_sources["pt"] = ({PT_ALIAS: PT_PILOT}, feap_pilot.binding) if feap_pilot else (None, None)
+        self.mydata_pilot = mydata_pilot
+        self.case_sources["gr"] = ({GR_ALIAS: GR_PILOT}, mydata_pilot.reference_binding) if mydata_pilot else (None, None)
         self.case_sources["ro"] = ({RO_ALIAS: RO_PILOT}, anaf_pilot.reference_binding) if anaf_pilot else (None, None)
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
         self.case_sources["pe"] = (pe_provider[3], pe_provider[0].binding) if pe_provider else (None, None)
@@ -763,6 +783,9 @@ class BellExport:
                 raise ValueError("Select one authorized SUNAT summary for this archive.")
             if country == "bg" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Load the SSeV TEST journal for this message.")
+            if country == "gr" and (references is None or len(feed["items"]) > 1
+                                    or feed["items"] and not self.mydata_pilot.archived_match()):
+                raise ValueError("Load the original myDATA journal and its matched invoice.")
             if country == "ro" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
             if country == "ma" and references is None:
@@ -890,10 +913,10 @@ class BellExport:
                     raise ValueError("The archived Bahrain item does not match the selected offer.")
             elif country in RECEIPT_LABELS:
                 match = re.fullmatch(r"receipt:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
-                if not match or match[2] not in RECEIPT_LABELS[country] or country in ("bo", "jp", "ro") and match[1] != pair[0]:
+                if not match or match[2] not in RECEIPT_LABELS[country] or country in ("bo", "gr", "jp", "ro") and match[1] != pair[0]:
                     raise ValueError("Invalid receipt observation.")
                 subject = f"{match[1]} · {RECEIPT_LABELS[country][match[2]]}"
-                if country in ("bo", "ro") and item.get("subject") != subject:
+                if country in ("bo", "gr", "ro") and item.get("subject") != subject:
                     raise ValueError("The receipt and its observation label disagree.")
             else:
                 if not isinstance(item.get("subject"), str):
@@ -957,6 +980,7 @@ def main():
     parser.add_argument("--altinn-tt02-dir", type=Path, help="Enable one controlled TT02 correspondence to a synthetic organization.")
     parser.add_argument("--ssev-test-dir", type=Path, help="Enable one synthetic message to the controlled Bulgarian TEST institution.")
     parser.add_argument("--feap-test-dir", type=Path, help="Submit one signed synthetic invoice to FE-AP preproduction.")
+    parser.add_argument("--mydata-dev-dir", type=Path, help="Send one fixed synthetic invoice through a controlled Greek development ERP account.")
     parser.add_argument("--anaf-test-dir", type=Path, help="Enable a single prepared UBL invoice upload to ANAF TEST.")
     parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
@@ -1064,6 +1088,19 @@ def main():
                                    os.environ.get("GOVAPI_PT_SUPPLIER_VAT", ""), os.environ.get("GOVAPI_PT_BUYER_VAT", ""))
             references[PT_ALIAS] = PT_PILOT
             provider_statuses.providers["pt"] = (feap_pilot, (SubmissionStatusError, sqlite3.Error), "FE-AP invoice", references)
+        mydata_pilot = None
+        if args.mydata_dev_dir:
+            if plugins.get("gr", {}).get("status_adapter") != "mydata-dev-transmitted-invoice":
+                raise ValueError("Load the Greek ERP manifest before enabling its development sender.")
+            existing = provider_statuses.providers.get("gr")
+            references = dict(existing[3]) if existing else {}
+            if GR_ALIAS in references or any(v.strip() == GR_PILOT for v in references.values()):
+                raise ValueError("The myDATA pilot alias and internal reference are reserved.")
+            mydata_pilot = MyDataPilot(os.environ.get("GOVAPI_GR_DEV_USER", ""), os.environ.get("GOVAPI_GR_DEV_SUBSCRIPTION_KEY", ""),
+                                       args.mydata_dev_dir, os.environ.get("GOVAPI_GR_DEV_SELLER_VAT", ""),
+                                       os.environ.get("GOVAPI_GR_DEV_BUYER_VAT", ""), os.environ.get("GOVAPI_GR_DEV_ISSUE_DATE", ""))
+            references[GR_ALIAS] = GR_PILOT
+            provider_statuses.providers["gr"] = (mydata_pilot, (SubmissionStatusError, sqlite3.Error), "transmitted invoice registration", references)
         anaf_pilot = None
         if args.anaf_test_dir:
             if plugins.get("ro", {}).get("status_adapter") != "anaf-invoice-test":
@@ -1130,7 +1167,7 @@ def main():
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
                                  cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"),
-                                 bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot, feap_pilot=feap_pilot,
+                                 bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot, feap_pilot=feap_pilot, mydata_pilot=mydata_pilot,
                                  gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"))
             country = archive.country
@@ -1170,6 +1207,7 @@ def main():
         server.no_pilot = no_pilot
         server.ssev_pilot = ssev_pilot
         server.feap_pilot = feap_pilot
+        server.mydata_pilot = mydata_pilot
         server.anaf_pilot = anaf_pilot
         server.sfec_pilot = sfec_pilot
         server.cy_pilot = cy_pilot

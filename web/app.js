@@ -99,6 +99,7 @@ function select(profile) {
   byId("altinn-pilot").hidden = !(profile.id === "no" && profile.correspondence_test_enabled);
   byId("ssev-pilot").hidden = !(profile.id === "bg" && profile.ssev_test_enabled);
   byId("feap-pilot").hidden = !(profile.id === "pt" && profile.feap_test_enabled);
+  byId("mydata-pilot").hidden = !(profile.id === "gr" && profile.mydata_dev_enabled);
   byId("anaf-pilot").hidden = !(profile.id === "ro" && profile.anaf_test_enabled);
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
   byId("cy-notify-pilot").hidden = !(profile.id === "cy" && profile.cy_notify_test_enabled);
@@ -232,6 +233,12 @@ byId("feap-submit").addEventListener("click", event => submitPreparedRequest(
   "Send the prepared signed invoice to your controlled buyer in FE-AP preproduction?",
   "/api/feap-test/upload", "send-one-feap-test-invoice"
 ));
+byId("mydata-submit").addEventListener("click", event => submitPreparedRequest(
+  event, "gr", active?.mydata_dev_enabled, byId("mydata-feedback"),
+  "Send one synthetic €1.24 service invoice for the configured Greek development seller and buyer?",
+  "/api/mydata-dev/send", "send-one-mydata-dev-invoice"
+));
+
 byId("anaf-submit").addEventListener("click", event => submitPreparedRequest(
   event, "ro", active?.anaf_test_enabled, byId("anaf-feedback"),
   "Upload the prepared synthetic invoice to ANAF TEST for your selected seller and buyer?",
