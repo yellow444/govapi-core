@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "bw", "country": "Botswana",
+  "platform": "Competition and Consumer Authority",
+  "summary": "Read the disposition and date from an operator-saved merger decision.",
+  "status_adapter": "cca-saved-merger-decision", "bell": true,
+  "fields": {"case": "Example merger decision"},
+  "steps": [
+    {"title": "Select the original decision", "detail": "Match the number, year and transaction to your filing. Save the original PDF outside Git.", "source": "CCA merger decisions", "url": "https://www.competitionauthority.co.bw/index.php/merger-decisions"},
+    {"title": "Read the retained decision", "detail": "Select its local alias. Bell can record when your organization first observed the supported approval in that file.", "source": "Botswana setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bw/README.md"}
+  ]
+}
