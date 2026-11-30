@@ -15,6 +15,7 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 COUNTRY_ADAPTERS = {
     "be": "brussels-openpermits-planning",
     "ch": "curia-vista-petition",
+    "il": "xplan-planning-stage",
     "se": "mina-meddelanden-test",
     "ua": "prozorro-public-complaint",
     "pt": "feap-preprod-invoice",
@@ -95,6 +96,10 @@ def bind_provider(country, references):
         from adapters.latvia_bis import ConstructionCase, SubmissionStatusError
 
         return ConstructionCase(), SubmissionStatusError, "BIS construction case"
+    if country == "il":
+        from adapters.israel_xplan import XplanStage
+
+        return XplanStage(), PublicReadError, "XPLAN published planning stage"
     if country == "se":
         from adapters.sweden_digital_mail import MinaMessageStatus, SubmissionStatusError
 
@@ -346,7 +351,7 @@ def bind_provider(country, references):
 class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
-        for country in ("ee", "dk", "au", "nz", "lu", "lv", "ch"):
+        for country in ("ee", "dk", "au", "nz", "lu", "lv", "ch", "il"):
             if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
                 references = {EXAMPLE_ALIAS: EXAMPLE}
                 self.providers[country] = (*bind_provider(country, references), references)

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "il",
+  "country": "Israel",
+  "platform": "XPLAN",
+  "summary": "Read a published statutory planning stage. Bell observes a fixed public plan for one organization.",
+  "status_adapter": "xplan-planning-stage",
+  "bell": true,
+  "fields": {
+    "description": "Fictional development plan for local practice"
+  },
+  "steps": [
+    {
+      "title": "Open the planning map",
+      "detail": "Look up the plan number or try the public example in Core.",
+      "source": "Planning Administration · XPLAN",
+      "url": "https://www.gov.il/en/service/searching-plans-submitted-planning-institutes-in-xplan-site"
+    },
+    {
+      "title": "Follow a fixed case",
+      "detail": "Save the published plan number under a local alias. Use that alias in Bell and your bot.",
+      "source": "Planning Administration data catalogue",
+      "url": "https://data.gov.il/he/datasets/iplan/xplan2"
+    }
+  ]
+}
