@@ -78,6 +78,8 @@ Uzbekistan binds one NAPP crypto-exchange licence by number, legal name, form an
 
 For Liechtenstein, the saved FMA report supplies the licence outcome, `licence_change_date` from the printed row and `report_as_of` from the dated report heading. Bell records its first local observation in `observed_at`. Keep the company name and the PDF digest in the operator’s local configuration. [Liechtenstein](docs/countries/li/README.md)
 
+For Gabon, the mining permit reader exposes `decision_date` and `publication_date` from the selected official act. A matched grant also exposes `application_dated_on`. An annulment is a separately selected act about its own permit. Both return `events: []`. [Gabon](docs/countries/ga/README.md)
+
 For Bhutan, a selected Department of Surface Transport bid acceptance exposes its letter date as `decision_date`. For Kosovo the selected archived award exposes its own `award_date`. Saint Vincent and the Grenadines returns `licence_period_start` and `licence_period_end` from the FSA notice. Bell records each local first observation independently of the public source dates. [Bhutan](docs/countries/bt/MOIT_ACCEPTANCE.md) · [Kosovo](docs/countries/xk/README.md) · [Saint Vincent and the Grenadines](docs/countries/vc/README.md)
 
 ## Bell feed
