@@ -263,6 +263,7 @@ providerForm.addEventListener("submit", async event => {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
       providerResult.textContent += label + data.publication_date;
     }
+    if (data.updated_datetime) providerResult.textContent += " · Last updated (UTC) " + data.updated_datetime;
     if (data.contract_date) providerResult.textContent += " · Contract date " + data.contract_date;
     if (data.bureau_dispatch_date) providerResult.textContent += " · Dispatched to Bureau " + data.bureau_dispatch_date;
     if (data.source) providerResult.textContent += " · " + data.source;

@@ -20,7 +20,7 @@ from adapters.slovak_edesk import NOTICE_RECEIVED
 from adapters.slovenian_edavki import REPLY_DEPOSITED
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
-from public_case_watch import PUBLIC_STATES, fixed_alias
+from public_case_watch import HELSINKI_SOURCE, HELSINKI_URL, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
 from adapters.submission_status import SubmissionStatusError
@@ -372,6 +372,8 @@ class Handler(BaseHTTPRequestHandler):
                 if len(notifications) == limit:
                     break
         output = {"country": feed["country"], "environment": feed["environment"], "notifications": notifications}
+        if feed["country"] == "fi" and feed["environment"] == "prod":
+            output.update(source=HELSINKI_SOURCE, source_url=HELSINKI_URL)
         if feed["country"] == "za":
             output["source"] = {"publisher": "National Treasury (South Africa)",
                                 "url": "https://data.etenders.gov.za/Home/ReleasesFiles"}
@@ -433,10 +435,13 @@ class BellExport:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
-        observations = country == "md" or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or country in PUBLIC_STATES
+        public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
+        observations = country == "md" or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
-        if country in ("do", "fr", "jo", "ua", "uy", "za", "zm") or country in PUBLIC_STATES:
+        if country == "fi":
+            allowed_envs = ("test", "prod")
+        elif country in ("do", "fr", "jo", "ua", "uy", "za", "zm") or public_feed:
             allowed_envs = ("prod",)
         elif country not in ("ci", "es", "md", "pk", "pl", "se") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country in ("at", "nl")):
             allowed_envs = ("test", "prod")
@@ -461,7 +466,7 @@ class BellExport:
                 if not match or match[2] not in states:
                     raise ValueError("Invalid Notify observation.")
                 subject = f"Notify delivery · {match[1]} · {match[2]}"
-            elif country in PUBLIC_STATES:
+            elif public_feed:
                 match = re.fullmatch(r"watch:([a-z0-9_-]+):([a-z0-9-]+)", item["id"])
                 if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country]:
                     raise ValueError("Invalid public status observation.")
@@ -486,6 +491,8 @@ class BellExport:
         items.sort(key=lambda entry: entry["received_at"], reverse=True)
         output = {"schema": 1, "country": country, "organization": organization, "environment": environment,
                   "items": items}
+        if country == "fi" and public_feed:
+            output.update(source=HELSINKI_SOURCE, source_url=HELSINKI_URL)
         if country == "np":
             output["environment_source"] = feed["environment_source"]
         return output

@@ -1,6 +1,6 @@
 # Finland · FI
 
-Sources reviewed November 29, 2026.
+Core supports the City of Helsinki's public feedback service and the Suomi.fi Messages organization QA service. For a city feedback request, see [Track published Helsinki feedback](HELSINKI_FEEDBACK.md).
 
 ## Portal and interfaces
 

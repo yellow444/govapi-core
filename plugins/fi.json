@@ -2,12 +2,18 @@
   "schema": 1,
   "id": "fi",
   "country": "Finland",
-  "platform": "Suomi.fi Messages QA",
-  "summary": "See outbound QA message events for a configured message sent by your service.",
+  "platform": "Helsinki feedback and Suomi.fi Messages QA",
+  "summary": "Read public Helsinki feedback status or check outbound Suomi.fi QA events for your service.",
   "bell": true,
   "status_adapter": "suomi-qa-events",
   "fields": {"message": "Sample QA message label"},
   "steps": [
+    {
+      "title": "Track published feedback in Helsinki",
+      "detail": "Map a local alias to helsinki:<public request ID>. Read the city processing status and latest update without a key.",
+      "source": "City of Helsinki Open311 API",
+      "url": "https://www.hel.fi/static/avoindata/kanslia/Open311_API_description_011025.pdf"
+    },
     {
       "title": "Connect your service to QA",
       "detail": "Use the approved organization system, network address and service ID to obtain a QA access token.",

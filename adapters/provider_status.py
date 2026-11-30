@@ -348,8 +348,19 @@ def bind_provider(country, references):
     if country == "fi":
         from adapters.message_status import SuomiMessagesQA, SubmissionStatusError
 
-        client = SuomiMessagesQA(setting("GOVAPI_FI_STATUS_TOKEN"), setting("GOVAPI_FI_STATUS_SERVICE"), references.values())
-        return client, SubmissionStatusError, "outbound message event"
+        from adapters.helsinki_feedback import FinlandRecords, KIND, REFERENCE
+
+        values = [ref.strip() for ref in references.values()]
+        public = [ref for ref in values if ref.startswith("helsinki:")]
+        if any(not REFERENCE.fullmatch(ref) for ref in public):
+            raise ValueError("Invalid Helsinki public feedback reference.")
+        qa_refs = [ref for ref in values if not ref.startswith("helsinki:")]
+        qa = None
+        if qa_refs:
+            qa = SuomiMessagesQA(setting("GOVAPI_FI_STATUS_TOKEN"), setting("GOVAPI_FI_STATUS_SERVICE"), qa_refs)
+        if not public:
+            return qa, SubmissionStatusError, "outbound message event"
+        return FinlandRecords(qa), SubmissionStatusError, "Finnish records" if qa_refs else KIND
     if country == "my":
         from adapters.submission_status import MyInvoisSandbox, SubmissionStatusError
 
@@ -439,6 +450,8 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "fi" and not reference.startswith("helsinki:"):
+            raise ProviderStatusError("Select a public Helsinki record for this observation.")
         if watch and ((country not in PUBLIC_LABELS and country != "ua") or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "ch" and not reference.startswith("zuerich:"):
@@ -464,6 +477,11 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "fi" and "kind" in result:
+            output["kind"] = result["kind"]
+            if "updated_datetime" in result:
+                output.update(updated_datetime=result["updated_datetime"], source=result["source"],
+                              source_url=result["source_url"], environment="prod")
         if country == "mk":
             output.update(contract_date=result["contract_date"], bureau_dispatch_date=result["bureau_dispatch_date"],
                           source=result["source"])

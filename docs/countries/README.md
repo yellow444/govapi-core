@@ -23,7 +23,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Czechia](cz/README.md) | ISDS, Datové schránky | Human-confirmed TEST dispatch, delivery status and dated Bell events | [Plugin](../../plugins/cz.json) · Local fixture |
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
 | [Uzbekistan](uz/README.md) | MyGov, License, interagency exchange | Finding the Way for Private IP to Licensing Status | — |
-| [Finland](fi/README.md) | Suomi.fi Messages REST | Observe matching outbound message events in QA | [Read-only](../../plugins/fi.json) |
+| [Finland](fi/README.md) | Helsinki Open311 and Suomi.fi Messages REST | Read published resident feedback status in Helsinki or matching outbound QA message events | [Read-only](../../plugins/fi.json) |
 | [Italy](it/README.md) | App IO | Read a test service's message sending status | [Read-only](../../plugins/it.json) |
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
 | [Monaco](mc/README.md) | Tribunal Suprême · planning | Read one court decision's date and publication state | [Reader](../../plugins/mc.json) |

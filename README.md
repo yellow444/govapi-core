@@ -84,7 +84,7 @@ Choose an existing record that your organization is authorized to read. The prov
 | `pl.json` | `GOVAPI_PL_STATUS_MAILBOX`, `GOVAPI_PL_STATUS_TOKEN` | Dispatch task from the organization's Polish e-Doręczenia INT mailbox |
 | `my.json` | `GOVAPI_MY_STATUS_TOKEN` | Existing sandbox MyInvois e-invoice batch belonging to the submitting ERP |
 | `it.json` | `GOVAPI_IT_STATUS_KEY` | Existing App IO message and permitted test recipient in the operator's restricted service |
-| `fi.json` | `GOVAPI_FI_STATUS_TOKEN`, `GOVAPI_FI_STATUS_SERVICE` | Sent QA message from the configured Suomi.fi sender service |
+| `fi.json` | None for Helsinki. Suomi.fi QA requires `GOVAPI_FI_STATUS_TOKEN` and `GOVAPI_FI_STATUS_SERVICE`. | [Published Helsinki feedback](docs/countries/fi/HELSINKI_FEEDBACK.md) or a sent QA message from the configured Suomi.fi sender service |
 | `ec.json` | The certification document access key stays in the local alias mapping | Previously submitted SRI certification document from the authorized issuer |
 | `cr.json` | `GOVAPI_CR_STATUS_TOKEN` | Document key from a prior Hacienda sandbox submission |
 | `eg.json` | `GOVAPI_EG_STATUS_TOKEN` | Submission UUID from the submitting ERP in ETA preproduction |
