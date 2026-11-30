@@ -280,6 +280,7 @@ providerForm.addEventListener("submit", async event => {
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;
     if (data.latest_response_date) providerResult.textContent += " · Latest agency response (Taipei) " + data.latest_response_date;
+    if (data.status_date) providerResult.textContent += " · Status dated " + data.status_date;
     if (data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";

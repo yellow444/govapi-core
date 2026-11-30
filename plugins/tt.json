@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "tt",
+  "country": "Trinidad and Tobago",
+  "platform": "Environmental Management Authority · Certificate of Environmental Clearance",
+  "summary": "Read the dated status of a designated activity's environmental clearance application in the EMA public register.",
+  "status_adapter": "ema-environmental-clearance",
+  "bell": true,
+  "fields": {"application": "Fictional project label"},
+  "steps": [
+    {"title": "Choose an EMA clearance application", "detail": "Copy the numeric row from the details link and the CEC number/year into your local configuration.", "source": "EMA · CEC Summary", "url": "https://www.ema.co.tt/esummary/"},
+    {"title": "Read the published status", "detail": "Core reports the date printed with the issuance or letter. Bell can record the first local observation of each supported status.", "source": "GovAPI Trinidad and Tobago guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/tt/README.md"}
+  ]
+}
