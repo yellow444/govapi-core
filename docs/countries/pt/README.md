@@ -14,6 +14,8 @@ The supplier can track two different records. The processing monitor reports the
 
 **Deferred provider acceptance.** The enrolled supplier runs steps 1–4, then compares the request-ID outcome in its preproduction account. The controlled buyer or supplier mailbox operator obtains a status message for the same synthetic invoice and performs steps 5–7. Keep the signed invoice, two mailbox responses, request ID and acceptance evidence in private storage. Record only the operation, environment, outcome and evidence type in the project queue.
 
+**Automated evidence.** On a local provider simulation, Chromium sent one invoice across a cancellation, confirmation and repeat click. The synthetic invoice passed the OASIS UBL 2.1 schema and its XAdES signature verified against an ephemeral test certificate. A different monitor request ID yielded an unconfirmed result. Bell recorded the matched processing result, skipped a queue message for another buyer, and added the matched buyer message once. After a restart the installed MCP client read the two observations and their distinct sources.
+
 ## Look up an existing invoice by business key
 
 Portugal's public-sector shared services agency, eSPap, exposes a supplier read operation for an invoice previously sent to a participating public buyer. Core reads the preproduction service for ordinary invoices of type `380` with Portuguese supplier and buyer VAT numbers. An operator chooses a local alias in the UI or MCP. [Supplier integration guide, sections 3, 7.3.5 and 9](https://www.espap.gov.pt/Imagens/Documento.ashx?id=1219)
