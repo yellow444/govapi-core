@@ -483,6 +483,7 @@ providerForm.addEventListener("submit", async event => {
     providerResult.textContent = data.decision_date
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
+    if (profile.id === "dm" && data.decision_date_printed && !data.decision_date) providerResult.textContent += " · Date as printed " + data.decision_date_printed;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
     if (profile.id === "ls") {
       providerResult.textContent += " · " + data.environment;
