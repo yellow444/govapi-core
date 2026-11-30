@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
+from service_directory import country_list, service_directory
 
 from adapters.fit_connect import FitConnectError, TestAdapter
 from adapters.fit_connect_bell import FitConnectBell
@@ -48,10 +49,12 @@ from adapters.public_cases import EXAMPLE, EXAMPLE_ALIAS
 from adapters.bangladesh_award import award_binding as bppa_binding
 from adapters.philippines_eis import STATES as EIS_STATES, binding as eis_binding
 from adapters.azerbaijan_payments import binding as cbar_binding, selected as cbar_selected
-from public_case_watch import az_observation
+from adapters.seychelles_fsa import binding as fsa_dealer_binding, selection as fsa_dealer_selection
+from public_case_watch import az_observation, sc_observation
+from adapters.marshall_entity_report import binding as mh_binding, selector as mh_selector
 from adapters.eswatini_intention import binding as sz_binding, selector as sz_selector
 from adapters.uzbekistan_napp import binding as napp_binding
-from public_case_watch import sz_publication, uz_observation
+from public_case_watch import mh_observation, mh_report_key, sz_publication, uz_observation
 from adapters.liberia_award import binding as liberia_binding
 from public_case_watch import LIBERIA_AWARD, liberia_observation_times
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
@@ -122,6 +125,7 @@ ASSETS = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
+    "/service-directory.js": ("service-directory.js", "text/javascript"),
     "/bz-manifest.js": ("bz-manifest.js", "text/javascript"),
     "/manifest-xml.js": ("manifest-xml.js", "text/javascript"),
     "/ag-degroupage.js": ("ag-degroupage.js", "text/javascript"),
@@ -225,6 +229,20 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
         elif url.path == "/api/read-capabilities":
             self.json_response(HTTPStatus.OK, read_capabilities(self.server))
+        elif url.path == "/api/service-directory" or url.path.startswith("/api/service-directory/"):
+            try:
+                directory = service_directory()
+            except (KeyError, OSError, ValueError):
+                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The bundled service directory could not be read."})
+                return
+            if url.path == "/api/service-directory":
+                self.json_response(HTTPStatus.OK, country_list(directory))
+            else:
+                entry = directory.get(url.path.removeprefix("/api/service-directory/").upper())
+                if entry is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "Unknown jurisdiction code."})
+                else:
+                    self.json_response(HTTPStatus.OK, entry)
         elif url.path == "/api/plugins":
             profiles = {key: {**profile, "test_enabled": False, "ksef_test_enabled": False}
                         for key, profile in self.server.plugins.items()}
@@ -716,8 +734,12 @@ class Handler(BaseHTTPRequestHandler):
                 elif source in ("vc-general", "vc-long-term"):
                     notifications.append({"alias": alias, "status": VC_INSURANCE[source[3:]], **vc_period(value),
                                           "observed_at": item["received_at"]})
+                elif source == "fsa-dealer":
+                    notifications.append({"alias": alias, **sc_observation(value), "observed_at": item["received_at"]})
                 elif source == "cbar-licence":
                     notifications.append({"alias": alias, **az_observation(value), "observed_at": item["received_at"]})
+                elif source == "rmi-report":
+                    notifications.append({"alias": alias, **mh_observation(value), "observed_at": item["received_at"]})
                 elif source == "esppra-intention":
                     notifications.append({"alias": alias, **sz_publication(value), "observed_at": item["received_at"]})
                 elif source == "napp-reissue":
@@ -816,7 +838,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, tn_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -854,8 +876,10 @@ class BellExport:
         self.case_sources["ae"] = (ae_provider[3] if ae_provider else None, certificate_binding)
         self.case_sources["ma"] = (ma_provider[3] if ma_provider else None, permit_binding)
         self.case_sources["bt"] = (bt_provider[3] if bt_provider else None, bhutan_acceptance_binding)
+        self.case_sources["sc"] = (sc_provider[3] if sc_provider else None, fsa_dealer_binding)
         self.case_sources["az"] = (az_provider[3] if az_provider else None, cbar_binding)
         self.uz_reader = uz_provider[0] if uz_provider else None
+        self.case_sources["mh"] = (mh_provider[3] if mh_provider else None, mh_binding)
         self.case_sources["sz"] = (sz_provider[3] if sz_provider else None, sz_binding)
         self.case_sources["uz"] = (uz_provider[3] if uz_provider else None, napp_binding)
         self.lr_reader = lr_provider[0] if lr_provider else None
@@ -914,7 +938,7 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected a public LAOREG product observation.")
-        elif country in ("lc", "az", "ae", "bd", "bh", "cn", "bt", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz"):
+        elif country in ("sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh"):
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
@@ -995,8 +1019,12 @@ class BellExport:
                 raise ValueError("Load the ONSSA approval alias for this register observation.")
             if country == "bt" and references is None:
                 raise ValueError("Load the Ministry letter alias for the archived supplier and tender.")
+            if country == "sc" and references is None:
+                raise ValueError("Configure the securities dealer notice used for this archive.")
             if country == "az" and references is None:
                 raise ValueError("Configure the payment licence alias for the archived Central Bank event.")
+            if country == "mh" and references is None:
+                raise ValueError("Configure the selected RMI entity report before loading its archive.")
             if country == "sz" and references is None:
                 raise ValueError("Configure the procurement notice and supplier used for this archive.")
             if country == "uz" and references is None:
@@ -1157,6 +1185,13 @@ class BellExport:
                 if prefix != f"vc-{category}" or alias != pair[0] or subject != item.get("subject") or item["id"] in seen_ids:
                     raise ValueError("The archived insurance class or period does not match the selected insurer.")
                 seen_ids.add(item["id"])
+            elif country == "sc":
+                prefix, alias, value = item["id"].split(":")
+                _, _, _, dates = fsa_dealer_selection(reference.strip())
+                outcome = sc_observation(value)
+                subject = f"{alias} · {outcome['status']}"
+                if prefix != "fsa-dealer" or alias != pair[0] or value != dates or item.get("subject") != subject:
+                    raise ValueError("The archived FSA notice or dates differ from the selected dealer surrender.")
             elif country == "az":
                 prefix, alias, value = item["id"].split(":")
                 event, _, _, day = cbar_selected(reference.strip())
@@ -1165,6 +1200,14 @@ class BellExport:
                 if (prefix != "cbar-licence" or alias != pair[0] or value != f"{event}.{day}"
                         or item.get("subject") != subject):
                     raise ValueError("The archived licence event or date differs from the selected Central Bank record.")
+            elif country == "mh":
+                prefix, alias, value = item["id"].split(":")
+                observation = mh_observation(value)
+                subject = f"{alias} · {observation['status']}"
+                if (prefix != "rmi-report" or alias != pair[0] or subject != item.get("subject")
+                        or value != mh_report_key(*mh_selector(reference.strip())[-2:]) or item["id"] in seen_ids):
+                    raise ValueError("The archive differs from the selected RMI report.")
+                seen_ids.add(item["id"])
             elif country == "sz":
                 prefix, alias, value = item["id"].split(":")
                 saved = sz_publication(value)
@@ -1559,7 +1602,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
+                                 sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
                                  lr_provider=provider_statuses.providers.get("lr"), kg_provider=provider_statuses.providers.get("kg"), bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
