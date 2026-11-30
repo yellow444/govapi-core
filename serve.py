@@ -54,6 +54,7 @@ from public_case_watch import az_observation, sc_observation
 from adapters.marshall_entity_report import binding as mh_binding, selector as mh_selector
 from adapters.belarus_taxpayer import case_binding as by_binding, selector as by_selector
 from adapters.burkina_sfe import binding as bf_binding, selector as bf_selector
+from adapters.ethiopia_receipt_order import binding as et_order_binding
 from adapters.grenada_broker_notice import binding as gd_binding, selector as gd_selector
 from adapters.senegal_procurement_appeal import binding as sn_binding, selector as sn_selector
 from adapters.timor_bank_licence import binding as tl_binding, selector as tl_selector
@@ -864,7 +865,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -914,6 +915,7 @@ class BellExport:
 
         self.case_sources["us"] = (us_provider[3] if us_provider else None, chicago_binding)
         self.case_sources["bf"] = (bf_provider[3] if bf_provider else None, bf_binding)
+        self.case_sources["et"] = (et_provider[3] if et_provider else None, et_order_binding)
         self.case_sources["gd"] = (gd_provider[3] if gd_provider else None, gd_binding)
         self.case_sources["sn"] = (sn_provider[3] if sn_provider else None, sn_binding)
         self.case_sources["tl"] = (tl_provider[3] if tl_provider else None, tl_binding)
@@ -1005,6 +1007,10 @@ class BellExport:
             allowed_envs = ("prod",)
             if not 1 <= len(feed.get("items", [])) <= len(PUBLIC_STATES["us"]):
                 raise ValueError("Expected a Chicago 311 observation for each distinct recorded status.")
+        elif country == "et":
+            allowed_envs = ("prod",)
+            if not 1 <= len(feed["items"]) <= 2 or any(feed.get(k) != v for k, v in public_attribution("et", "prod").items()):
+                raise ValueError("Expected one or two attributed ministry receipt-order observations.")
         elif country == "by":
             allowed_envs = BY_SPT_ENVIRONMENTS
             if len(feed.get("items", [])) != 1:
@@ -1110,6 +1116,8 @@ class BellExport:
                 raise ValueError("Configure the selected GRP taxpayer to open this archive.")
             if country == "bf" and references is None:
                 raise ValueError("Configure the local DGI application before opening its archive.")
+            if country == "et" and references is None:
+                raise ValueError("Load the matching local receipt-order mapping for this archive.")
             if country == "gd" and references is None:
                 raise ValueError("Configure the selected GARFIN broker notice before opening its archive.")
             if country == "sn" and references is None:
@@ -1498,9 +1506,9 @@ class BellExport:
                     seen_ids.add(item["id"])
                 if country == "kh" and PUBLIC_STATES[country][match[2]] != kh_state(kh_selection(reference.strip())[0]):
                     raise ValueError("The archived result does not match the selected CDC certificate type.")
-                if country in ("gm", "kh", "pg", "sb", "kw"):
+                if country in ("et", "gm", "kh", "pg", "sb", "kw"):
                     if match[1] != pair[0] or item.get("subject") != subject or item["id"] in seen_ids:
-                        raise ValueError("The company observation does not match the selected record.")
+                        raise ValueError("The observation does not match the selected record.")
                     seen_ids.add(item["id"])
                 if country == "to" and (match[1] != pair[0] or item.get("subject") != subject):
                     raise ValueError("The CT observation does not match the selected company.")
@@ -1789,7 +1797,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 by_provider=provider_statuses.providers.get("by"), bf_provider=provider_statuses.providers.get("bf"), gd_provider=provider_statuses.providers.get("gd"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
+                                 by_provider=provider_statuses.providers.get("by"), bf_provider=provider_statuses.providers.get("bf"), et_provider=provider_statuses.providers.get("et"), gd_provider=provider_statuses.providers.get("gd"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
                                  lr_provider=provider_statuses.providers.get("lr"), kg_provider=provider_statuses.providers.get("kg"), bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
