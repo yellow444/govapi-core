@@ -2,9 +2,9 @@
   "schema": 1,
   "id": "no",
   "country": "Norway",
-  "platform": "Altinn Dialogporten TT02",
-  "summary": "Read the aggregate status of one configured staging dialog as its service owner.",
-  "bell": false,
+  "platform": "Altinn Dialogporten and Correspondence TT02",
+  "summary": "Read an owned dialog or send one controlled TT02 correspondence and track its publication.",
+  "bell": true,
   "status_adapter": "dialogporten-test",
   "fields": {
     "dialog": "Sample dialog label"

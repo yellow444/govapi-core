@@ -96,6 +96,7 @@ function select(profile) {
   ksefPanel.hidden = !(profile.id === "pl" && profile.ksef_test_enabled);
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
+  byId("altinn-pilot").hidden = !(profile.id === "no" && profile.correspondence_test_enabled);
   byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
   byId("sef-pilot").hidden = !(profile.id === "rs" && profile.sef_test_enabled);
@@ -155,6 +156,24 @@ async function vatOperation(submit) {
 }
 byId("vat-submit").addEventListener("click", () => vatOperation(true));
 byId("vat-refresh").addEventListener("click", () => vatOperation(false));
+
+byId("altinn-submit").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  if (button.disabled || active?.id !== "no" || !active.correspondence_test_enabled) return;
+  if (!window.confirm("Send one synthetic correspondence to your configured Tenor organization in Altinn TT02?")) return;
+  button.disabled = true;
+  const feedback = byId("altinn-feedback");
+  try {
+    const result = await api("/api/altinn-tt02/send", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: "send-one-altinn-tt02-message"})
+    });
+    feedback.textContent = result.state;
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 byId("io-submit").addEventListener("click", async event => {
   const button = event.currentTarget;
