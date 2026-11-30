@@ -73,7 +73,7 @@ These items supplement the country index. The linked research gives the admissio
 
 ## Coverage
 
-The queue covers **198 jurisdictions and 282 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
+The queue covers **198 jurisdictions and 283 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
 
 ## East Asia and the Pacific
 
@@ -285,6 +285,7 @@ The queue covers **198 jurisdictions and 282 indexed service rows**. Additional 
 | Canada (CAN) | GC Notify · [Guide](../countries/ca/README.md) | **Account** · Federal service team that owns the GC Notify key and message | Compare one permitted sent message's provider status with the team's record and the first local Bell delivery observation. |
 | United States of America (USA) | USCIS Case Status · [Guide](../countries/us/README.md) | **TEST** · Approved USCIS Case Status developer with a staging receipt | Read that receipt in the authorized sandbox, compare the returned status to the provider's test scenario and note any unsupported notification. |
 | United States of America (USA) | Regulations.gov federal rulemaking comments · [Guide](../countries/us/COMMENTS_AND_FECFILE.md#regulationsgov--acknowledgement-and-publication) | **Ask / TEST** · GSA-authorized posting-key holder with a designated test docket and permitted input | Compare the HTTP 201 acknowledgement and tracking number with the approved public comment’s received and posted dates. Record any separately witnessed private delivery. |
+| United States of America (USA) | Chicago 311 municipal service requests · [Guide](../countries/us/CHICAGO_311.md) | **Public / account** · Resident or business with an existing Chicago request; approved Open311 TEST app operator for staging | Compare the SR number and the city row, read using Core, and poll Bell twice to verify a single observation. Check personal delivery against the original confirmation. Test filing needs a working test host, an eligible app and an authorized synthetic location. |
 | United States of America (USA) | FECfile+ test committee registration · [Guide](../countries/us/COMMENTS_AND_FECFILE.md#fecfile--test-form-1-and-committee-id-email) | **TEST** · Operator with their own inbox who can complete FEC test verification and certification | Complete the test Form 1 for an eligible fictitious committee. Match the processed ID to the email received after filing. Keep the original ID, one-time code and correspondence local. |
 
 ## South Asia
