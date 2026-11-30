@@ -356,6 +356,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (data.approval_date) providerResult.textContent += " · Approval date " + data.approval_date;
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
     if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
     if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";

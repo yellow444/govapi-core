@@ -21,6 +21,7 @@ from adapters.slovenian_edavki import REPLY_DEPOSITED
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.japan_egov import notice_binding
 from adapters.korea_kipris import document_binding as korean_binding
+from adapters.nigeria_greenbook import registration_binding
 from adapters.hungary_nav import STATES as NAV_STATES, NavStatusError
 from adapters.hungary_nav_pilot import ALIAS as NAV_ALIAS, PILOT as NAV_PILOT, NavPilot
 from korean_document_events import observation as korean_observation
@@ -574,7 +575,7 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -585,6 +586,7 @@ class BellExport:
                              "jp": (jp_references, notice_binding),
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
+        self.case_sources["ng"] = (ng_provider[3] if ng_provider else None, registration_binding)
         self.case_sources["hu"] = (nav_provider[3], nav_provider[0].reference_binding) if nav_provider else (None, None)
         self.case_binding = None
         feed = self.read()
@@ -602,6 +604,10 @@ class BellExport:
             allowed_envs = ("prod", "demo")
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one Korean patent document observation.")
+        elif country == "ng":
+            allowed_envs = ("prod",)
+            if len(feed.get("items", [])) != 1:
+                raise ValueError("Expected one Nigerian drug registration observation.")
         elif country in self.case_sources:
             allowed_envs = ("test",)
         elif country == "fi":
@@ -688,7 +694,7 @@ class BellExport:
                 subject = f"Notify delivery · {match[1]} · {match[2]}"
             elif public_feed:
                 match = re.fullmatch(r"watch:([a-z0-9_-]+):([a-z0-9-]+)", item["id"])
-                if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country]:
+                if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country] or country == "ng" and match[1] != pair[0]:
                     raise ValueError("Invalid public status observation.")
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
             elif country in RECEIPT_LABELS:
@@ -883,7 +889,7 @@ def main():
             archive = BellExport(path, myinvois_pilot, jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
-                                 nav_provider=provider_statuses.providers.get("hu"))
+                                 nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"))
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")

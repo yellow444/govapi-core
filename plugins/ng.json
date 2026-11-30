@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ng",
+  "country": "Nigeria",
+  "platform": "NAFDAC · Greenbook",
+  "summary": "Read the recorded outcome for one drug registration and approval date.",
+  "status_adapter": "nafdac-greenbook",
+  "bell": true,
+  "fields": {
+    "application": "Example drug registration"
+  },
+  "steps": [
+    {
+      "title": "Find the registration",
+      "detail": "Compare the number on your certificate with its Greenbook record and approval date.",
+      "source": "NAFDAC Greenbook",
+      "url": "https://greenbook.nafdac.gov.ng/"
+    },
+    {
+      "title": "Observe the public status",
+      "detail": "Choose your local alias to view the registration. Bell records the first observation for one organization.",
+      "source": "Nigeria setup guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ng/README.md"
+    }
+  ]
+}

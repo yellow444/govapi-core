@@ -96,6 +96,7 @@ COUNTRY_ADAPTERS = {
     "lk": "rti-published-order",
     "ke": "pparb-signed-decision",
     "in": "cci-combination-approval",
+    "ng": "nafdac-greenbook",
     "hr": "constitutional-complaint-gazette",
     "tr": "rekabet-merger-decision",
     "ug": "ppda-tribunal-decision",
@@ -459,6 +460,10 @@ def bind_provider(country, references):
         from adapters.china_samr import ChinaMergerClearance
 
         return ChinaMergerClearance(setting("GOVAPI_CN_CLEARANCE_DIR")), PublicReadError, "SAMR merger review"
+    if country == "ng":
+        from adapters.nigeria_greenbook import NigeriaGreenbook
+
+        return NigeriaGreenbook(), PublicReadError, "Public drug registration"
     if country == "hr":
         from adapters.croatia_gazette import CroatiaComplaint
 
@@ -670,6 +675,8 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
             if "retrieved_on" in result:
                 output.update(source=result["source"], retrieved_on=result["retrieved_on"])
+        if country == "ng":
+            output.update(approval_date=result["approval_date"], source=result["source"])
         if country == "cn":
             output["review_completed_date"] = result["review_completed_date"]
         if country in ("ba", "cn", "gy", "hr", "sm"):

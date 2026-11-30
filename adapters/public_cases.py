@@ -16,11 +16,11 @@ PHASES = {"edit": "Draft discussion", "sign": "Collecting signatures", "parliame
           "government": "With government", "done": "Concluded"}
 
 
-def public_json(host, path, accept="application/json"):
+def public_json(host, path, accept="application/json", *, extra_headers=None):
     limit = 256 * 1024
     try:
         with closing(HTTPSConnection(host, timeout=15)) as connection:
-            connection.request("GET", path, headers={"Accept": accept})
+            connection.request("GET", path, headers={"Accept": accept, **(extra_headers or {})})
             with connection.getresponse() as response:
                 if response.status != 200:
                     raise SubmissionStatusError("The public record is unavailable.")
