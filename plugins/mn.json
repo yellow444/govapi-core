@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "mn",
+  "country": "Mongolia",
+  "platform": "State Great Khural · D-Petition",
+  "summary": "Read whether a selected parliamentary petition reached its signature threshold.",
+  "status_adapter": "d-petition-support",
+  "bell": true,
+  "fields": {
+    "petition": "Example petition"
+  },
+  "steps": [
+    {
+      "title": "Find your petition",
+      "detail": "Open a successful petition and copy the detail page ID and displayed petition number to your private alias map.",
+      "source": "Parliamentary petitions",
+      "url": "https://petition.parliament.mn/Index"
+    },
+    {
+      "title": "Check public support",
+      "detail": "Read the published support milestone. Bell records the first time your organization observes it.",
+      "source": "Mongolia guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/mn/README.md"
+    }
+  ]
+}

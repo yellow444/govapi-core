@@ -1,0 +1,20 @@
+# Mongolia · eBarimt POS API 3.0
+
+Mongolia's POS API lets a merchant's software issue a fiscal receipt through an activated local service. Övörkhangai's government directs sellers to migrate through their POS system provider. The tax authority's user guide also describes signing in to eBarimt and issuing a receipt manually. [Government POS API 3.0 notice](https://uvurkhangai.gov.mn/95/item/4975) · [Tax authority user guide](https://mta.gov.mn/files/pdf/8js8gu1qfpj/63e49c9ace968129f232141d.pdf)
+
+## What a receipt proves
+
+The ITC POS API 3.0.1 manual describes a synchronous receipt-creation response. A successful response has a 33-digit receipt ID, the POS system ID, a status and a print timestamp. `SUCCESS` means the local service created the receipt. `ERROR` and `PAYMENT` do not confirm creation. The device's most recent transmission time covers the device as a whole. A transmission call with an empty response does not identify which individual receipt the central system accepted. [ITC developer portal](https://developer.itc.gov.mn/detail/proj-1787042993564) · [ITC manual](https://share.itc.gov.mn/share/developer/POS%20API%203.0.1.pdf) · [Accessible copy of the manual, sections 5, 8 and 9](https://www.scribd.com/document/958197721/POS-API-3-0-1)
+
+Section 5 restricts the returned `lottery` and `qrData` fields to printing. A full saved response, screenshot of the QR, HTTP-body log or trace could preserve those fields. Keep them in the print path. The guide documents no per-receipt read that could independently bind a later central confirmation to the local creation response. [Receipt fields and print restriction](https://share.itc.gov.mn/share/developer/POS%20API%203.0.1.pdf)
+
+## Check access with a staging operator
+
+1. A POS operator with staging rights obtains the current staging package and the receipt schema from ITC. Confirm the upstream environment and permitted synthetic sale with the provider. The local service's port is common to several environments.
+2. An authorized individual activates the local POS service for the operator. The operator selects the POS and requests the merchant connection. The merchant approves it in eBarimt. The operator checks the merchant and POS identifiers against their assigned test records. [ITC manual, sections 3 and 4](https://share.itc.gov.mn/share/developer/POS%20API%203.0.1.pdf)
+3. On the approved staging merchant's own register, submit one agreed synthetic sale. The documented local route is `POST /rest/receipt`. Keep the receipt ID, POS ID, status and print time local and compare the ID and time with the permitted printed evidence. If the response is lost, reconcile with the operator before attempting another sale. [Independent POS client](https://github.com/techpartners-asia/ebarimt-pos3-go) · [ITC developer portal](https://developer.itc.gov.mn/detail/proj-1787042993564)
+4. Ask ITC which separate transaction-specific record establishes central acceptance and whether the operator may export its identifiers. Check it against the same local sale before proposing a Core status or a Bell notification.
+
+On 30 November 2026 the government migration notice and the independently hosted manual were readable. Direct connections to the ITC documentation, its original PDF and the staging operator portals were unsuccessful from the test machine. An activated staging POS and an authorized synthetic merchant were unavailable. No fiscal transaction or receipt import was exercised.
+
+The independent Go SDK publishes MIT-licensed client code. Source and reuse rights for the deployed fiscal service, and fees for an operator relationship, remain unconfirmed. QPay also documents a merchant sandbox that creates an eBarimt record for a paid transaction after checking the payment. That route requires QPay merchant credentials and establishes a separate payment relationship. [Go SDK and licence](https://github.com/techpartners-asia/ebarimt-pos3-go/blob/main/LICENSE) · [QPay eBarimt service](https://developer.qpay.mn/mn/docs/ebarimt-3-0?version=3.0.0)

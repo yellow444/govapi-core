@@ -19,6 +19,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 COUNTRY_ADAPTERS = {
     "gh": "ghaneps-contract-award",
+    "mn": "d-petition-support",
     "cn": "samr-retained-merger-clearance",
     "bo": "siat-piloto-batch",
     "kr": "kipris-patent-document",
@@ -468,6 +469,10 @@ def bind_provider(country, references):
         from adapters.ghana_award import GhanaAwardNotice
 
         return GhanaAwardNotice(os.environ.get("GOVAPI_GH_AWARD_DIR")), PublicReadError, "GHANEPS contract award"
+    if country == "mn":
+        from adapters.mongolia_petition import MongoliaPetition
+
+        return MongoliaPetition(), PublicReadError, "Public parliamentary petition"
     if country == "cn":
         from adapters.china_samr import ChinaMergerClearance
 
@@ -687,6 +692,10 @@ class ProviderStatuses:
                 from adapters.ghana_award import award_binding
 
                 binding = award_binding(reference)
+            elif country == "mn":
+                from adapters.mongolia_petition import petition_binding
+
+                binding = petition_binding(reference)
             elif country == "bh":
                 binding = result["offer_binding"]
             if country == "ua":
@@ -731,7 +740,7 @@ class ProviderStatuses:
             output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
-        if country in ("bh", "bw", "ch", "cn", "gh", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bh", "bw", "ch", "cn", "gh", "gy", "hk", "hn", "hr", "id", "in", "mn", "th", "tr", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
