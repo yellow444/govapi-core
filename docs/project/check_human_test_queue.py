@@ -33,13 +33,19 @@ def services(markdown, queue=False):
 
 def main():
     body = QUEUE.read_text(encoding="utf-8")
-    expected = services(INDEX.read_text(encoding="utf-8"))
+    matrix = INDEX.read_text(encoding="utf-8")
+    expected = services(matrix)
     actual = services(body, queue=True)
     problems = []
     for label, different in (("Missing", expected - actual), ("Extra", actual - expected)):
         problems.extend(f"{label} service: {code} / {name}" for code, name in different)
     count = len({code for code, _ in expected})
     total = expected.total()
+    for (code, name), copies in expected.items():
+        if copies > 1:
+            problems.append(f"Duplicate service in the index: {code} / {name}")
+    if f"This table covers {total} services across {count} jurisdictions." not in matrix:
+        problems.append("Refresh the visible coverage count in the operations index.")
     if f"**{count} jurisdictions and {total} indexed service rows**" not in body:
         problems.append("Refresh the visible coverage count in the queue.")
     for target in set(re.findall(r"\]\(([^)\s]+)\)", body)):
