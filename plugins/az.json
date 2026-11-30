@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "az",
+  "country": "Azerbaijan",
+  "platform": "Central Bank · payment institution licensing",
+  "summary": "Check an issue or revocation date for one licensed payment institution in the Central Bank register.",
+  "status_adapter": "cbar-payment-licence",
+  "bell": true,
+  "fields": {
+    "application": "Example payment institution licence"
+  },
+  "steps": [
+    {
+      "title": "Find the institution",
+      "detail": "Open the English register and its Details workbook. Find the institution, licence number and the date for the selected issue or revocation.",
+      "source": "Central Bank of Azerbaijan",
+      "url": "https://www.cbar.az/page-854/payment-institutions?language=en"
+    },
+    {
+      "title": "Read the dated licence record",
+      "detail": "Select the alias for the institution and licence event. Bell archives the first local observation for this choice.",
+      "source": "Country guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/az/README.md"
+    },
+    {
+      "title": "Send an electronic invoice",
+      "detail": "The State Tax Service describes eFP preparation, signed file upload and routing to the counterparty mailbox. Access belongs to the taxpayer.",
+      "source": "State Tax Service invoice guide",
+      "url": "https://www.taxes.gov.az/az/page/elektron-qaime-faktura"
+    }
+  ]
+}
