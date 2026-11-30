@@ -70,6 +70,7 @@ COUNTRY_ADAPTERS = {
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
     "jm": "gojep-contract-award",
+    "ph": "gppb-procurement-opinion",
     "hk": "tpb-quarterly-decision",
     "us": "uscis-sandbox",
 }
@@ -347,6 +348,10 @@ def bind_provider(country, references):
         from adapters.hong_kong_planning import HongKongPlanningDecision, SubmissionStatusError
 
         return HongKongPlanningDecision(), SubmissionStatusError, "Town Planning Board decision in the selected quarter"
+    if country == "ph":
+        from adapters.philippines_gppb import PhilippinesProcurementOpinion, SubmissionStatusError
+
+        return PhilippinesProcurementOpinion(), SubmissionStatusError, "GPPB procurement opinion"
     if country == "jm":
         from adapters.jamaica_gojep import JamaicaContractAward, SubmissionStatusError
 
