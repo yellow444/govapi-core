@@ -1,6 +1,6 @@
 # What can I submit, track or receive?
 
-This table covers 316 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells.
+This table covers 317 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells.
 
 **Core** marks a GovAPI connector and **Bell** marks an archive or receipt importer. **API** identifies a documented provider operation. Web, client and file entries describe the channel an applicant or operator uses. **?** means the cited material leaves the operation unconfirmed. **—** means the selected service or read-only route serves a different purpose. See the [rollout evidence](../project/COUNTRY_ROLLOUT.md) for live runs, fixtures and admission conditions.
 
@@ -68,6 +68,7 @@ Regional service research covers [four Balkan jurisdictions](BALKAN_PROCUREMENT.
 | Jurisdiction | Service | Submit | Status | Notification or receipt | Who can use it / next step | Source |
 |---|---|---|---|---|---|---|
 | Albania (ALB) | Fiscalization Service invoices | API · register invoice | API · GetInvoices by FIC | Bell · signed registration response | Issuer's original request and independently pinned environment signer. | [Guide](al/README.md) |
+| Andorra (AND) | Ombudsman · party-filed complaint | Web or written application · person with a legitimate interest | Core · look up the assigned dossier in the 2022 and 2023 report tables | Bell · first local observation per report year | Public originals. A complainant holds the individual acknowledgement and notice. | [Complaint guide](ad/OMBUDSMAN.md) |
 | Andorra (AND) | e-Tràmits initial residence and work permit | Published application procedure | ? | ? | Applicant or employer asks Immigration whether external case tracking is available. | [Service](https://www.e-tramits.ad/tramits/ca/a1-residencia-i-treball-autoritzacio-inicial/p/GV000484) |
 | Andorra (AND) | Andorra la Vella · Portal de Factures supplier invoice | Supplier portal | Registered-invoice status in the authorized supplier account | ? | Submission and consultation can be delegated separately. Verify one existing invoice and its recorded presentation date and time. | [Supplier guide](ad/README.md) · [Municipal instructions](https://seu.andorralavella.ad/dynamicItemPublic/mostrarContingut/83) |
 | Armenia (ARM) | SRC electronic cash register | Fiscal receipt issued by connected POS | API · look up a receipt associated with a return | Reply in the active register session | A registered TEST operator supplies a certificate-backed session, its next sequence and a known returned receipt. | [Guide](am/README.md) |
