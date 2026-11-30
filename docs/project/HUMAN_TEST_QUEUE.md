@@ -73,7 +73,7 @@ These items supplement the country index. The linked research gives the admissio
 
 ## Coverage
 
-The queue covers **198 jurisdictions and 277 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
+The queue covers **198 jurisdictions and 278 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
 
 ## East Asia and the Pacific
 
@@ -349,6 +349,7 @@ The queue covers **198 jurisdictions and 277 indexed service rows**. Additional 
 | Mali (MLI) | Customs electronic declarations · [Source](https://douanes.ml/index.html) | **Ask** · Broker admitted to the Malian customs system | Ask which national electronic declaration an integrator can transmit and how its release notification is correlated. |
 | Mauritania (MRT) | Customs SYDONIAWorld declarations · [Service](https://www.douanes.mr/service/YWn3R6M/nyjpvlRA6OP) | **Ask** · Registered SYDONIAWorld broker | Ask for the current national integration guide and the acknowledgement that resolves the broker's original declaration. |
 | Mauritius (MUS) | MRA EBS e-invoicing · [Guide](../countries/mu/README.md) | **Saved** · Authorized MRA billing-system operator with original request and issued invoice | Correlate the saved EBS response to the individual invoice and compare the reported fiscalisation result with Bell. |
+| Mozambique (MOZ) | INTIC licensed cloud provider register · [Guide](../countries/mz/INTIC_CLOUD.md) | **Public / account** · Listed cloud provider or compliance officer with the original licence | Compare the PDF row and printed edition with the holder’s decision. Record issuance and delivery channel only from the holder’s own evidence. |
 | Mozambique (MOZ) | Tax Authority electronic services · [Source](https://www.at.gov.mz/) | **Ask** · Tax authority service owner to identify an eligible filer | Select a return type and ask which approved client can submit it and obtain its processing receipt. |
 | Mozambique (MOZ) | SENAMI eVisa for a business or tourist traveller · [SENAMI guide](../countries/mz/README.md#follow-an-existing-evisa-application) | **Account** · Traveller with an existing application, their passport and date of birth, and decision correspondence | Compare the reference, tracker state and actual email or refusal letter for the same application. Record when the preliminary authorization became available. |
 | Mozambique (MOZ) | JUE bank commitment and linked customs declaration · [TradeNet guide](../countries/mz/README.md#follow-a-bank-commitment-and-its-linked-customs-declaration) | **Account** · Officer of the intermediary bank that handled the selected commitment | Match the commitment, UCR and declaration number to the original DU. Check the separate correction-slip field, approval dates and any actual alert through the bank account. |

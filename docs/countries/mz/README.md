@@ -1,4 +1,8 @@
-# Mozambique · Track an eVisa or a customs commitment
+# Mozambique · Check a cloud provider, eVisa or customs commitment
+
+## Check a licensed cloud provider
+
+A buyer can look up the complete legal name in INTIC’s public register. Core and its read-only MCP show the category and the month printed in the list. [Cloud provider lookup](INTIC_CLOUD.md)
 
 ## Follow an existing eVisa application
 
