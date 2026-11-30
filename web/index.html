@@ -6,6 +6,7 @@
   <title>GovAPI Hub</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/service-directory.js" defer></script>
   <script src="/manifest-xml.js" defer></script>
   <script src="/bz-manifest.js" defer></script>
   <script src="/ag-degroupage.js" defer></script>
@@ -22,6 +23,13 @@
       </nav>
     </aside>
     <main>
+      <details id="service-directory" class="card">
+        <summary>Find a government service</summary>
+        <label for="directory-country">Country or jurisdiction</label>
+        <select id="directory-country" disabled><option value="">Choose a jurisdiction</option></select>
+        <p id="directory-status" role="status"></p>
+        <div id="directory-services"></div>
+      </details>
       <p id="status" role="status">Loading connected countries…</p>
       <section id="workspace" hidden>
         <header>
