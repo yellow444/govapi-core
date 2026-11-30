@@ -451,7 +451,8 @@ class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         if self.path.startswith("/api/fit-connect/"):
             self.log_message("FIT-Connect TEST %s %s", self.command, code)
-        elif self.path.startswith(("/api/provider-status", "/api/notify-archive", "/api/bell-archive", "/api/ksef-test/")):
+        elif self.path.startswith(("/api/provider-status", "/api/notify-archive", "/api/bell-archive",
+                                   "/api/ksef-test/", "/api/hmrc-vat-test/")):
             self.log_message("Provider status %s %s", self.command, code)
         else:
             super().log_request(code, size)
