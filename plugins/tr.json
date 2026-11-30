@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "tr", "country": "Türkiye",
+  "platform": "Rekabet Kurumu · Competition Board decisions",
+  "summary": "Read the Board date and an express authorization in a selected public merger decision.",
+  "status_adapter": "rekabet-merger-decision", "bell": true,
+  "fields": {"application": "Example merger notification"},
+  "steps": [
+    {"title": "Find the decision", "detail": "Select a merger in the official register and compare its file number, decision number and original with your transaction.", "source": "Competition Board register", "url": "https://www.rekabet.gov.tr/tr/Kararlar"},
+    {"title": "Read the decision", "detail": "Choose your local alias. Bell can record when your organization first reads the authorization.", "source": "Türkiye setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/tr/README.md"}
+  ]
+}
