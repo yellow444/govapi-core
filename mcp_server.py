@@ -111,7 +111,7 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["ae", "al", "at", "au", "az", "bb", "bd", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
-                                            "jo", "jp", "ke", "kg", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm"] = "de") -> dict[str, Any]:
+                                            "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
@@ -210,7 +210,7 @@ def create_server(port):
         if country == "lc":
             output.update(source=status["source"], source_url=status["source_url"], retrieval=status["retrieval"],
                           class_of_business=status["class_of_business"], register_as_of=status["register_as_of"])
-        if country in ("gm", "kw"):
+        if country in ("gm", "kh", "kw"):
             output.update(source=status["source"], source_url=status["source_url"], retrieval=status["retrieval"])
         if country == "li":
             output.update(source=status["source"], retrieval=status["retrieval"],

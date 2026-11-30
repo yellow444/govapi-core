@@ -46,6 +46,7 @@ COUNTRY_ADAPTERS = {
     "li": "fma-trust-licence-change",
     "kw": "cbk-emoney-register",
     "gm": "gra-clearing-agent-directory",
+    "kh": "cdc-qip-verification",
     "lc": "fsra-insurer-management",
     "kg": "ppa-archived-bid-award",
     "bs": "cbob-supervised-institution",
@@ -611,6 +612,12 @@ def bind_provider(country, references):
         from adapters.saint_lucia_fsra import FsraManagedInsurer
 
         return FsraManagedInsurer(), PublicReadError, "FSRA insurer registration"
+    if country == "kh":
+        from adapters.cambodia_qip import CdcVerification, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return CdcVerification(setting("GOVAPI_KH_EVIDENCE_DIR")), PublicReadError, "CDC QIP certificate verification"
     if country == "gm":
         from adapters.gambia_clearing_agents import GambiaClearingAgent
 
@@ -740,7 +747,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -1098,7 +1105,7 @@ class ProviderStatuses:
         if country == "lc":
             output.update(source=result["source"], source_url=result["source_url"], retrieval=result["retrieval"],
                           class_of_business=result["class_of_business"], register_as_of=result["register_as_of"])
-        if country in ("gm", "kw"):
+        if country in ("gm", "kh", "kw"):
             output.update(source=result["source"], source_url=result["source_url"], retrieval=result["retrieval"])
         if country == "li":
             output.update(source=result["source"], retrieval=result["retrieval"],
