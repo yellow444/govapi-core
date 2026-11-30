@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "kr", "country": "Republic of Korea",
+  "platform": "KIPRISPlus patent administrative history",
+  "summary": "Read one selected application receipt or outgoing examiner document and its recorded date.",
+  "status_adapter": "kipris-patent-document", "bell": true,
+  "fields": {"document": "Sample local document label"},
+  "steps": [
+    {"title": "Identify the filing and its document", "detail": "Use an authorized product key or select a privately retained response. Fix the application and document numbers in a local alias.", "source": "Patent administrative history", "url": "https://plus.kipris.or.kr/eng/data/service/DBII_000000000000005/view.do?menuNo=300100"},
+    {"title": "Read the selected document", "detail": "Check its recorded date and whether KIPRISPlus records acceptance or dispatch. Bell records when your organization first observed the entry.", "source": "Korea guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/kr/README.md"}
+  ]
+}

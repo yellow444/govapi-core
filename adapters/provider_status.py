@@ -16,6 +16,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 
 COUNTRY_ADAPTERS = {
+    "kr": "kipris-patent-document",
     "bw": "cca-saved-merger-decision",
     "jp": "egov-shinsei-verification",
     "sa": "zatca-saved-sandbox-clearance",
@@ -112,6 +113,12 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "kr":
+        from adapters.korea_kipris import KiprisDocument
+
+        reader = KiprisDocument(os.environ.get("GOVAPI_KR_KIPRIS_KEY", "").strip(),
+                                os.environ.get("GOVAPI_KR_HISTORY_DIR", "").strip(), references)
+        return reader, PublicReadError, "KIPRISPlus patent document"
     if country == "jp":
         from adapters.japan_egov import JapanEgovVerification, KIND
 
@@ -535,7 +542,7 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("it", "ua", "my", "jp", "no", "rs")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("it", "ua", "my", "jp", "no", "rs", "kr")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "no" and (alias != NO_ALIAS or reference != NO_PILOT):
             raise KeyError("Select the correspondence sent through the TT02 pilot.")
@@ -551,6 +558,12 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "kr":
+            if watch:
+                from adapters.korea_kipris import document_binding
+
+                return {"country": "kr", "kind": kind, "binding": document_binding(reference), **result}
+            return {"kind": kind, **result}
         if country == "rs":
             if watch:
                 if "change_date" not in result:

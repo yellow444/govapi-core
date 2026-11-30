@@ -94,7 +94,7 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["al", "at", "au", "bb", "bw", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "hn", "id", "ie", "il", "in", "is", "it",
-                                            "jo", "jp", "ke", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "na", "nl", "no", "np", "nz", "pa", "ph", "pk", "pl", "rs", "se", "sg", "si", "sk", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
+                                            "jo", "jp", "ke", "kr", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "na", "nl", "no", "np", "nz", "pa", "ph", "pk", "pl", "rs", "se", "sg", "si", "sk", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
@@ -132,6 +132,8 @@ def create_server(port):
             output["environment"] = "test"
             if "change_date" in status:
                 output["change_date"] = status["change_date"]
+        if country == "kr":
+            output.update(document_date=status["document_date"], source=status["source"], environment=status["environment"])
         if country == "jp":
             output.update((key, status[key]) for key in ("environment", "selected_notice_listed", "notice_issue_date") if key in status)
         if country in ("no", "it") and "environment" in status:

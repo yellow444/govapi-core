@@ -20,6 +20,8 @@ from adapters.slovak_edesk import NOTICE_RECEIVED
 from adapters.slovenian_edavki import REPLY_DEPOSITED
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.japan_egov import notice_binding
+from adapters.korea_kipris import document_binding as korean_binding
+from korean_document_events import observation as korean_observation
 from adapters.serbia_sef import STATES as SEF_STATES, invoice_binding, provider_time
 from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, SefPilot
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
@@ -465,7 +467,10 @@ class Handler(BaseHTTPRequestHandler):
         for item in feed["items"]:
             source, alias, value = item["id"].split(":")
             if reference is None or alias == reference:
-                if source == "sef":
+                if source == "kipris":
+                    notifications.append({"alias": alias, **korean_observation(value, feed["environment"]),
+                                          "observed_at": item["received_at"]})
+                elif source == "sef":
                     _, state, stamp = item["subject"].split(" · ")
                     notifications.append({"alias": alias, "status": state, "provider_time": stamp,
                                           "observed_at": item["received_at"]})
@@ -531,14 +536,15 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
         self.pilots = {"no": no_pilot, "it": io_pilot, "my": myinvois_pilot}
         self.pilot_binding = None
-        self.case_sources = {"jp": (jp_references, notice_binding),
+        self.case_sources = {"kr": (kr_references, korean_binding),
+                             "jp": (jp_references, notice_binding),
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
         self.case_binding = None
         feed = self.read()
@@ -549,10 +555,14 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("md", "rs") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        observations = country in ("md", "rs", "kr") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
-        if country in self.case_sources:
+        if country == "kr":
+            allowed_envs = ("prod", "demo")
+            if len(feed.get("items", [])) != 1:
+                raise ValueError("Expected one Korean patent document observation.")
+        elif country in self.case_sources:
             allowed_envs = ("test",)
         elif country == "fi":
             allowed_envs = ("test", "prod")
@@ -596,7 +606,16 @@ class BellExport:
             if stamp.utcoffset() is None:
                 raise ValueError("Invalid observation timestamp.")
             stamp = stamp.astimezone(timezone.utc).isoformat()
-            if country == "rs":
+            if country == "kr":
+                prefix, alias, value = item["id"].split(":")
+                data = korean_observation(value, environment)
+                if (prefix != "kipris" or alias != pair[0]
+                        or references is not None and not reference.startswith(value.partition(".")[0] + ":")):
+                    raise ValueError("Invalid Korean patent document archive.")
+                subject = f"{alias} · {data['status']} · {data['document_date']} · {data['source']}"
+                if item.get("subject") != subject:
+                    raise ValueError("The KIPRISPlus document and its archive label disagree.")
+            elif country == "rs":
                 match = re.fullmatch(r"sef:([a-z0-9][a-z0-9_-]{0,31}):[0-9a-f]{64}", item["id"])
                 if not match or match[1] != pair[0] or item["id"] in sef_ids or not isinstance(item.get("subject"), str):
                     raise ValueError("Invalid SEF invoice event.")
@@ -776,9 +795,11 @@ def main():
         bell_exports = {}
         for path in args.bell_feed:
             jp_provider = provider_statuses.providers.get("jp")
+            kr_provider = provider_statuses.providers.get("kr")
             rs_provider = provider_statuses.providers.get("rs")
             archive = BellExport(path, myinvois_pilot, jp_references=jp_provider[3] if jp_provider else None,
-                                 io_pilot=io_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot)
+                                 io_pilot=io_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
+                                 kr_references=kr_provider[3] if kr_provider else None)
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")
