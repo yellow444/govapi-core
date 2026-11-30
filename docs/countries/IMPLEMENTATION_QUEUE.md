@@ -2,6 +2,8 @@
 
 This queue covers the 140 jurisdictions in the [country review](GLOBAL_INDEX.md#country-table). Each appears once. The [free services and public code comparison](FREE_ACCESS.md) links to pricing evidence and existing implementations. Country links point to the authority or source cited for that jurisdiction. The other 58 jurisdictions have a separate [comparison of clients and free alternatives](PUBLIC_CLIENTS.md).
 
+Operator walkthroughs and provider access checks that need a person are recorded by role in the [deferred human test queue](../project/HUMAN_TEST_QUEUE.md). Country implementation can continue while an operator check is pending.
+
 ## Which routes to start first
 
 Two routes from the separate 58-jurisdiction review are ready for operator access. Serbia needs a demo issuer's API key and one outgoing invoice ID. Greece needs an AADE development ERP user and the MARK of an invoice it already transmitted. [Serbia](rs/README.md) · [Greece](gr/README.md)
@@ -91,7 +93,7 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 | [Nepal (NPL)](https://ird.gov.np/content/9052/cbmsapitechnicaldocumentfor/) | Contract | Bell now matches a saved sale POST and its response against the issuer's independent record. The offline fixture covers success and duplicate-number responses. A field pilot needs one trusted operator exchange and its known source profile. [Guide](np/README.md) |
 | [Pakistan (PAK)](https://fbr.gov.pk/di-technical-assistance/173967/173970) | Contract | FBR publishes digital invoicing validation and submission materials. Choose the applicable sandbox scenario and start with validation for an onboarded taxpayer or licensed integrator. |
 | [Bhutan (BTN)](https://tech.gov.bt/the-e-gif-portal/), [Maldives (MDV)](https://developer.gov.mv/) | Adjacent | Bhutan's DataHub describes authorized data exchange. Maldives documents eFaas identity and a developing notification service. Locate a released service-specific operation, covered records and access process. |
-| [Sri Lanka (LKA)](https://www.customs.gov.lk/about-us/directorates-and-divisions/ict-directorate/) | Discovery | The customs infrastructure is documented. Identify a machine message and acknowledgment for an authorized external declarant. |
+| [Sri Lanka (LKA)](https://www.customs.gov.lk/about-us/directorates-and-divisions/ict-directorate/) | Discovery | The [RTI Commission reader](lk/README.md) matches a published appeal order and its decision date. For customs, identify the machine message and acknowledgment for an authorized external declarant. |
 | [Afghanistan (AFG)](https://passport.moi.gov.af/Home) | Discovery | The Ministry of Interior provides an online passport application. Afghan Post offers delivery tracking. Establish whether either agency authorizes a third party to read structured status for a known application or shipment. [Postal tracking](https://www.afghanpost.gov.af/en/passport-track) |
 
 ## Sub-Saharan Africa
@@ -120,7 +122,7 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 
 | Jurisdictions and sources | Disposition | Operation, eligible role and next action |
 |---|---|---|
-| [Taiwan, China (TWN)](https://www.einvoice.nat.gov.tw/static/ptl/ein_upload/attachments/1528963625157_0.pdf) | Access first | The Ministry of Finance publishes e-invoicing materials and a third-party read client is linked in the baseline. Confirm the current message version, participant role and supported environment for the intended read. |
+| [Taiwan, China (TWN)](https://www.einvoice.nat.gov.tw/static/ptl/ein_upload/attachments/1528963625157_0.pdf) | Access first | The [JOIN reader](tw/README.md) follows published citizen proposals. Separately, the Ministry of Finance publishes e-invoicing materials and the baseline links a third-party fiscal client. Confirm the current message version, participant role and supported environment for the intended read. |
 | [Hong Kong SAR, China (HKG)](https://www.iamsmart.gov.hk/en/tech-detail.html) | Adjacent | iAM Smart offers identity, signing and a sandbox. The Town Planning Board separately publishes quarterly XML decisions. Core now looks up one case within its statutory section without credentials. [Planning guide](hk/README.md) |
 | [Kosovo (KSV)](https://www.atk-ks.org/njoftim-per-tatimpagues-publikohet-versioni-i-ri-i-sistemit-elektronik-edi/) | Discovery | The tax authority describes EDI for taxpayers. Obtain a current operation-level specification and the rules for external accounting systems. |
 | [Macao SAR, China (MAC)](https://www.ab.gov.mo/notifications/notification-servicesNew) | Discovery | A citizen-facing notification channel exists. Identify a documented system-to-system read or delivery callback and the operator who may receive it. |

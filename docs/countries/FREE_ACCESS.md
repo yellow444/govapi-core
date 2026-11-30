@@ -96,7 +96,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | MDV | [Maldives](https://developer.gov.mv/) | Adjacent | Unconfirmed | Unconfirmed |
 | NPL | [Nepal](https://ird.gov.np/content/9052/cbmsapitechnicaldocumentfor/) | Contract | IRD publishes billing request and response examples. GovAPI's public Bell code matches one saved sale exchange. [Guide](np/README.md) | Production requires a registered billing profile. Service pricing remains unconfirmed. |
 | PAK | [Pakistan](https://fbr.gov.pk/di-technical-assistance/173967/173970) | Contract | Unconfirmed | PRAL offers registered taxpayers free integration on request. Other integrators have their own arrangements. [FBR FAQ, questions 6–8](https://www.fbr.gov.pk/faqs/173967/173969). |
-| LKA | [Sri Lanka](https://www.customs.gov.lk/about-us/directorates-and-divisions/ict-directorate/) | Discovery | Unconfirmed | Unconfirmed |
+| LKA | [Sri Lanka · RTI Commission](lk/README.md) | Free public access to the Commission's orders and their decision dates. | The service reviewed did not identify a public backend repository or a separate licence for redistributing orders. | [Working reader, sources and terms](lk/README.md) · [Other applicant services](SOUTH_ASIA_CASES.md) |
 | AGO | [Angola](https://portaldoparceiro.minfin.gov.ao/doc-agt/doc-agt/2/servicos/especificados.html) | Contract | [AFE-Core middleware, MIT](https://github.com/aguinaldomavenda0/AFE-core). | Unconfirmed |
 | BEN | [Benin](https://developper.impots.bj/sygmef-emcf/registration) | Access first | Unconfirmed | Unconfirmed |
 | BWA | [Botswana](https://www.1gov.gov.bw) | Discovery | Unconfirmed | Unconfirmed |
