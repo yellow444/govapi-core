@@ -197,6 +197,15 @@
             <button type="button" id="vat-refresh">Read filing status</button>
             <p id="vat-feedback" role="status"></p>
           </section>
+          <section id="vies-panel" class="card" aria-labelledby="vies-heading" hidden>
+            <h2 id="vies-heading">Cross-border VAT registration</h2>
+            <form id="vies-form">
+              <label for="vies-reference">Counterparty or test example</label>
+              <select id="vies-reference" required></select>
+              <button id="vies-check" type="submit" class="primary">Check VAT registration</button>
+            </form>
+            <p id="vies-result" role="status"></p>
+          </section>
           <section id="provider-status" class="card" aria-labelledby="provider-heading" hidden>
             <h2 id="provider-heading">Provider status</h2>
             <form id="provider-form">

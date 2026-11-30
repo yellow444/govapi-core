@@ -11,6 +11,7 @@ import re
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 from service_directory import country_list, service_directory
+from adapters.eu_vies import ISSUERS, Vies, ViesUnavailable
 
 from adapters.fit_connect import FitConnectError, TestAdapter
 from adapters.fit_connect_bell import FitConnectBell
@@ -206,6 +207,9 @@ def read_capabilities(server):
         bell_connected = server.fit_connect_bell is not None if country == "de" else country in server.bell_exports
         if bell_connected:
             tools.append("list_notifications")
+        if country in server.vies.production:
+            tools.append("get_vat_registration")
+            entry["vat_test_aliases"] = ["test-valid", "test-invalid"]
         countries.append(entry)
     return {"countries": countries}
 
@@ -295,6 +299,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles[country]["status_enabled"] = True
             if self.server.mnotify_test is not None and "md" in profiles:
                 profiles["md"].update(mnotify_test_enabled=self.server.mnotify_test_send_enabled)
+            for country in self.server.vies.production:
+                profiles[country]["vies_issuer"] = ISSUERS[country]
             self.json_response(HTTPStatus.OK, list(profiles.values()))
         elif url.path == "/api/hmrc-vat-test/return" or url.path.startswith("/api/hmrc-vat-test/return/"):
             ref = url.path.removeprefix("/api/hmrc-vat-test/return").lstrip("/")
@@ -309,6 +315,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Could not match the local return and HMRC sandbox response."})
             else:
                 self.json_response(HTTPStatus.OK, result)
+        elif url.path == "/api/vies":
+            self.vies_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/provider-status":
             self.provider_status_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/ksef-test/applications":
@@ -812,6 +820,24 @@ class Handler(BaseHTTPRequestHandler):
             output["environment_source"] = feed["environment_source"]
         self.json_response(HTTPStatus.OK, output)
 
+    def vies_response(self, params):
+        if (set(params) not in ({"country"}, {"country", "alias"})
+                or any(len(values) != 1 for values in params.values())):
+            self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Choose one issuer and an optional local alias."})
+            return
+        country = params["country"][0]
+        try:
+            if "alias" in params:
+                result = self.server.vies.check(country, params["alias"][0])
+            else:
+                result = {"issuer": ISSUERS[country], "aliases": self.server.vies.aliases(country)}
+        except KeyError:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "The issuer or VIES alias is unavailable."})
+        except ViesUnavailable as error:
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(error)})
+        else:
+            self.json_response(HTTPStatus.OK, result)
+
     def provider_status_response(self, params):
         if (params.keys() - {"country", "reference", "watch"} or any(len(values) != 1 for values in params.values())
                 or "watch" in params and (params["watch"] != ["1"] or "reference" not in params)):
@@ -832,7 +858,7 @@ class Handler(BaseHTTPRequestHandler):
     def log_request(self, code="-", size="-"):
         if self.path.startswith("/api/fit-connect/"):
             self.log_message("FIT-Connect TEST %s %s", self.command, code)
-        elif self.path.startswith(("/api/provider-status", "/api/notify-archive", "/api/bell-archive",
+        elif self.path.startswith(("/api/vies", "/api/provider-status", "/api/notify-archive", "/api/bell-archive",
                                    "/api/ksef-test/", "/api/hmrc-vat-test/")):
             self.log_message("Provider status %s %s", self.command, code)
         else:
@@ -1575,6 +1601,8 @@ def main():
     parser.add_argument("--fit-connect-organization", help="Local organization alias for Germany TEST notifications.")
     parser.add_argument("--ksef-test-state", type=Path,
                         help="Enable Poland KSeF TEST with a local operation directory outside this checkout.")
+    parser.add_argument("--vies-config", type=Path,
+                        help="Load private counterparty VAT aliases for Commission VIES production lookups.")
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
@@ -1598,6 +1626,7 @@ def main():
     args = parser.parse_args()
     try:
         plugins = load_plugins(sorted((WEB.parent / "plugins").glob("*.json")) if args.all_plugins else args.plugin)
+        vies = Vies(args.vies_config, plugins)
         provider_statuses = ProviderStatuses(args.status_config, plugins)
         feeds = load_feeds(args.feed, plugins)
         fit_connect = None
@@ -1844,6 +1873,7 @@ def main():
         server.isds_test = isds_test
         server.mnotify_test = mnotify
         server.mnotify_test_send_enabled = args.mnotify_test_send
+        server.vies = vies
         server.provider_statuses = provider_statuses
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:
