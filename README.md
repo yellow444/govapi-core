@@ -8,7 +8,7 @@ GovAPI helps people and businesses follow government applications and check offi
 - **For local businesses.** A small supplier in Ghana can check whether a public buyer named it in an award notice and when the buyer approved the award. Bell keeps the first time the business saw that result. [Check a contract award](docs/countries/gh/README.md)
 - **For businesses working across borders.** Before placing an order with a supplier in the UAE, an overseas buyer can match the product type and certificate holder against the ministry's register and read the printed expiry date. The buyer and supplier can refer to the same official record. [Check a product certificate](docs/countries/ae/README.md)
 
-Each country guide names the source and the access it requires. The index covers 272 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+Each country guide names the source and the access it requires. The index covers 274 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
