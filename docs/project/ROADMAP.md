@@ -7,7 +7,7 @@ GovAPI Hub brings country plugins and Bell together in one interface. The public
 | Phase | Deliverables | Exit criteria |
 |---|---|---|
 | **01 · Foundation** | Plugin and feed contracts, quick start, and reproducible local demo | A clean checkout runs without government credentials. Verify country switching, a demo receipt, and reimport without duplicates. |
-| **02 · Guides and R&D** | Step-by-step guides for Russia, Kazakhstan, and Germany, a single-organization Bell guide, and research on access and source availability | Another developer can reproduce the guide. The pilot has a current official contract, an eligible role, a TEST environment, and an observable result. |
+| **02 · Guides and R&D** | Step-by-step guides for Russia, Kazakhstan, and Germany, a single-organization Bell guide, and research on access and source availability | Each guide identifies the eligible role, environment, steps and observable result. Record any independent operator walkthrough in the [deferred queue](HUMAN_TEST_QUEUE.md). |
 | **03 · Platform pilots** | One end-to-end operation in an official test environment, then one authorized notification source | Verify structured case status and notifications separately. Record permissions, identifiers, retries, and error handling. Evaluate the second adapter and team features afterward. |
 | **04 · International release** | Country plugins in one interface, Bell exports for a single organization, and an installable read-only MCP for bot operators | Ship the public source, English setup and provider-specific evidence. Track unresolved access dependencies by jurisdiction. |
 
@@ -36,7 +36,7 @@ Deliver an English-first public release of Core and Bell that an individual or a
 | Core, Bell and MCP | Keep the public single-organization workflow usable under Apache-2.0. Show related provider events in Bell where the provider exposes them. Document how another operator connects a bot with their own credentials. MCP tools are read-only. |
 | Human acceptance | Put operator walkthroughs, cabinet access and independent reproduction in the [deferred human test queue](HUMAN_TEST_QUEUE.md). Record the tester role, environment, steps and expected evidence. Engineering and releases proceed independently. [Tracking card](https://github.com/yellow444/govapi-core/issues/18) |
 | Delivery | Track country work and concrete blockers on the project board. Publish releasable code and guides in the appropriate public repository. Keep credentials, case identifiers and raw receipts local. Team and multi-organization automation belongs in the private repositories. |
-| Outreach | Prepare posts for practitioners and installation information for bot developers alongside the integrations. Ground each public claim in an observable operation. Publish updates when the corresponding capability ships. Keep channel-specific approvals and editorial decisions in the outreach record. |
+| Outreach | Prepare posts for practitioners and installation information for bot developers alongside the integrations. Cite a released operation for each claim. Keep external posts in draft until the maintainer requests publication. |
 
 ## Foundation verification record
 
