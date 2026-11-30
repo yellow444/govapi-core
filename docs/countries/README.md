@@ -7,6 +7,10 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
 | [Taiwan](tw/README.md) | JOIN public policy proposals | Read a missed endorsement threshold or latest published agency response date | [Core and Bell](../../plugins/tw.json) |
+| [Kenya](ke/README.md) | Public Procurement Administrative Review Board | Read a signed procurement order and its explicit disposition when supported | [Core and Bell](../../plugins/ke.json) |
+| [Uganda](ug/README.md) | PPDA Appeals Tribunal | Read the signed decision in a bidder’s appeal | [Core and Bell](../../plugins/ug.json) |
+| [Viet Nam](vn/README.md) | Huế Hue-S | Follow a published municipal field report and read the city’s processing date when present | [Core and Bell](../../plugins/vn.json) |
+| [Trinidad and Tobago](tt/README.md) | EMA environmental clearance | Read a dated certificate issuance or letter on a specific application | [Core and Bell](../../plugins/tt.json) |
 | [Saudi Arabia](sa/ZATCA_SANDBOX.md) | ZATCA Integration Sandbox | Match an operator-saved clearance response to its original standard invoice | [Local reader](../../plugins/sa.json) |
 | [Thailand](th/README.md) | Bangkok Metropolitan Administration procurement | Read a municipal award date from a locally downloaded OCP archive | [Local public-data reader](../../plugins/th.json) |
 | [Brunei Darussalam](bn/README.md) | Judiciary · Court of Appeal | Read the decision date on a specific published judgment | [Public read](../../plugins/bn.json) · [Four ASEAN jurisdictions](ASEAN_PUBLIC_RESULTS.md) |
@@ -47,7 +51,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Côte d’Ivoire](ci/README.md) | DGI FNE TEST | Match a saved sales certification to the seller NCC, FNE reference and QR on the issued invoice | [Bell receipt](../../plugins/ci.json) |
 | [Jordan](jo/README.md) | JoFotara | Match the saved production response to one invoice | [Bell receipt](../../plugins/jo.json) |
 | [Nepal](np/README.md) | IRD CBMS | Match a saved sale POST and its response to the issuer's independent billing record | Bell receipt import · offline fixture, operator-declared environment |
-| [Malaysia](my/README.md) | MyInvois | Read the validation state of an existing sandbox e-invoice batch | [Read-only](../../plugins/my.json) |
+| [Malaysia](my/README.md) | MyInvois Sandbox | Submit one operator-prepared synthetic invoice, follow its validation and Bell milestone, or read an existing batch | [Core and Bell](../../plugins/my.json) · Local fixture |
 | [Colombia](co/README.md) | DIAN ApplicationResponse | Read one operator-saved validation result by CUFE | [Local reader](../../plugins/co.json) |
 | [Ecuador](ec/README.md) | SRI electronic tax documents | Read a certification document's authorization state | [Read-only](../../plugins/ec.json) |
 | [Republic of the Congo](cg/README.md) | SFEC sandbox | Confirm an existing invoice's certification | [Read-only](../../plugins/cg.json) |
