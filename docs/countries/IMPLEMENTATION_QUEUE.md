@@ -75,6 +75,8 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 
 ## Middle East and North Africa
 
+See the [Gulf applicant services review](GULF_APPLICANT_SERVICES.md) for Bahrain's building permits and the Qatar and Oman visa trackers, including applicant roles and documented notification channels.
+
 | Jurisdictions and sources | Disposition | Operation, eligible role and next action |
 |---|---|---|
 | [Malta (MLT)](https://mita.gov.mt/wp-content/uploads/2025/02/Notifications-Platform-Web-API-Integration-Document-v8.pdf) | Contract | MITA's Notifications Platform supports delivery receipts and incoming SMS for connected government services. Select a service-level delivery read or callback from the current REST document, determine whether retrieval consumes it, then arrange a provisioned service. [Platform and access](https://mita.gov.mt/portfolio/notifications-platform/) |
