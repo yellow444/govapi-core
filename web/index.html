@@ -17,9 +17,13 @@
       <div class="brand"><span class="mark" aria-hidden="true">G</span>GovAPI Hub</div>
       <nav aria-label="Connected countries">
         <label class="nav-label" for="country-search">Connected countries</label>
-        <input type="search" id="country-search" aria-controls="countries" placeholder="Find a country or service">
+        <input type="search" id="country-search" aria-controls="countries regional-offices" placeholder="Find a country or service">
         <div id="countries"></div>
-        <span class="nav-label" id="country-empty" role="status" hidden>No matching plugins.</span>
+        <div id="regional-navigation" hidden>
+          <p class="nav-label">Regional offices</p>
+          <div id="regional-offices"></div>
+        </div>
+        <span class="nav-label" id="country-empty" role="status" hidden>No matching country or office.</span>
       </nav>
     </aside>
     <main>
@@ -34,7 +38,7 @@
       <section id="workspace" hidden>
         <header>
           <p id="country" class="eyebrow"></p>
-          <h1 id="platform"></h1>
+          <h1 id="platform" tabindex="-1"></h1>
           <p id="summary"></p>
         </header>
         <div class="workspace-grid">

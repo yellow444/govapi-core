@@ -11,6 +11,7 @@ import re
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 from service_directory import country_list, service_directory
+from madrid_regions import REGIONS, office_profile, regional_directory
 from adapters.vies_archive import ViesArchive
 from adapters.sierra_leone_contracts import binding as sl_contract_binding
 from adapters.madrid_designations import MadridDesignations
@@ -223,7 +224,15 @@ def read_capabilities(server):
             tools.append("get_vat_registration")
             entry["vat_test_aliases"] = ["test-valid", "test-invalid"]
         countries.append(entry)
-    return {"countries": countries}
+    result = {"countries": countries}
+    if (madrid := getattr(server.provider_statuses, "madrid", None)) and any(madrid.aliases(office) for office in REGIONS):
+        result["regional_offices"] = [
+            {"office": office, "region": REGIONS[office]["name"],
+             "tools": ["get_provider_status", *(["list_notifications"] if any(
+                 code == office for code, _ in getattr(server, "madrid_archives", {})) else [])]}
+            for office in REGIONS if madrid.aliases(office)
+        ]
+    return result
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -256,6 +265,8 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
         elif url.path == "/api/read-capabilities":
             self.json_response(HTTPStatus.OK, read_capabilities(self.server))
+        elif url.path == "/api/regional-services":
+            self.json_response(HTTPStatus.OK, regional_directory())
         elif url.path == "/api/service-directory" or url.path.startswith("/api/service-directory/"):
             try:
                 directory = service_directory()
@@ -315,7 +326,10 @@ class Handler(BaseHTTPRequestHandler):
                 profiles[country]["status_enabled"] = True
             if madrid := getattr(self.server.provider_statuses, "madrid", None):
                 for country in madrid.cases:
-                    profiles[country]["status_enabled"] = True
+                    if country in REGIONS:
+                        profiles[country] = office_profile(country)
+                    else:
+                        profiles[country]["status_enabled"] = True
             if self.server.mnotify_test is not None and "md" in profiles:
                 profiles["md"].update(mnotify_test_enabled=self.server.mnotify_test_send_enabled)
             for country in self.server.vies.production:

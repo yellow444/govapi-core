@@ -101,7 +101,7 @@ For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")`
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
-For a reproducible installation, clone Core with `git clone --branch v0.41.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.41.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.42.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.42.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 In Lesotho, `get_provider_status(country="ls", alias="my-receipt")` checks a retained signed acknowledgement. An authorized TEST device can use a separate alias for its offline file. `list_notifications(country="ls", reference="my-receipt")` reads the first local receipt observation. [Lekuka setup](docs/countries/ls/LEKUKA.md)
 
@@ -125,7 +125,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.41.0/govapi_mcp-0.41.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.42.0/govapi_mcp-0.42.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:
@@ -148,3 +148,5 @@ The MCP subprocess calls Core over loopback. Core keeps provider credentials, ID
 To use `get_provider_status`, [configure an authorized provider in Core](README.md#read-authorized-provider-status). Allow-list this tool in the MCP host if it only exposes selected tools. Provider references are resolved in Core from operator-defined aliases.
 
 For example, ask the agent to read the status of the authorized French dossier with the local alias `pilot-dossier`. That alias is configured by the operator.
+
+Use `govapi://catalog/regional-services` to find the OAPI, Benelux and EU regional Madrid services and their member jurisdictions. Use oa, bx or em in the country argument of the configured status or Bell lookup. A member directory entry links to the same office and local alias. [Regional setup](docs/countries/MADRID_REGIONAL_OFFICES.md)
