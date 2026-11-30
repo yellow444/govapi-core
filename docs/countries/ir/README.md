@@ -1,5 +1,7 @@
 # Iran · Electronic invoice processing in the Taxpayer System
 
+To look up a reaction, cancellation or system approval by the invoice's tax ID, follow the [invoice lifecycle walkthrough](INVOICE_LIFECYCLE.md). It covers both rows in the ministry's published example and the separate Article 6 field.
+
 An enrolled issuer with its own signing certificate can also configure a [read-only production lookup](LIVE_INQUIRY.md). The certificate challenge and invoice inquiry have passed a local contract replay. A hosted check with an authorized issuer is still pending.
 
 An enrolled issuer or its authorized intermediary can look up an electronic invoice sent to the Iranian National Tax Administration. The authority’s technical specification **RC_TICS.IS_v1.4** describes API v2. Core reads a retained inquiry, optionally matches its original submission acknowledgement and reports the processing outcome. Bell records when one organization first saw that result. [Authority specification](https://www.intamedia.ir/Portals/0/news/Terminals/%D8%AF%D8%B3%D8%AA%D9%88%D8%B1%D8%A7%D9%84%D8%B9%D9%85%D9%84%20%D9%81%D9%86%DB%8C%20%D8%A7%D8%AA%D8%B5%D8%A7%D9%84%20%D8%A8%D9%87%20%D8%B3%D8%A7%D9%85%D8%A7%D9%86%D9%87%20%D9%85%D9%88%D8%AF%DB%8C%D8%A7%D9%86_2.pdf?ver=yHtC9Lnqny-NoKyYZqUd8w%3D%3D) · [Public copy and examples](https://github.com/BaseMax/moadian-api-example) · [Taxpayer service](https://tp.tax.gov.ir/)

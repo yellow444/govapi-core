@@ -148,8 +148,8 @@ def create_server(port):
         if country == "ir":
             if status.get("submission_acknowledged") is True:
                 output["submission_acknowledged"] = True
-            output.update((key, status[key]) for key in ("processing_status", "environment", "environment_source",
-                                                         "retrieval", "source", "source_url"))
+            output.update((key, status[key]) for key in ("environment", "environment_source", "retrieval", "source", "source_url"))
+            output.update((key, status[key]) for key in ("processing_status", "invoice_status", "article6_status") if key in status)
         if country == "tn":
             output.update((key, status[key]) for key in ("source", "environment", "environment_source", "reference_date_printed"))
         if country in ("rw", "ne"):

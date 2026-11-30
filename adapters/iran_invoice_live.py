@@ -11,6 +11,7 @@ import sqlite3
 from contextlib import closing
 from urllib.parse import urlencode
 
+from adapters import iran_invoice_lifecycle as lifecycle
 from adapters.iran_invoice_inquiry import (
     SOURCE, URL, UUID, InvoiceInquiry, binding, outcome, select_row, selector, unique_fields,
 )
@@ -35,6 +36,8 @@ def live_reference(reference):
 
 
 def invoice_binding(reference):
+    if lifecycle.is_lifecycle(reference):
+        return lifecycle.lifecycle_binding(reference)
     if not reference.startswith("live|"):
         return binding(reference)
     fiscal, uid, assigned, _, _ = live_reference(reference)
@@ -117,15 +120,17 @@ class TaxpayerInvoices:
         self.journal = Path(config_dir) / "govapi-ir-observations.sqlite3" if config_dir else None
         for value in references.values():
             ref = value.strip()
-            if ref.startswith("live|"):
+            if lifecycle.is_lifecycle(ref):
+                lifecycle.selection(ref)
+            elif ref.startswith("live|"):
                 live_reference(ref)
             else:
                 selector(ref)
-                if self.saved is None:
-                    self.saved = InvoiceInquiry(os.environ.get("GOVAPI_IR_INQUIRY_DIR"))
+            if not ref.startswith("live|") and self.saved is None:
+                self.saved = InvoiceInquiry(os.environ.get("GOVAPI_IR_INQUIRY_DIR"))
 
     def observe(self, reference, state):
-        if not reference.startswith("live|"):
+        if not reference.startswith("live|") and not lifecycle.is_lifecycle(reference):
             return
         try:
             path = self.journal
@@ -138,7 +143,7 @@ class TaxpayerInvoices:
             raise SubmissionStatusError("Could not retain the confirmed result beside the private Core configuration.") from None
 
     def confirms_archive(self, reference, state):
-        if not reference.startswith("live|"):
+        if not reference.startswith("live|") and not lifecycle.is_lifecycle(reference):
             return self.saved.status(reference)["state"] == state
         try:
             path = self.journal
@@ -152,8 +157,17 @@ class TaxpayerInvoices:
 
     def status(self, reference):
         if not reference.startswith("live|"):
+            if lifecycle.is_lifecycle(reference):
+                try:
+                    return lifecycle.saved_status(self.saved.root, reference)
+                except (ValueError, KeyError, TypeError, OSError, RecursionError):
+                    raise SubmissionStatusError("The saved exchange did not confirm the selected invoice lifecycle.") from None
             return self.saved.status(reference)
-        fiscal, uid, assigned, start, end = live_reference(reference)
+        lifecycle_read = lifecycle.is_lifecycle(reference)
+        if lifecycle_read:
+            fiscal, tax_id = lifecycle.selection(reference)
+        else:
+            fiscal, uid, assigned, start, end = live_reference(reference)
         try:
             credentials = issuer_credentials()
             challenge = get_json("nonce?timeToLive=20")
@@ -161,6 +175,9 @@ class TaxpayerInvoices:
             if not isinstance(nonce, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,256}", nonce):
                 raise ValueError
             token = request_token(nonce, fiscal, *credentials)
+            if lifecycle_read:
+                rows = get_json("inquiry-invoice-status?" + urlencode({"taxIds": tax_id}), token)
+                return lifecycle.read_result(rows, tax_id, "prod", live=True)
             # Use the nine-digit timestamp precision and numeric offset in the published request.
             params = urlencode({"referenceIds": assigned, "start": start[:-1] + ".000000000+00:00",
                                 "end": end[:-1] + ".000000000+00:00"})
