@@ -73,6 +73,7 @@ COUNTRY_ADAPTERS = {
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
     "gy": "epa-public-exemption",
+    "tw": "join-national-proposal",
     "jm": "gojep-contract-award",
     "mv": "tat-public-appeal",
     "lk": "rti-published-order",
@@ -384,6 +385,10 @@ def bind_provider(country, references):
         from adapters.philippines_gppb import PhilippinePublicRecord, SubmissionStatusError
 
         return PhilippinePublicRecord(), SubmissionStatusError, "Philippine public record"
+    if country == "tw":
+        from adapters.taiwan_join import TaiwanJoin, SubmissionStatusError
+
+        return TaiwanJoin(), SubmissionStatusError, "JOIN public policy proposal"
     if country == "gy":
         from adapters.guyana_environment import GuyanaExemptionNotice, SubmissionStatusError
 
@@ -503,7 +508,9 @@ class ProviderStatuses:
             output["publication_date"] = result["publication_date"]
         if country == "th":
             output["award_date"] = result["award_date"]
-        if country in ("ch", "gy", "hk", "th"):
+        if country == "tw" and "latest_response_date" in result:
+            output["latest_response_date"] = result["latest_response_date"]
+        if country in ("ch", "gy", "hk", "th", "tw"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")

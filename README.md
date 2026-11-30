@@ -16,6 +16,8 @@ Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New
 
 In Helsinki and Zürich, a resident or civic group can follow a published street report through Core and Bell. Helsinki provides the time of the last update. Zürich publishes its current status in a daily register. A bot can read the same report and the organization's observation using the local MCP bridge. [Helsinki](docs/countries/fi/HELSINKI_FEEDBACK.md) · [Zürich](docs/countries/ch/ZURICH_REPORTS.md) · [Install the bridge](MCP.md)
 
+Taiwan's JOIN reader shows the latest agency response date for a supported public proposal or whether its endorsement period closed below the threshold. Bell can record the first observation of either milestone. [Taiwan](docs/countries/tw/README.md)
+
 Residents in Guyana can find a published EPA notice that exempts a project from an environmental impact assessment and follow it in Bell. Monaco publishes court rulings on building permits. San Marino publishes State Congress resolutions on land acquisition. Each reader identifies which date the authority supplies. [Guyana](docs/countries/gy/README.md) · [Monaco](docs/countries/mc/README.md) · [San Marino](docs/countries/sm/README.md)
 
 North Macedonian suppliers can use a free Bureau file to read the contract date and date of dispatch. Bell can record when an organization first found its contract in that edition. [North Macedonia](docs/countries/mk/README.md)

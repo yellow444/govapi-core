@@ -20,7 +20,7 @@ from adapters.slovak_edesk import NOTICE_RECEIVED
 from adapters.slovenian_edavki import REPLY_DEPOSITED
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
-from public_case_watch import HELSINKI_SOURCE, HELSINKI_URL, PUBLIC_STATES, fixed_alias
+from public_case_watch import HELSINKI_SOURCE, HELSINKI_URL, JOIN_SOURCE, JOIN_URL, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
 from adapters.submission_status import SubmissionStatusError
@@ -372,6 +372,8 @@ class Handler(BaseHTTPRequestHandler):
                 if len(notifications) == limit:
                     break
         output = {"country": feed["country"], "environment": feed["environment"], "notifications": notifications}
+        if feed["country"] == "tw":
+            output.update(source=JOIN_SOURCE, source_url=JOIN_URL)
         if feed["country"] == "fi" and feed["environment"] == "prod":
             output.update(source=HELSINKI_SOURCE, source_url=HELSINKI_URL)
         if feed["country"] == "za":
@@ -491,6 +493,8 @@ class BellExport:
         items.sort(key=lambda entry: entry["received_at"], reverse=True)
         output = {"schema": 1, "country": country, "organization": organization, "environment": environment,
                   "items": items}
+        if country == "tw":
+            output.update(source=JOIN_SOURCE, source_url=JOIN_URL)
         if country == "fi" and public_feed:
             output.update(source=HELSINKI_SOURCE, source_url=HELSINKI_URL)
         if country == "np":

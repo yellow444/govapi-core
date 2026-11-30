@@ -88,7 +88,7 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["al", "at", "au", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "ie", "il", "is",
-                                            "jo", "lv", "md", "me", "mk", "mu", "nl", "np", "nz", "pa", "ph", "pk", "pl", "se", "sg", "si", "sk", "ua", "uy", "za", "zm"] = "de") -> dict[str, Any]:
+                                            "jo", "lv", "md", "me", "mk", "mu", "nl", "np", "nz", "pa", "ph", "pk", "pl", "se", "sg", "si", "sk", "tw", "ua", "uy", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
@@ -138,7 +138,9 @@ def create_server(port):
             output["notification_date"] = status["notification_date"]
         if country == "th":
             output["award_date"] = status["award_date"]
-        if country in ("ch", "gy", "hk", "th"):
+        if country == "tw" and "latest_response_date" in status:
+            output["latest_response_date"] = status["latest_response_date"]
+        if country in ("ch", "gy", "hk", "th", "tw"):
             output["source"] = status["source"]
         if country == "ch":
             output["retrieved_on"] = status["retrieved_on"]

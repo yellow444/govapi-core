@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "tw",
+  "country": "Taiwan",
+  "platform": "National Development Council · JOIN policy proposals",
+  "summary": "Check whether a national proposal missed its endorsement threshold or received a published agency response.",
+  "status_adapter": "join-national-proposal",
+  "bell": true,
+  "fields": {"proposal": "Fictional policy proposal label"},
+  "steps": [
+    {"title": "Find a national proposal", "detail": "Choose a published policy proposal under the national JOIN portal. Keep its identifier under a local alias.", "source": "National Development Council · JOIN", "url": "https://join.gov.tw/idea/index"},
+    {"title": "Read the current milestone", "detail": "Core shows the latest published agency response date when available. Bell can archive the first local observation of a supported status.", "source": "GovAPI Taiwan guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/tw/README.md"}
+  ]
+}
