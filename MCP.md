@@ -20,6 +20,8 @@ For `al` and `me`, the operation returns the registration acknowledgement and pr
 
 For China, `get_provider_status` returns the review completion and publication dates from a selected weekly SAMR clearance list. For Nigeria, it returns the approval date for a selected active Greenbook registration. For Bahrain, select a supplier and bid variant from a published tender opening report. Bell records when the organization first observed each selected public result. [China](docs/countries/cn/README.md) · [Nigeria](docs/countries/ng/README.md) · [Bahrain](docs/countries/bh/README.md)
 
+For Niger, use the local alias to read a retained SECeF MCF sale-close exchange and its separately captured printed receipt. Core and Bell preserve the operator-declared environment, the device-local issue time and the first UTC observation. [Niger](docs/countries/ne/README.md)
+
 For Rwanda, read a retained normal sale from an operator-declared Test VSDC by its local alias. The receipt shows the device's local time. Bell records its own first observation in UTC. [Rwanda](docs/countries/rw/README.md)
 
 For Romania, an authorized issuer can upload one prepared synthetic UBL invoice from the Core interface. Read its processing state and the result of the original-file comparison with `get_provider_status(country="ro", alias="my-anaf-test")`. Bell records when the organization first sees a matching returned invoice. [Romania](docs/countries/ro/README.md)

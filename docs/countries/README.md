@@ -23,6 +23,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Bangladesh](bd/BPPA_AWARDS.md) | BPPA contract award | Match the notification-of-award recipient to the signing supplier and read the two dates | [Core and Bell](../../plugins/bd.json) |
 | [Bahrain](bh/README.md) | Tender Board public opening reports | Read the opening status of one supplier’s Main or Alternate financial offer in a saved original | [Core and Bell](../../plugins/bh.json) |
 | [China](cn/README.md) | SAMR weekly merger clearances | Read an unconditional clearance and its review-completion and publication dates from the selected edition | [Core and Bell](../../plugins/cn.json) |
+| [Niger](ne/README.md) | DGI SECeF MCF | Match a local sale-close exchange to the printed QR and counters, with separate device and Bell times | [Core and Bell](../../plugins/ne.json) |
 | [Nigeria](ng/README.md) | NAFDAC Greenbook | Read the public Active registration for one certificate’s NAFDAC registration number, record and approval date | [Core and Bell](../../plugins/ng.json) |
 | [Rwanda](rw/README.md) | RRA EBM VSDC | Read one matched TEST normal-sale receipt and device issue time from retained evidence | [Core and Bell](../../plugins/rw.json) |
 | [Bhutan](bt/README.md) | DCRC census transfer and e-GP public awards | An applicant uses their SMS reference in G2C. A bidder can separately compare a public procurement notice when an individual e-GP result is accessible. | Operator research |

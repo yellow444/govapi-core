@@ -70,6 +70,8 @@ For example, the Russia plugin accepts:
 
 The response contains `mode: "demo"`, `country: "ru"`, and `receipt: "DEMO-…"`. Equivalent requests with the same country and trimmed values return the same receipt regardless of field order. Demo receipts are local and carry no official application status.
 
+For Niger, `get_provider_status` returns `receipt_issued_local` with the declared `demo`, `test` or `prod` environment. The Bell archive remains bound to the original digests, issuer and activated device. Its UTC observation records when the local operator first matched that receipt. [Niger SECeF](docs/countries/ne/README.md)
+
 ## Bell feed
 
 Pass each feed as `--feed <file>`. Core accepts at most one feed for each loaded country plugin with `bell: true`. The JSON envelope contains integer `schema: 1`, a matching `country`, string `organization`, `environment: "demo"`, and an `items` array. Each item has string `id`, `subject`, and `received_at`. Core reads the configured file on each feed request. The [Bell importer](https://github.com/yellow444/govapi-bell#feed-contract) creates this format and checks the archive context.
