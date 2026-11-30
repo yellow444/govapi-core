@@ -164,12 +164,12 @@ class AnafPilot(AnafInvoiceTest):
                 raise ValueError
             if code == "ok":
                 download = header.get("id_descarcare", "")
-                if not INDEX.fullmatch(download):
-                    raise ValueError
-                data = exchange(self.token, "GET", "descarcare?id="+download, 2*LIMIT)
-                if not matches_original(data, self.raw):
-                    raise SubmissionStatusError("The TEST download could not be matched to the original invoice.")
-                result["receipt_matched"] = True
+                if INDEX.fullmatch(download):
+                    try:
+                        data = exchange(self.token, "GET", "descarcare?id="+download, 2*LIMIT)
+                        result["receipt_matched"] = matches_original(data, self.raw)
+                    except (SubmissionStatusError, HTTPException, OSError):
+                        pass  # The authenticated processing status was already read.
         except (ValueError, UnicodeError, ET.ParseError, HTTPException, OSError):
             raise SubmissionStatusError("ANAF did not return a usable status or matching original.") from None
         return {**result, "state": STATES[code]}

@@ -34,3 +34,7 @@ python bell.py --provider-events ro --reference my-anaf-test --environment test 
 ```
 
 Restart Core with the same journal and add `--bell-feed "<private-directory>/ro-feed.json"`. A bot can now call `list_notifications(country="ro", reference="my-anaf-test")`. The issuer's certificate holder or delegate can later compare the upload receipt, processing result and original download in the same taxpayer's TEST account. Keep all actual identifiers and replies locally. [Deferred human checks](../../project/HUMAN_TEST_QUEUE.md)
+
+If ANAF reports successful processing but the ZIP is unavailable or differs from the original, Core still displays the processing state. Bell reports that it could not verify the returned invoice and preserves earlier observations.
+
+On 30 November 2026 the synthetic invoice passed the OASIS UBL 2.1 Invoice schema. A local replay exercised cancellation, one confirmed upload, processing, return of the original and a repeated click. Bell added zero, one and zero entries on successive polls. After restart the installed MCP returned the processing state and the original observation time. A credentialed ANAF transaction remains deferred for the issuing taxpayer's authorized TEST operator. [OASIS UBL Invoice schema](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/maindoc/UBL-Invoice-2.1.xsd)

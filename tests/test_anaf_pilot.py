@@ -8,7 +8,6 @@ from zipfile import ZipFile
 
 from adapters.anaf_pilot import (AnafPilot, PILOT, UPLOAD_HEADER, STATUS_HEADER,
                                  check_invoice, matches_original)
-from adapters.submission_status import SubmissionStatusError
 
 
 SELLER, BUYER = "99100001", "99100002"
@@ -97,8 +96,9 @@ class AnafPilotTests(unittest.TestCase):
             self.pilot.send_one()
         old = response("local", "GET", "stareMesaj?id_incarcare="+UPLOAD, 1000)
         with patch("adapters.anaf_pilot.exchange", side_effect=[old, result_zip(invoice()+b" ")]):
-            with self.assertRaises(SubmissionStatusError):
-                self.pilot.status(PILOT)
+            result = self.pilot.status(PILOT)
+            self.assertEqual(result["state"], "Invoice validated and processed")
+            self.assertFalse(result["receipt_matched"])
         self.assertFalse(matches_original(b"not a ZIP", invoice()))
         (self.path / "invoice.xml").write_bytes(invoice().replace(b"-EXAMPLE", b"-OTHER"))
         with self.assertRaises(ValueError):
