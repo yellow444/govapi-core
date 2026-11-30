@@ -71,7 +71,7 @@ For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")`
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
-For a reproducible installation, clone Core with `git clone --branch v0.22.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.22.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.23.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.23.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 For an Irish planning appeal, `get_provider_status(country="ie", alias="my-appeal")` returns the Commission's published decision. The `decision_date` field is its signed calendar date. A bot can also use `list_notifications` to ask whether a specific supplier appears on a dated award imported from the Dominican Republic (`do`), Uruguay (`uy`) or Zambia (`zm`). The organization's local mapping selects the exact award and supplier. [Irish planning decisions](docs/countries/ie/PLANNING_APPEALS.md) · [Dominican Republic](docs/countries/do/README.md) · [Uruguay](docs/countries/uy/README.md) · [Zambia](docs/countries/zm/README.md)
 
@@ -91,7 +91,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.22.0/govapi_mcp-0.22.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.23.0/govapi_mcp-0.23.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:
