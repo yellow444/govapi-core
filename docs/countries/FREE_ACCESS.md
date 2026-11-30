@@ -8,7 +8,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 |---|---|---|---|---|
 | BRN | [Brunei Darussalam](https://www.mofe.gov.bn/wp-content/uploads/2025/10/5.-Facilitating-Trade-through-BDNSW.pdf) | Discovery | Unconfirmed | Unconfirmed |
 | KHM | [Cambodia](https://bakong.nbc.gov.kh/en/download/QR%20Payment%20Integration.pdf) | Adjacent | Unconfirmed | Unconfirmed |
-| CHN | [China](https://neimenggu.chinatax.gov.cn/xxgk/tzgg/202501/P020250107771004644674.pdf) | Access first | Unconfirmed | Unconfirmed |
+| CHN | [China](cn/README.md) | Implemented public or saved case reader | Public SAMR site and weekly editions. The deployed source and a reuse licence for the notices remain unconfirmed. | Free weekly lists for a notifying party or member of the public. [SAMR weekly lists](https://www.samr.gov.cn/fldes/ajgs/wtjjz/index.html) |
 | FJI | [Fiji](https://tap.sandbox.vms.frcs.org.fj/Help/view/131140990/Developing-a-POS/en-US) | Contract | Unconfirmed | FRCS offers a [free Android POS for small businesses](https://frcs.org.fj/our-services/vat-monitoring-system-vms/vms-faqs/). |
 | IDN | [Indonesia](id/README.md) | Central Java LaporGub and separate national complaint, food and e-invoice services | The GovAPI provincial reader is public. No release of the deployed provincial or national reporting clients was established. | Anyone can use the provincial directory without a fee or account. Filing requires login. National SP4N-LAPOR!, BPOM and Coretax have their own access and fee rules. [Provincial directory](https://laporgub.jatengprov.go.id/jelajah) · [Other applicant services](EAST_ASIA_APPLICANT_ROUTES.md) · [Coretax](https://www.pajak.go.id/coretaxpedia/skema-umum-pembuatan-efaktur) |
 | KIR | [Kiribati](https://www.mict.gov.ki/node/112) | Discovery | Unconfirmed | Unconfirmed |
@@ -75,7 +75,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | TTO | [Trinidad and Tobago](tt/README.md) | EMA public clearance cases, separate TTBizLink customs services | [Fabrik component source](https://github.com/Fabrik/fabrik) is public. Source for the EMA deployment and a case-data reuse licence were not established. | [EMA lookup](https://www.ema.co.tt/esummary/) is free. The [application fee](https://www.ema.co.tt/our-environment/cec/) is TT$500. [TTBizLink customs](https://www.info.ttbizlink.gov.tt/e-services) has separate access conditions. |
 | VEN | [Venezuela, Bolivarian Republic of](https://www.seniat.gob.ve/) | Discovery | Unconfirmed | Unconfirmed |
 | DZA | [Algeria](https://www.mfdgi.gov.dz/fr/services-num/professionnels-services-de-declaration-et-de-paiement-en-ligne) | Discovery | Unconfirmed | Unconfirmed |
-| BHR | [Bahrain](https://www.bahrain.bh/wps/portal/en/BNP/ServicesCatalogue/GSX-UI-PServicesByTheme?themeID=1) | Discovery | Unconfirmed | Unconfirmed |
+| BHR | [Bahrain](bh/README.md) | Implemented public or saved case reader | [AnySite tender search](https://app.anysite.io/docs/api/post-api-bhtender-tenders-search) documents tender search and stages. Pricing, source and exact supplier-row coverage remain unconfirmed. | Free official opening reports. Fees may apply to obtaining tender documents as a participating supplier. [Tender Board openings](https://etendering.tenderboard.gov.bh/Tenders/publicDash) · [Supplier process](https://www.tenderboard.gov.bh/Services/Process/) |
 | DJI | [Djibouti](https://www.dpcs.dj/TFBPCS/login/aboutdpcs.jsp) | Discovery | Unconfirmed | Unconfirmed |
 | IRN | [Iran (Islamic Republic of)](https://intamedia.ir/) | Discovery | Unconfirmed | Unconfirmed |
 | IRQ | [Iraq](https://ur.gov.iq/) | Discovery | Unconfirmed | Unconfirmed |
@@ -92,7 +92,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | YEM | [Yemen](https://www.yemen-customs.net/) | Discovery | Unconfirmed | Unconfirmed |
 | AFG | [Afghanistan](https://passport.moi.gov.af/Home) | Discovery | Unconfirmed | Unconfirmed |
 | BGD | [Bangladesh](https://nothi.gov.bd/API) | Contract | [Examples of HTTP Requests](https://nothi.gov.bd/API). The platform's source is not confirmed. | Unconfirmed |
-| BTN | [Bhutan](https://tech.gov.bt/the-e-gif-portal/) | Adjacent | Unconfirmed | Unconfirmed |
+| BTN | [Bhutan](bt/README.md) | Adjacent | G2C is the official human tracker. A public tracker client or external API remains unconfirmed. | An eligible applicant can use the number sent by SMS. The sources reviewed do not establish fees for the tracker. [DCRC application procedure](https://dcrc.moha.gov.bt/index.php/move-in-move-out/) · [G2C](https://www.g2c.gov.bt/) |
 | MDV | [Maldives](https://developer.gov.mv/) | Adjacent | Unconfirmed | Unconfirmed |
 | NPL | [Nepal](https://ird.gov.np/content/9052/cbmsapitechnicaldocumentfor/) | Contract | IRD publishes billing request and response examples. GovAPI's public Bell code matches one saved sale exchange. [Guide](np/README.md) | Production requires a registered billing profile. Service pricing remains unconfirmed. |
 | PAK | [Pakistan](https://fbr.gov.pk/di-technical-assistance/173967/173970) | Contract | Unconfirmed | PRAL offers registered taxpayers free integration on request. Other integrators have their own arrangements. [FBR FAQ, questions 6–8](https://www.fbr.gov.pk/faqs/173967/173969). |
@@ -129,7 +129,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | MOZ | [Mozambique](https://www.at.gov.mz/) | Discovery | Unconfirmed | Unconfirmed |
 | NAM | [Namibia](https://www.namra.org.na/) | NamRA taxpayer services and NaCC public merger cases | GovAPI publishes its reader. Source for the deployed NaCC register and a dataset reuse licence remain unconfirmed. | The Commission offers free public lists and individual case pages. Two real cases were followed in Core and Bell. Taxpayer services have separate access requirements. [NaCC registers](https://nacc.com.na/mergers-and-acquisitions) · [Guide](na/README.md) |
 | NER | [Niger](https://www.impots.gouv.ne/media/telech/SECeF%20-%20Protocole%20SFE-MCF%20pour%20les%20fournisseurs.pdf) | Adjacent | Unconfirmed | Unconfirmed |
-| NGA | [Nigeria](https://einvoice.nrs.gov.ng/docs/introduction/getting-started) | Access first | Unconfirmed | Unconfirmed |
+| NGA | [Nigeria](ng/README.md) | Implemented public or saved case reader | [VerifyNG code](https://github.com/NANA-hq/VerifyNG) publishes a simulated product list. Reuse licence and deployed Greenbook source remain unconfirmed. | Anyone can search the register without charge. NAPAMS filing and renewal have their own fees. [NAFDAC Greenbook](https://greenbook.nafdac.gov.ng/) · [NAPAMS](https://registration.nafdac.gov.ng/Home/) |
 | SEN | [Senegal](https://www.dgid.sn/articles/dgid-digitale-la-nouvelle-plateforme-pour-vos-demandes-de-services-et-de-documents-en-ligne) | Discovery | Unconfirmed | Unconfirmed |
 | SYC | [Seychelles](https://eservice.egov.sc/egateway/homepage.aspx) | Discovery | Unconfirmed | Unconfirmed |
 | SLE | [Sierra Leone](https://ims.nra.gov.sl/TaxpayerRegistration) | Discovery | Unconfirmed | Unconfirmed |

@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [226 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [231 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 ## Quick start
 
@@ -14,7 +14,9 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
-The catalog contains 105 country profiles. Core reads provider or case status in 86 countries. The read-only MCP can query Bell archives for 65 countries.
+The catalog contains 109 country profiles. Core reads provider or case status in 90 countries. The read-only MCP can query Bell archives for 69 countries.
+
+A Nigerian certificate holder can check how NAFDAC lists a particular drug registration. A Chinese notifying party can match its transaction to a weekly unconditional merger clearance, and a Bahrain supplier can match the opening of a Main or Alternate financial bid. The latter two readers work from saved official publications. In Rwanda, Core reconciles a retained TEST normal-sale exchange with a printed VSDC receipt. [Nigeria](docs/countries/ng/README.md) · [China](docs/countries/cn/README.md) · [Bahrain](docs/countries/bh/README.md) · [Rwanda](docs/countries/rw/README.md)
 
 A Croatian constitutional complainant can read the decision and publication dates of a selected U-III complaint upheld in *Narodne novine*. In Bolivia, an authorized issuer can follow one existing SIAT PILOTO mass invoice batch. Its three documented validation states were exercised locally against the published SOAP contract. [Croatia](docs/countries/hr/README.md) · [Bolivia](docs/countries/bo/README.md)
 
