@@ -110,17 +110,28 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["ad", "ae", "al", "at", "au", "az", "bb", "bd", "bf", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "by", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "dm", "do", "ee", "es", "et", "fi", "fr", "gb", "ls", "gd", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "ir", "is", "it",
-                                            "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "qa", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm", "be", "lt", "lu", "mt"] = "de",
-                           source: Literal["country", "vies"] = "country") -> dict[str, Any]:
-        """Read a local Bell archive. For a manual VIES observation, specify source="vies" and the counterparty alias."""
+                           country: Literal[
+                               "ad", "ae", "ag", "al", "am", "at", "au", "az", "ba", "bb", "bd", "be", "bf", "bg", "bh",
+                               "bj", "bn", "bo", "br", "bs", "bt", "bw", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
+                               "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "es", "et",
+                               "fi", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il",
+                               "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "kp", "kr", "kw", "kz", "la",
+                               "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh", "mk",
+                               "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no", "np",
+                               "nz", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "qa", "ro", "rs", "ru", "rw", "sb",
+                               "sc", "se", "sg", "si", "sk", "sm", "sn", "st", "sy", "sz", "th", "tj", "tl", "tm", "tn",
+                               "to", "tr", "tt", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc", "vn", "vu", "ws", "xk",
+                               "za", "zm", "zw",
+                           ] = "de",
+                           source: Literal["country", "vies", "madrid"] = "country") -> dict[str, Any]:
+        """Read a local Bell archive. For VIES or Madrid, specify the source and configured local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
-        if source == "vies":
+        if source in ("vies", "madrid"):
             if reference is None or not LOCAL_REFERENCE.fullmatch(reference):
-                raise ToolError("A VIES archive needs one configured counterparty alias.")
+                raise ToolError("This archive needs one configured local alias.")
             return get_local(port, "/api/bell-archive?" + urlencode(
-                {"country": country, "reference": reference, "limit": limit, "source": "vies"}))
+                {"country": country, "reference": reference, "limit": limit, "source": source}))
         if country != "de":
             params = {"country": country, "limit": limit}
             if reference is not None:
@@ -162,6 +173,9 @@ def create_server(port):
         query = urlencode({"country": country, "reference": alias})
         status = get_local(port, "/api/provider-status?" + query, timeout={"dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if status["kind"] == "WIPO Madrid designation":
+            output.update((key, status[key]) for key in ("actions", "extract_date", "source", "source_url", "retrieval", "environment"))
+            return output
         if country in ("dm", "gd", "lc") and status["kind"] == "CARICOM MDEX voyage arrival":
             output.update((key, status[key]) for key in ("environment", "retrieval", "source", "source_url", "mdex_receipt", "receipt_email_successful") if key in status)
             return output

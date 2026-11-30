@@ -12,6 +12,8 @@ import sqlite3
 from urllib.parse import parse_qs, urlsplit
 from service_directory import country_list, service_directory
 from adapters.vies_archive import ViesArchive
+from adapters.madrid_designations import MadridDesignations
+from adapters.madrid_archive import MadridArchive
 from adapters.eu_vies import ISSUERS, Vies, ViesUnavailable
 
 from adapters.fit_connect import FitConnectError, TestAdapter
@@ -204,14 +206,17 @@ def read_capabilities(server):
         entry = {"country": country, "tools": tools}
         provider = server.provider_statuses.providers.get(country)
         mdex = getattr(server.provider_statuses, "mdex", None)
-        if provider is not None or mdex and country == mdex.country:
+        madrid = getattr(server.provider_statuses, "madrid", None)
+        if provider is not None or mdex and country == mdex.country or madrid and madrid.aliases(country):
             tools.append("get_provider_status")
             if provider and provider[3].get(EXAMPLE_ALIAS) == EXAMPLE:
                 entry["public_example"] = EXAMPLE_ALIAS
         if applications.get(country) is not None:
             tools.append("get_application_status")
         bell_connected = server.fit_connect_bell is not None if country == "de" else country in server.bell_exports
-        if bell_connected or country in getattr(server, "mdex_exports", {}) or any(cc == country for cc, _ in getattr(server, "vies_archives", {})):
+        if (bell_connected or country in getattr(server, "mdex_exports", {})
+                or any(cc == country for cc, _ in getattr(server, "vies_archives", {}))
+                or any(cc == country for cc, _ in getattr(server, "madrid_archives", {}))):
             tools.append("list_notifications")
         if country in server.vies.production:
             tools.append("get_vat_registration")
@@ -307,10 +312,15 @@ class Handler(BaseHTTPRequestHandler):
                                                 mdex_archive_enabled=mdex.country in self.server.mdex_exports)
             for country in self.server.provider_statuses.providers:
                 profiles[country]["status_enabled"] = True
+            if madrid := getattr(self.server.provider_statuses, "madrid", None):
+                for country in madrid.cases:
+                    profiles[country]["status_enabled"] = True
             if self.server.mnotify_test is not None and "md" in profiles:
                 profiles["md"].update(mnotify_test_enabled=self.server.mnotify_test_send_enabled)
             for country in self.server.vies.production:
                 profiles[country]["vies_issuer"] = ISSUERS[country]
+            for country, alias in getattr(self.server, "madrid_archives", {}):
+                profiles[country].setdefault("madrid_archives", []).append(alias)
             self.json_response(HTTPStatus.OK, list(profiles.values()))
         elif url.path == "/api/hmrc-vat-test/return" or url.path.startswith("/api/hmrc-vat-test/return/"):
             ref = url.path.removeprefix("/api/hmrc-vat-test/return").lstrip("/")
@@ -720,7 +730,7 @@ class Handler(BaseHTTPRequestHandler):
     def bell_archive_response(self, params):
         try:
             if (params.keys() - {"country", "reference", "limit", "source"} or any(len(v) != 1 for v in params.values())
-                    or "source" in params and (params["source"] != ["vies"] or "reference" not in params)):
+                    or "source" in params and (params["source"][0] not in ("vies", "madrid") or "reference" not in params)):
                 raise ValueError
             limit = int(params.get("limit", ["10"])[0])
             if not 1 <= limit <= 25:
@@ -732,14 +742,20 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Use a local alias and a limit from 1 to 25."})
             return
         if "source" in params:
-            archive = self.server.vies_archives.get((params.get("country", [""])[0], reference))
+            source = params["source"][0]
+            is_vies = source == "vies"
+            service = "VIES" if is_vies else "Madrid"
+            archives = self.server.vies_archives if is_vies else getattr(self.server, "madrid_archives", {})
+            archive = archives.get((params.get("country", [""])[0], reference))
             if archive is None:
-                self.json_response(HTTPStatus.NOT_FOUND, {"error": "No VIES archive is connected for this counterparty."})
+                self.json_response(HTTPStatus.NOT_FOUND, {"error": (
+                    "No VIES archive is connected for this counterparty." if is_vies
+                    else "No Madrid archive is connected for this registration and office.")})
                 return
             try:
                 result = archive.read(limit)
             except (ValueError, KeyError, OSError, TypeError, ViesUnavailable):
-                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local VIES archive could not be verified."})
+                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": f"The local {service} archive could not be verified."})
             else:
                 self.json_response(HTTPStatus.OK, result)
             return
@@ -1712,9 +1728,12 @@ def main():
     parser.add_argument("--vies-binding-key", type=Path, help="Local 32-byte key for production VIES archives.")
     parser.add_argument("--vies-feed", type=Path, action="append", default=[],
                         help="Read one organization's VIES archive for a configured counterparty.")
+    parser.add_argument("--madrid-feed", type=Path, action="append", default=[],
+                        help="Read one organization's Madrid archive for a configured mark and office.")
     parser.add_argument("--vies-config", type=Path,
                         help="Load private counterparty VAT aliases for Commission VIES production lookups.")
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
+    parser.add_argument("--madrid-config", type=Path, help="Pinned WIPO exports and private registration aliases by designated office.")
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
     parser.add_argument("--altinn-tt02-dir", type=Path, help="Enable one controlled TT02 correspondence to a synthetic organization.")
@@ -1749,6 +1768,19 @@ def main():
             vies_archives[country, alias] = archive
             vies_organization = organization
         provider_statuses = ProviderStatuses(args.status_config, plugins)
+        if args.madrid_config:
+            provider_statuses.madrid = MadridDesignations(args.madrid_config, plugins)
+        madrid_archives = {}
+        madrid_organization = None
+        for path in args.madrid_feed:
+            if not getattr(provider_statuses, "madrid", None):
+                raise ValueError("Configure local Madrid registrations before loading Madrid archives.")
+            archive = MadridArchive(path, provider_statuses.madrid)
+            country, alias, organization = archive.scope
+            if (country, alias) in madrid_archives or madrid_organization not in (None, organization):
+                raise ValueError("Select one Madrid export per mark and office belonging to the same organization.")
+            madrid_archives[country, alias] = archive
+            madrid_organization = organization
         feeds = load_feeds(args.feed, plugins)
         fit_connect = None
         fit_connect_bell = None
@@ -1927,6 +1959,11 @@ def main():
                 raise ValueError("The Malaysia pilot alias and internal reference are reserved.")
             references[MY_ALIAS] = MY_PILOT
             provider_statuses.providers["my"] = (myinvois_pilot, SubmissionStatusError, "e-invoice batch", references)
+        if madrid := provider_statuses.madrid:
+            for country in madrid.cases:
+                refs = provider_statuses.list(country)["references"]
+                if len(refs) != len(set(refs)):
+                    raise ValueError("Choose different local aliases for national and Madrid records in the same country.")
         bell_exports = {}
         mdex_exports = {}
         for path in args.bell_feed:
@@ -2001,6 +2038,7 @@ def main():
         server.mnotify_test_send_enabled = args.mnotify_test_send
         server.vies = vies
         server.vies_archives = vies_archives
+        server.madrid_archives = madrid_archives
         server.provider_statuses = provider_statuses
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:

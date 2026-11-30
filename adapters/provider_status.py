@@ -817,6 +817,7 @@ class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
         self.mdex = None
+        self.madrid = None
         for country in ("au", "ba", "bn", "ch", "dk", "ee", "il", "lu", "lv", "nz"):
             if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
                 references = {EXAMPLE_ALIAS: EXAMPLE}
@@ -861,14 +862,24 @@ class ProviderStatuses:
         self.mdex = pilot
 
     def list(self, country):
+        sources = {}
+        if provider := self.providers.get(country):
+            sources[provider[2]] = list(provider[3])
         if self.mdex and country == self.mdex.country:
-            upstream = self.providers.get(country)
-            refs = list(upstream[3]) if upstream else []
-            return {"kind": "Configured records" if upstream else MDEX_KIND, "references": [*refs, MDEX_ALIAS]}
-        _, _, kind, references = self.providers[country]
-        return {"kind": kind, "references": list(references)}
+            sources[MDEX_KIND] = [MDEX_ALIAS]
+        if self.madrid and (aliases := self.madrid.aliases(country)):
+            sources["WIPO Madrid designation"] = aliases
+        if not sources:
+            raise KeyError("No configured provider for this country.")
+        return {"kind": next(iter(sources)) if len(sources) == 1 else "Configured records",
+                "references": [alias for group in sources.values() for alias in group]}
 
     def status(self, country, alias, watch=False):
+        if self.madrid and alias in self.madrid.aliases(country):
+            try:
+                return self.madrid.status(country, alias, watch)
+            except PublicReadError:
+                raise ProviderStatusError("No verified published Madrid office actions in the selected export.") from None
         if self.mdex and country == self.mdex.country and alias == MDEX_ALIAS:
             try:
                 return self.mdex.status(watch=watch)
