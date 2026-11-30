@@ -638,7 +638,7 @@ class ProviderStatuses:
                     raise ProviderStatusError("The observed appeal must belong to the configured Tribunal register.")
                 bound_reference = f"{register}:{appeal}"
             elif country == "cn":
-                bound_reference = f"{reference}|{result['review_completed_date']}|{result['publication_date']}"
+                bound_reference = reference
             elif country in ("bw", "lk", "ke", "in", "hr"):
                 bound_reference = f"{reference}|{result['decision_date']}"
             elif country == "tr":

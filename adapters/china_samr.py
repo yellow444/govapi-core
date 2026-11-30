@@ -17,6 +17,11 @@ EDITION = re.compile(r"([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日\s*[—–－-
 CHINESE_DATE = re.compile(r"([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日")
 
 
+def clearance_binding(reference):
+    # The selected digest covers both dates as printed in the retained original.
+    return sha256(f"cn|{reference}".encode()).hexdigest()
+
+
 def words(value):
     return " ".join(value.split())
 
