@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "kw",
+  "country": "Kuwait",
+  "platform": "Central Bank · e-Money Services Providers",
+  "summary": "Read the published service type for one exact company in the Central Bank of Kuwait register.",
+  "status_adapter": "cbk-emoney-register",
+  "bell": true,
+  "fields": {
+    "description": "Example regulated provider"
+  },
+  "steps": [
+    {
+      "title": "Choose a regulated company",
+      "detail": "Copy the complete company heading from the English e-money register into a private local alias.",
+      "source": "CBK public register",
+      "url": "https://www.cbk.gov.kw/en/supervision/regulated-entities/e-payment-of-funds-companies/emoney-services-providers"
+    },
+    {
+      "title": "Read the current service type",
+      "detail": "Read the Large or Small classification. Bell records when your organization first observed each classification.",
+      "source": "Kuwait setup",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/kw/README.md"
+    }
+  ]
+}

@@ -1,4 +1,38 @@
-# Kuwait · Find an agency operation behind the CAIT gateway
+# Kuwait · Regulated e-money providers and agency API access
+
+## Read a company’s e-money classification
+
+The Central Bank of Kuwait (CBK) publishes one **Service Type** under each corporate heading in its English e-Money Services Providers register. Core matches the complete heading in one card and returns the published **Large e-Money Service Provider** or **Small e-Money Service Provider** classification. The cards supply no date of approval or private delivery. [CBK register](https://www.cbk.gov.kw/en/supervision/regulated-entities/e-payment-of-funds-companies/emoney-services-providers)
+
+1. Copy the complete company heading from the register, including any abbreviation printed with the name. Save it under a neutral alias in a local JSON file outside Git.
+
+   ```json
+   {"kw":{"my-provider":"<exact complete company heading>"}}
+   ```
+
+2. Install `beautifulsoup4` in the Core Python environment. Start Core, select **Kuwait**, choose **my-provider** and click **Check status**. Core retrieves the official page over HTTPS. If the company is missing or its name or classification is ambiguous, the lookup fails.
+
+   ```sh
+   python serve.py --plugin plugins/kw.json --status-config ../local/kw.json --port 8765
+   ```
+
+3. In Bell, record the first time your organization sees the classification. Repeating the same poll adds zero entries. Each classification gets its own first observation time. A return to a previously observed class reuses its original observation.
+
+   ```sh
+   python bell.py --public-case kw --reference my-provider --organization my-office --environment prod --core-port 8765 --db ../local/kw.sqlite --output ../local/kw-feed.json
+   ```
+
+4. Restart Core with the same options and `--bell-feed ../local/kw-feed.json`. The installed read-only MCP can call `get_provider_status(country="kw", alias="my-provider")` for the live register and `list_notifications(country="kw", reference="my-provider")` for the local archive. The archive requires the original alias-to-company mapping. Its `observed_at` records Bell’s first local observation in UTC.
+
+**Evidence and access.** On 30 November 2026 the CBK register showed four Large and four Small provider cards. The CBK press release of 24 November 2024 announces a group of approvals for registration. None of the eight current full headings matched exactly in the article. The reader uses the current register alone. [CBK register](https://www.cbk.gov.kw/en/supervision/regulated-entities/e-payment-of-funds-companies/emoney-services-providers) · [Earlier announcement](https://www.cbk.gov.kw/en/cbk-news/announcements-and-press-releases/press-releases/2024/11/202411240700-cbk-adds-7-new-companies-to-the-register-of-e-payment-services-providers-e-money)
+
+One company in each class was read through the running Core interface and the installed MCP. Each Bell archive recorded one initial observation and zero on a repeat poll. Both reopened after a restart. Reassigning an alias to a different company caused Core to reject the previous archive.
+
+The CBK register is free to read without an account. GovAPI publishes its reader under Apache-2.0. Public source for the deployed register, a licence for redistributing its contents, and an independent open client for the same register remain unverified. The separate CBK e-payment services portal requires a login and image verification. [CBK e-payment services](https://www.cbk.gov.kw/en/supervision/e-payment-services) · [Participant portal](https://epayservices.cbk.gov.kw/)
+
+**Deferred operator check.** An authorized officer of the published company can compare its legal name and class with the firm’s own CBK registration decision. An effective date or private delivery needs the decision or a corresponding receipt. Keep the originals outside Git.
+
+## Find an agency operation behind the CAIT gateway
 
 CAIT’s non-production developer portal publishes application onboarding instructions and a public API catalogue. An agency tester can use it to find the owner of a service and ask for its UAT contract. The two descriptions inspected on 30 November 2026 demonstrate HTTP requests. Neither supplied a Kuwaiti case reference, filing result or delivery receipt. [API catalogue](https://developer.api-non-prod.cait.gov.kw/apis) · [Getting started](https://developer.api-non-prod.cait.gov.kw/index.php/get-started)
 
