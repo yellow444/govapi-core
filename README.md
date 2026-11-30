@@ -30,7 +30,7 @@ For cross-border trade, open an EU country profile or the UK profile for Norther
 
 A voyage operator can prepare one synthetic maritime arrival to Dominica, Grenada or Saint Lucia. Core requests a notice ID and uploads the manifest with MDEX’s TEST flag. Bell can retain the matched response locally. An operator-held TEST run is queued. [CARICOM voyage pilot](docs/countries/dm/MDEX_VOYAGE_TEST.md)
 
-The catalog contains 155 country profiles. Core reads provider or case status in 134 countries. The read-only MCP can query Bell archives for 122 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
+The catalog contains 157 country profiles. Core reads provider or case status in 136 countries. The read-only MCP can query Bell archives for 123 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 
 An overseas buyer can read a Marshall Islands corporation’s status and the time printed on its registry report. In Seychelles, a customer can check the effective date of a securities dealer’s licence surrender. A Tunisian invoice issuer can compare a retained SFTP response with the invoice it sent. The Tunisia guide identifies what the local match proves and what still needs an enrolled issuer. [Marshall Islands](docs/countries/mh/README.md) · [Seychelles](docs/countries/sc/README.md) · [Tunisia](docs/countries/tn/README.md)
 
