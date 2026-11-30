@@ -21,10 +21,12 @@ from adapters.slovenian_edavki import REPLY_DEPOSITED
 from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STATES
 from adapters.japan_egov import notice_binding
 from adapters.korea_kipris import document_binding as korean_binding
+from adapters.hungary_nav import STATES as NAV_STATES, NavStatusError
+from adapters.hungary_nav_pilot import ALIAS as NAV_ALIAS, PILOT as NAV_PILOT, NavPilot
 from korean_document_events import observation as korean_observation
 from adapters.serbia_sef import STATES as SEF_STATES, invoice_binding, provider_time
 from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, SefPilot
-from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
+from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses, bind_provider
 from public_case_watch import public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
@@ -166,6 +168,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["cg"]["sfec_test_enabled"] = True
             if getattr(self.server, "io_pilot", None) is not None:
                 profiles["it"]["io_test_enabled"] = True
+            if getattr(self.server, "nav_pilot", None) is not None:
+                profiles["hu"]["nav_test_enabled"] = True
             if getattr(self.server, "sef_pilot", None) is not None:
                 profiles["rs"]["sef_test_enabled"] = True
             if self.server.myinvois_pilot is not None:
@@ -252,7 +256,8 @@ class Handler(BaseHTTPRequestHandler):
         myinvois = self.path == "/api/myinvois-test/submit"
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat, sef, no_test, sfec))
+        nav = self.path == "/api/nav-test/submit"
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat, sef, no_test, sfec, nav))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -268,6 +273,19 @@ class Handler(BaseHTTPRequestHandler):
             if not 1 <= size <= 8192:
                 raise ValueError("The request size must be 1 to 8192 bytes.")
             request = json.loads(self.rfile.read(size))
+            if nav:
+                if request != {"confirm": "submit-one-nav-test-report"}:
+                    raise ValueError("Confirm one NAV TEST invoice report.")
+                if self.server.nav_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The NAV TEST sender is disabled."})
+                    return
+                try:
+                    result = self.server.nav_pilot.send_one()
+                except (NavStatusError, OSError, sqlite3.Error, ValueError):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check NAV TEST access and the private journal."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
             if sef:
                 if request != {"confirm": "submit-one-sef-demo-invoice"}:
                     raise ValueError("Confirm the prepared DEMO invoice.")
@@ -556,7 +574,7 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -567,6 +585,7 @@ class BellExport:
                              "jp": (jp_references, notice_binding),
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
+        self.case_sources["hu"] = (nav_provider[3], nav_provider[0].reference_binding) if nav_provider else (None, None)
         self.case_binding = None
         feed = self.read()
         self.country = feed["country"]
@@ -576,7 +595,7 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("md", "rs", "kr") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        observations = country in ("md", "rs", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
         if country == "kr":
@@ -611,6 +630,8 @@ class BellExport:
                 raise ValueError("The TT02 archive can contain only one publication.")
         if country in self.case_sources:
             references, make_binding = self.case_sources[country]
+            if country == "hu" and references is None:
+                raise ValueError("Load the NAV TEST alias for the archived invoice report.")
             pair = feed.get("case_binding")
             if (not isinstance(pair, list) or len(pair) != 2 or not fixed_alias(pair[0])
                     or not isinstance(pair[1], str) or not re.fullmatch(r"[0-9a-f]{64}", pair[1])
@@ -621,7 +642,7 @@ class BellExport:
                 if not reference or make_binding(reference.strip()) != pair[1]:
                     raise ValueError("The Bell archive belongs to a different provider record.")
         items = []
-        sef_ids = set()
+        seen_ids = set()
         for item in feed["items"]:
             if not isinstance(item, dict):
                 raise ValueError("Invalid Bell archive entry.")
@@ -638,15 +659,22 @@ class BellExport:
                 subject = f"{alias} · {data['status']} · {data['document_date']} · {data['source']}"
                 if item.get("subject") != subject:
                     raise ValueError("The KIPRISPlus document and its archive label disagree.")
+            elif country == "hu":
+                prefix, alias, state = item["id"].split(":")
+                subject = f"{alias} · {state}"
+                if (prefix != "receipt" or alias != pair[0] or state not in NAV_STATES
+                        or item.get("subject") != subject or item["id"] in seen_ids):
+                    raise ValueError("Invalid NAV TEST invoice observation.")
+                seen_ids.add(item["id"])
             elif country == "rs":
                 match = re.fullmatch(r"sef:([a-z0-9][a-z0-9_-]{0,31}):[0-9a-f]{64}", item["id"])
-                if not match or match[1] != pair[0] or item["id"] in sef_ids or not isinstance(item.get("subject"), str):
+                if not match or match[1] != pair[0] or item["id"] in seen_ids or not isinstance(item.get("subject"), str):
                     raise ValueError("Invalid SEF invoice event.")
                 alias, state, sef_time = item["subject"].split(" · ")
                 if alias != pair[0] or state not in SEF_STATES:
                     raise ValueError("Invalid SEF invoice change.")
                 subject = f"{alias} · {state} · {provider_time(sef_time)}"
-                sef_ids.add(item["id"])
+                seen_ids.add(item["id"])
             elif country == "gb" and item["id"].startswith("vat:"):
                 match = re.fullmatch(r"vat:(vat-[0-9a-f]{20}):processed", item["id"])
                 if environment != "test" or not match or item.get("subject") != f"{match[1]} · {VAT_EVENT}":
@@ -732,6 +760,7 @@ def main():
     parser.add_argument("--altinn-tt02-dir", type=Path, help="Enable one controlled TT02 correspondence to a synthetic organization.")
     parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
+    parser.add_argument("--nav-test-dir", type=Path, help="Enable one synthetic CREATE report from a private NAV TEST directory.")
     parser.add_argument("--sef-demo-dir", type=Path, help="Submit one prepared UBL invoice from a local SEF DEMO directory.")
     parser.add_argument("--myinvois-test-dir", type=Path, help="Enable one synthetic MyInvois sandbox invoice from an external directory.")
     parser.add_argument("--hmrc-vat-test-dir", type=Path, help="Enable one UK sandbox VAT return using a private journal.")
@@ -762,6 +791,19 @@ def main():
             if plugins.get("pl", {}).get("test_adapter") != "ksef-fa3":
                 raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
             ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
+        nav_pilot = None
+        if args.nav_test_dir:
+            if plugins.get("hu", {}).get("status_adapter") != COUNTRY_ADAPTERS["hu"]:
+                raise ValueError("Load the Hungary plugin to enable a NAV TEST sender.")
+            previous = provider_statuses.providers.get("hu")
+            references = dict(previous[3]) if previous else {}
+            if NAV_ALIAS in references or NAV_PILOT in references.values():
+                raise ValueError("The NAV TEST pilot alias and internal reference are reserved.")
+            client, _, kind = bind_provider("hu", references)
+            nav_pilot = NavPilot(client, args.nav_test_dir, os.environ.get("GOVAPI_HU_TEST_BUYER", ""),
+                                 os.environ.get("GOVAPI_HU_EXCHANGE_KEY", ""))
+            references[NAV_ALIAS] = NAV_PILOT
+            provider_statuses.providers["hu"] = (nav_pilot, (NavStatusError, sqlite3.Error), kind, references)
         sef_pilot = None
         if args.sef_demo_dir:
             if plugins.get("rs", {}).get("status_adapter") != COUNTRY_ADAPTERS["rs"]:
@@ -840,7 +882,8 @@ def main():
             rs_provider = provider_statuses.providers.get("rs")
             archive = BellExport(path, myinvois_pilot, jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
-                                 kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"))
+                                 kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
+                                 nav_provider=provider_statuses.providers.get("hu"))
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")
@@ -866,7 +909,7 @@ def main():
                 raise ValueError("Load the Moldova manifest and configure its TEST directory, mailbox, certificate and key.")
             mnotify = MNotifyTestStore(*(os.environ[k] for k in keys))
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError) as error:
+    except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError, NavStatusError) as error:
         parser.error(str(error))
     with server:
         server.plugins = plugins
@@ -878,6 +921,7 @@ def main():
         server.no_pilot = no_pilot
         server.sfec_pilot = sfec_pilot
         server.io_pilot = io_pilot
+        server.nav_pilot = nav_pilot
         server.sef_pilot = sef_pilot
         server.myinvois_pilot = myinvois_pilot
         server.vat_sandbox = vat_sandbox

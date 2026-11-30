@@ -3,12 +3,13 @@
   "id": "hu",
   "country": "Hungary",
   "platform": "NAV Online Invoice TEST",
-  "summary": "Read the invoice processing outcomes of an existing taxpayer transaction in NAV TEST.",
-  "bell": false,
+  "summary": "Report one synthetic invoice to NAV TEST, read its processing state and record when Bell first observed it.",
+  "bell": true,
   "status_adapter": "nav-invoice-test",
   "fields": {"transaction": "Demo transaction description"},
   "steps": [
     {"title": "Prepare the technical user", "detail": "Use the taxpayer's approved NAV TEST technical user and locally configured software identity.", "source": "NAV Online Invoice", "url": "https://github.com/nav-gov-hu/Online-Invoice"},
-    {"title": "Read report processing outcomes", "detail": "Select a local alias for a transaction that the taxpayer previously submitted in TEST.", "source": "NAV status request", "url": "https://github.com/nav-gov-hu/Online-Invoice/blob/master/sample/API%20sample/queryTransactionStatus.xml"}
+    {"title": "Prepare an original report", "detail": "Use a synthetic domestic invoice from the configured TEST issuer to the selected TEST buyer when enabling the one-shot sender.", "source": "NAV data samples", "url": "https://github.com/nav-gov-hu/Online-Invoice/tree/master/sample/Data%20sample"},
+    {"title": "Read the processing state", "detail": "Select the invoice's local alias and check its status. Bell can record each distinct state observed for that item.", "source": "NAV status request", "url": "https://github.com/nav-gov-hu/Online-Invoice/blob/master/sample/API%20sample/queryTransactionStatus.xml"}
   ]
 }

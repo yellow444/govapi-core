@@ -560,7 +560,7 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "kr", "bo")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "kr", "bo", "hu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "no" and (alias != NO_ALIAS or reference != NO_PILOT):
             raise KeyError("Select the correspondence sent through the TT02 pilot.")
@@ -581,6 +581,12 @@ class ProviderStatuses:
         if country == "bo":
             if watch:
                 return {"country": "bo", "kind": kind, "binding": client.binding(reference), **result}
+            return {"kind": kind, **result}
+        if country == "hu":
+            if watch:
+                if not result.get("source"):
+                    raise ProviderStatusError("Select one original, authenticated NAV TEST reporting item for Bell.")
+                return {"country": "hu", "kind": kind, "binding": client.reference_binding(reference), **result}
             return {"kind": kind, **result}
         if country == "kr":
             if watch:

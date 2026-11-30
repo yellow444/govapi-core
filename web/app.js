@@ -100,6 +100,7 @@ function select(profile) {
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
   byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
+  byId("nav-pilot").hidden = !(profile.id === "hu" && profile.nav_test_enabled);
   byId("sef-pilot").hidden = !(profile.id === "rs" && profile.sef_test_enabled);
   byId("vat-test").hidden = !(profile.id === "gb" && profile.vat_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
@@ -219,6 +220,10 @@ byId("sfec-submit").addEventListener("click", event => submitPreparedInvoice(
 byId("myinvois-submit").addEventListener("click", event => submitPreparedInvoice(
   event, "my", active?.myinvois_test_enabled, byId("myinvois-feedback"),
   "Submit the prepared synthetic invoice to the MyInvois sandbox?", "/api/myinvois-test/submit", "submit-one-my-invoice"
+));
+byId("nav-submit").addEventListener("click", event => submitPreparedInvoice(
+  event, "hu", active?.nav_test_enabled, byId("nav-feedback"),
+  "Report one synthetic invoice to NAV TEST for your configured issuer and buyer?", "/api/nav-test/submit", "submit-one-nav-test-report"
 ));
 byId("sef-submit").addEventListener("click", event => submitPreparedInvoice(
   event, "rs", active?.sef_test_enabled, byId("sef-feedback"),
