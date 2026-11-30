@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "lc",
+  "country": "Saint Lucia",
+  "platform": "Financial Services Regulatory Authority · registered insurers",
+  "summary": "Read a corporate insurer's judicial-management annotation and class in the July 2025 FSRA register.",
+  "status_adapter": "fsra-insurer-management",
+  "bell": true,
+  "fields": {"description": "Example insurer register entry"},
+  "steps": [
+    {
+      "title": "Choose a dated register entry",
+      "detail": "Select the printed row, exact insurer name and class in the July 2025 register.",
+      "source": "FSRA insurance companies",
+      "url": "https://fsrastlucia.org/index.php/insurance-pensions/insurance-companies/regulated-entities"
+    },
+    {
+      "title": "Check the judicial-management annotation",
+      "detail": "Core verifies the original sheet and the selected row. Bell records the first local observation of its annotation.",
+      "source": "Saint Lucia setup",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/lc/README.md"
+    }
+  ]
+}
