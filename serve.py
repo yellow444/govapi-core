@@ -27,6 +27,7 @@ from adapters.ghana_award import award_binding
 from adapters.lao_laoreg import registration_binding as lao_registration_binding
 from adapters.uae_ecas import certificate_binding
 from adapters.morocco_onssa import permit_binding
+from adapters.tonga_consumption_tax import ct_binding
 from adapters.mongolia_petition import petition_binding
 from adapters.nigeria_greenbook import registration_binding
 from adapters.hungary_nav import STATES as NAV_STATES, NavStatusError
@@ -738,7 +739,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -756,6 +757,7 @@ class BellExport:
         for code in ("pg",):
             provider = (company_providers or {}).get(code)
             self.case_sources[code] = (provider[3], provider[0].binding) if provider else (None, None)
+        self.case_sources["to"] = (to_provider[3] if to_provider else None, ct_binding)
         for code in ("ws", "vu"):
             provider = (taxcore_providers or {}).get(code)
             self.case_sources[code] = (provider[3], provider[0].binding) if provider else (None, None)
@@ -799,6 +801,10 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected an observation for one company.")
+        elif country == "to":
+            allowed_envs = ("prod",)
+            if len(feed.get("items", [])) != 1:
+                raise ValueError("Expected a single CT register observation.")
         elif country == "la":
             allowed_envs = ("prod",)
             if not feed.get("items"):
@@ -862,6 +868,8 @@ class BellExport:
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
             if country in ("pg",) and references is None:
                 raise ValueError("Load the matching company number and legal name for this archive.")
+            if country == "to" and references is None:
+                raise ValueError("Load the CT company selection for this archive.")
             if country == "la" and references is None:
                 raise ValueError("Load the original LAOREG product and licence owner mapping.")
             if country == "ae" and references is None:
@@ -1014,6 +1022,8 @@ class BellExport:
                     if match[1] != pair[0] or item.get("subject") != subject or item["id"] in seen_ids:
                         raise ValueError("The company observation does not match the selected record.")
                     seen_ids.add(item["id"])
+                if country == "to" and (match[1] != pair[0] or item.get("subject") != subject):
+                    raise ValueError("The CT observation does not match the selected company.")
                 if country == "ae" and item.get("subject") != subject:
                     raise ValueError("The selected ECAS certificate and its observation label disagree.")
                 if country == "ma" and (subject != item["subject"] or permit_binding(reference.strip(), PUBLIC_STATES[country][match[2]]) != pair[1]):
@@ -1297,6 +1307,7 @@ def main():
                                  mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
+                                 to_provider=provider_statuses.providers.get("to"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg",)},
                                  bj_pilot=bj_pilot, cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
             country = archive.country

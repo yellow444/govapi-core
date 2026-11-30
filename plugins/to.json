@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "to",
+  "country": "Tonga",
+  "platform": "Ministry of Revenue and Customs · consumption tax register",
+  "summary": "Read the published consumption tax listing for one company matched by TIN and exact name in two Revenue publications.",
+  "status_adapter": "revenue-company-consumption-tax",
+  "bell": true,
+  "fields": {
+    "application": "Example company CT registration"
+  },
+  "steps": [
+    {
+      "title": "Find the company in the CT register",
+      "detail": "Open CT Registration on the Revenue homepage. Confirm the exact number and company name in the May 2025 classified register.",
+      "source": "Ministry of Revenue and Customs",
+      "url": "https://www.revenue.gov.to/"
+    },
+    {
+      "title": "Read the CT listing",
+      "detail": "Select the local alias. Read the original CT commencement date and archive a first observation of the public listing.",
+      "source": "Tonga guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/to/README.md"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ COUNTRY_ADAPTERS = {
     "cd": "edef-test-sale",
     "cy": "cy-notify-test",
     "pg": "ipa-company-registration",
+    "to": "revenue-company-consumption-tax",
     "la": "fdd-laoreg-registered-product",
     "ae": "moiat-ecas-certificate",
     "ma": "onssa-plant-food-approval",
@@ -505,6 +506,10 @@ def bind_provider(country, references):
         from adapters.pacific_company_register import PacificCompanyRegister
 
         return PacificCompanyRegister(country), PublicReadError, "Public company registration"
+    if country == "to":
+        from adapters.tonga_consumption_tax import TongaConsumptionTax
+
+        return TongaConsumptionTax(), PublicReadError, "Company consumption tax registration"
     if country == "la":
         from adapters.lao_laoreg import LaoRegisteredProduct
 
@@ -622,7 +627,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"pg": 254, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"to": 259, "pg": 254, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -784,7 +789,7 @@ class ProviderStatuses:
         if watch:
             if country == "ph" and "retrieved_on" in result:
                 raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
-            bound_reference = reference if country in ("ae", "la", "mk", "mo", "pg") else reference.lower()
+            bound_reference = reference if country in ("ae", "la", "mk", "mo", "pg", "to") else reference.lower()
             if country == "ch":
                 bound_reference = reference.split("|", 1)[0]
             elif country == "mv":
@@ -863,6 +868,9 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
         if country == "pg":
             output.update(source=result["source"], registration_date=result["registration_date"])
+        if country == "to":
+            output.update(source=result["source"], ct_commencement_date=result["ct_commencement_date"],
+                          classification_register_as_of=result["classification_register_as_of"])
         if country == "la":
             output.update(source=result["source"], authorization_date=result["authorization_date"], expiry_date=result["expiry_date"])
         if country == "ae":
