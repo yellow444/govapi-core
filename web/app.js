@@ -410,6 +410,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "ga" && data.application_dated_on) providerResult.textContent += " · Application dated " + data.application_dated_on;
     if (profile.id === "sc" && data.surrender_effective_on) providerResult.textContent += " · Surrender effective " + data.surrender_effective_on + " · Notice published " + data.notice_published_on;
     if (profile.id === "az" && data.licence_issue_date) providerResult.textContent += " · Licence issue date " + data.licence_issue_date;
     if (profile.id === "az" && data.licence_revocation_date) providerResult.textContent += " · Licence revocation date " + data.licence_revocation_date;
@@ -417,6 +418,7 @@ providerForm.addEventListener("submit", async event => {
       providerResult.textContent += " · Existence date " + data.existence_date + " · Report as of " + data.report_as_of;
     }
     if (profile.id === "sn") providerResult.textContent += " · Appeal received " + data.filing_received_on + " · Decision dated " + data.decision_date;
+    if (profile.id === "mz" && data.register_edition) providerResult.textContent += " · Category " + data.licence_category + " · Register edition " + data.register_edition;
     if (profile.id === "tl" && data.notice_published_on) providerResult.textContent += " · BCTL announcement published " + data.notice_published_on;
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;

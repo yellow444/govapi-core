@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mz",
+  "country": "Mozambique",
+  "platform": "INTIC · cloud provider licensing",
+  "summary": "Check the category and edition in which INTIC listed a cloud service provider.",
+  "status_adapter": "intic-cloud-provider-register",
+  "bell": false,
+  "fields": {"description": "Example cloud provider"},
+  "steps": [
+    {"title": "Choose a provider", "detail": "Open the cloud licensing list and configure the complete legal name under a private local alias.", "source": "INTIC licensing publications", "url": "https://intic.gov.mz/registo-e-licenciamento/"},
+    {"title": "Read the edition and category", "detail": "Check status to see the printed month of the register and the category in this provider’s row.", "source": "Mozambique cloud register guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/mz/INTIC_CLOUD.md"}
+  ]
+}

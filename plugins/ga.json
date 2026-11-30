@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ga",
+  "country": "Gabon",
+  "platform": "Journal Officiel · mining permit decisions",
+  "summary": "Read an official decision granting or annulling a selected company's mining permit.",
+  "status_adapter": "mining-permit-gazette",
+  "bell": false,
+  "fields": {
+    "description": "Example mining permit decision"
+  },
+  "steps": [
+    {
+      "title": "Find the published order",
+      "detail": "Open the original act and compare its number, exploitation permit and beneficiary with your local selection.",
+      "source": "Journal Officiel",
+      "url": "https://journal-officiel.ga/"
+    },
+    {
+      "title": "Read the historical decision",
+      "detail": "The reader reports the signed and published dates. A grant also identifies the date on the company's original application.",
+      "source": "Gabon guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ga/README.md"
+    }
+  ]
+}
