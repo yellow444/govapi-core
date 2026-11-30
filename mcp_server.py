@@ -110,7 +110,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["ae", "al", "at", "au", "az", "bb", "bd", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "by", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "ir", "is", "it",
+                           country: Literal["ae", "al", "at", "au", "az", "bb", "bd", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "by", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gd", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "ir", "is", "it",
                                             "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -206,6 +206,9 @@ def create_server(port):
             output.update(source=status["source"], existence_date=status["existence_date"], report_as_of=status["report_as_of"])
         if country == "mz":
             output.update((key, status[key]) for key in ("licence_category", "register_edition", "source", "source_url", "retrieval"))
+        if country == "gd":
+            output.update((key, status[key]) for key in ("registration_expired_on", "cancellation_effective_on", "notice_dated_on", "source", "source_url", "retrieval")
+                          if key in status)
         if country == "sn":
             output.update((key, status[key]) for key in ("source", "filing_received_on", "decision_date", "retrieval"))
         if country in ("sz", "tl"):
