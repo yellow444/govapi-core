@@ -805,7 +805,7 @@ class Handler(BaseHTTPRequestHandler):
             output["source"] = TN_SOURCE
         if feed["country"] == "ne":
             output["source"] = NE_SOURCE
-        if feed["country"] in ("ir", "np", "rw", "ne", "tn"):
+        if feed["country"] in ("ir", "ls", "np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
         self.json_response(HTTPStatus.OK, output)
 
@@ -861,7 +861,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -918,6 +918,9 @@ class BellExport:
         self.case_sources["bs"] = (bs_provider[3] if bs_provider else None, bahamas_institution_binding)
         self.xk_reader = xk_provider[0] if xk_provider else None
         self.case_sources["lc"] = (lc_provider[3] if lc_provider else None, lc_insurer_binding)
+        from adapters.lesotho_lekuka_receipt import binding as lekuka_binding
+        self.ls_reader = ls_provider[0] if ls_provider else None
+        self.case_sources["ls"] = (ls_provider[3] if ls_provider else None, lekuka_binding)
         self.ir_reader = ir_provider[0] if ir_provider else None
         self.case_sources["ir"] = (ir_provider[3] if ir_provider else None, ir_invoice_binding)
         self.case_sources["kh"] = (kh_provider[3] if kh_provider else None, kh_evidence_binding)
@@ -961,7 +964,11 @@ class BellExport:
             raise ValueError("The SECeF archive requires one matched device observation and a declared environment.")
         if country in ("rw", "tn") and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
             raise ValueError("Expected one operator-declared TEST receipt.")
-        if country == "ir":
+        if country == "ls":
+            allowed_envs = ("specimen", "test", "prod")
+            if feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1:
+                raise ValueError("A Lekuka receipt archive requires one observation and a declared environment.")
+        elif country == "ir":
             allowed_envs = ("specimen", "test", "prod")
             source = feed.get("environment_source")
             if not 1 <= len(feed["items"]) <= 9 or not (source == "operator-declared" or
@@ -1056,6 +1063,8 @@ class BellExport:
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
             if country == "lc" and references is None:
                 raise ValueError("Load the original FSRA insurer selection for this archive.")
+            if country == "ls" and references is None:
+                raise ValueError("Load the original Lekuka receipt request, response and trusted signer.")
             if country == "ir" and references is None:
                 raise ValueError("Load the original taxpayer invoice mapping and retained inquiry.")
             if country == "kh" and references is None:
@@ -1125,6 +1134,8 @@ class BellExport:
                 reference = references.get(pair[0])
                 if not reference or (country != "ma" and make_binding(reference.strip()) != pair[1]):
                     raise ValueError("The Bell archive belongs to a different provider record.")
+                if country == "ls" and reference.strip().split("|")[:2] != ["receipt", environment]:
+                    raise ValueError("The archived environment differs from the original Lekuka receipt.")
                 if country == "ir":
                     mode = reference.strip().partition("|")[0]
                     if environment != ("prod" if mode == "live" else mode):
@@ -1440,6 +1451,14 @@ class BellExport:
                 if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country] or country in ("ae", "cn", "bt", "gh", "ma", "mn", "mo", "ng") and match[1] != pair[0]:
                     raise ValueError("Invalid public status observation.")
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
+                if country == "ls":
+                    try:
+                        verified = self.ls_reader.status(reference.strip())
+                    except (ValueError, InquiryReadError):
+                        raise ValueError("The original Lekuka acknowledgement could not be verified.") from None
+                    if (match[1] != pair[0] or item.get("subject") != subject
+                            or verified["state"] != PUBLIC_STATES["ls"][match[2]]):
+                        raise ValueError("The archived observation differs from the signed acknowledgement.")
                 if country == "ir":
                     try:
                         confirmed = self.ir_reader.confirms_archive(reference.strip(), PUBLIC_STATES["ir"][match[2]])
@@ -1496,7 +1515,7 @@ class BellExport:
         if country == "pl":
             self.pl_buyer_feed = buyer_feed
         output.update(public_attribution(country, environment, items))
-        if country in ("ir", "np", "rw", "ne", "tn"):
+        if country in ("ir", "ls", "np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
         return output
 
@@ -1734,7 +1753,7 @@ def main():
             jp_provider = provider_statuses.providers.get("jp")
             kr_provider = provider_statuses.providers.get("kr")
             rs_provider = provider_statuses.providers.get("rs")
-            archive = BellExport(path, myinvois_pilot, pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), ir_provider=provider_statuses.providers.get("ir"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
+            archive = BellExport(path, myinvois_pilot, pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), ir_provider=provider_statuses.providers.get("ir"), ls_provider=provider_statuses.providers.get("ls"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),

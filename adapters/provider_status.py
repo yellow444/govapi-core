@@ -49,6 +49,7 @@ COUNTRY_ADAPTERS = {
     "li": "fma-trust-licence-change",
     "kw": "cbk-emoney-register",
     "gm": "gra-clearing-agent-directory",
+    "ls": "lekuka-fiscal-receipt",
     "ir": "taxpayer-v2-invoice-inquiry",
     "kh": "cdc-qip-verification",
     "lc": "fsra-insurer-management",
@@ -633,6 +634,12 @@ def bind_provider(country, references, config_dir=None):
         from adapters.saint_lucia_fsra import FsraManagedInsurer
 
         return FsraManagedInsurer(), PublicReadError, "FSRA insurer registration"
+    if country == "ls":
+        from adapters.lesotho_lekuka_receipt import LekukaStatus, validate_selection
+
+        for reference in references.values():
+            validate_selection(reference.strip())
+        return LekukaStatus(), PublicReadError, "Lekuka fiscal receipt"
     if country == "ir":
         from adapters.iran_invoice_live import TaxpayerInvoices
 
@@ -776,7 +783,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"ls": 256, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -799,6 +806,8 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "ls" and not reference.startswith("receipt|"):
+            raise ProviderStatusError("Bell requires a signed receipt acknowledgement for this alias.")
         if watch and country == "pl" and not reference.startswith("buyer:"):
             raise ProviderStatusError("Select the authorized KSeF TEST buyer invoice for Bell.")
         if watch and country == "bd" and not reference.startswith("bppa:"):
@@ -950,6 +959,17 @@ class ProviderStatuses:
             if "binding" not in result:
                 raise ProviderStatusError("The pilot has no matched sandbox response yet.")
             return {key: result[key] for key in ("kind", "environment", "events", "binding")}
+        if country == "ls":
+            if watch:
+                from adapters.lesotho_lekuka_receipt import binding
+
+                return {"country": "ls", "environment": result["environment"], "environment_source": result["environment_source"],
+                        "binding": binding(reference), "code": status_code(result["state"])}
+            if "file_processing_status" in result:
+                kind = "Lekuka offline file processing"
+            elif reference.startswith("hash-example|"):
+                kind = "Lekuka receipt hash example"
+            return {"kind": kind, **result}
         if country == "ir":
             if "invoice_status" in result:
                 kind = "Taxpayer v2 invoice lifecycle"

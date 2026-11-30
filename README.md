@@ -8,7 +8,7 @@ GovAPI helps people and businesses follow government applications and check offi
 - **For local businesses.** A small supplier in Ghana can check whether a public buyer named it in an award notice and when the buyer approved the award. Bell keeps the first time the business saw that result. [Check a contract award](docs/countries/gh/README.md)
 - **For businesses working across borders.** Before placing an order with a supplier in the UAE, an overseas buyer can match the product type and certificate holder against the ministry's register and read the printed expiry date. The buyer and supplier can refer to the same official record. [Check a product certificate](docs/countries/ae/README.md)
 
-Each country guide names the source and the access it requires. The index covers 279 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+Each country guide names the source and the access it requires. The index covers 280 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
@@ -26,7 +26,7 @@ Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New
 
 Open **Find a government service** to explore filing routes, status checks, notifications, free alternatives and published source code in all 198 jurisdictions. The directory works with any set of connected plugins. For example, choose **Cuba (CUB)** to find the official birth certificate form and case tracker. The applicant enters the case code and PIN directly in the ministry’s tracker. [Cuba guide](docs/countries/cu/README.md)
 
-The catalog contains 150 country profiles. Core reads provider or case status in 129 countries. The read-only MCP can query Bell archives for 112 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
+The catalog contains 151 country profiles. Core reads provider or case status in 130 countries. The read-only MCP can query Bell archives for 113 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 
 An overseas buyer can read a Marshall Islands corporation’s status and the time printed on its registry report. In Seychelles, a customer can check the effective date of a securities dealer’s licence surrender. A Tunisian invoice issuer can compare a retained SFTP response with the invoice it sent. The Tunisia guide identifies what the local match proves and what still needs an enrolled issuer. [Marshall Islands](docs/countries/mh/README.md) · [Seychelles](docs/countries/sc/README.md) · [Tunisia](docs/countries/tn/README.md)
 

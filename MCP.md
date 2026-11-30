@@ -97,6 +97,8 @@ Use `get_provider_status` for a published Israeli plan or a Jamaican contract aw
 
 For a reproducible installation, clone Core with `git clone --branch v0.35.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.35.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
+In Lesotho, `get_provider_status(country="ls", alias="my-receipt")` checks a retained signed acknowledgement. An authorized TEST device can use a separate alias for its offline file. `list_notifications(country="ls", reference="my-receipt")` reads the first local receipt observation. [Lekuka setup](docs/countries/ls/LEKUKA.md)
+
 In Gabon, `get_provider_status(country="ga", alias="my-permit")` reads a published mining permit grant or annulment. It returns `decision_date` and `publication_date`. A supported grant also includes `application_dated_on` from the matched company application. [Gabon setup](docs/countries/ga/README.md)
 
 For an Irish planning appeal, `get_provider_status(country="ie", alias="my-appeal")` returns the Commission's published decision. The `decision_date` field is its signed calendar date. A bot can also use `list_notifications` to ask whether a specific supplier appears on a dated award imported from the Dominican Republic (`do`), Uruguay (`uy`) or Zambia (`zm`). The organization's local mapping selects the exact award and supplier. [Irish planning decisions](docs/countries/ie/PLANNING_APPEALS.md) · [Dominican Republic](docs/countries/do/README.md) · [Uruguay](docs/countries/uy/README.md) · [Zambia](docs/countries/zm/README.md)

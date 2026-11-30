@@ -410,6 +410,10 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "ls") {
+      providerResult.textContent += " · " + data.environment;
+      if (data.server_signed_local) providerResult.textContent += " · Signed (Lesotho local time) " + data.server_signed_local;
+    }
     if (profile.id === "ga" && data.application_dated_on) providerResult.textContent += " · Application dated " + data.application_dated_on;
     if (profile.id === "sc" && data.surrender_effective_on) providerResult.textContent += " · Surrender effective " + data.surrender_effective_on + " · Notice published " + data.notice_published_on;
     if (profile.id === "az" && data.licence_issue_date) providerResult.textContent += " · Licence issue date " + data.licence_issue_date;
