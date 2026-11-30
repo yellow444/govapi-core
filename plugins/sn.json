@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "sn",
+  "country": "Senegal",
+  "platform": "ARCOP · CRD procurement appeals",
+  "summary": "Read the outcome of a supplier’s appeal from an original ARCOP decision saved on your device.",
+  "status_adapter": "arcop-crd-inadmissible-appeal",
+  "bell": true,
+  "fields": {
+    "description": "Example supplier appeal"
+  },
+  "steps": [
+    {
+      "title": "Save an official CRD decision",
+      "detail": "Open the annual list and retain the original PDF. Select the decision, incoming letter, bidder and dates under a local alias.",
+      "source": "ARCOP decision index",
+      "url": "https://arcop.sn/category/decisions-crd/"
+    },
+    {
+      "title": "Read the finding on admissibility",
+      "detail": "Check the filing date and decision date. Bell can record when your organization observed this ruling.",
+      "source": "Senegal guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sn/README.md#follow-a-suppliers-procurement-appeal"
+    }
+  ]
+}
