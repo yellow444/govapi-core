@@ -97,6 +97,7 @@ function select(profile) {
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
   byId("altinn-pilot").hidden = !(profile.id === "no" && profile.correspondence_test_enabled);
+  byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
   byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
   byId("sef-pilot").hidden = !(profile.id === "rs" && profile.sef_test_enabled);
@@ -210,6 +211,11 @@ async function submitPreparedInvoice(event, country, enabled, feedback, question
   }
 }
 
+byId("sfec-submit").addEventListener("click", event => submitPreparedInvoice(
+  event, "cg", active?.sfec_test_enabled, byId("sfec-feedback"),
+  "Certify the prepared synthetic 1,000 XAF invoice in the SFEC sandbox?",
+  "/api/sfec-test/certify", "certify-one-sfec-test-invoice"
+));
 byId("myinvois-submit").addEventListener("click", event => submitPreparedInvoice(
   event, "my", active?.myinvois_test_enabled, byId("myinvois-feedback"),
   "Submit the prepared synthetic invoice to the MyInvois sandbox?", "/api/myinvois-test/submit", "submit-one-my-invoice"

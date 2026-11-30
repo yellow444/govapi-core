@@ -29,6 +29,7 @@ from public_case_watch import public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
+from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT, CERTIFIED as CG_CERTIFIED, SfecPilot
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATED as IO_CREATED, AppIoPilot
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT, VALIDATED as MY_VALIDATED, MyInvoisPilot
 from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
@@ -36,7 +37,7 @@ from adapters.submission_status import SubmissionStatusError
 
 WEB = Path(__file__).resolve().parent / "web"
 FISCAL_RECEIPT_COUNTRIES = {"al", "me"}
-MILESTONE_LABELS = {"no": {NO_PUBLISHED}, "it": {IO_CREATED}, "my": {MY_VALIDATED}, "fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
+MILESTONE_LABELS = {"cg": {CG_CERTIFIED}, "no": {NO_PUBLISHED}, "it": {IO_CREATED}, "my": {MY_VALIDATED}, "fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
                     "ua": {"Complaint submitted", "Complaint decision recorded", "Complaint cancellation recorded"},
                     "at": {"ERV delivery confirmed"},
                     **{country: {"Supplier listed on active procurement award"} for country in ("do", "uy", "zm")},
@@ -161,6 +162,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["pl"].update(ksef_test_enabled=True)
             if getattr(self.server, "no_pilot", None) is not None:
                 profiles["no"]["correspondence_test_enabled"] = True
+            if getattr(self.server, "sfec_pilot", None) is not None:
+                profiles["cg"]["sfec_test_enabled"] = True
             if getattr(self.server, "io_pilot", None) is not None:
                 profiles["it"]["io_test_enabled"] = True
             if getattr(self.server, "sef_pilot", None) is not None:
@@ -244,11 +247,12 @@ class Handler(BaseHTTPRequestHandler):
         mnotify_test = self.path == "/api/mnotify-test/notifications"
         isds_test = self.path == "/api/isds-test/send"
         no_test = self.path == "/api/altinn-tt02/send"
+        sfec = self.path == "/api/sfec-test/certify"
         io_test = self.path == "/api/io-test/send"
         myinvois = self.path == "/api/myinvois-test/submit"
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat, sef, no_test))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat, sef, no_test, sfec))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -333,6 +337,19 @@ class Handler(BaseHTTPRequestHandler):
                     self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check TT02 access and the local journal."})
                     return
                 self.json_response(HTTPStatus.OK, result)
+                return
+            if sfec:
+                if request != {"confirm": "certify-one-sfec-test-invoice"}:
+                    raise ValueError("Confirm one synthetic SFEC sandbox sales invoice.")
+                if self.server.sfec_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The SFEC sandbox sender is disabled."})
+                    return
+                try:
+                    result = self.server.sfec_pilot.send_one()
+                except (sqlite3.Error, OSError):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the local SFEC journal."})
+                else:
+                    self.json_response(HTTPStatus.OK, result)
                 return
             if io_test:
                 if request != {"confirm": "send-one-io-sandbox-message"}:
@@ -539,12 +556,12 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
-        self.pilots = {"no": no_pilot, "it": io_pilot, "my": myinvois_pilot}
+        self.pilots = {"cg": sfec_pilot, "no": no_pilot, "it": io_pilot, "my": myinvois_pilot}
         self.pilot_binding = None
         self.case_sources = {"kr": (kr_references, korean_binding),
                              "jp": (jp_references, notice_binding),
@@ -588,6 +605,8 @@ class BellExport:
             if (self.pilot_binding is not None and self.pilot_binding != binding
                     or self.pilots[country] is not None and self.pilots[country].archive_binding() != binding):
                 raise ValueError("The Bell archive belongs to a different pilot record.")
+            if country == "cg" and len(feed["items"]) != 1:
+                raise ValueError("The SFEC archive requires its single certification event.")
             if country == "no" and len(feed["items"]) > 1:
                 raise ValueError("The TT02 archive can contain only one publication.")
         if country in self.case_sources:
@@ -657,8 +676,10 @@ class BellExport:
                 alias, separator, label = item["subject"].partition(" · ")
                 if (not separator or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,31}", alias)
                         or label not in MILESTONE_LABELS[country] or country == "my" and alias != MY_ALIAS
-                        or country == "it" and alias != IO_ALIAS or country == "no" and alias != NO_ALIAS):
+                        or country == "cg" and alias != CG_ALIAS or country == "it" and alias != IO_ALIAS or country == "no" and alias != NO_ALIAS):
                     raise ValueError("Invalid provider milestone.")
+                if country == "cg" and self.pilots[country] is not None:
+                    self.pilots[country].archive_binding(timestamp=stamp)
                 digest = hashlib.sha256(f"{alias}|{label}|{stamp}".encode()).hexdigest()
                 if item["id"] != f"event:{alias}:{digest}":
                     raise ValueError("The provider milestone does not match its identifier.")
@@ -709,6 +730,7 @@ def main():
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
     parser.add_argument("--altinn-tt02-dir", type=Path, help="Enable one controlled TT02 correspondence to a synthetic organization.")
+    parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
     parser.add_argument("--sef-demo-dir", type=Path, help="Submit one prepared UBL invoice from a local SEF DEMO directory.")
     parser.add_argument("--myinvois-test-dir", type=Path, help="Enable one synthetic MyInvois sandbox invoice from an external directory.")
@@ -767,6 +789,19 @@ def main():
             errors = (SubmissionStatusError, sqlite3.Error, existing[1]) if existing else (SubmissionStatusError, sqlite3.Error)
             references[NO_ALIAS] = NO_PILOT
             provider_statuses.providers["no"] = (no_pilot, errors, "dialog", references)
+        sfec_pilot = None
+        if args.sfec_sandbox_dir:
+            if plugins.get("cg", {}).get("status_adapter") != "sfec-sandbox":
+                raise ValueError("Load the Republic of the Congo manifest before enabling the SFEC sender.")
+            existing = provider_statuses.providers.get("cg")
+            references = dict(existing[3]) if existing else {}
+            if CG_ALIAS in references or any(value.strip() == CG_PILOT for value in references.values()):
+                raise ValueError("The SFEC pilot alias and internal reference are reserved.")
+            settings = [os.environ.get("GOVAPI_CG_" + name, "").strip()
+                        for name in ("SANDBOX_KEY", "SANDBOX_NIU", "TEST_INVOICE_NUMBER")]
+            sfec_pilot = SfecPilot(args.sfec_sandbox_dir, *settings, existing_reader=existing[0] if existing else None)
+            references[CG_ALIAS] = CG_PILOT
+            provider_statuses.providers["cg"] = (sfec_pilot, (SubmissionStatusError, sqlite3.Error), "fiscal certification", references)
         io_pilot = None
         if args.io_sandbox_dir:
             if plugins.get("it", {}).get("status_adapter") != "app-io-message":
@@ -804,7 +839,7 @@ def main():
             kr_provider = provider_statuses.providers.get("kr")
             rs_provider = provider_statuses.providers.get("rs")
             archive = BellExport(path, myinvois_pilot, jp_references=jp_provider[3] if jp_provider else None,
-                                 io_pilot=io_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
+                                 io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"))
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
@@ -841,6 +876,7 @@ def main():
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
         server.no_pilot = no_pilot
+        server.sfec_pilot = sfec_pilot
         server.io_pilot = io_pilot
         server.sef_pilot = sef_pilot
         server.myinvois_pilot = myinvois_pilot

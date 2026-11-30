@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT
+from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT
 from adapters.notify_status import NotifyStatus, NotifyStatusError
@@ -554,10 +555,12 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("it", "ua", "my", "jp", "no", "rs", "kr", "bo")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "kr", "bo")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "no" and (alias != NO_ALIAS or reference != NO_PILOT):
             raise KeyError("Select the correspondence sent through the TT02 pilot.")
+        if watch and country == "cg" and (alias != CG_ALIAS or reference != CG_PILOT):
+            raise KeyError("Select the invoice submitted through the SFEC sandbox pilot.")
         if watch and country == "it" and (alias != IO_ALIAS or reference != IO_PILOT):
             raise KeyError("Select the message sent through the local App IO sandbox pilot.")
         if watch and country == "my" and not (alias == MY_ALIAS and reference == MY_PILOT):
@@ -597,7 +600,7 @@ class ProviderStatuses:
                 return {"country": "jp", "kind": kind, "environment": "test", "binding": notice_binding(reference),
                         "selected_notice_listed": result["selected_notice_listed"]}
             return {"kind": kind, **result}
-        if watch and country in ("no", "it", "my"):
+        if watch and country in ("cg", "no", "it", "my"):
             if "binding" not in result:
                 raise ProviderStatusError("The pilot has no matched sandbox response yet.")
             return {key: result[key] for key in ("kind", "environment", "events", "binding")}
@@ -635,7 +638,7 @@ class ProviderStatuses:
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
         if country == "sa":
             output.update(environment=result["environment"], source=result["source"])
-        if country in ("no", "it", "my") and "kind" in result:
+        if country in ("cg", "no", "it", "my") and "kind" in result:
             output.update(kind=result["kind"], environment=result["environment"])
         if country == "fi" and "kind" in result:
             output["kind"] = result["kind"]
