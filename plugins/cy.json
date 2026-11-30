@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "cy",
+  "country": "Cyprus",
+  "platform": "CY Notify TEST",
+  "summary": "An enrolled department can send one controlled synthetic email and observe the saved gateway receipt.",
+  "bell": true,
+  "status_adapter": "cy-notify-test",
+  "fields": {
+    "message": "Demo message description"
+  },
+  "steps": [
+    {
+      "title": "Enroll the service",
+      "detail": "The department’s service owner requests a TEST notification account and registers its outbound IP.",
+      "source": "DSF onboarding",
+      "url": "https://dsf.dmrid.gov.cy/2025/07/30/dsf-onboarding-and-deployment-guide/"
+    },
+    {
+      "title": "Confirm one TEST email",
+      "detail": "Configure a controlled mailbox locally. A service operator confirms the synthetic email in Core.",
+      "source": "Simple Message API",
+      "url": "https://dev.azure.com/cyprus-gov-cds/Documentation/_wiki/wikis/Documentation/89/Simple-Message"
+    },
+    {
+      "title": "Read the gateway receipt",
+      "detail": "Core reads the local response. Bell records when it first sees acceptance. An authorized recipient checks actual arrival in the mailbox.",
+      "source": "Response fields",
+      "url": "https://dev.azure.com/cyprus-gov-cds/Documentation/_wiki/wikis/Documentation/72/Data-Specifications"
+    }
+  ]
+}

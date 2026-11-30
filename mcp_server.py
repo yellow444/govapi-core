@@ -93,7 +93,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "bb", "bd", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
+                           country: Literal["al", "at", "au", "bb", "bd", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
                                             "jo", "jp", "ke", "kr", "lk", "lv", "md", "me", "mk", "mn", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "pe", "ph", "pk", "pl", "ro", "rs", "rw", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -134,7 +134,7 @@ def create_server(port):
             output["environment"] = "test"
             if "change_date" in status:
                 output["change_date"] = status["change_date"]
-        if country == "hu":
+        if country in ("cy", "hu"):
             output.update((key, status[key]) for key in ("source", "environment") if key in status)
         if country == "kr":
             output.update(document_date=status["document_date"], source=status["source"], environment=status["environment"])

@@ -99,6 +99,7 @@ function select(profile) {
   byId("altinn-pilot").hidden = !(profile.id === "no" && profile.correspondence_test_enabled);
   byId("anaf-pilot").hidden = !(profile.id === "ro" && profile.anaf_test_enabled);
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
+  byId("cy-notify-pilot").hidden = !(profile.id === "cy" && profile.cy_notify_test_enabled);
   byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
   byId("nav-pilot").hidden = !(profile.id === "hu" && profile.nav_test_enabled);
@@ -196,11 +197,11 @@ byId("io-submit").addEventListener("click", async event => {
   }
 });
 
-async function submitPreparedInvoice(event, country, enabled, feedback, question, endpoint, confirmation) {
+async function submitPreparedRequest(event, country, enabled, feedback, question, endpoint, confirmation, pending = "Submitting the sandbox invoice…") {
   const button = event.currentTarget;
   if (button.disabled || active?.id !== country || !enabled || !window.confirm(question)) return;
   button.disabled = true;
-  feedback.textContent = "Submitting the sandbox invoice…";
+  feedback.textContent = pending;
   try {
     const result = await api(endpoint, {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: confirmation})
@@ -213,26 +214,31 @@ async function submitPreparedInvoice(event, country, enabled, feedback, question
   }
 }
 
-byId("anaf-submit").addEventListener("click", event => submitPreparedInvoice(
+byId("cy-notify-send").addEventListener("click", event => submitPreparedRequest(
+  event, "cy", active?.cy_notify_test_enabled, byId("cy-notify-feedback"),
+  "Send one synthetic email through CY Notify TEST to the controlled mailbox configured for this department?",
+  "/api/cy-notify-test/send", "send-one-controlled-cy-test-email", "Sending the TEST email…"
+));
+byId("anaf-submit").addEventListener("click", event => submitPreparedRequest(
   event, "ro", active?.anaf_test_enabled, byId("anaf-feedback"),
   "Upload the prepared synthetic invoice to ANAF TEST for your selected seller and buyer?",
   "/api/anaf-test/upload", "upload-one-anaf-test-invoice"
 ));
 
-byId("sfec-submit").addEventListener("click", event => submitPreparedInvoice(
+byId("sfec-submit").addEventListener("click", event => submitPreparedRequest(
   event, "cg", active?.sfec_test_enabled, byId("sfec-feedback"),
   "Certify the prepared synthetic 1,000 XAF invoice in the SFEC sandbox?",
   "/api/sfec-test/certify", "certify-one-sfec-test-invoice"
 ));
-byId("myinvois-submit").addEventListener("click", event => submitPreparedInvoice(
+byId("myinvois-submit").addEventListener("click", event => submitPreparedRequest(
   event, "my", active?.myinvois_test_enabled, byId("myinvois-feedback"),
   "Submit the prepared synthetic invoice to the MyInvois sandbox?", "/api/myinvois-test/submit", "submit-one-my-invoice"
 ));
-byId("nav-submit").addEventListener("click", event => submitPreparedInvoice(
+byId("nav-submit").addEventListener("click", event => submitPreparedRequest(
   event, "hu", active?.nav_test_enabled, byId("nav-feedback"),
   "Report one synthetic invoice to NAV TEST for your configured issuer and buyer?", "/api/nav-test/submit", "submit-one-nav-test-report"
 ));
-byId("sef-submit").addEventListener("click", event => submitPreparedInvoice(
+byId("sef-submit").addEventListener("click", event => submitPreparedRequest(
   event, "rs", active?.sef_test_enabled, byId("sef-feedback"),
   "Submit invoice.xml to the configured recipient in Serbia's SEF DEMO service?", "/api/sef-demo/submit", "submit-one-sef-demo-invoice"
 ));

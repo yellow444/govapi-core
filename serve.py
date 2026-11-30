@@ -26,6 +26,7 @@ from adapters.ghana_award import award_binding
 from adapters.mongolia_petition import petition_binding
 from adapters.nigeria_greenbook import registration_binding
 from adapters.hungary_nav import STATES as NAV_STATES, NavStatusError
+from adapters.cyprus_notify import ACCEPTED as CY_ACCEPTED, ALIAS as CY_ALIAS, KIND as CY_KIND, PILOT as CY_PILOT, CyprusNotifyPilot
 from adapters.hungary_nav_pilot import ALIAS as NAV_ALIAS, PILOT as NAV_PILOT, NavPilot
 from korean_document_events import observation as korean_observation
 from adapters.rwanda_vsdc import STATE as RW_RECEIPT
@@ -177,6 +178,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["ro"]["anaf_test_enabled"] = True
             if getattr(self.server, "sfec_pilot", None) is not None:
                 profiles["cg"]["sfec_test_enabled"] = True
+            if getattr(self.server, "cy_pilot", None) and self.server.cy_pilot.password:
+                profiles["cy"]["cy_notify_test_enabled"] = True
             if getattr(self.server, "io_pilot", None) is not None:
                 profiles["it"]["io_test_enabled"] = True
             if getattr(self.server, "nav_pilot", None) is not None:
@@ -264,12 +267,13 @@ class Handler(BaseHTTPRequestHandler):
         no_test = self.path == "/api/altinn-tt02/send"
         anaf = self.path == "/api/anaf-test/upload"
         sfec = self.path == "/api/sfec-test/certify"
+        cy_test = self.path == "/api/cy-notify-test/send"
         io_test = self.path == "/api/io-test/send"
         myinvois = self.path == "/api/myinvois-test/submit"
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
         nav = self.path == "/api/nav-test/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat, sef, no_test, sfec, nav, anaf))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -393,6 +397,19 @@ class Handler(BaseHTTPRequestHandler):
                     self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the local SFEC journal."})
                 else:
                     self.json_response(HTTPStatus.OK, result)
+                return
+            if cy_test:
+                if request != {"confirm": "send-one-controlled-cy-test-email"}:
+                    raise ValueError("Confirm one synthetic email to the controlled TEST mailbox.")
+                if self.server.cy_pilot is None or not self.server.cy_pilot.password:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The CY Notify TEST sender is disabled."})
+                    return
+                try:
+                    result = self.server.cy_pilot.send_one()
+                except (ValueError, OSError, sqlite3.Error):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the local CY Notify journal."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
                 return
             if io_test:
                 if request != {"confirm": "send-one-io-sandbox-message"}:
@@ -544,6 +561,8 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, "status": RECEIPT_LABELS[feed["country"]][value], "observed_at": item["received_at"]})
                 elif source in ("notify", "receipt"):
                     notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
+                elif source == "cy-notify":
+                    notifications.append({"alias": alias, "status": CY_ACCEPTED, "observed_at": item["received_at"]})
                 elif source == "bppa":
                     notifications.append({"alias": alias, "status": BANGLADESH_AWARD, **bppa_dates(value),
                                           "observed_at": item["received_at"]})
@@ -607,12 +626,12 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
-        self.pilots = {"cg": sfec_pilot, "no": no_pilot, "it": io_pilot, "my": myinvois_pilot}
+        self.pilots = {"cy": cy_pilot, "cg": sfec_pilot, "no": no_pilot, "it": io_pilot, "my": myinvois_pilot}
         self.pilot_binding = None
         self.case_sources = {"kr": (kr_references, korean_binding),
                              "jp": (jp_references, notice_binding),
@@ -638,7 +657,7 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("md", "pe", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        observations = country in ("cy", "md", "pe", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
         if country == "rw" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
@@ -651,6 +670,10 @@ class BellExport:
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
+        elif country == "cy":
+            allowed_envs = ("test",)
+            if self.pilots["cy"] is None or len(feed.get("items", [])) != 1:
+                raise ValueError("Load the matching CY Notify TEST journal and its single acceptance observation.")
         elif country in self.case_sources:
             allowed_envs = ("test",)
         elif country == "fi":
@@ -724,6 +747,10 @@ class BellExport:
                 subject = f"{alias} · {data['status']} · {data['document_date']} · {data['source']}"
                 if item.get("subject") != subject:
                     raise ValueError("The KIPRISPlus document and its archive label disagree.")
+            elif country == "cy":
+                subject = f"{CY_ALIAS} · {CY_ACCEPTED}"
+                if item.get("id") != f"cy-notify:{CY_ALIAS}:accepted" or item.get("subject") != subject:
+                    raise ValueError("Invalid CY Notify TEST gateway acceptance observation.")
             elif country == "hu":
                 prefix, alias, state = item["id"].split(":")
                 subject = f"{alias} · {state}"
@@ -849,6 +876,7 @@ def main():
     parser.add_argument("--anaf-test-dir", type=Path, help="Enable a single prepared UBL invoice upload to ANAF TEST.")
     parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
+    parser.add_argument("--cy-notify-test-dir", type=Path, help="Open a private journal for one controlled CY Notify TEST email.")
     parser.add_argument("--nav-test-dir", type=Path, help="Enable one synthetic CREATE report from a private NAV TEST directory.")
     parser.add_argument("--sef-demo-dir", type=Path, help="Submit one prepared UBL invoice from a local SEF DEMO directory.")
     parser.add_argument("--myinvois-test-dir", type=Path, help="Enable one synthetic MyInvois sandbox invoice from an external directory.")
@@ -880,6 +908,13 @@ def main():
             if plugins.get("pl", {}).get("test_adapter") != "ksef-fa3":
                 raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
             ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
+        cy_pilot = None
+        if args.cy_notify_test_dir:
+            if plugins.get("cy", {}).get("status_adapter") != COUNTRY_ADAPTERS["cy"]:
+                raise ValueError("Load the Cyprus manifest for CY Notify TEST.")
+            cy_pilot = CyprusNotifyPilot(args.cy_notify_test_dir, os.environ.get("GOVAPI_CY_TEST_ACCOUNT", ""),
+                                         os.environ.get("GOVAPI_CY_TEST_PASSWORD", ""), os.environ.get("GOVAPI_CY_TEST_RECIPIENT", ""))
+            provider_statuses.providers["cy"] = (cy_pilot, (ValueError, sqlite3.Error), CY_KIND, {CY_ALIAS: CY_PILOT})
         nav_pilot = None
         if args.nav_test_dir:
             if plugins.get("hu", {}).get("status_adapter") != COUNTRY_ADAPTERS["hu"]:
@@ -988,7 +1023,7 @@ def main():
                                  cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"),
                                  bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot,
                                  gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
-                                 bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"))
+                                 bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot)
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")
@@ -1026,6 +1061,7 @@ def main():
         server.no_pilot = no_pilot
         server.anaf_pilot = anaf_pilot
         server.sfec_pilot = sfec_pilot
+        server.cy_pilot = cy_pilot
         server.io_pilot = io_pilot
         server.nav_pilot = nav_pilot
         server.sef_pilot = sef_pilot
