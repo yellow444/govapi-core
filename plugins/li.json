@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "li",
+  "country": "Liechtenstein",
+  "platform": "Financial Market Authority · trust company licences",
+  "summary": "Read one trust company’s dated licence change under the Trustees Act in an original quarterly FMA report.",
+  "status_adapter": "fma-trust-licence-change",
+  "bell": true,
+  "fields": {
+    "application": "Example trust company change"
+  },
+  "steps": [
+    {
+      "title": "Select an official quarterly report",
+      "detail": "Save the PDF and choose the exact trust company name and event date in the TrHG category.",
+      "source": "FMA quarterly reports",
+      "url": "https://fma-li.li/de/standort/finanzmarktteilnehmer"
+    },
+    {
+      "title": "Compare the dated change",
+      "detail": "Core reads a full grant, restricted grant or returned licence. Bell keeps your installation’s first observation of this selected change.",
+      "source": "Country guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/li/README.md"
+    }
+  ]
+}

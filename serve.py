@@ -47,11 +47,12 @@ from adapters.bangladesh_award import award_binding as bppa_binding
 from adapters.philippines_eis import STATES as EIS_STATES, binding as eis_binding
 from adapters.liberia_award import binding as liberia_binding
 from public_case_watch import LIBERIA_AWARD, liberia_observation_times
+from adapters.liechtenstein_fma import binding as fma_trust_binding
 from adapters.kyrgyz_procurement import binding as kyrgyz_award_binding
 from adapters.bahamas_central_bank import binding as bahamas_institution_binding
 from public_case_watch import bs_observation
 from adapters.kosovo_procurement import binding as kosovo_award_binding
-from public_case_watch import KG_AWARD, kg_award_dates, VC_INSURANCE, vc_period, KOSOVO_AWARD, LAOREG_LISTED, laoreg_dates, BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
+from public_case_watch import li_trust_observation, KG_AWARD, kg_award_dates, VC_INSURANCE, vc_period, KOSOVO_AWARD, LAOREG_LISTED, laoreg_dates, BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
@@ -683,6 +684,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif source == "ppcc-award":
                     notifications.append({"alias": alias, "status": LIBERIA_AWARD, **liberia_observation_times(value),
                                           "observed_at": item["received_at"]})
+                elif source == "fma-trust":
+                    notifications.append({"alias": alias, **li_trust_observation(value), "observed_at": item["received_at"]})
                 elif source == "kg-award":
                     notifications.append({"alias": alias, "status": KG_AWARD, **kg_award_dates(value),
                                           "observed_at": item["received_at"]})
@@ -768,7 +771,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -809,6 +812,8 @@ class BellExport:
         self.bs_reader = bs_provider[0] if bs_provider else None
         self.case_sources["bs"] = (bs_provider[3] if bs_provider else None, bahamas_institution_binding)
         self.xk_reader = xk_provider[0] if xk_provider else None
+        self.li_reader = li_provider[0] if li_provider else None
+        self.case_sources["li"] = (li_provider[3] if li_provider else None, fma_trust_binding)
         self.kg_reader = kg_provider[0] if kg_provider else None
         self.case_sources["kg"] = (kg_provider[3] if kg_provider else None, kyrgyz_award_binding)
         self.case_sources["xk"] = (xk_provider[3] if xk_provider else None, kosovo_award_binding)
@@ -856,7 +861,7 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected a public LAOREG product observation.")
-        elif country in ("ae", "bd", "bh", "cn", "bt", "gh", "kg", "ma", "mn", "mo", "ng", "lr", "xk", "bs"):
+        elif country in ("ae", "bd", "bh", "cn", "bt", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs"):
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
@@ -933,6 +938,8 @@ class BellExport:
                 raise ValueError("Load the Ministry letter alias for the archived supplier and tender.")
             if country == "lr" and references is None:
                 raise ValueError("Load the original PPCC compiled award mapping.")
+            if country == "li" and references is None:
+                raise ValueError("Load the selected FMA trust company and change date for this archive.")
             if country == "kg" and references is None:
                 raise ValueError("Load the matching archived Kyrgyz award and bid selection.")
             if country == "bs" and references is None:
@@ -1085,6 +1092,18 @@ class BellExport:
                     raise ValueError("The selected PPCC original is unavailable or changed.") from None
                 if any(original[name] != stamp for name, stamp in times.items()):
                     raise ValueError("The archived times differ from the selected PPCC award and publication.")
+            elif country == "li":
+                prefix, alias, value = item["id"].split(":")
+                selected = li_trust_observation(value)
+                try:
+                    original = self.li_reader.status(reference.strip())
+                except (ValueError, OSError, SubmissionStatusError):
+                    raise ValueError("Load the original FMA quarterly report for this archive.") from None
+                subject = f"{alias} · {selected['status']}"
+                if (prefix != "fma-trust" or alias != pair[0] or subject != item.get("subject")
+                        or selected["status"] != original["state"] or selected["licence_change_date"] != original["licence_change_date"]
+                        or selected["report_as_of"] != original["report_as_of"]):
+                    raise ValueError("The observation differs from the FMA licence change in the pinned report.")
             elif country == "kg":
                 prefix, alias, dates = item["id"].split(":")
                 source_dates = kg_award_dates(dates)
@@ -1427,7 +1446,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 lr_provider=provider_statuses.providers.get("lr"), kg_provider=provider_statuses.providers.get("kg"), bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
+                                 li_provider=provider_statuses.providers.get("li"), lr_provider=provider_statuses.providers.get("lr"), kg_provider=provider_statuses.providers.get("kg"), bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
             country = archive.country
