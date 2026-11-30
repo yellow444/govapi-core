@@ -410,6 +410,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "sc" && data.surrender_effective_on) providerResult.textContent += " · Surrender effective " + data.surrender_effective_on + " · Notice published " + data.notice_published_on;
     if (profile.id === "az" && data.licence_issue_date) providerResult.textContent += " · Licence issue date " + data.licence_issue_date;
     if (profile.id === "az" && data.licence_revocation_date) providerResult.textContent += " · Licence revocation date " + data.licence_revocation_date;
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;

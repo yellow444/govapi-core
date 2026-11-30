@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "sc",
+  "country": "Seychelles",
+  "platform": "FSA · securities dealer licence surrenders",
+  "summary": "Read a published dealer licence surrender and its effective date from the regulator’s original notice.",
+  "status_adapter": "fsa-dealer-surrender",
+  "bell": true,
+  "fields": {
+    "application": "Example dealer licence notice"
+  },
+  "steps": [
+    {
+      "title": "Select a dealer surrender notice",
+      "detail": "Open an FSA notice headed Surrendering of Securities Dealer Licence. Copy the article path, exact legal entity and dealer licence number into your private map.",
+      "source": "FSA regulatory updates",
+      "url": "https://fsaseychelles.sc/media-corner/regulatory-updates"
+    },
+    {
+      "title": "Read the effective and publication dates",
+      "detail": "Use your local alias to read the dates on the selected article. Bell stores when your organization first observed the public notice.",
+      "source": "Operator guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sc/README.md"
+    },
+    {
+      "title": "Check the enforcement procedure",
+      "detail": "The authority explains surrender and separately describes revocation and suspension. The original published action determines which outcome can be read.",
+      "source": "FSA regulatory enforcement",
+      "url": "https://fsaseychelles.sc/enforcement/regulatory-enforcements"
+    }
+  ]
+}
