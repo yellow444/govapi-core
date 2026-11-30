@@ -83,6 +83,13 @@
             <button type="button" class="primary" id="myinvois-submit">Submit one invoice to the sandbox</button>
             <p id="myinvois-feedback" role="status"></p>
           </section>
+          <section id="vat-test" class="card" aria-labelledby="vat-heading" hidden>
+            <h2 id="vat-heading">HMRC VAT sandbox</h2>
+            <p>Use the configured test taxpayer and period. The nine synthetic VAT boxes are 20, 0, 20, 5, 15, 100, 25, 0 and 0. The sandbox receives the device headers described in the UK guide.</p>
+            <button type="button" id="vat-submit" class="primary">Submit one synthetic VAT return</button>
+            <button type="button" id="vat-refresh">Read filing status</button>
+            <p id="vat-feedback" role="status"></p>
+          </section>
           <section id="provider-status" class="card" aria-labelledby="provider-heading" hidden>
             <h2 id="provider-heading">Provider status</h2>
             <form id="provider-form">

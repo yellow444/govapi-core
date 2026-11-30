@@ -52,8 +52,14 @@ def create_server(port):
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
     ))
-    def get_application_status(reference: str | None = None, country: Literal["de", "pl"] = "de") -> dict[str, Any]:
-        """Read Germany FIT-Connect or Poland KSeF TEST by local reference. Defaults to the latest operation."""
+    def get_application_status(reference: str | None = None, country: Literal["de", "pl", "gb"] = "de") -> dict[str, Any]:
+        """Read Germany FIT-Connect, Poland KSeF or UK HMRC VAT TEST by local reference."""
+        if country == "gb":
+            if reference is not None and not re.fullmatch(r"vat-[a-f0-9]{20}", reference):
+                raise ToolError("Use the HMRC sandbox operation alias shown in Core.")
+            record = get_local(port, "/api/hmrc-vat-test/return" + ("/" + reference if reference else ""))
+            return {"country": "gb", "environment": "test", "application": record["operation"],
+                    "status": record["state"], "events": record["events"]}
         if country == "pl":
             endpoint = "/api/ksef-test/applications"
             if reference is None:

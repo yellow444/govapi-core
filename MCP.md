@@ -8,7 +8,7 @@ For a live first call, run Core with `--all-plugins`, connect the bridge and ask
 
 | Tool | Inputs and result |
 | --- | --- |
-| `get_application_status` | Defaults to German FIT-Connect TEST. Pass the eight-character Core reference for transport status and matching events. For Poland KSeF TEST use `country="pl"` and the local operation alias for receipt-matching status. Omit the reference to read the latest local operation for the selected country. |
+| `get_application_status` | Defaults to German FIT-Connect TEST. Pass the eight-character Core reference for transport status and matching events. For Poland KSeF TEST use `country="pl"` and the local operation alias. For the UK HMRC VAT sandbox use `country="gb"` and the VAT alias for a matched return and its processing time. Omit the reference to read the latest local operation for the selected country. |
 | `list_notifications` | Defaults to `country="de"`. An optional short reference selects events among the 25 most recent German TEST notifications in Bell. For `gb` or `ca`, an optional local alias selects observed delivery states from the connected Notify export. `observed_at` records the first time Bell saw that state. Set `limit` from 1 to 25. [Connect a Notify archive](README.md#show-notify-delivery-in-bell) |
 | `get_provider_status` | Pass `country` and a local `alias` for a provider configured in Core. Returns the status kind, current status, and available milestones. |
 

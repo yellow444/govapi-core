@@ -97,6 +97,7 @@ function select(profile) {
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
+  byId("vat-test").hidden = !(profile.id === "gb" && profile.vat_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
   if (profile.test_enabled) {
@@ -132,6 +133,26 @@ function select(profile) {
   messages.replaceChildren();
   if (profile.bell) void refreshFeed(profile);
 }
+
+async function vatOperation(submit) {
+  if (active?.id !== "gb" || !active.vat_test_enabled || byId("vat-submit").disabled) return;
+  if (submit && !window.confirm("Submit the nine displayed synthetic values to HMRC's sandbox for the configured test taxpayer and period?")) return;
+  byId("vat-submit").disabled = byId("vat-refresh").disabled = true;
+  const feedback = byId("vat-feedback");
+  feedback.textContent = submit ? "Submitting to the sandbox…" : "Checking the sandbox return…";
+  try {
+    const result = submit ? await api("/api/hmrc-vat-test/submit", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: "submit-synthetic-vat"})
+    }) : await api("/api/hmrc-vat-test/return");
+    feedback.textContent = [result.state, result.operation, result.events?.[0]?.timestamp].filter(Boolean).join(" · ");
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    byId("vat-submit").disabled = byId("vat-refresh").disabled = false;
+  }
+}
+byId("vat-submit").addEventListener("click", () => vatOperation(true));
+byId("vat-refresh").addEventListener("click", () => vatOperation(false));
 
 byId("myinvois-submit").addEventListener("click", async event => {
   const button = event.currentTarget;

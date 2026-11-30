@@ -1,5 +1,7 @@
 # United Kingdom · GOV.UK Notify
 
+For a business filing pilot, the UK plugin can also submit one synthetic nine-box VAT return in HMRC's stateful sandbox and match its processing receipt to the filed values. [HMRC VAT setup](HMRC_VAT.md)
+
 GOV.UK Forms accepts forms. Notify sends emails, SMS and letters for eligible public-sector services and exposes message delivery status to the sender. A department needs a separate source to expose the processing status of an application. [GOV.UK Forms](https://www.forms.service.gov.uk/about) · [Notify REST API](https://docs.notifications.service.gov.uk/rest-api.html)
 
 ## Read and archive one delivery

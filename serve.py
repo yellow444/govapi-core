@@ -22,6 +22,7 @@ from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STA
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
 from public_case_watch import public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
+from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT, VALIDATED as MY_VALIDATED, MyInvoisPilot
 from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
 from adapters.submission_status import SubmissionStatusError
@@ -151,6 +152,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["pl"].update(ksef_test_enabled=True)
             if self.server.myinvois_pilot is not None:
                 profiles["my"]["myinvois_test_enabled"] = True
+            if self.server.vat_sandbox is not None:
+                profiles["gb"]["vat_test_enabled"] = True
             if self.server.isds_test is not None and "cz" in profiles:
                 profiles["cz"].update(isds_test_enabled=True)
             for country in self.server.provider_statuses.providers:
@@ -158,6 +161,19 @@ class Handler(BaseHTTPRequestHandler):
             if self.server.mnotify_test is not None and "md" in profiles:
                 profiles["md"].update(mnotify_test_enabled=self.server.mnotify_test_send_enabled)
             self.json_response(HTTPStatus.OK, list(profiles.values()))
+        elif url.path == "/api/hmrc-vat-test/return" or url.path.startswith("/api/hmrc-vat-test/return/"):
+            ref = url.path.removeprefix("/api/hmrc-vat-test/return").lstrip("/")
+            if self.server.vat_sandbox is None:
+                self.json_response(HTTPStatus.NOT_FOUND, {"error": "The HMRC sandbox pilot is disabled."})
+                return
+            try:
+                result = self.server.vat_sandbox.status(ref or None)
+            except KeyError:
+                self.json_response(HTTPStatus.NOT_FOUND, {"error": "Unknown VAT pilot alias."})
+            except (VatError, OSError, sqlite3.Error):
+                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Could not match the local return and HMRC sandbox response."})
+            else:
+                self.json_response(HTTPStatus.OK, result)
         elif url.path == "/api/provider-status":
             self.provider_status_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/ksef-test/applications":
@@ -213,11 +229,13 @@ class Handler(BaseHTTPRequestHandler):
         mnotify_test = self.path == "/api/mnotify-test/notifications"
         isds_test = self.path == "/api/isds-test/send"
         myinvois = self.path == "/api/myinvois-test/submit"
-        if not any((live, ksef_test, mnotify_test, isds_test, myinvois)) and self.path != "/api/mock":
+        vat = self.path == "/api/hmrc-vat-test/submit"
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, vat))
+        if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
         origin = self.headers.get("Origin")
-        if (live or ksef_test or mnotify_test or isds_test or myinvois or origin) and origin != "http://" + self.headers["Host"]:
+        if (pilot or origin) and origin != "http://" + self.headers["Host"]:
             self.json_response(HTTPStatus.FORBIDDEN, {"error": "The request came from a different origin."})
             return
         if self.headers.get_content_type() != "application/json":
@@ -228,6 +246,21 @@ class Handler(BaseHTTPRequestHandler):
             if not 1 <= size <= 8192:
                 raise ValueError("The request size must be 1 to 8192 bytes.")
             request = json.loads(self.rfile.read(size))
+            if vat:
+                if request != {"confirm": "submit-synthetic-vat"}:
+                    raise ValueError("Confirm one synthetic VAT return.")
+                if self.server.vat_sandbox is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The HMRC sandbox pilot is disabled."})
+                    return
+                try:
+                    result = self.server.vat_sandbox.send_one()
+                except VatError as error:
+                    self.json_response(HTTPStatus.CONFLICT, {"error": str(error)})
+                except (OSError, sqlite3.Error):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the local VAT journal."})
+                else:
+                    self.json_response(HTTPStatus.OK, result)
+                return
             if ksef_test:
                 if (not isinstance(request, dict) or set(request) != {"confirm", "attempt"}
                         or request["confirm"] != "send-one-fa3" or not isinstance(request["attempt"], str)
@@ -485,7 +518,12 @@ class BellExport:
             if stamp.utcoffset() is None:
                 raise ValueError("Invalid observation timestamp.")
             stamp = stamp.astimezone(timezone.utc).isoformat()
-            if country in NOTIFY_HOSTS or country == "md":
+            if country == "gb" and item["id"].startswith("vat:"):
+                match = re.fullmatch(r"vat:(vat-[0-9a-f]{20}):processed", item["id"])
+                if environment != "test" or not match or item.get("subject") != f"{match[1]} · {VAT_EVENT}":
+                    raise ValueError("Invalid sandbox VAT processing receipt.")
+                subject = item["subject"]
+            elif country in NOTIFY_HOSTS or country == "md":
                 match = re.fullmatch(r"notify:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
                 states = {state.lower() for state in MNOTIFY_STATUSES} if country == "md" else NOTIFY_STATES
                 if not match or match[2] not in states:
@@ -556,6 +594,7 @@ def main():
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
     parser.add_argument("--myinvois-test-dir", type=Path, help="Enable one synthetic MyInvois sandbox invoice from an external directory.")
+    parser.add_argument("--hmrc-vat-test-dir", type=Path, help="Enable one UK sandbox VAT return using a private journal.")
     parser.add_argument("--isds-test-state", type=Path,
                         help="Enable the human-confirmed one-shot Czech ISDS TEST pilot in an external operation directory.")
     parser.add_argument("--port", type=int, default=8765)
@@ -584,6 +623,11 @@ def main():
                 raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
             ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
         myinvois_pilot = None
+        vat_sandbox = None
+        if args.hmrc_vat_test_dir:
+            if "gb" not in plugins:
+                raise ValueError("Load the United Kingdom plugin before enabling the HMRC sandbox pilot.")
+            vat_sandbox = VatSandbox(args.hmrc_vat_test_dir)
         if args.myinvois_test_dir:
             token = os.environ.get("GOVAPI_MY_STATUS_TOKEN", "").strip()
             if plugins.get("my", {}).get("status_adapter") != "myinvois-sandbox" or not token:
@@ -633,6 +677,7 @@ def main():
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
         server.myinvois_pilot = myinvois_pilot
+        server.vat_sandbox = vat_sandbox
         server.isds_test = isds_test
         server.mnotify_test = mnotify
         server.mnotify_test_send_enabled = args.mnotify_test_send

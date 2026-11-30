@@ -2,12 +2,18 @@
   "schema": 1,
   "id": "gb",
   "country": "United Kingdom",
-  "platform": "GOV.UK Notify",
-  "summary": "Read delivery status for a message from an authorized GOV.UK Notify service.",
+  "platform": "GOV.UK Notify and HMRC",
+  "summary": "Read Notify delivery or submit and track a synthetic VAT return in HMRC's sandbox.",
   "bell": true,
   "status_adapter": "notify-status",
   "fields": {"notification": "Sample notification reference"},
   "steps": [
+    {
+      "title": "Try a synthetic VAT return",
+      "detail": "An HMRC developer with an enrolled sandbox taxpayer can submit one nine-box return, check it and archive the processing receipt in Bell.",
+      "source": "HMRC VAT sandbox setup",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gb/HMRC_VAT.md"
+    },
     {
       "title": "Use an authorized service",
       "detail": "Use an API key for the Notify service that sent the message and start with a test key.",
