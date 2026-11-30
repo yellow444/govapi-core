@@ -24,6 +24,19 @@ class KuwaitRegisterTests(unittest.TestCase):
         self.assertEqual(register_class(html, "Other Company"), self.large)
         self.assertNotEqual(binding(self.provider), binding(self.provider.lower()))
 
+    def test_display_order_is_separate_from_numbers_in_an_official_name(self):
+        name = "7. Example 42 Co."
+        def numbered(position):
+            return card(name, self.small).replace("<h4>", f'<h4><span class="counter">{position}. </span>')
+        for position in (2, 9):
+            self.assertEqual(register_class(self.page(numbered(position)), name), self.small)
+            with self.assertRaises(SubmissionStatusError):
+                register_class(self.page(numbered(position)), f"{position}. {name}")
+            with self.assertRaises(SubmissionStatusError):
+                register_class(self.page(numbered(position)), "Example 42 Co.")
+        with self.assertRaises(SubmissionStatusError):
+            register_class(self.page(numbered(2) + numbered(9)), name)
+
     def test_other_company_wrong_field_or_ambiguous_record(self):
         valid = card(self.provider, self.small)
         bad_pages = (

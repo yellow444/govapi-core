@@ -2,6 +2,7 @@
 
 from hashlib import sha256
 from http.client import HTTPException
+import re
 from urllib.request import Request, urlopen
 
 from adapters.submission_status import SubmissionStatusError
@@ -54,7 +55,14 @@ def register_class(html, name):
     listing = one(article.select("#mainAjaxContainer div.list-content"))
     matches = []
     for card in listing.select(":scope > div.list-item.list-office"):
-        if text(one(card.select(":scope > h4"))) == name:
+        heading = one(card.select(":scope > h4"))
+        counters = heading.select(":scope > span.counter")
+        if counters:
+            ordinal = one(counters)
+            if not re.fullmatch(r"[0-9]+\.", text(ordinal)):
+                raise SubmissionStatusError(FAIL)
+            ordinal.decompose()
+        if text(heading) == name:
             matches.append(card)
     card = one(matches)
     fields = []

@@ -4,10 +4,10 @@
 
 The Central Bank of Kuwait (CBK) publishes one **Service Type** under each corporate heading in its English e-Money Services Providers register. Core matches the complete heading in one card and returns the published **Large e-Money Service Provider** or **Small e-Money Service Provider** classification. The cards supply no date of approval or private delivery. [CBK register](https://www.cbk.gov.kw/en/supervision/regulated-entities/e-payment-of-funds-companies/emoney-services-providers)
 
-1. Copy the complete company heading from the register, including any abbreviation printed with the name. Save it under a neutral alias in a local JSON file outside Git.
+1. Copy the company name from its heading, including any printed abbreviation and any digits in the legal name. Omit the separate list position that precedes the name. Reordering the cards preserves the match. Save the name under a neutral alias in a local JSON file outside Git.
 
    ```json
-   {"kw":{"my-provider":"<exact complete company heading>"}}
+   {"kw":{"my-provider":"<exact company name and printed abbreviation>"}}
    ```
 
 2. Install `beautifulsoup4` in the Core Python environment. Start Core, select **Kuwait**, choose **my-provider** and click **Check status**. Core retrieves the official page over HTTPS. If the company is missing or its name or classification is ambiguous, the lookup fails.
@@ -24,7 +24,7 @@ The Central Bank of Kuwait (CBK) publishes one **Service Type** under each corpo
 
 4. Restart Core with the same options and `--bell-feed ../local/kw-feed.json`. The installed read-only MCP can call `get_provider_status(country="kw", alias="my-provider")` for the live register and `list_notifications(country="kw", reference="my-provider")` for the local archive. The archive requires the original alias-to-company mapping. Its `observed_at` records Bell’s first local observation in UTC.
 
-**Evidence and access.** On 30 November 2026 the CBK register showed four Large and four Small provider cards. The CBK press release of 24 November 2024 announces a group of approvals for registration. None of the eight current full headings matched exactly in the article. The reader uses the current register alone. [CBK register](https://www.cbk.gov.kw/en/supervision/regulated-entities/e-payment-of-funds-companies/emoney-services-providers) · [Earlier announcement](https://www.cbk.gov.kw/en/cbk-news/announcements-and-press-releases/press-releases/2024/11/202411240700-cbk-adds-7-new-companies-to-the-register-of-e-payment-services-providers-e-money)
+**Evidence and access.** On 30 November 2026 the CBK register showed four Large and four Small provider cards. One of the eight company names also appears verbatim in a CBK announcement among the companies approved for registration as Small e-Money Service providers. The announcement is dated 24 November 2024. The current register gives no effective date for the classification. Core reads the current card alone. [CBK register](https://www.cbk.gov.kw/en/supervision/regulated-entities/e-payment-of-funds-companies/emoney-services-providers) · [Earlier announcement](https://www.cbk.gov.kw/en/cbk-news/announcements-and-press-releases/press-releases/2024/11/202411240700-cbk-adds-7-new-companies-to-the-register-of-e-payment-services-providers-e-money)
 
 One company in each class was read through the running Core interface and the installed MCP. Each Bell archive recorded one initial observation and zero on a repeat poll. Both reopened after a restart. Reassigning an alias to a different company caused Core to reject the previous archive.
 
