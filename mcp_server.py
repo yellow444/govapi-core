@@ -54,6 +54,18 @@ def create_server(port):
         """List loaded countries, their configured read tools and any built-in public example."""
         return get_local(port, "/api/read-capabilities")
 
+    @server.resource("govapi://catalog/countries", mime_type="application/json")
+    def catalog_countries() -> dict[str, Any]:
+        """List jurisdictions in the public service directory, including those with no connected plugin."""
+        return get_local(port, "/api/service-directory")
+
+    @server.resource("govapi://catalog/countries/{code}", mime_type="application/json")
+    def catalog_services(code: str) -> dict[str, Any]:
+        """Read services, eligible roles, existing tools, pricing and sources for a three-letter code. '?' means unconfirmed and '—' means outside that service's scope."""
+        if not re.fullmatch(r"[A-Za-z]{3}", code):
+            raise ToolError("Use a three-letter jurisdiction code from govapi://catalog/countries.")
+        return get_local(port, "/api/service-directory/" + code.upper())
+
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
     ))

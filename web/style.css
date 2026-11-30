@@ -48,6 +48,15 @@ input { min-width: 0; padding: 8px 10px; border: 1px solid #aabac6; border-radiu
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #b96a10; outline-offset: 3px; }
 output { display: block; overflow-wrap: anywhere; margin-top: 15px; padding: 8px; background: #eaf6f2; border-radius: 6px; }
 .bell { margin-top: 25px; }
+#service-directory { margin-bottom: 20px; }
+#service-directory summary { cursor: pointer; font-weight: 700; }
+#service-directory label { display: block; margin-top: 14px; }
+#directory-country { max-width: 100%; padding: 7px; font: inherit; }
+#directory-status:empty { display: none; }
+#directory-services section { border-top: 1px solid var(--line); margin-top: 16px; }
+#directory-services dt { font-weight: 600; }
+#directory-services dd { margin: 0 0 8px; }
+#directory-services a { margin-right: 12px; }
 .bell-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .bell-title h2 { margin: 0; }
 #messages { margin: 0; padding: 0; list-style: none; }

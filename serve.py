@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
+from service_directory import country_list, service_directory
 
 from adapters.fit_connect import FitConnectError, TestAdapter
 from adapters.fit_connect_bell import FitConnectBell
@@ -123,6 +124,7 @@ ASSETS = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
+    "/service-directory.js": ("service-directory.js", "text/javascript"),
     "/bz-manifest.js": ("bz-manifest.js", "text/javascript"),
     "/manifest-xml.js": ("manifest-xml.js", "text/javascript"),
     "/ag-degroupage.js": ("ag-degroupage.js", "text/javascript"),
@@ -226,6 +228,20 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
         elif url.path == "/api/read-capabilities":
             self.json_response(HTTPStatus.OK, read_capabilities(self.server))
+        elif url.path == "/api/service-directory" or url.path.startswith("/api/service-directory/"):
+            try:
+                directory = service_directory()
+            except (KeyError, OSError, ValueError):
+                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The bundled service directory could not be read."})
+                return
+            if url.path == "/api/service-directory":
+                self.json_response(HTTPStatus.OK, country_list(directory))
+            else:
+                entry = directory.get(url.path.removeprefix("/api/service-directory/").upper())
+                if entry is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "Unknown jurisdiction code."})
+                else:
+                    self.json_response(HTTPStatus.OK, entry)
         elif url.path == "/api/plugins":
             profiles = {key: {**profile, "test_enabled": False, "ksef_test_enabled": False}
                         for key, profile in self.server.plugins.items()}

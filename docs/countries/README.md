@@ -2,6 +2,8 @@
 
 Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific service, submission channel, available status, notifications and access conditions for each jurisdiction.
 
+In Core, open **Find a government service** and choose a jurisdiction to see its entries and public alternatives. A read-only bot can read the same references from `govapi://catalog/countries/{code}` using a three-letter jurisdiction code. For example, Cuba’s civil registry publishes separate forms for requesting a birth certificate and tracking an existing request. [Cuba guide](cu/README.md) · [MCP setup](../../MCP.md)
+
 Core 0.29 includes 138 country profiles. Of these, 117 offer a status reader when configured and 102 support reading a Bell archive through MCP. The [queue for the other 60 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
 
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
