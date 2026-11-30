@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "ke", "country": "Kenya",
+  "platform": "Public Procurement Administrative Review Board",
+  "summary": "Check the signed date of a published review decision and an explicit disposition when available.",
+  "status_adapter": "pparb-signed-decision", "bell": true,
+  "fields": {"application": "Example procurement review"},
+  "steps": [
+    {"title": "Find your review decision", "detail": "Select the year and published PDF. Keep its download ID and the review application number in your local mapping.", "source": "PPRA decisions", "url": "https://ppra.go.ke/arb-decisions/"},
+    {"title": "Read the signed decision", "detail": "Choose your alias and check status. Bell can record the first local observation.", "source": "Kenya setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ke/README.md"}
+  ]
+}

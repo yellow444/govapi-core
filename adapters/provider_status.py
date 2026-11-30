@@ -79,6 +79,7 @@ COUNTRY_ADAPTERS = {
     "jm": "gojep-contract-award",
     "mv": "tat-public-appeal",
     "lk": "rti-published-order",
+    "ke": "pparb-signed-decision",
     "mc": "legimonaco-planning-ruling",
     "sm": "upte-land-resolution",
     "ph": "gppb-procurement-opinion",
@@ -407,6 +408,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "ke":
+        from adapters.kenya_pparb import KenyaProcurementReview
+
+        return KenyaProcurementReview(), PublicReadError, "Procurement Administrative Review Board decision"
     if country == "lk":
         from adapters.sri_lanka_rti import SriLankaRtiOrder, SubmissionStatusError
 
@@ -501,7 +506,7 @@ class ProviderStatuses:
                 if MALDIVES_APPEALS.get(register) != result["state"]:
                     raise ProviderStatusError("The observed appeal must belong to the configured Tribunal register.")
                 bound_reference = f"{register}:{appeal}"
-            elif country == "lk":
+            elif country in ("lk", "ke"):
                 bound_reference = f"{reference}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
             if country == "ua":
@@ -539,7 +544,7 @@ class ProviderStatuses:
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]
