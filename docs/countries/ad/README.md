@@ -2,6 +2,8 @@
 
 The **Comú d’Andorra la Vella** uses the public-sector **Portal de Factures** as the entry point for invoices from its suppliers. The municipality says a supplier can submit an electronic invoice and consult its status there. It recommends including the municipal case number or department to help route the invoice. Keep that reference alongside the supplier’s invoice number. [Municipal supplier instructions](https://seu.andorralavella.ad/dynamicItemPublic/mostrarContingut/83)
 
+For a citizen complaint against a public body, follow the separate [Ombudsman complaint guide](OMBUDSMAN.md).
+
 ## Reopen one registered invoice
 
 1. **Choose the authorized person.** Under Article 23(6) of Decret 296/2024, the economic operator must be registered on the public procurement platform and appear in the register of bidders and classified companies. It can authorize someone to deliver invoices, consult the status of registered invoices, or do both. An accounts-receivable employee checking an existing invoice needs the consultation permission. Article 23(7) provides for a qualified Oscepa electronic certificate or another identification mechanism admitted under Law 35/2014. [Decree, Article 23, page 9](https://documents.bopa.ad/bopa-documents/036084/pdf/GR_2024_07_29_12_09_35.pdf#page=9)

@@ -1407,7 +1407,7 @@ class BellExport:
             elif country == "ad":
                 prefix, alias, value = item["id"].split(":")
                 saved = ad_observation(value)
-                subject = f"{alias} · {saved['status']}"
+                subject = f"{alias} · {saved['report_year']} · {saved['status']}"
                 if (prefix != "raonador" or alias != pair[0] or saved not in ad_history
                         or item.get("subject") != subject or item["id"] in seen_ids):
                     raise ValueError("The archive differs from the original complaint row for this report year.")
