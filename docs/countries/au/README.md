@@ -1,8 +1,8 @@
-# Australia · Track a New South Wales development application
+# Australia · Track a development application in the NSW Planning Portal
 
-For a particular NSW application, Bell records when it first observes each stage under a fixed local alias, while the City of Sydney sample rotates. [Public status observations](../../PUBLIC_STATUS_OBSERVATIONS.md)
+Residents can use Core as a DA tracker to follow the published stage of a development application in New South Wales. Core reads the NSW Planning Portal’s statewide application tracking layer. You can follow an application from any council represented in that layer. [NSW Planning Portal tracker](https://www.planningportal.nsw.gov.au/map) · [NSW application tracking layer and fields](https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/Planning_Portal_Application_Tracking/MapServer/0)
 
-Residents can look up a development application's published stage in the NSW Planning Portal. In Core, the built-in example comes from the **Council of the City of Sydney**. You can also follow a particular application from any NSW council represented in the state tracking layer. [NSW Planning Portal tracker](https://www.planningportal.nsw.gov.au/map) · [NSW application tracking layer and fields](https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/Planning_Portal_Application_Tracking/MapServer/0)
+The built-in **Council of the City of Sydney** example can show a different application on the next read. To keep following one application, use a fixed local alias. Bell then records when it first sees each stage for that application. [Public status observations](../../PUBLIC_STATUS_OBSERVATIONS.md)
 
 1. From the Core checkout, run `python serve.py --plugin plugins/au.json`. Open the printed local URL, choose **Australia**, select **public-example** and click **Check status**. This makes an anonymous read of the most recently updated City of Sydney development application with a published stage and a Planning Portal number. The example can change between reads.
 2. To follow one application, find its **Planning Portal application number** in the NSW tracker. Use the `PAN-` number followed by digits. Create a private JSON file outside the checkout with `{"au":{"my-application":"<Planning Portal number>"}}` and replace the placeholder locally.

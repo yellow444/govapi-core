@@ -1,6 +1,6 @@
-# United Arab Emirates · ECAS product conformity certificates
+# United Arab Emirates · Check an ECAS certificate of conformity
 
-A business can look up a Ministry of Industry and Advanced Technology (MoIAT) certificate for its registered product type. Core binds the public record to the certificate number, organization and product type. It shows the printed issue and expiry dates. A buyer can perform the same public check. The dates describe the issued certificate. Pending applications, current enforcement status, revocation and delivery of a decision require separate evidence. [MoIAT Product Conformity Data](https://moiat.gov.ae/en/open-data/product-conformity-data)
+A buyer checking a UAE supplier’s ECAS certificate of conformity can match the certificate number, organization and product type in the Ministry of Industry and Advanced Technology (MoIAT) register. Core reads the issue and expiry dates printed on the matching certificate. The certificate holder can use the same public lookup. The dates describe the issued certificate. Pending applications, current enforcement status, revocation and delivery of a decision require separate evidence. [MoIAT Product Conformity Data](https://moiat.gov.ae/en/open-data/product-conformity-data)
 
 ## Look up one certificate
 

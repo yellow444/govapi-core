@@ -1,6 +1,6 @@
-# Ghana · Read a GHANEPS contract award
+# Ghana · Check a public procurement contract award on GHANEPS
 
-Core reads the date on which the head of a procuring entity approved a contract for one named supplier. Use the English, one-page, single-supplier **Notification of Contract Award**. The guide applies to the template that names the supplier, repeats the tender title and states a price in GHS. Multiple-lot awards with a supplier table use a different template. [GHANEPS Awarded Contracts](https://www.ghaneps.gov.gh/epps/viewAllAwardedContracts.do)
+A supplier can find a contract award on GHANEPS, Ghana’s public procurement portal. Core reads the approval date from the procuring entity’s English, one-page **Notification of Contract Award** for the named supplier. The guide applies to the template that names the supplier, repeats the tender title and states a price in GHS. Multiple-lot awards with a supplier table use a different template. [GHANEPS Awarded Contracts](https://www.ghaneps.gov.gh/epps/viewAllAwardedContracts.do)
 
 ## Select one award
 
