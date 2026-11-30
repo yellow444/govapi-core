@@ -13,6 +13,7 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "mk": "mk-bureau-concluded-contract",
     "th": "bangkok-ocds-award",
     "bn": "judiciary-court-of-appeal",
     "ba": "ejn-award-notice",
@@ -89,6 +90,10 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "mk":
+        from adapters.macedonian_contracts import MacedonianContract
+
+        return MacedonianContract(setting("GOVAPI_MK_CONTRACTS_DIR")), PublicReadError, "Bureau concluded-contract entry"
     if country == "th":
         from adapters.bangkok_awards import BangkokAward
 
@@ -395,7 +400,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = 512 if country == "mx" else 120
+            max_length = 512 if country in ("mk", "mx") else 120
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -429,7 +434,8 @@ class ProviderStatuses:
         if watch:
             if country == "ph" and "retrieved_on" in result:
                 raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
-            binding = hashlib.sha256(f"{country}|{reference.lower()}".encode()).hexdigest()
+            bound_reference = reference if country == "mk" else reference.lower()
+            binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
             if country == "ua":
                 return {"country": country, "environment": "prod", "kind": kind,
                         "binding": binding, "events": result["events"]}
@@ -438,6 +444,9 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "mk":
+            output.update(contract_date=result["contract_date"], bureau_dispatch_date=result["bureau_dispatch_date"],
+                          source=result["source"])
         if country == "ph":
             output["kind"] = result["kind"]
             if "retrieved_on" in result:

@@ -88,7 +88,7 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["al", "at", "au", "ca", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "ie", "il", "is",
-                                            "jo", "lv", "md", "me", "mu", "nl", "np", "nz", "pa", "ph", "pk", "pl", "se", "sg", "si", "sk", "ua", "uy", "za", "zm"] = "de") -> dict[str, Any]:
+                                            "jo", "lv", "md", "me", "mk", "mu", "nl", "np", "nz", "pa", "ph", "pk", "pl", "se", "sg", "si", "sk", "ua", "uy", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
@@ -122,6 +122,9 @@ def create_server(port):
         query = urlencode({"country": country, "reference": alias})
         status = get_local(port, "/api/provider-status?" + query)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "mk":
+            output.update(contract_date=status["contract_date"], bureau_dispatch_date=status["bureau_dispatch_date"],
+                          source=status["source"])
         if country == "ph" and "retrieved_on" in status:
             output.update(source=status["source"], retrieved_on=status["retrieved_on"])
         if country == "ba":

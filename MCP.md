@@ -37,6 +37,8 @@ For a no-account read, try `get_provider_status(country="lv", alias="public-exam
 
 For Bosnia and Herzegovina, `get_provider_status(country="ba", alias="public-example")` returns the publication date of one national procurement award notice. To read the same notice again, configure a fixed alias. [Award notice setup](docs/countries/ba/README.md)
 
+For North Macedonia, `get_provider_status(country="mk", alias="my-contract")` returns the contract date, Bureau dispatch date and source edition. After a Bell import, `list_notifications(country="mk", reference="my-contract")` returns the time your organization first observed that entry. [Bureau file guide](docs/countries/mk/README.md)
+
 For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")` or your configured merger alias. Use `list_notifications(country="ph", reference="my-opinion")` for Bell's observation. [Philippines](docs/countries/ph/README.md)
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)

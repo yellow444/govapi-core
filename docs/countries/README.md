@@ -25,6 +25,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Finland](fi/README.md) | Suomi.fi Messages REST | Observe matching outbound message events in QA | [Read-only](../../plugins/fi.json) |
 | [Italy](it/README.md) | App IO | Read a test service's message sending status | [Read-only](../../plugins/it.json) |
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
+| [North Macedonia](mk/README.md) | Public Procurement Bureau | Read a contract date and a separate date of dispatch to the Bureau from an annual file | [Core and Bell](../../plugins/mk.json) |
 | [Israel](il/README.md) | XPLAN statutory plans | Read a published plan stage and observe a fixed plan in Bell | [Core and Bell](../../plugins/il.json) |
 | [Jamaica](jm/README.md) | GoJEP procurement | Read the published contract award date by notice and tender | [Public reader](../../plugins/jm.json) |
 | [Philippines](ph/README.md) | GPPB and PCC | Follow a procurement opinion or a published merger decision | [Core and Bell](../../plugins/ph.json) |

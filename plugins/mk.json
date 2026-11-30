@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mk",
+  "country": "North Macedonia",
+  "platform": "Public Procurement Bureau · concluded contracts",
+  "summary": "Read a contract date and its dispatch date in a published annual file. Bell can record when the organization first found the contract in that edition.",
+  "status_adapter": "mk-bureau-concluded-contract",
+  "bell": true,
+  "fields": {"contract": "Fictional contract for local practice"},
+  "steps": [
+    {"title": "Download the annual file", "detail": "Save the original CSV in a local directory outside Core. Set GOVAPI_MK_CONTRACTS_DIR to that directory.", "source": "Public Procurement Bureau dataset", "url": "https://data.gov.mk/en/dataset/skluceni-dogovori-za-javni-nabavki-bjn"},
+    {"title": "Follow your procurement", "detail": "Bind the edition, process and contract numbers to a local alias. Add the supplier name when needed to identify a unique entry.", "source": "Public procurement information", "url": "https://finance.gov.mk/en-GB/javni-nabavki/e-javni-nabavki"}
+  ]
+}
