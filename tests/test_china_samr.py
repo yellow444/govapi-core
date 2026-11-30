@@ -1,13 +1,17 @@
 """Synthetic SAMR publications exercise exact matching and calendar semantics."""
 
+from datetime import date
 from hashlib import sha256
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
 from adapters.china_samr import CHINA_CLEARANCE, ChinaMergerClearance, read_original
 from adapters.submission_status import SubmissionStatusError
-from datetime import date
+from adapters.china_samr import clearance_binding
+from public_case_watch import status_code
+from serve import BellExport
 
 
 MONDAY = date(2099, 1, 5)
@@ -57,3 +61,20 @@ class ChinaClearanceTests(unittest.TestCase):
                 ChinaMergerClearance(private).status(f"{MONDAY}|../page|{CASE}|{PARTIES}")
         with self.assertRaises(SubmissionStatusError):
             read_original(article().encode(), date(2099, 1, 12), CASE, PARTIES)
+
+    def test_archive_rejects_alias_reassigned_to_other_parties_or_original(self):
+        ref = f"{MONDAY}|{'a'*64}|{CASE}|{PARTIES}"
+        alias = "my-clearance"
+        feed = {"schema": 1, "country": "cn", "environment": "prod", "organization": "local-office",
+                "case_binding": [alias, clearance_binding(ref)],
+                "items": [{"id": f"watch:{alias}:{status_code(CHINA_CLEARANCE)}",
+                           "subject": f"{alias} · {CHINA_CLEARANCE}", "received_at": "2099-01-12T12:00:00+00:00"}]}
+        with tempfile.TemporaryDirectory() as private:
+            file = Path(private, "feed.json")
+            file.write_text(json.dumps(feed), encoding="utf-8")
+            def configured(reference):
+                return BellExport(file, cn_provider=(None, None, None, {alias: reference}))
+            self.assertEqual(configured(ref).country, "cn")
+            for other in (ref.replace("a"*64, "b"*64), ref + "丙"):
+                with self.assertRaises(ValueError):
+                    configured(other)

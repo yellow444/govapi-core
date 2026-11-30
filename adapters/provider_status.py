@@ -646,8 +646,6 @@ class ProviderStatuses:
                 if MALDIVES_APPEALS.get(register) != result["state"]:
                     raise ProviderStatusError("The observed appeal must belong to the configured Tribunal register.")
                 bound_reference = f"{register}:{appeal}"
-            elif country == "cn":
-                bound_reference = reference
             elif country in ("bw", "lk", "ke", "in", "hr"):
                 bound_reference = f"{reference}|{result['decision_date']}"
             elif country == "tr":
@@ -660,6 +658,10 @@ class ProviderStatuses:
                 number, path = document_reference(reference)
                 bound_reference = f"{number}|{path}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
+            if country == "cn":
+                from adapters.china_samr import clearance_binding
+
+                binding = clearance_binding(reference)
             if country == "ua":
                 return {"country": country, "environment": "prod", "kind": kind,
                         "binding": binding, "events": result["events"]}

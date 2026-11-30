@@ -85,7 +85,7 @@ class ChinaMergerClearance:
         parts = reference.split("|")
         if (len(parts) != 4 or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", parts[0])
                 or not re.fullmatch(r"[a-f0-9]{64}", parts[1])
-                or any(not 1 <= len(value) <= 900 or words(value) != value for value in parts[2:])):
+                or any(not 1 <= len(value) <= 900 or not value.isprintable() or words(value) != value for value in parts[2:])):
             raise ValueError("Configure the edition start, SHA-256, full transaction and parties.")
         selected, digest, transaction, parties = parts
         start = date.fromisoformat(selected)
