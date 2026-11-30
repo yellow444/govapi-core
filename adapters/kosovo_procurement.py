@@ -9,6 +9,7 @@ import json
 import re
 import zlib
 
+from adapters.ocds_archive import unique_fields
 from adapters.submission_status import SubmissionStatusError
 from public_case_watch import KOSOVO_AWARD, KOSOVO_SOURCE
 
@@ -36,13 +37,6 @@ def selector(reference):
 def binding(reference):
     selector(reference)
     return sha256(f"xk|{reference}".encode()).hexdigest()
-
-
-def unique_fields(pairs):
-    result = dict(pairs)
-    if len(result) != len(pairs):
-        raise ValueError("Duplicate JSON field.")
-    return result
 
 
 def award_date(release, tender, award_id, supplier_id, name):
