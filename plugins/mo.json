@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "mo",
+  "country": "Macao SAR, China",
+  "platform": "DSAL · public procurement decisions",
+  "summary": "Read the date of one published written-consultation award to a company.",
+  "status_adapter": "dsal-written-award",
+  "bell": true,
+  "fields": {
+    "description": "Example award description"
+  },
+  "steps": [
+    {
+      "title": "Choose the award decision",
+      "detail": "Find the single-page written-consultation award in the Labour Affairs Bureau register and save its original PDF locally.",
+      "source": "DSAL procurement information",
+      "url": "https://www.dsal.gov.mo/pt/standard/concurso_publico_c.html"
+    },
+    {
+      "title": "Select the company's award",
+      "detail": "Match the file, procedure number, Portuguese project title and exact corporate awardee. Bell records the first observation.",
+      "source": "Macao guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/mo/README.md"
+    }
+  ]
+}
