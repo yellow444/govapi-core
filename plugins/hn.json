@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "hn", "country": "Honduras",
+  "platform": "CDPC · Merger notifications",
+  "summary": "Check whether the Commission acknowledged a merger notification in its published order.",
+  "status_adapter": "cdpc-merger-notification", "bell": true,
+  "fields": {"application": "Fictional merger notification label"},
+  "steps": [
+    {"title": "Choose the published resolution", "detail": "Copy the expediente and original PDF link from the same annual register row into your local mapping.", "source": "CDPC merger resolutions", "url": "https://cdpc.hn/?page_id=2282"},
+    {"title": "Check the first order", "detail": "Read the acknowledgment from the actual CDPC resolution. Bell can record when your organization first observed it.", "source": "GovAPI Honduras guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/hn/README.md"}
+  ]
+}

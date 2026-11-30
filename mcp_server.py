@@ -20,8 +20,8 @@ BELL_SUBJECT = re.compile(r"Application ([0-9a-f]{8}) · (\w+)")
 MAX_RESPONSE = 128 * 1024
 
 
-def get_local(port, path):
-    connection = HTTPConnection("127.0.0.1", port, timeout=20)
+def get_local(port, path, timeout=20):
+    connection = HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         connection.request("GET", path, headers={"Accept": "application/json"})
         response = connection.getresponse()
@@ -87,7 +87,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "ie", "il", "in", "is",
+                           country: Literal["al", "at", "au", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "hn", "ie", "il", "in", "is",
                                             "jo", "ke", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "nl", "np", "nz", "pa", "ph", "pk", "pl", "se", "sg", "si", "sk", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -120,7 +120,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query)
+        status = get_local(port, "/api/provider-status?" + query, timeout=150 if country == "hn" else 20)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "sa":
             output.update(environment=status["environment"], source=status["source"])
@@ -146,7 +146,7 @@ def create_server(port):
             output["processing_date"] = status["processing_date"]
         if country == "tt":
             output["status_date"] = status["status_date"]
-        if country in ("ch", "gy", "hk", "in", "th", "tt", "tw", "vn"):
+        if country in ("ch", "gy", "hk", "hn", "in", "th", "tt", "tw", "vn"):
             output["source"] = status["source"]
         if country == "ch":
             output["retrieved_on"] = status["retrieved_on"]

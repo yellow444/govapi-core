@@ -75,6 +75,7 @@ COUNTRY_ADAPTERS = {
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
     "gy": "epa-public-exemption",
+    "hn": "cdpc-merger-notification",
     "tt": "ema-environmental-clearance",
     "tz": "ppaa-appeal-decision",
     "tw": "join-national-proposal",
@@ -433,6 +434,10 @@ def bind_provider(country, references):
         from adapters.kenya_pparb import KenyaProcurementReview
 
         return KenyaProcurementReview(), PublicReadError, "Procurement Administrative Review Board decision"
+    if country == "hn":
+        from adapters.honduras_cdpc import HondurasMerger
+
+        return HondurasMerger(), PublicReadError, "CDPC merger notification"
     if country == "ug":
         from adapters.uganda_ppda import UgandaProcurementAppeal
 
@@ -478,7 +483,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"mk": 512, "mx": 512, "gy": 220, "ug": 2048}.get(country, 120)
+            max_length = {"mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -533,6 +538,8 @@ class ProviderStatuses:
                 bound_reference = f"{register}:{appeal}"
             elif country in ("lk", "ke", "in"):
                 bound_reference = f"{reference}|{result['decision_date']}"
+            elif country == "hn":
+                bound_reference = f"{reference}|{result['document_digest']}"
             elif country == "ug":
                 from adapters.uganda_ppda import document_reference
 
@@ -573,7 +580,7 @@ class ProviderStatuses:
             output["processing_date"] = result["processing_date"]
         if country == "tt":
             output["status_date"] = result["status_date"]
-        if country in ("ch", "gy", "hk", "in", "th", "tt", "tw", "vn"):
+        if country in ("ch", "gy", "hk", "hn", "in", "th", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
