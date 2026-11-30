@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 import os
 import re
+import subprocess
 
 from adapters.submission_status import SubmissionStatusError
 
@@ -131,12 +132,47 @@ def _live_document(response):
     return raw
 
 
+def _curl_document(executable):
+    # Bound both the HTTP transfer and the expanded bytes arriving over the pipe.
+    command = [str(executable), "-q", "--silent", "--fail", "--proto", "=https",
+               "--no-location", "--max-redirs", "0", "--compressed", "--max-time", "6",
+               "--max-filesize", str(LIMIT), "--write-out", "\n%{http_code} %{content_type}",
+               f"https://{HOST}{PATH}"]
+    try:
+        for attempt in range(2):
+            with subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as process:
+                try:
+                    output = process.stdout.read(LIMIT + 257)
+                    if len(output) > LIMIT + 256:
+                        raise SubmissionStatusError("The GPPB register exceeded the read limit.")
+                    code = process.wait(timeout=1)
+                finally:
+                    if process.poll() is None:
+                        process.kill()
+            if code == 0:
+                break
+            # curl 28 is a transport timeout. HTTP refusals must end the lookup.
+            if code != 28 or attempt:
+                raise SubmissionStatusError("The public GPPB register could not be read.")
+    except (OSError, subprocess.TimeoutExpired):
+        raise SubmissionStatusError("The public GPPB register could not be read.") from None
+    raw, _, metadata = output.rpartition(b"\n")
+    if metadata.split(b";", 1)[0].lower() != b"200 text/html":
+        raise SubmissionStatusError("The public GPPB register did not return an HTML page.")
+    return raw
+
+
 class PhilippinesProcurementOpinion:
     def status(self, reference):
         if not NUMBER.fullmatch(reference or ""):
             raise ValueError("Use the three-digit NPM opinion number followed by a hyphen and its year.")
         if snapshot := os.environ.get("GOVAPI_PH_GPPB_SNAPSHOT"):
             return _saved_result(snapshot, reference)
+        if os.name == "nt" and (root := os.environ.get("SystemRoot")):
+            curl = Path(root) / "System32" / "curl.exe"
+            if curl.is_absolute() and curl.is_file():
+                return _result(_curl_document(curl), reference)
         connection = HTTPSConnection(HOST, timeout=12)
         try:
             connection.request("GET", PATH, headers={"Accept": "text/html", "User-Agent": "GovAPI-Core/1",

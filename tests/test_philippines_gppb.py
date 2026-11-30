@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from adapters.philippines_gppb import PhilippinesProcurementOpinion, _live_document, _result, SubmissionStatusError
+from adapters.philippines_gppb import PhilippinesProcurementOpinion, _curl_document, _live_document, _result, SubmissionStatusError
 
 
 HEADER = "<tr><td>NPM Number</td><td>Title</td><td>Requesting Agency</td><td>Remarks</td></tr>"
@@ -33,6 +33,35 @@ class PhilippinesOpinionsTests(unittest.TestCase):
         response.read1.side_effect = [b"<html><body></body></ht", b"ml>\n<!-- cache footer -->", TimeoutError()]
         self.assertTrue(_live_document(response).startswith(b"<html>"))
         self.assertEqual(response.read1.call_count, 2)
+
+    @patch("adapters.philippines_gppb.subprocess.Popen")
+    def test_curl_checks_status_and_content_type_with_fixed_https_url(self, popen):
+        process = popen.return_value.__enter__.return_value
+        process.wait.return_value = process.poll.return_value = 0
+        process.stdout.read.return_value = b"document\n200 text/html; charset=UTF-8"
+        self.assertEqual(_curl_document("curl.exe"), b"document")
+        args = popen.call_args.args[0]
+        self.assertEqual(args[-1], "https://www.gppb.gov.ph/non-policy-matter/")
+        self.assertIn("--no-location", args)
+        self.assertIn("--compressed", args)
+        for metadata in [b"302 text/html", b"200 application/pdf"]:
+            with self.subTest(metadata=metadata), self.assertRaises(SubmissionStatusError):
+                process.stdout.read.return_value = b"document\n" + metadata
+                _curl_document("curl.exe")
+
+    @patch("adapters.philippines_gppb.subprocess.Popen")
+    def test_only_one_transport_retry_and_no_retry_after_http_refusal(self, popen):
+        process = popen.return_value.__enter__.return_value
+        process.stdout.read.return_value = b"document\n200 text/html"
+        process.wait.side_effect = [28, 0]
+        self.assertEqual(_curl_document("curl.exe"), b"document")
+        self.assertEqual(popen.call_count, 2)
+        for codes, attempts in [([28, 28], 2), ([22], 1)]:
+            popen.reset_mock()
+            process.wait.side_effect = codes
+            with self.assertRaises(SubmissionStatusError):
+                _curl_document("curl.exe")
+            self.assertEqual(popen.call_count, attempts)
 
     def test_explicit_snapshot_preserves_retrieval_date_and_rejects_partial_or_uncanonical_html(self):
         page = DOCUMENT.format("<table>" + HEADER + ROW.format("Applicable") + "</table>")
