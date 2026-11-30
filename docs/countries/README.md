@@ -6,6 +6,9 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Honduras](hn/README.md) | CDPC merger resolutions | Find a Commission acknowledgement of the selected merger notification | [Core and Bell](../../plugins/hn.json) |
+| [India](in/README.md) | CCI Section 31 orders | Read the approval and date from the matched original combination order | [Core and Bell](../../plugins/in.json) |
+| [Tanzania](tz/README.md) | PPAA procurement appeals | Check whether the fiscal-year register links the selected original appeal decision | [Core and Bell](../../plugins/tz.json) |
 | [Taiwan](tw/README.md) | JOIN public policy proposals | Read a missed endorsement threshold or latest published agency response date | [Core and Bell](../../plugins/tw.json) |
 | [Kenya](ke/README.md) | Public Procurement Administrative Review Board | Read a signed procurement order and its explicit disposition when supported | [Core and Bell](../../plugins/ke.json) |
 | [Uganda](ug/README.md) | PPDA Appeals Tribunal | Read the signed decision in a bidder’s appeal | [Core and Bell](../../plugins/ug.json) |
