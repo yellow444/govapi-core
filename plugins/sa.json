@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "sa",
+  "country": "Saudi Arabia",
+  "platform": "ZATCA FATOORA Integration Sandbox",
+  "summary": "Match a saved successful clearance exchange to the standard tax invoice in your organization's sandbox log.",
+  "status_adapter": "zatca-saved-sandbox-clearance",
+  "bell": false,
+  "fields": {"invoice": "Fictional standard invoice label"},
+  "steps": [
+    {"title": "Select the original clearance exchange", "detail": "Use the sandbox integration log from the invoicing solution that submitted the test invoice.", "source": "ZATCA clearance OpenAPI", "url": "https://gw-fatoora.zatca.gov.sa/e-invoicing/developer-portal/users/api/v1/swagger/render?fileId=CLEARANCE"},
+    {"title": "Read the saved result", "detail": "Keep the original request, response, seller VAT, UUID and request hash outside Core. Select the local alias to see a matched clearance or a matched clearance with warnings.", "source": "GovAPI Saudi Arabia guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sa/ZATCA_SANDBOX.md"}
+  ]
+}

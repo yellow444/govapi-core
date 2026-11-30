@@ -7,6 +7,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
 | [Taiwan](tw/README.md) | JOIN public policy proposals | Read a missed endorsement threshold or latest published agency response date | [Core and Bell](../../plugins/tw.json) |
+| [Saudi Arabia](sa/ZATCA_SANDBOX.md) | ZATCA Integration Sandbox | Match an operator-saved clearance response to its original standard invoice | [Local reader](../../plugins/sa.json) |
 | [Thailand](th/README.md) | Bangkok Metropolitan Administration procurement | Read a municipal award date from a locally downloaded OCP archive | [Local public-data reader](../../plugins/th.json) |
 | [Brunei Darussalam](bn/README.md) | Judiciary · Court of Appeal | Read the decision date on a specific published judgment | [Public read](../../plugins/bn.json) · [Four ASEAN jurisdictions](ASEAN_PUBLIC_RESULTS.md) |
 | [Bosnia and Herzegovina](ba/README.md) | e-Nabavke award notices | Read the public notice's publication date by notice number or ID | [Public read](../../plugins/ba.json) · [Four Balkan registers](BALKAN_PROCUREMENT.md) |

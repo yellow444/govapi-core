@@ -13,6 +13,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 
 COUNTRY_ADAPTERS = {
+    "sa": "zatca-saved-sandbox-clearance",
     "mk": "mk-bureau-concluded-contract",
     "th": "bangkok-ocds-award",
     "bn": "judiciary-court-of-appeal",
@@ -96,6 +97,10 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "sa":
+        from adapters.saudi_clearance import SaudiClearance, SubmissionStatusError
+
+        return SaudiClearance(setting("GOVAPI_SA_CLEARANCE_DIR")), SubmissionStatusError, "Saved sandbox invoice clearance"
     if country == "mk":
         from adapters.macedonian_contracts import MacedonianContract
 
@@ -500,6 +505,8 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "sa":
+            output.update(environment=result["environment"], source=result["source"])
         if country == "fi" and "kind" in result:
             output["kind"] = result["kind"]
             if "updated_datetime" in result:
