@@ -9,3 +9,7 @@ Folketinget publishes parliamentary case metadata over OData. This connector rea
 3. A bot can call `get_provider_status(country="dk", alias="public-example")` or use its own alias. The kind identifies Folketinget as the source. The fixed-record request reads the case ID, proposal type and published parliamentary status and matches the case ID before returning the result. Retain the Folketinget attribution in any downstream display.
 
 The adapter read the public service directly. The official data browser already offers free human access. The published OData model provides the integration contract. An open release of the deployed parliamentary backend remains unconfirmed.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

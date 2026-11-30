@@ -38,3 +38,7 @@ Restart Core with the same journal and add `--bell-feed "<private-directory>/ro-
 If ANAF reports successful processing but the ZIP is unavailable or differs from the original, Core still displays the processing state. Bell reports that it could not verify the returned invoice and preserves earlier observations.
 
 On 30 November 2026 the synthetic invoice passed the OASIS UBL 2.1 Invoice schema. A local replay exercised cancellation, one confirmed upload, processing, return of the original and a repeated click. Bell added zero, one and zero entries on successive polls. After restart the installed MCP returned the processing state and the original observation time. A credentialed ANAF transaction remains deferred for the issuing taxpayer's authorized TEST operator. [OASIS UBL Invoice schema](https://docs.oasis-open.org/ubl/os-UBL-2.1/xsd/maindoc/UBL-Invoice-2.1.xsd)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

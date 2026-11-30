@@ -138,6 +138,17 @@ def create_server(port):
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
     ))
+    def get_vat_registration(country: str, alias: str) -> dict[str, Any]:
+        """Check EU cross-border VAT registration for a configured counterparty or an official test example.
+        Use the issuing country profile (gr for Greece, gb for Northern Ireland) and a local alias.
+        """
+        if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
+            raise ToolError("Use the issuing country profile and a configured local VIES alias.")
+        return get_local(port, "/api/vies?" + urlencode({"country": country, "alias": alias}), timeout=20)
+
+    @server.tool(annotations=ToolAnnotations(
+        read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
+    ))
     def get_provider_status(country: str, alias: str) -> dict[str, Any]:
         """Read a status by the country code and local alias configured in Core."""
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):

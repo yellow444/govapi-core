@@ -41,3 +41,7 @@ The local integration exercise validated a synthetic original and all three oper
 NAV provides its free Online Invoicing Program and publishes interface documentation, schemas, examples and a test-tool repository. The published contract repository describes the integration interface. [NAV free application terms](https://nav.gov.hu/pfile/file?path=%2Ffooter-tartalmak%2FOnline_Szamlazo_Program_ASZF_EN.pdf1) · [Official repository](https://github.com/nav-gov-hu/Online-Invoice) · [Official test tool](https://github.com/nav-gov-hu/Online-Invoice-Test-Tool)
 
 Independent public options include an MIT-licensed PHP client and an existing self-hostable NAV MCP server whose README identifies the MIT license. The MCP server documents `query_transaction_status`, `manage_invoice` and `submit_and_wait` and requires a NAV technical user for provider access. [PHP client](https://github.com/pzs/nav-online-invoice) · [NAV Online Invoice MCP](https://github.com/Szotasz/nav-online-invoice-mcp)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

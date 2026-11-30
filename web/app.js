@@ -117,6 +117,10 @@ function select(profile) {
   byId("nav-pilot").hidden = !(profile.id === "hu" && profile.nav_test_enabled);
   byId("sef-pilot").hidden = !(profile.id === "rs" && profile.sef_test_enabled);
   byId("vat-test").hidden = !(profile.id === "gb" && profile.vat_test_enabled);
+  byId("vies-panel").hidden = !profile.vies_issuer;
+  byId("vies-reference").replaceChildren();
+  byId("vies-result").textContent = "";
+  if (profile.vies_issuer) void loadVatReferences(profile);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
   if (profile.test_enabled) {
@@ -371,6 +375,47 @@ mnotifySubmit.addEventListener("click", async () => {
   } finally {
     mnotifyPending = false;
     mnotifySubmit.disabled = false;
+  }
+});
+
+let vatSelection;
+
+async function loadVatReferences(profile) {
+  const selection = vatSelection = {};
+  byId("vies-check").disabled = true;
+  byId("vies-heading").textContent = profile.vies_issuer === "XI"
+    ? "Northern Ireland VAT registration (XI)" : "Cross-border VAT registration · " + profile.vies_issuer;
+  try {
+    const data = await api("/api/vies?" + new URLSearchParams({country: profile.id}));
+    if (active !== profile || vatSelection !== selection) return;
+    for (const alias of data.aliases) {
+      const option = node("option", alias);
+      option.value = alias;
+      byId("vies-reference").append(option);
+    }
+    byId("vies-check").disabled = false;
+  } catch (error) {
+    if (active === profile && vatSelection === selection) byId("vies-result").textContent = error.message;
+  }
+}
+
+byId("vies-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const profile = active;
+  const selection = vatSelection = {};
+  const alias = byId("vies-reference").value;
+  byId("vies-check").disabled = true;
+  byId("vies-result").textContent = "Checking with VIES…";
+  try {
+    const result = await api("/api/vies?" + new URLSearchParams({country: profile.id, alias}));
+    if (active !== profile || vatSelection !== selection) return;
+    const label = result.valid ? "Valid for cross-border VAT" : "Invalid for cross-border VAT";
+    byId("vies-result").textContent = result.environment.toUpperCase() + " · " + label + " · "
+      + result.issuer + " · " + result.checked_on + " · European Commission VIES";
+  } catch (error) {
+    if (active === profile && vatSelection === selection) byId("vies-result").textContent = error.message;
+  } finally {
+    if (active === profile && vatSelection === selection) byId("vies-check").disabled = false;
   }
 });
 

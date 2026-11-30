@@ -15,6 +15,7 @@ class ReadCapabilitiesTest(unittest.TestCase):
             plugins=dict.fromkeys(["pl", "ee", "be", "gb", "de"]),
             provider_statuses=SimpleNamespace(providers=providers),
             fit_connect=None, ksef_test=object(), vat_sandbox=None,
+            vies=SimpleNamespace(production={}),
             fit_connect_bell=object(), bell_exports={"be": object()},
         )
         self.assertEqual(read_capabilities(server), {"countries": [
