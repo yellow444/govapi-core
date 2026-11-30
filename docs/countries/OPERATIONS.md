@@ -1,6 +1,6 @@
 # What can I submit, track or receive?
 
-This table covers 430 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells.
+This table covers 430 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells. The separate regional directory counts three Madrid designation services by office and links members to the shared route. [Regional operations](MADRID_REGIONAL_OFFICES.md)
 
 **Core** marks a GovAPI connector and **Bell** marks an archive or receipt importer. **API** identifies a documented provider operation. Web, client and file entries describe the channel an applicant or operator uses. **?** means the cited material leaves the operation unconfirmed. **—** means the selected service or read-only route serves a different purpose. See the [rollout evidence](../project/COUNTRY_ROLLOUT.md) for live runs, fixtures and admission conditions.
 

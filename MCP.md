@@ -148,3 +148,5 @@ The MCP subprocess calls Core over loopback. Core keeps provider credentials, ID
 To use `get_provider_status`, [configure an authorized provider in Core](README.md#read-authorized-provider-status). Allow-list this tool in the MCP host if it only exposes selected tools. Provider references are resolved in Core from operator-defined aliases.
 
 For example, ask the agent to read the status of the authorized French dossier with the local alias `pilot-dossier`. That alias is configured by the operator.
+
+Use `govapi://catalog/regional-services` to find the OAPI, Benelux and EU regional Madrid services and their member jurisdictions. Use oa, bx or em in the country argument of the configured status or Bell lookup. A member directory entry links to the same office and local alias. [Regional setup](docs/countries/MADRID_REGIONAL_OFFICES.md)
