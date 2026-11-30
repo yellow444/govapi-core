@@ -2,6 +2,8 @@
 
 Liberia's Public Procurement and Concessions Commission lets anyone download the published record for a procurement process. Suppose your organization wants to know whether the commission's record lists an active award for a particular supplier and when your team first saw it. You can answer both questions locally.
 
+The 41-second illustrated walkthrough shows where the MCP bridge runs and the two calls a bot makes after setup. [Download the English video](https://github.com/yellow444/govapi-core/releases/download/v0.26.0/govapi-bot-setup.mp4) · [English subtitles](https://github.com/yellow444/govapi-core/releases/download/v0.26.0/govapi-bot-setup.en.srt)
+
 1. Open **Records** in the PPCC guest portal. Search for a contracting process, open the menu on its row and select **Compiled Release → Download**. Keep the original JSON file. The portal's **GENERATED** label refers to the export. The selected entry in the `awards` array contains the award status. [PPCC Records](https://eprocurement.ppcc.gov.lr/ocds/report/home.action#/records)
 2. Follow the Liberia guide to store the file by its SHA-256, bind the process, tender, award and named supplier to a local alias such as `my-award`, and start Core. Select **Liberia** and check the alias. `award_at` comes from the award itself. `package_published_at` comes from the release envelope. The two timestamps can coincide. [Liberia setup](lr/README.md)
 3. Run Bell for this alias and one organization using the commands in the guide. Repeat the read and connect the resulting archive to Core. The first run creates one observation. Reading the same award again preserves the original `observed_at`.
