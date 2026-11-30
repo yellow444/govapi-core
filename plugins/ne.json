@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ne",
+  "country": "Niger",
+  "platform": "DGI SECeF · local MCF",
+  "summary": "Match the fiscal device’s close-sale response to the independently captured QR and printed counters.",
+  "status_adapter": "secef-mcf-close",
+  "bell": true,
+  "fields": {
+    "receipt": "Example receipt description"
+  },
+  "steps": [
+    {
+      "title": "Collect a matched close exchange",
+      "detail": "Retain the 38h request and response from the same MCF and scan the printed sale receipt.",
+      "source": "DGI SFE–MCF protocol",
+      "url": "https://www.impots.gouv.ne/media/telech/SECeF%20-%20Protocole%20SFE-MCF%20pour%20les%20fournisseurs.pdf"
+    },
+    {
+      "title": "Read the device time",
+      "detail": "Select a private alias. Core compares the device record, issuer and printed counters. Bell can record when the organization first observed the match.",
+      "source": "Local setup and operator acceptance",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ne/README.md"
+    }
+  ]
+}

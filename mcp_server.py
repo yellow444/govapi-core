@@ -94,7 +94,7 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["ae", "al", "at", "au", "bb", "bd", "bg", "bh", "bj", "bo", "bw", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
-                                            "jo", "jp", "ke", "kr", "la", "lk", "lv", "ma", "md", "me", "mk", "mn", "mo", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "se", "sg", "si", "sk", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "vu", "ws", "za", "zm"] = "de") -> dict[str, Any]:
+                                            "jo", "jp", "ke", "kr", "la", "lk", "lv", "ma", "md", "me", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "se", "sg", "si", "sk", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "vu", "ws", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
@@ -128,7 +128,7 @@ def create_server(port):
         query = urlencode({"country": country, "reference": alias})
         status = get_local(port, "/api/provider-status?" + query, timeout={"hn": 150, "ae": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
-        if country == "rw":
+        if country in ("rw", "ne"):
             output.update((key, status[key]) for key in ("source", "environment", "environment_source", "receipt_issued_local"))
         if country == "rs":
             output["environment"] = "test"

@@ -433,7 +433,7 @@ providerForm.addEventListener("submit", async event => {
     }
     if (profile.id === "ph" && data.response_time_local) providerResult.textContent += " · Bureau response " + data.response_time_local + " (offset unspecified)";
     if (data.opened_at && profile.id === "bg") providerResult.textContent += " · Recipient opened " + data.opened_at;
-    if (data.receipt_issued_local) providerResult.textContent += " · Receipt issued (device local time) " + data.receipt_issued_local + " · TEST declared by operator";
+    if (data.receipt_issued_local) providerResult.textContent += " · Receipt issued (device local time) " + data.receipt_issued_local + " · " + data.environment.toUpperCase() + " declared by operator";
     if (data.change_date) providerResult.textContent += " · SEF changes for " + data.change_date + ": " + data.events.length;
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;
     if (data.latest_response_date) providerResult.textContent += " · Latest agency response (Taipei) " + data.latest_response_date;
