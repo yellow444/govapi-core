@@ -114,9 +114,10 @@ def bind_provider(country, references):
 
         return BrusselsPlanningPermit(), SubmissionStatusError, "Brussels public planning permit"
     if country == "ch":
-        from adapters.swiss_petitions import SwissPetition
+        from adapters.zurich_reports import SwissPublicRecord
 
-        return SwissPetition(), PublicReadError, "Federal Assembly petition"
+        kind = "Swiss public record" if any(ref.strip().startswith("zuerich:") for ref in references.values()) else "Federal Assembly petition"
+        return SwissPublicRecord(), PublicReadError, kind
     if country == "lv":
         from adapters.latvia_bis import ConstructionCase, SubmissionStatusError
 
@@ -440,6 +441,8 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and ((country not in PUBLIC_LABELS and country != "ua") or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
+        if watch and country == "ch" and not reference.startswith("zuerich:"):
+            raise KeyError("Choose a fixed Zürich infrastructure report for Bell.")
         try:
             result = client.status(reference, alias) if country == "mw" else client.status(reference)
         except ValueError:
@@ -450,6 +453,8 @@ class ProviderStatuses:
             if country == "ph" and "retrieved_on" in result:
                 raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
             bound_reference = reference if country == "mk" else reference.lower()
+            if country == "ch":
+                bound_reference = reference.split("|", 1)[0]
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
             if country == "ua":
                 return {"country": country, "environment": "prod", "kind": kind,
@@ -473,6 +478,7 @@ class ProviderStatuses:
         if country in ("ch", "gy", "hk", "th"):
             output["source"] = result["source"]
         if country == "ch":
+            output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
         if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
