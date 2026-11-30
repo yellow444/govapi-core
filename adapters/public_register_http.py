@@ -16,6 +16,10 @@ def system_curl():
 
 
 def fetch_official_html(executable, url, limit, label):
+    return fetch_official_document(executable, url, limit, label, "text/html")
+
+
+def fetch_official_document(executable, url, limit, label, media_type):
     # Bound both the HTTP transfer and the expanded bytes arriving over the pipe.
     command = [str(executable), "-q", "--silent", "--fail", "--proto", "=https",
                "--no-location", "--max-redirs", "0", "--compressed", "--max-time", "6",
@@ -41,6 +45,8 @@ def fetch_official_html(executable, url, limit, label):
     except (OSError, subprocess.TimeoutExpired):
         raise SubmissionStatusError(f"The public {label} register could not be read.") from None
     raw, _, metadata = output.rpartition(b"\n")
-    if metadata.split(b";", 1)[0].lower() != b"200 text/html":
-        raise SubmissionStatusError(f"The public {label} register did not return an HTML page.")
+    if len(raw) > limit:
+        raise SubmissionStatusError(f"The {label} register exceeded the read limit.")
+    if metadata.split(b";", 1)[0].lower() != f"200 {media_type}".encode("ascii"):
+        raise SubmissionStatusError(f"The {label} document has an unexpected response type.")
     return raw

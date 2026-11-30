@@ -1,0 +1,12 @@
+# Sri Lanka · Read the decision date on an RTI appeal order
+
+A citizen who appealed an information request, or an organization following a published case, can check the date the Right to Information Commission decided it. The Commission explains the citizen's section 32 right to appeal and publishes individual orders. Reading an order is public and free. [Commission orders, decisions and filing provisions](https://www.rticommission.lk/web/index.php?option=com_content&view=article&id=6&Itemid=109&lang=en)
+
+1. Open the Commission's individual case page and its English-language PDF order. Copy the **numeric** part of the page's `id=` query value before any colon. Record the **RTI NO.** from the heading, including the year. Supported orders have both **RTIC App/No** and **Decided on** on the first page.
+2. Save a UTF-8 JSON file outside the checkout with `{"lk":{"my-appeal":"<article ID>|<appeal number/year>"}}`. The article identifies a publication and the independent appeal number verifies which case it concerns.
+3. In the Python environment used to start Core, run `python -m pip install pypdf==6.13.1`. Then run `python serve.py --plugin plugins/lk.json --status-config "<local mapping.json>"`.
+4. Choose **Sri Lanka → my-appeal → Check status**, or use the local MCP tool `get_provider_status(country="lk", alias="my-appeal")`. **RTI Commission order published** and `decision_date` identify the published order and its decision date. Consult the original for the remedy and any subsequent obligations of the public authority.
+
+Core checks the HTML case heading, the official PDF link in the article body, the exact appeal number in the document and the labelled decision date. A hearing date, a scanned page without an English text layer, an unfamiliar layout or inconsistent references cannot establish this result. The read returns no addresses, party names or order text. On 30 November 2026 Core HTTP and a separate MCP stdio client returned the same decision date from an official 15-page order matched to its case page.
+
+The Commission's own order index and downloads already serve the manual lookup. The reviewed index did not identify a public backend repository or a separate open-data licence for republication of the orders. The Apache-2.0 licence applies to the GovAPI reader software. [Official order index](https://www.rticommission.lk/web/index.php?option=com_content&view=article&id=6&Itemid=109&lang=en) · [GovAPI licence](../../../LICENSE)

@@ -75,6 +75,7 @@ COUNTRY_ADAPTERS = {
     "gy": "epa-public-exemption",
     "jm": "gojep-contract-award",
     "mv": "tat-public-appeal",
+    "lk": "rti-published-order",
     "mc": "legimonaco-planning-ruling",
     "sm": "upte-land-resolution",
     "ph": "gppb-procurement-opinion",
@@ -395,6 +396,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "lk":
+        from adapters.sri_lanka_rti import SriLankaRtiOrder, SubmissionStatusError
+
+        return SriLankaRtiOrder(), SubmissionStatusError, "RTI Commission appeal order"
     if country == "mv":
         from adapters.maldives_tax_appeals import MaldivesTaxAppeal, SubmissionStatusError
 
@@ -503,7 +508,7 @@ class ProviderStatuses:
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]
