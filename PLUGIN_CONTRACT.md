@@ -31,6 +31,11 @@ Record automated evidence in the country guide. State whether it used a live pro
 
 ## Local HTTP endpoints
 
+| Country | Enable the TEST sender | Confirm one local submission | What a bot can read |
+|---|---|---|---|
+| Bulgaria | Load the Bulgaria profile with `--ssev-test-dir`, the institution's certificate and a controlled recipient. | `POST /api/ssev-test/send` with `{"confirm":"send-one-ssev-test-message"}`. | For `my-ssev-test`, the status of the same message and the recipient's opening time when SSeV returns it. [Guide](docs/countries/bg/README.md) |
+| Cyprus | Load the Cyprus profile with `--cy-notify-test-dir`, a department account and its controlled mailbox. | `POST /api/cy-notify-test/send` with `{"confirm":"send-one-controlled-cy-test-email"}`. | For `my-cy-test-email`, the saved synchronous gateway response and Bell's first local observation of a matched acceptance. [Guide](docs/countries/cy/README.md) |
+
 Romania's opt-in sender appears when the RO manifest and `--anaf-test-dir` are loaded. In the normal Core interface `anaf_test_enabled` enables the local confirmation button. Its same-origin `POST /api/anaf-test/upload` accepts `{"confirm":"upload-one-anaf-test-invoice"}` and reserves one attempt in the external journal. A bot can read `/api/provider-status?country=ro&reference=my-anaf-test` and the connected Bell archive. The boolean `receipt_matched` reports whether the authorized download returned the exact uploaded XML. [RO e-Factura guide](docs/countries/ro/README.md)
 
 | Endpoint | Result |
