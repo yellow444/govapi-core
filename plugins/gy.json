@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "gy",
+  "country": "Guyana",
+  "platform": "Environmental Protection Agency · Public Notices",
+  "summary": "Check a public EIA exemption notice and find the appeal instructions for an affected person.",
+  "status_adapter": "epa-public-exemption",
+  "bell": true,
+  "fields": {"notice": "Fictional environmental notice label"},
+  "steps": [
+    {"title": "Select the public notice", "detail": "Open the original 30-day notice and read the proposed project and the appeal instructions.", "source": "EPA Public Notices", "url": "https://epaguyana.org/downloads/public-notices/"},
+    {"title": "Read the exemption and portal publication date", "detail": "Map the numeric download ID and notice slug to a local alias. Bell can keep the first observation.", "source": "GovAPI Guyana guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gy/README.md"}
+  ]
+}

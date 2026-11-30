@@ -72,6 +72,7 @@ COUNTRY_ADAPTERS = {
     "mw": "malawi-eis-record-lookup",
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
+    "gy": "epa-public-exemption",
     "jm": "gojep-contract-award",
     "mc": "legimonaco-planning-ruling",
     "ph": "gppb-procurement-opinion",
@@ -368,6 +369,10 @@ def bind_provider(country, references):
         from adapters.philippines_gppb import PhilippinePublicRecord, SubmissionStatusError
 
         return PhilippinePublicRecord(), SubmissionStatusError, "Philippine public record"
+    if country == "gy":
+        from adapters.guyana_environment import GuyanaExemptionNotice, SubmissionStatusError
+
+        return GuyanaExemptionNotice(), SubmissionStatusError, "EPA environmental screening notice"
     if country == "mc":
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
@@ -405,7 +410,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = 512 if country in ("mk", "mx") else 120
+            max_length = {"mk": 512, "mx": 512, "gy": 220}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -456,11 +461,11 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
             if "retrieved_on" in result:
                 output.update(source=result["source"], retrieved_on=result["retrieved_on"])
-        if country == "ba":
+        if country in ("ba", "gy"):
             output["publication_date"] = result["publication_date"]
         if country == "th":
             output["award_date"] = result["award_date"]
-        if country in ("ch", "hk", "th"):
+        if country in ("ch", "gy", "hk", "th"):
             output["source"] = result["source"]
         if country == "ch":
             output["retrieved_on"] = result["retrieved_on"]
