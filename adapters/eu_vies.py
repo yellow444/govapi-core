@@ -3,6 +3,8 @@
 from contextlib import closing
 from datetime import date
 from http.client import HTTPException, HTTPSConnection
+import hashlib
+import hmac
 import json
 from pathlib import Path
 import re
@@ -92,7 +94,16 @@ def _unique_pairs(pairs):
 
 
 class Vies:
-    def __init__(self, path, plugins):
+    def __init__(self, path, plugins, key_path=None):
+        self.archive_key = None
+        if key_path is not None:
+            key_path = key_path.resolve()
+            if key_path.is_relative_to(Path(__file__).resolve().parents[1]):
+                raise ValueError("Keep the VIES binding key outside the Core checkout.")
+            with key_path.open("rb") as stream:
+                self.archive_key = stream.read(33)
+            if len(self.archive_key) != 32:
+                raise ValueError("Use a private VIES binding key containing exactly 32 random bytes.")
         self.production = {country: {} for country in plugins if country in ISSUERS}
         if path is None:
             return
@@ -117,10 +128,25 @@ class Vies:
     def aliases(self, country):
         return [*EXAMPLES, *self.production[country]]
 
-    def check(self, country, alias):
+    def binding(self, country, alias):
+        entries = self.production[country]
+        issuer = ISSUERS[country]
+        if alias in EXAMPLES:
+            return hashlib.sha256(f"govapi-vies-example-v1|{issuer}|{alias}".encode()).hexdigest()
+        number = entries[alias]
+        if self.archive_key is None:
+            raise ViesUnavailable("A private VIES binding key is required to archive a production check.")
+        message = f"govapi-vies-archive-v1|prod|{country}|{issuer}|{alias}|{number}".encode()
+        return hmac.digest(self.archive_key, message, "sha256").hex()
+
+    def check(self, country, alias, *, watch=False):
         entries = self.production[country]
         environment = "test" if alias in EXAMPLES else "prod"
         number = EXAMPLES[alias] if environment == "test" else entries[alias]
         issuer = ISSUERS[country]
+        binding = self.binding(country, alias) if watch else None
         status, raw = _request(environment, issuer, number)
-        return verification(status, raw, issuer, number, environment)
+        result = verification(status, raw, issuer, number, environment)
+        if watch:
+            result["binding"] = binding
+        return result
