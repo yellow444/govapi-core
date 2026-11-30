@@ -3,9 +3,9 @@
   "id": "rs",
   "country": "Serbia",
   "platform": "SEF demo sales invoices",
-  "summary": "Read the current SEF status of one outgoing invoice belonging to the configured demo organization.",
+  "summary": "Read an outgoing DEMO invoice, its changes on a chosen day and one organization's Bell archive.",
   "status_adapter": "sef-demo-sales-invoice",
-  "bell": false,
+  "bell": true,
   "fields": {"invoice": "Example invoice description"},
   "steps": [
     {"title": "Connect the demo organization", "detail": "Use its demo API key and map one existing sales invoice to a local alias.", "source": "SEF operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/rs/README.md"},

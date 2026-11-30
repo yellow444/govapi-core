@@ -519,7 +519,7 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("it", "ua", "my", "jp")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("it", "ua", "my", "jp", "rs")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "it" and (alias != IO_ALIAS or reference != IO_PILOT):
             raise KeyError("Select the message sent through the local App IO sandbox pilot.")
@@ -533,6 +533,14 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "rs":
+            if watch:
+                if "change_date" not in result:
+                    raise ProviderStatusError("Select a date for the SEF invoice change search.")
+                return {"country": "rs", "kind": kind, "environment": "test", "binding": client.reference_binding(reference),
+                        "events": result["events"], "change_date": result["change_date"]}
+            events = [{"type": event["type"], "timestamp": event["timestamp"]} for event in result["events"]]
+            return {"kind": kind, **result, "environment": "test", "events": events}
         if country == "jp":
             if watch:
                 from adapters.japan_egov import notice_binding

@@ -98,6 +98,7 @@ function select(profile) {
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
   byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
+  byId("sef-pilot").hidden = !(profile.id === "rs" && profile.sef_test_enabled);
   byId("vat-test").hidden = !(profile.id === "gb" && profile.vat_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
@@ -173,16 +174,14 @@ byId("io-submit").addEventListener("click", async event => {
   }
 });
 
-byId("myinvois-submit").addEventListener("click", async event => {
+async function submitPreparedInvoice(event, country, enabled, feedback, question, endpoint, confirmation) {
   const button = event.currentTarget;
-  if (button.disabled || active?.id !== "my" || !active.myinvois_test_enabled) return;
-  if (!window.confirm("Submit the prepared synthetic invoice to the MyInvois sandbox?")) return;
+  if (button.disabled || active?.id !== country || !enabled || !window.confirm(question)) return;
   button.disabled = true;
-  const feedback = byId("myinvois-feedback");
   feedback.textContent = "Submitting the sandbox invoice…";
   try {
-    const result = await api("/api/myinvois-test/submit", {
-      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: "submit-one-my-invoice"})
+    const result = await api(endpoint, {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: confirmation})
     });
     feedback.textContent = result.state;
   } catch (error) {
@@ -190,7 +189,16 @@ byId("myinvois-submit").addEventListener("click", async event => {
   } finally {
     button.disabled = false;
   }
-});
+}
+
+byId("myinvois-submit").addEventListener("click", event => submitPreparedInvoice(
+  event, "my", active?.myinvois_test_enabled, byId("myinvois-feedback"),
+  "Submit the prepared synthetic invoice to the MyInvois sandbox?", "/api/myinvois-test/submit", "submit-one-my-invoice"
+));
+byId("sef-submit").addEventListener("click", event => submitPreparedInvoice(
+  event, "rs", active?.sef_test_enabled, byId("sef-feedback"),
+  "Submit invoice.xml to the configured recipient in Serbia's SEF DEMO service?", "/api/sef-demo/submit", "submit-one-sef-demo-invoice"
+));
 
 async function refreshIsdsState() {
   isdsSubmit.disabled = true;
@@ -320,6 +328,7 @@ providerForm.addEventListener("submit", async event => {
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
     if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
     if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";
+    if (data.change_date) providerResult.textContent += " · SEF changes for " + data.change_date + ": " + data.events.length;
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;
     if (data.latest_response_date) providerResult.textContent += " · Latest agency response (Taipei) " + data.latest_response_date;
     if (data.status_date) providerResult.textContent += " · Status dated " + data.status_date;
