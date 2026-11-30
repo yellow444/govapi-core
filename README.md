@@ -26,7 +26,7 @@ Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New
 
 Open **Find a government service** to explore filing routes, status checks, notifications, free alternatives and published source code in all 198 jurisdictions. The directory works with any set of connected plugins. For example, choose **Cuba (CUB)** to find the official birth certificate form and case tracker. The applicant enters the case code and PIN directly in the ministry’s tracker. [Cuba guide](docs/countries/cu/README.md)
 
-The catalog contains 146 country profiles. Core reads provider or case status in 125 countries. The read-only MCP can query Bell archives for 110 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
+The catalog contains 147 country profiles. Core reads provider or case status in 126 countries. The read-only MCP can query Bell archives for 111 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 
 An overseas buyer can read a Marshall Islands corporation’s status and the time printed on its registry report. In Seychelles, a customer can check the effective date of a securities dealer’s licence surrender. A Tunisian invoice issuer can compare a retained SFTP response with the invoice it sent. The Tunisia guide identifies what the local match proves and what still needs an enrolled issuer. [Marshall Islands](docs/countries/mh/README.md) · [Seychelles](docs/countries/sc/README.md) · [Tunisia](docs/countries/tn/README.md)
 

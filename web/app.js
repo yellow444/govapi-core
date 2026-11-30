@@ -422,6 +422,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
     if (profile.id === "lc") providerResult.textContent += " · " + data.class_of_business + " · FSRA register as of " + data.register_as_of;
+    if (profile.id === "ir") providerResult.textContent += " · " + data.processing_status + " · Saved inquiry · " + data.environment + " (operator-declared)" + (data.submission_acknowledged ? " · Submission acknowledgement matched" : "");
     if (profile.id === "kh") providerResult.textContent += " · Saved Verify.gov.kh result";
     if (profile.id === "by" && data.registration_date) providerResult.textContent += " · MNS registration date " + data.registration_date;
     if (profile.id === "by" && data.receipt_time_local) providerResult.textContent += " · Receipt time (local) " + data.receipt_time_local + " · " + data.environment + " (operator-declared)";

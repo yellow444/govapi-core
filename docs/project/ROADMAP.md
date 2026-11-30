@@ -25,7 +25,7 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-For the 53 jurisdictions still awaiting a first Core profile, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies the next official source or authorized operator for each.
+For the 51 jurisdictions still awaiting a first Core profile, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies the next official source or authorized operator for each.
 
 Following v0.31.0, an importer can check a Gambian clearing agent and a bank in Timor-Leste can look up a published licence grant. A Polish buyer can retrieve the seller’s original FA(3) in the official KSeF test environment. [The Gambia](../countries/gm/README.md) · [Timor-Leste](../countries/tl/README.md) · [Poland](../countries/pl/KSEF_BUYER.md)
 
