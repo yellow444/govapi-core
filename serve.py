@@ -67,6 +67,7 @@ from public_case_watch import bs_observation
 from adapters.kosovo_procurement import binding as kosovo_award_binding
 from public_case_watch import li_trust_observation, KG_AWARD, kg_award_dates, VC_INSURANCE, vc_period, KOSOVO_AWARD, LAOREG_LISTED, laoreg_dates, BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
+from adapters.ksef_buyer import SOURCE as KSEF_BUYER_SOURCE, STATE as KSEF_BUYER_STATE
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
 from adapters.bg_pilot import ALIAS as BG_ALIAS, PILOT as BG_PILOT, OPENED as BG_OPENED, SsevPilot, valid_stamp
@@ -700,6 +701,9 @@ class Handler(BaseHTTPRequestHandler):
                 if source == "kipris":
                     notifications.append({"alias": alias, **korean_observation(value, feed["environment"]),
                                           "observed_at": item["received_at"]})
+                elif source == "ksef-buyer":
+                    notifications.append({"alias": alias, "status": KSEF_BUYER_STATE, "source": KSEF_BUYER_SOURCE,
+                                          "observed_at": item["received_at"]})
                 elif source == "taxcore":
                     notifications.append({"alias": alias, "status": "Signed invoice returned", "source": TAXCORE_SOURCE,
                                           "sdc_time": item["subject"].split(" · ")[2], "observed_at": item["received_at"]})
@@ -838,11 +842,13 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
+        self.pl_buyer_feed = None
+        self.pl_provider = pl_provider
         self.pilots = {"bj": bj_pilot, "cd": cd_pilot, "cy": cy_pilot, "cg": sfec_pilot, "no": no_pilot, "it": io_pilot, "my": myinvois_pilot}
         self.pilot_binding = None
         self.case_sources = {"kr": (kr_references, korean_binding),
@@ -909,6 +915,15 @@ class BellExport:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
+        # The original Polish export has only sender UPO events and no binding.
+        buyer_feed = country == "pl" and "case_binding" in feed
+        if country == "pl" and self.pl_buyer_feed is not None and self.pl_buyer_feed != buyer_feed:
+            raise ValueError("The Polish archive changed between issuer and buyer records.")
+        if buyer_feed:
+            reader = getattr(self.pl_provider[0], "buyer", None) if self.pl_provider else None
+            if reader is None or len(feed["items"]) != 1:
+                raise ValueError("Load the matched buyer FA(3) and its single observation.")
+            self.case_sources["pl"] = (self.pl_provider[3], reader.binding)
         eis_feed = country == "ph" and environment == "test"
         public_feed = country in PUBLIC_STATES and (country not in ("ph", "fi") or environment == "prod")
         observations = country in ("ws", "vu", "bg", "bj", "cd", "cy", "md", "pe", "pt", "rs", "rw", "tn", "ne", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed or eis_feed
@@ -1067,7 +1082,12 @@ class BellExport:
             if stamp.utcoffset() is None:
                 raise ValueError("Invalid observation timestamp.")
             stamp = stamp.astimezone(timezone.utc).isoformat()
-            if country in ("ws", "vu"):
+            if buyer_feed:
+                alias = pair[0]
+                subject = f"{alias} · {KSEF_BUYER_STATE}"
+                if item["id"] != f"ksef-buyer:{alias}:available" or item.get("subject") != subject:
+                    raise ValueError("The observation does not identify the selected buyer invoice.")
+            elif country in ("ws", "vu"):
                 alias, label, provider_stamp = item["subject"].split(" · ")
                 if (alias != pair[0] or item["id"] != f"taxcore:{alias}:signed" or label != "Signed invoice returned"):
                     raise ValueError("Invalid shared V-SDC sandbox observation.")
@@ -1354,6 +1374,8 @@ class BellExport:
             self.case_binding = pair
         if country in self.pilots and self.pilot_binding is None:
             self.pilot_binding = binding
+        if country == "pl":
+            self.pl_buyer_feed = buyer_feed
         output.update(public_attribution(country, environment))
         if country in ("np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
@@ -1593,7 +1615,7 @@ def main():
             jp_provider = provider_statuses.providers.get("jp")
             kr_provider = provider_statuses.providers.get("kr")
             rs_provider = provider_statuses.providers.get("rs")
-            archive = BellExport(path, myinvois_pilot, jp_references=jp_provider[3] if jp_provider else None,
+            archive = BellExport(path, myinvois_pilot, pl_provider=provider_statuses.providers.get("pl"), jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),

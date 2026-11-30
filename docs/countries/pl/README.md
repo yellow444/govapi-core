@@ -13,6 +13,10 @@ Poland's e-Doręczenia service provides electronic registered delivery. The User
 3. Locate the `messageTaskId` recorded by your sending system for a synthetic INT dispatch. Map it to a neutral alias such as `test-dispatch` under `pl` in the status configuration file outside the checkout. Start Core with `--plugin plugins/pl.json --status-config <absolute-local-file>`. [Core setup](../../../README.md#read-authorized-provider-status)
 4. Select **Poland**, choose the alias and click **Check status**. Core reads the UA API `messages/tasks/{messageTaskId}/status` resource. `PENDING` and `FINISHED` refer to dispatch task processing. The adapter opens no recipient mail and returns an empty event list. [UA API v3](https://www.gov.pl/web/e-doreczenia/interfejsy-api)
 
+## Check an invoice as its buyer
+
+The KSeF TEST buyer can compare its copy of one invoice to the original FA(3). Bell records the first successful local verification. [Buyer setup and live TEST evidence](KSEF_BUYER.md)
+
 ## Free and open-source alternatives
 
 Poland also provides a separate public fiscal integration environment for e-invoice submission, processing status and the official UPO receipt. [KSeF TEST contract and pilot procedure](KSEF_TEST.md)

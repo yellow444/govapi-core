@@ -4,6 +4,8 @@
 
 ## Access decision
 
+For the separate buyer lookup with both controlled TEST identities, see [Read an FA(3) from its buyer account](KSEF_BUYER.md).
+
 The ministry permits self-signed certificates and recommends random synthetic taxpayer numbers (NIPs) in its public integration environment. Other integrators can authenticate in the same taxpayer context. Use fictional data throughout. The public contract and one authenticated synthetic FA(2)/FA(3) run are recorded below; this is not production or DEMO evidence. [Ministry environment rules](https://github.com/CIRFMF/ksef-api/blob/main/srodowiska.md) · [Official certificate example](https://github.com/CIRFMF/ksef-api/blob/main/auth/testowe-certyfikaty-i-podpisy-xades.md)
 
 ## Documented operations

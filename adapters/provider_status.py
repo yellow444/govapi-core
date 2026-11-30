@@ -458,8 +458,19 @@ def bind_provider(country, references):
     if country == "pl":
         from adapters.submission_status import EDoreczeniaInt, SubmissionStatusError
 
-        client = EDoreczeniaInt(setting("GOVAPI_PL_STATUS_TOKEN"), setting("GOVAPI_PL_STATUS_MAILBOX"))
-        return client, SubmissionStatusError, "dispatch task"
+        from adapters.ksef_buyer import KIND, NUMBER, KsefBuyer, PolishRecords
+
+        selections = [(alias, value.strip()) for alias, value in references.items() if value.strip().startswith("buyer:")]
+        if not selections:
+            return EDoreczeniaInt(setting("GOVAPI_PL_STATUS_TOKEN"), setting("GOVAPI_PL_STATUS_MAILBOX")), SubmissionStatusError, "dispatch task"
+        alias, selector = selections[0]
+        if len(selections) != 1 or not fixed_alias(alias) or alias.startswith("local-") or not NUMBER.fullmatch(selector):
+            raise ValueError("Use one fixed buyer alias separate from issuer operations.")
+        buyer = KsefBuyer(setting("GOVAPI_PL_BUYER_DIR"))
+        dispatch = None
+        if len(references) > 1:
+            dispatch = EDoreczeniaInt(setting("GOVAPI_PL_STATUS_TOKEN"), setting("GOVAPI_PL_STATUS_MAILBOX"))
+        return PolishRecords(buyer, dispatch), SubmissionStatusError, "Polish records" if dispatch else KIND
     if country == "it":
         from adapters.message_status import AppIoMessages, SubmissionStatusError
 
@@ -737,11 +748,13 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "pl" and not reference.startswith("buyer:"):
+            raise ProviderStatusError("Select the authorized KSeF TEST buyer invoice for Bell.")
         if watch and country == "bd" and not reference.startswith("bppa:"):
             raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pl", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if country == "cd" and (reference != CD_PILOT or alias != CD_ALIAS):
             raise KeyError("Use the private e-DEF TEST sale alias.")
@@ -775,6 +788,12 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "pl" and reference.startswith("buyer:"):
+            if watch:
+                return {"country": country, **result}
+            return {key: value for key, value in result.items() if key != "binding"}
+        if country == "pl" and "kind" in result:
+            return result
         if country in ("bj", "cd"):
             if watch:
                 try:
