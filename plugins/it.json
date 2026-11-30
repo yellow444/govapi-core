@@ -3,8 +3,8 @@
   "id": "it",
   "country": "Italy",
   "platform": "App IO test service",
-  "summary": "Read the sending status of a message from an authorized service to its test recipient.",
-  "bell": false,
+  "summary": "Read sender status and optionally send one standard message to PagoPA’s sandbox citizen.",
+  "bell": true,
   "status_adapter": "app-io-message",
   "fields": {"message": "Sample message label"},
   "steps": [

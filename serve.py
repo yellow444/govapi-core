@@ -23,13 +23,14 @@ from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, Prov
 from public_case_watch import public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
+from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATED as IO_CREATED, AppIoPilot
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT, VALIDATED as MY_VALIDATED, MyInvoisPilot
 from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
 from adapters.submission_status import SubmissionStatusError
 
 WEB = Path(__file__).resolve().parent / "web"
 FISCAL_RECEIPT_COUNTRIES = {"al", "me"}
-MILESTONE_LABELS = {"my": {MY_VALIDATED}, "fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
+MILESTONE_LABELS = {"it": {IO_CREATED}, "my": {MY_VALIDATED}, "fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
                     "ua": {"Complaint submitted", "Complaint decision recorded", "Complaint cancellation recorded"},
                     "at": {"ERV delivery confirmed"},
                     **{country: {"Supplier listed on active procurement award"} for country in ("do", "uy", "zm")},
@@ -151,6 +152,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["de"].update(test_enabled=True, test_api_version=adapter.api_version)
             if self.server.ksef_test is not None and "pl" in profiles:
                 profiles["pl"].update(ksef_test_enabled=True)
+            if getattr(self.server, "io_pilot", None) is not None:
+                profiles["it"]["io_test_enabled"] = True
             if self.server.myinvois_pilot is not None:
                 profiles["my"]["myinvois_test_enabled"] = True
             if self.server.vat_sandbox is not None:
@@ -229,9 +232,10 @@ class Handler(BaseHTTPRequestHandler):
         ksef_test = self.path == "/api/ksef-test/applications"
         mnotify_test = self.path == "/api/mnotify-test/notifications"
         isds_test = self.path == "/api/isds-test/send"
+        io_test = self.path == "/api/io-test/send"
         myinvois = self.path == "/api/myinvois-test/submit"
         vat = self.path == "/api/hmrc-vat-test/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, vat))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -288,6 +292,19 @@ class Handler(BaseHTTPRequestHandler):
                     result = self.server.mnotify_test.send_one("operator-test")
                 except (OSError, SubmissionStatusError):
                     self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local MNotify TEST operation is unavailable."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
+            if io_test:
+                if request != {"confirm": "send-one-io-sandbox-message"}:
+                    raise ValueError("Confirm one standard message to the App IO sandbox citizen.")
+                if self.server.io_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The App IO sandbox sender is disabled."})
+                    return
+                try:
+                    result = self.server.io_pilot.send_one()
+                except (OSError, sqlite3.Error, SubmissionStatusError):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check sandbox sender access and the local journal."})
                     return
                 self.json_response(HTTPStatus.OK, result)
                 return
@@ -474,13 +491,13 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
-        self.myinvois_pilot = myinvois_pilot
-        self.myinvois_binding = None
+        self.pilots = {"it": io_pilot, "my": myinvois_pilot}
+        self.pilot_binding = None
         self.jp_references = jp_references
         self.jp_binding = None
         feed = self.read()
@@ -509,13 +526,13 @@ class BellExport:
                 or type(feed.get("schema")) is not int or feed["schema"] != 1 or not isinstance(feed["items"], list)
                 or self.scope is not None and self.scope != (country, organization, environment)):
             raise ValueError("Invalid Bell archive context.")
-        if country == "my":
+        if country in self.pilots:
             binding = feed.get("case_binding")
             if not isinstance(binding, str) or not re.fullmatch(r"[0-9a-f]{64}", binding):
-                raise ValueError("Re-export the MyInvois feed from its original Bell database with --read and --output.")
-            if (self.myinvois_binding is not None and self.myinvois_binding != binding
-                    or self.myinvois_pilot is not None and self.myinvois_pilot.archive_binding() != binding):
-                raise ValueError("The Bell archive belongs to a different MyInvois pilot invoice.")
+                raise ValueError("Re-export the pilot feed from its original Bell database with --read and --output.")
+            if (self.pilot_binding is not None and self.pilot_binding != binding
+                    or self.pilots[country] is not None and self.pilots[country].archive_binding() != binding):
+                raise ValueError("The Bell archive belongs to a different pilot record.")
         if country == "jp":
             from adapters.japan_egov import notice_binding
 
@@ -562,7 +579,8 @@ class BellExport:
                     raise ValueError("Invalid provider milestone label.")
                 alias, separator, label = item["subject"].partition(" · ")
                 if (not separator or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,31}", alias)
-                        or label not in MILESTONE_LABELS[country] or country == "my" and alias != MY_ALIAS):
+                        or label not in MILESTONE_LABELS[country] or country == "my" and alias != MY_ALIAS
+                        or country == "it" and alias != IO_ALIAS):
                     raise ValueError("Invalid provider milestone.")
                 digest = hashlib.sha256(f"{alias}|{label}|{stamp}".encode()).hexdigest()
                 if item["id"] != f"event:{alias}:{digest}":
@@ -574,8 +592,8 @@ class BellExport:
                   "items": items}
         if country == "jp" and self.jp_binding is None:
             self.jp_binding = pair
-        if country == "my" and self.myinvois_binding is None:
-            self.myinvois_binding = binding
+        if country in self.pilots and self.pilot_binding is None:
+            self.pilot_binding = binding
         output.update(public_attribution(country, environment))
         if country == "np":
             output["environment_source"] = feed["environment_source"]
@@ -613,6 +631,7 @@ def main():
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
+    parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
     parser.add_argument("--myinvois-test-dir", type=Path, help="Enable one synthetic MyInvois sandbox invoice from an external directory.")
     parser.add_argument("--hmrc-vat-test-dir", type=Path, help="Enable one UK sandbox VAT return using a private journal.")
     parser.add_argument("--isds-test-state", type=Path,
@@ -642,6 +661,20 @@ def main():
             if plugins.get("pl", {}).get("test_adapter") != "ksef-fa3":
                 raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
             ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
+        io_pilot = None
+        if args.io_sandbox_dir:
+            if plugins.get("it", {}).get("status_adapter") != "app-io-message":
+                raise ValueError("Load the Italy manifest before enabling its sandbox sender.")
+            key = os.environ.get("GOVAPI_IT_SANDBOX_KEY", "").strip()
+            service = os.environ.get("GOVAPI_IT_SANDBOX_SERVICE", "").strip()
+            existing = provider_statuses.providers.get("it")
+            references = dict(existing[3]) if existing else {}
+            if IO_ALIAS in references or any(value.strip() == IO_PILOT for value in references.values()):
+                raise ValueError("The Italian pilot alias and internal reference are reserved.")
+            recipient = os.environ.get("GOVAPI_IT_TEST_RECIPIENT", "")
+            io_pilot = AppIoPilot(key, service, args.io_sandbox_dir, recipient, existing[0] if existing else None)
+            references[IO_ALIAS] = IO_PILOT
+            provider_statuses.providers["it"] = (io_pilot, (SubmissionStatusError, sqlite3.Error), "message sending", references)
         myinvois_pilot = None
         vat_sandbox = None
         if args.hmrc_vat_test_dir:
@@ -662,7 +695,7 @@ def main():
         bell_exports = {}
         for path in args.bell_feed:
             jp_provider = provider_statuses.providers.get("jp")
-            archive = BellExport(path, myinvois_pilot, jp_provider[3] if jp_provider else None)
+            archive = BellExport(path, myinvois_pilot, jp_references=jp_provider[3] if jp_provider else None, io_pilot=io_pilot)
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")
@@ -697,6 +730,7 @@ def main():
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
+        server.io_pilot = io_pilot
         server.myinvois_pilot = myinvois_pilot
         server.vat_sandbox = vat_sandbox
         server.isds_test = isds_test

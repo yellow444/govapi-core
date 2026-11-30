@@ -8,11 +8,17 @@ from urllib.parse import urlencode
 from adapters.submission_status import SubmissionStatusError, bearer_token, get_json
 
 
+def app_io_key(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+        raise ValueError("Use the subscription key of your App IO test service.")
+    return value
+
+
 class AppIoMessages:
+    STATES = ("ACCEPTED", "THROTTLED", "FAILED", "PROCESSED", "REJECTED")
+
     def __init__(self, key):
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", key):
-            raise ValueError("Use the subscription key of your App IO test service.")
-        self.key = key
+        self.key = app_io_key(key)
 
     def status(self, reference):
         match = re.fullmatch(r"([A-Z0-9]{16})/([a-zA-Z0-9_-]{1,96})", reference)
@@ -24,7 +30,7 @@ class AppIoMessages:
         if not isinstance(message, dict) or message.get("id") != message_id or message.get("fiscal_code") != fiscal_code:
             raise SubmissionStatusError("App IO returned an unexpected message.")
         state = payload.get("status")
-        if state not in ("ACCEPTED", "THROTTLED", "FAILED", "PROCESSED", "REJECTED"):
+        if state not in self.STATES:
             raise SubmissionStatusError("Unknown App IO sending status.")
         return {"state": state, "events": []}
 

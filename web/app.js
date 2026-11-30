@@ -96,6 +96,7 @@ function select(profile) {
   ksefPanel.hidden = !(profile.id === "pl" && profile.ksef_test_enabled);
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
+  byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
   byId("vat-test").hidden = !(profile.id === "gb" && profile.vat_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
@@ -153,6 +154,24 @@ async function vatOperation(submit) {
 }
 byId("vat-submit").addEventListener("click", () => vatOperation(true));
 byId("vat-refresh").addEventListener("click", () => vatOperation(false));
+
+byId("io-submit").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  if (button.disabled || active?.id !== "it" || !active.io_test_enabled) return;
+  if (!window.confirm("Send one standard message to PagoPA’s test citizen? The operator’s registered email may receive a notification.")) return;
+  button.disabled = true;
+  const feedback = byId("io-feedback");
+  try {
+    const result = await api("/api/io-test/send", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: "send-one-io-sandbox-message"})
+    });
+    feedback.textContent = result.state;
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 byId("myinvois-submit").addEventListener("click", async event => {
   const button = event.currentTarget;

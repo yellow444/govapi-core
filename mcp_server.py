@@ -93,7 +93,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "bb", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "hn", "ie", "il", "in", "is",
+                           country: Literal["al", "at", "au", "bb", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "hn", "ie", "il", "in", "is", "it",
                                             "jo", "jp", "ke", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "nl", "np", "nz", "pa", "ph", "pk", "pl", "se", "sg", "si", "sk", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -130,6 +130,8 @@ def create_server(port):
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "jp":
             output.update((key, status[key]) for key in ("environment", "selected_notice_listed", "notice_issue_date") if key in status)
+        if country == "it" and "environment" in status:
+            output["environment"] = status["environment"]
         if country == "sa":
             output.update(environment=status["environment"], source=status["source"])
         if country == "fi" and "updated_datetime" in status:
