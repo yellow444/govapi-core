@@ -34,3 +34,5 @@ The Financial Services Regulatory Authority (FSRA) publishes a register of insur
 **Deferred operator check.** An authorized officer or judicial manager of the named insurer can compare the annotation and class with the firm’s appointment order or regulatory correspondence. Use that source to establish the effective date, current powers and any subsequent change. Private delivery requires the original service record.
 
 Saint Lucia Customs separately announced its ASYCUDAWorld system. Its carrier or broker submission, acknowledgement and cargo-release checks use different evidence. [Government announcement](https://www.govt.lc/news/customs-upgrades-asycuda-world-system)
+
+A registered voyage operator can prepare one synthetic MDEX maritime arrival and read its retained TEST receipt in Core, Bell and MCP. [Step-by-step TEST pilot](../dm/MDEX_VOYAGE_TEST.md)

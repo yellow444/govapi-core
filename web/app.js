@@ -66,7 +66,8 @@ async function refreshFeed(profile) {
     }
     const environment = feed.environment.toUpperCase() +
       (feed.environment_source === "operator-declared" ? " (declared by operator)" : "");
-    const label = feed.environment === "demo" ? "Demo feed" : profile.platform + " · " + environment;
+    const platform = feed.service === "caricom-mdex" ? "CARICOM MDEX" : profile.platform;
+    const label = feed.environment === "demo" ? "Demo feed" : platform + " · " + environment;
     const warning = feed.unavailable ? " · Some cases could not be refreshed. Showing archived events." : "";
     feedStatus.textContent = label + " · " + feed.organization + warning;
     messages.replaceChildren(...feed.items.map(item => {
@@ -494,6 +495,11 @@ providerForm.addEventListener("submit", async event => {
       providerResult.textContent += " · MDEX TEST";
       if (data.mdex_receipt) providerResult.textContent += data.receipt_email_successful
         ? " · Provider reports receipt email sent" : " · Provider reports receipt email unsuccessful";
+      if (profile.mdex_archive_enabled) {
+        const history = await api("/api/bell-archive?" + new URLSearchParams({country: profile.id, reference: "my-mdex-test"}));
+        if (active !== profile) return;
+        providerEvents.replaceChildren(...history.notifications.map(item => node("li", "Bell first observed " + item.status + " · " + item.observed_at)));
+      }
       return;
     }
     if (profile.id === "dm" && data.decision_date_printed && !data.decision_date) providerResult.textContent += " · Date as printed " + data.decision_date_printed;

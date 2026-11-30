@@ -9,6 +9,7 @@
   "fields": {"description": "Example subdivision decision"},
   "steps": [
     {"title": "Choose a district and application", "detail": "Open the district PDF and match the printed application reference, applicant and location.", "source": "Physical Planning Division", "url": "https://www.physicalplanning.gov.dm/applications/planning-approved/approved-subdivisions.html"},
-    {"title": "Read the decision", "detail": "Select your local alias in Core. Check the decision in the row and its printed date, if supplied.", "source": "Dominica planning guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/dm/SUBDIVISION.md"}
+    {"title": "Read the decision", "detail": "Select your local alias in Core. Check the decision in the row and its printed date, if supplied.", "source": "Dominica planning guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/dm/SUBDIVISION.md"},
+    {"title": "Prepare a synthetic CARICOM voyage", "detail": "A registered operator can configure one Maritime Notice v4 TEST arrival and its controlled receipt mailbox.", "source": "MDEX voyage pilot", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/dm/MDEX_VOYAGE_TEST.md"}
   ]
 }

@@ -211,7 +211,7 @@ def read_capabilities(server):
         if applications.get(country) is not None:
             tools.append("get_application_status")
         bell_connected = server.fit_connect_bell is not None if country == "de" else country in server.bell_exports
-        if bell_connected or any(cc == country for cc, _ in getattr(server, "vies_archives", {})):
+        if bell_connected or country in getattr(server, "mdex_exports", {}) or any(cc == country for cc, _ in getattr(server, "vies_archives", {})):
             tools.append("list_notifications")
         if country in server.vies.production:
             tools.append("get_vat_registration")
@@ -303,7 +303,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["cz"].update(isds_test_enabled=True)
             mdex = getattr(self.server.provider_statuses, "mdex", None)
             if mdex:
-                profiles[mdex.country].update(status_enabled=True, mdex_test_enabled=bool(mdex.key))
+                profiles[mdex.country].update(status_enabled=True, mdex_test_enabled=bool(mdex.key),
+                                                mdex_archive_enabled=mdex.country in self.server.mdex_exports)
             for country in self.server.provider_statuses.providers:
                 profiles[country]["status_enabled"] = True
             if self.server.mnotify_test is not None and "md" in profiles:
@@ -362,6 +363,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 if country == "de" and self.server.fit_connect_bell:
                     feed = self.server.fit_connect_bell.refresh()
+                elif country in getattr(self.server, "mdex_exports", {}) and country not in self.server.bell_exports:
+                    feed = self.server.mdex_exports[country].read()
                 elif country in self.server.bell_exports:
                     feed = self.server.bell_exports[country].read()
                 else:
@@ -740,7 +743,9 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.json_response(HTTPStatus.OK, result)
             return
-        archive = self.server.bell_exports.get(params.get("country", [""])[0])
+        country = params.get("country", [""])[0]
+        regional = getattr(self.server, "mdex_exports", {}).get(country)
+        archive = regional if regional and reference == MDEX_ALIAS else self.server.bell_exports.get(country) or regional
         if archive is None:
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "This Bell archive is not connected."})
             return
@@ -1908,6 +1913,7 @@ def main():
             references[MY_ALIAS] = MY_PILOT
             provider_statuses.providers["my"] = (myinvois_pilot, SubmissionStatusError, "e-invoice batch", references)
         bell_exports = {}
+        mdex_exports = {}
         for path in args.bell_feed:
             jp_provider = provider_statuses.providers.get("jp")
             kr_provider = provider_statuses.providers.get("kr")
@@ -1926,9 +1932,10 @@ def main():
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
             country = archive.country
-            if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
-                raise ValueError("Load one Bell-enabled country manifest and one export per country.")
-            bell_exports[country] = archive
+            target = mdex_exports if archive.mdex_export else bell_exports
+            if country in feeds or country in target or not plugins.get(country, {}).get("bell"):
+                raise ValueError("Load one Bell-enabled country manifest and one export per service.")
+            target[country] = archive
         if args.isds_test_state:
             if plugins.get("cz", {}).get("status_adapter") != "isds-test-status":
                 raise ValueError("Load the Czechia ISDS TEST manifest before enabling the pilot.")
@@ -1956,6 +1963,7 @@ def main():
         server.plugins = plugins
         server.feeds = feeds
         server.bell_exports = bell_exports
+        server.mdex_exports = mdex_exports
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test

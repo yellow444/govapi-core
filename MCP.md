@@ -75,6 +75,8 @@ For `au`, `dk`, `ee` and `nz`, `list_notifications` reads public status observat
 
 For a locally archived manual VIES check, call `list_notifications(country="de", reference="test-valid", source="vies")` against Core configured with a VIES feed. The tool reads the archive without contacting the Commission. [VIES Bell setup](docs/countries/VIES_BELL.md)
 
+For a CARICOM maritime TEST arrival, ask `get_provider_status` for your configured destination (`dm`, `gd` or `lc`) and `my-mdex-test`. With the local Bell export connected, `list_notifications` reads the first receipt observation for the same country and alias. The operator confirms the submission in Core. [MDEX operator guide](docs/countries/dm/MDEX_VOYAGE_TEST.md)
+
 ## Install and connect a bot
 
 For Bolivia (`bo`), Hungary (`hu`), the Republic of the Congo (`cg`) and Croatia (`hr`), use the local case alias to read a status and the matching Bell archive. In Congo an archived pilot receipt supplies the provider's certification time. In Bolivia, Hungary and Croatia the archive preserves when the organization first observed the result. [Bolivia](docs/countries/bo/README.md) · [Hungary](docs/countries/hu/README.md) · [Congo](docs/countries/cg/README.md) · [Croatia](docs/countries/hr/README.md)
