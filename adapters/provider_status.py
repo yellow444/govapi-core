@@ -939,6 +939,8 @@ class ProviderStatuses:
                 raise ProviderStatusError("The pilot has no matched sandbox response yet.")
             return {key: result[key] for key in ("kind", "environment", "events", "binding")}
         if country == "ir":
+            if "invoice_status" in result:
+                kind = "Taxpayer v2 invoice lifecycle"
             if watch:
                 from adapters.iran_invoice_live import invoice_binding
 

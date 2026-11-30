@@ -423,10 +423,11 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
     if (profile.id === "lc") providerResult.textContent += " · " + data.class_of_business + " · FSRA register as of " + data.register_as_of;
-      if (profile.id === "ir") {
-        const source = data.retrieval === "live" ? "Live taxpayer API · production" : "Saved inquiry · " + data.environment + " (operator-declared)";
-        providerResult.textContent += " · " + data.processing_status + " · " + source + (data.submission_acknowledged ? " · Submission acknowledgement matched" : "");
-      }
+    if (profile.id === "ir") {
+      const source = data.retrieval === "live" ? "Live taxpayer API · production" : "Saved inquiry · " + data.environment + " (operator-declared)";
+      const detail = data.invoice_status ? data.invoice_status + " · Article 6: " + data.article6_status : data.processing_status;
+      providerResult.textContent += " · " + detail + " · " + source + (data.submission_acknowledged ? " · Submission acknowledgement matched" : "");
+    }
     if (profile.id === "kh") providerResult.textContent += " · Saved Verify.gov.kh result";
     if (profile.id === "by" && data.registration_date) providerResult.textContent += " · MNS registration date " + data.registration_date;
     if (profile.id === "by" && data.receipt_time_local) providerResult.textContent += " · Receipt time (local) " + data.receipt_time_local + " · " + data.environment + " (operator-declared)";
