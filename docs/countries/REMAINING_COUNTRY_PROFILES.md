@@ -1,20 +1,20 @@
 # Jurisdictions still awaiting a Core profile
 
-**71 of 198 jurisdictions have no Core country manifest in v0.25.** This queue gives each one a service to investigate, the evidence available, and the next deliverable. A country manifest indicates coverage of at least one workflow. Submission, status and notifications have separate evidence in the [operations matrix](OPERATIONS.md).
+**66 of 198 jurisdictions have no Core country manifest in v0.26.** This queue gives each one a service to investigate, the evidence available, and the next deliverable. A country manifest indicates coverage of at least one workflow. Submission, status and notifications have separate evidence in the [operations matrix](OPERATIONS.md).
 
 | Reconciliation | Jurisdictions | With a profile | Remaining |
 | --- | ---: | ---: | ---: |
-| Original technical review | 58 | 56 | 2 |
-| Additional country review | 140 | 71 | 69 |
-| Total | 198 | 127 | 71 |
+| Original technical review | 58 | 57 | 1 |
+| Additional country review | 140 | 75 | 65 |
+| Total | 198 | 132 | 66 |
 
-The regional tables in the [global index](GLOBAL_INDEX.md) and the operations matrix contain the same 198 three-letter jurisdiction codes. Counting each code once removes multi-service duplicates. The [old implementation queue](IMPLEMENTATION_QUEUE.md) identifies the 140-country review cohort. Kyrgyzstan and Uzbekistan are the two remaining jurisdictions from the first cohort. The v0.22 baseline has 114 distinct [manifest IDs](../../plugins). The v0.23 snapshot adds Benin, Laos, Macao, Samoa and Vanuatu. The v0.24 profiles add Papua New Guinea, Solomon Islands, Tonga, DR Congo and Niger. The v0.25 profiles add Bhutan, Kosovo and Saint Vincent and the Grenadines. The [rollout](../project/COUNTRY_ROLLOUT.md) retains their operation-specific evidence. For the join, the project's `KSV` maps to `xk` and `WBG` to `ps`. Hong Kong, Macao and Taiwan each keep their own entry. The counts describe this release snapshot.
+The regional tables in the [global index](GLOBAL_INDEX.md) and the operations matrix contain the same 198 three-letter jurisdiction codes. Counting each code once removes multi-service duplicates. The [old implementation queue](IMPLEMENTATION_QUEUE.md) identifies the 140-country review cohort. Uzbekistan is the remaining jurisdiction from the first cohort. The v0.22 baseline has 114 distinct [manifest IDs](../../plugins). The v0.23 snapshot adds Benin, Laos, Macao, Samoa and Vanuatu. The v0.24 profiles add Papua New Guinea, Solomon Islands, Tonga, DR Congo and Niger. The v0.25 profiles add Bhutan, Kosovo and Saint Vincent and the Grenadines. The v0.26 profiles add Antigua and Barbuda, the Bahamas, Belize, Kyrgyzstan and Liberia. The [rollout](../project/COUNTRY_ROLLOUT.md) retains their operation-specific evidence. For the join, the project's `KSV` maps to `xk` and `WBG` to `ps`. Hong Kong, Macao and Taiwan each keep their own entry. The counts describe this release snapshot.
 
 ## Next public reads and local contract checks
 
-1. **Belize — cargo manifest XML.** Extract the carrier message and validate a synthetic manifest locally. Determine whether Customs documents a separately correlated acknowledgement. [Message description](https://www.customs.gov.bz/download/Manifest%20XML%20Message%20Desc.pdf)
-2. **Antigua and Barbuda — carrier manifest.** Compare the national manifest layout with a synthetic file, then establish what Customs returns following registration. [Published layout](https://customs.gov.ag/docs/manifest/XML%20manifest%20structure%20-%20ANTIGUA.pdf)
-3. **Bahamas — Click2Clear.** Find the importer instructions and identify which reference links a declaration acceptance to a separately issued release. [Bahamas trade portal](https://www.bahamastradeinfo.gov.bs/click2clear-c2c/)
+1. **Tunisia — electronic invoice.** Identify the official participant specification and which response acknowledges receipt or records a decision. [Government portal](https://www.tunisie.gov.tn/)
+2. **Liechtenstein — electronic VAT return.** Identify the administration's receipt format, who can retrieve it and whether the submission reference stays visible on a later return lookup. [Tax administration](https://www.llv.li/de/landesverwaltung/steuerverwaltung/mehrwertsteuer/e-mwst)
+3. **Uzbekistan — application tracking.** Identify a named service whose issued receipt supplies the reference accepted by MyGov. A person with their own application can verify the actual response and delivery channel. [Country guide](uz/README.md)
 
 ## Evidence and completion criteria
 
@@ -22,23 +22,13 @@ The remaining rows summarize the cited research. The [rollout](../project/COUNTR
 
 For a public reader, retain only the exact case or entity state supported by the source. A company record shows legal registration status, a procurement award identifies a selected supplier, and a manifest XSD tests file structure. Each is a different operation. A local Bell first observation needs a repeatable source and a stable case key. A provider notification needs evidence of the message itself. The [human test queue](../project/HUMAN_TEST_QUEUE.md) records deferred checks with eligible roles.
 
-## Public specifications to implement locally (2)
-
-Build a synthetic example from the national publication. Record which fields have an issuer response and which have only local validation.
-
-| Jurisdiction | Service and current evidence | Next deliverable or deferred check | Source |
-| --- | --- | --- | --- |
-| Antigua and Barbuda (ATG) | Customs publishes the carrier XML manifest layout. The published evidence describes file preparation. | Map voyage and manifest references to a small synthetic carrier file. Record which response fields remain undocumented. | [Source](https://customs.gov.ag/docs/manifest/XML%20manifest%20structure%20-%20ANTIGUA.pdf) |
-| Belize (BLZ) | Customs documents the ASYCUDA manifest XML. An XML file alone establishes no registration outcome. | Build an offline structural check for a single carrier manifest. Locate a Belize Customs registration response definition before exposing a case status. | [Source](https://www.customs.gov.bz/download/Manifest%20XML%20Message%20Desc.pdf) |
-
-## Find the official operation or response contract (52)
+## Find the official operation or response contract (48)
 
 These are autonomous research tasks. Each ends with a named public contract, procedure or specimen, or a documented gap in the named source.
 
 | Jurisdiction | Service and current evidence | Next deliverable or deferred check | Source |
 | --- | --- | --- | --- |
 | Azerbaijan (AZE) | The Tax Service describes a taxpayer-signed electronic invoice. Public evidence for acceptance by the recipient is missing. | Locate the authority's exchange specification. Identify the invoice key, signing role and whether a separate receipt or recipient acceptance exists. | [Source](https://www.taxes.gov.az/az/page/elektron-qaime-faktura) |
-| Bahamas (BHS) | Click2Clear provides a customs portal. The matrix contains no evidence defining release as a returned state. | Find the importer declaration guide. Identify the acceptance notice, the distinct goods release, and which participant receives each. | [Source](https://www.bahamastradeinfo.gov.bs/click2clear-c2c/) |
 | Belarus (BLR) | The Tax Ministry describes a goods-traceability workflow. The matrix contains no case status reply. | Retrieve the participant guide for one traceability document. Map its goods-document reference to an acknowledgement and identify its issuer. | [Source](https://nalog.gov.by/landing-traceability/) |
 | Cambodia (KHM) | The National Bank's Bakong KHQR API returns a payment result. The payment itself establishes no permit or application decision. | Select one government fee-funded permit. Locate the issuing agency's case reference and document how it relates to the payment, if at all. | [Source](https://bakong.nbc.gov.kh/en/download/QR%20Payment%20Integration.pdf) |
 | Central African Republic (CAF) | The catalogue leads to customs electronic declarations. It has no verified service-specific contract. | Locate a national single administrative document procedure and the reference issued when Customs registers that declaration. | [Source](https://edouanes.cf/) |
@@ -47,7 +37,6 @@ These are autonomous research tasks. Each ends with a named public contract, pro
 | Cuba (CUB) | The catalogue records a civil-document request route. The linked foreign consular guidance describes issued civil documents. | Find the Cuban Justice Ministry's specific certificate procedure and establish how it gives an applicant a reference and collection or delivery instructions. | [Consular document guide](https://travel.state.gov/content/travel/en/us-visas/Visa-Reciprocity-and-Civil-Documents-by-Country/Cuba.html) |
 | Democratic People’s Republic of Korea (PRK) | The UK FCDO describes a consular visa process. This is travel advice from another government. | Locate an issuing DPRK mission's instructions for a specific consular jurisdiction and check whether it publishes an acknowledgement or collection procedure. | [Service](https://www.gov.uk/foreign-travel-advice/north-korea/entry-requirements) |
 | Djibouti (DJI) | The Port Community System serves registered port operators. The matrix does not tie an event to an administrative application. | Select a single port or customs clearance procedure. Identify which authority issues the decision and which operator can read it. | [Source](https://www.dpcs.dj/TFBPCS/login/aboutdpcs.jsp) |
-| Dominica (DMA) | The ASYCUDA guide describes carrier manifest lodgement. A successful import of the file may precede registration. | Locate the Dominica-specific registration step in the manual and identify the authority response that carries the registered manifest number. | [Source](https://customs.gov.dm/awclient/downloads/Manifest_user_manual_new.pdf) |
 | Equatorial Guinea (GNQ) | The published source documents a nationwide ASYCUDA rollout. It supplies no broker-specific outcome. | Find an agency or customs office's trader instructions and one supported registration/clearance lookup. | [Service](https://asycuda.org/en/equatorial-guinea-completes-nationwide-rollout-of-asycudaworld/) |
 | Eritrea (ERI) | The cited development programme describes digital customs modernization. | Find the national import or export procedure and a trader-facing receipt or decision. Document the issuer even if the transaction remains on paper. | [Source](https://www.undp.org/eritrea/news/eritrea-launches-landmark-digital-customs-system-modernizing-trade) |
 | Eswatini (SWZ) | ERS publishes an e-invoicing accreditation channel. That describes software enrollment. | Locate its vendor technical pack and isolate a single invoice acceptance response, its correlation key and any admission conditions for TEST. | [Source](https://www.ers.org.sz/e-invoicing) |
@@ -60,10 +49,8 @@ These are autonomous research tasks. Each ends with a named public contract, pro
 | Iran (Islamic Republic of) (IRN) | The National Tax Administration is a source lead. No exact taxpayer exchange is established by that entry. | Identify an authority-issued electronic-invoice specification and its receipt fields. Record the recognized issuer role and test conditions. | [Source](https://intamedia.ir/) |
 | Kiribati (KIR) | The Immigration Division provides passport forms. The matrix has no published tracking or status procedure. | Find the authority's filing instructions and how it returns a receipt. Document the available channel and the identifier issued to the applicant. | [Service](https://www.mfa.gov.ki/passportapplication/) |
 | Kuwait (KWT) | CAIT documents non-production gateway enrollment. API gateway access is service-specific. | Choose a named government operation and identify the sponsoring agency, permission scopes and response before proceeding to enrollment. | [Source](https://developer.api-non-prod.cait.gov.kw/index.php/get-started) |
-| Kyrgyzstan (KGZ) | Tunduk supplies X-Road to connected agencies. A platform service listing alone does not grant access to a case. | Select one named service from the catalogue. Identify the owning agency, request and response definitions, and role permitted to query it. | [Guide](kg/README.md) |
 | Lebanon (LBN) | The Finance Ministry offers tax e-services and taxpayer registration. A specific filing result is not documented here. | Select a VAT return in the ministry's public guides and locate its submission reference, acknowledgement and eligible account role. | [Source](https://eservices.finance.gov.lb/login.aspx) |
 | Lesotho (LSO) | Revenue Services Lesotho publicizes e-services for tax filing. The catalogue has no transaction specification. | Select one return in RSL guidance and check for an acknowledgement download, return period and software integration terms. | [Source](https://www.gov.ls/development/rsl-launches-e-payment-e-taxation-platforms/) |
-| Liberia (LBR) | The Revenue Authority documents ASYCUDA access to a customs client. | Trace the filing steps for a licensed broker and identify what distinguishes a registered declaration from Customs clearance. | [Source](https://revenue.lra.gov.lr/customs-profile/asycuda-access/) |
 | Libya (LBY) | Customs lists electronic declarations in ASYCUDA. The cited portal does not show a broker's clearance response. | Locate office-specific declarant instructions and the authority's registration or release message for one goods declaration. | [Source](https://customs.gov.ly/services/asycuda-libya/) |
 | Liechtenstein (LIE) | The Tax Administration documents e-MWST electronic VAT filing. The matrix records a web submission only. | Find the VAT filing guide's acknowledgement/download step and check whether a retained receipt can be matched to one return and tax period. | [Source](https://www.llv.li/de/landesverwaltung/steuerverwaltung/mehrwertsteuer/e-mwst) |
 | Madagascar (MDG) | The DGI e-Hetra portal serves taxpayers. The catalogued page supplies no receipt contract. | Find the DGI's VAT declaration instructions, exact receipt format and who may retrieve a previously filed return. | [Source](https://e-hetra.impots.mg/) |
@@ -90,7 +77,7 @@ These are autonomous research tasks. Each ends with a named public contract, pro
 | Venezuela, Bolivarian Republic of (VEN) | SENIAT provides taxpayer services. The catalogue contains no defined case operation or response format. | Locate the authority's procedure for RIF taxpayer registration and determine whether a public verification or an applicant receipt is available. | [Source](https://www.seniat.gob.ve/) |
 | Yemen (YEM) | The Customs Authority publishes a service directory. No precise clearance case is established. | Select a named import clearance service and office. Find the case reference and any documented release or collection step. | [Source](https://www.yemen-customs.net/) |
 
-## Case evidence deferred to its holder (17)
+## Case evidence deferred to its holder (18)
 
 These checks use an existing private application, certificate or participant account. The next live check belongs to an eligible holder. Other country research can proceed.
 
@@ -101,6 +88,7 @@ These checks use an existing private application, certificate or participant acc
 | Andorra (AND) | The government publishes an initial residence and work permit procedure. An application and a later resolution are separate records. | The applicant or authorized representative can compare their actual filing acknowledgement with the authority's dated resolution for the same application. | [Service](https://www.e-tramits.ad/tramits/ca/a1-residencia-i-treball-autoritzacio-inicial/p/GV000484) |
 | Burkina Faso (BFA) | The tax directorate's eSINTAX portal accepts returns. The matrix has no public case reply format. | An enrolled business filer can compare their own existing return period, reference and electronic filing receipt. | [Source](https://service-public.gov.bf/actualites/esintax-declarez-vos-impots-en-ligne) |
 | Cameroon (CMR) | GUCE FEA is a registered foreign-trade workflow. The project has no anonymous application response. | An authorized trader can open one filed trade case, identify the exact FEA procedure and match the case reference to its authority response or certificate. | [Source](https://www.guichetunique.cm/en/faq-2/) |
+| Dominica (DMA) | Customs publishes the manifest validation, storage and separate registration steps. Its finder uses office, registration year and number. | A carrier with an existing case can compare its original confirmation to the registered result and distinguish the separate Agent Port Release. | [Guide](dm/README.md) |
 | Ethiopia (ETH) | The immigration service provides an applicant account and printable e-passport application confirmation. | An applicant can match their confirmation to the portal case and record whether the authority later issued a decision. Keep passport data local. | [Service](https://ics.gov.et/information/for-urgent-passport-applicants/) |
 | Iraq (IRQ) | The Ur portal publishes a criminal-record certificate request. The dossier and certificate concern the individual applicant. | An applicant or legally authorized representative can match one original request to a dated acknowledgement or issued certificate. | [Service](https://ur.gov.iq/index/show-eservice/50986/12/org) |
 | Marshall Islands (MHL) | The Maritime Administrator issues vessel documents with tracking numbers and publishes a certificate-verification route. | A vessel operator or other holder of an original electronic certificate can compare its tracking number with the verification result. Keep both local. | [Maritime Administrator](https://www.register-iri.com/maritime/vessel-registration/certificates/) · [Applicant guide](PACIFIC_APPLICANT_SERVICES.md#marshall-islands--verify-an-issued-vessel-certificate) |

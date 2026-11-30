@@ -16,6 +16,8 @@ For `fr`, `cz`, `fi`, `si` and `sk`, `list_notifications` reads the operator's c
 
 For `ie`, `is`, `mu`, `pa` and `sg`, the tool reads the matched outcome of a receipt imported by the operator. `observed_at` is the time Bell first saw that outcome for the alias. [Import a local receipt](README.md#read-a-previously-obtained-receipt)
 
+For Liberia, use a compiled release saved from the PPCC guest portal. For Kyrgyzstan, use a record extracted from the historical Ministry of Finance archive. Both return an award and a separate publication or compilation date. For the Bahamas, select a credit union or electronic money service provider in the October 23, 2026 Central Bank register. Each route supports the same local status and Bell tools. [Procurement walkthrough](docs/countries/FOLLOW_A_SUPPLIER_AWARD.md) · [Bahamas setup](docs/countries/bs/README.md)
+
 For `al` and `me`, the operation returns the registration acknowledgement and provider timestamp from an imported signed fiscal response. [Albania](docs/countries/al/README.md) · [Montenegro](docs/countries/me/README.md)
 
 For China, `get_provider_status` returns the review completion and publication dates from a selected weekly SAMR clearance list. For Nigeria, it returns the approval date for a selected active Greenbook registration. For Bahrain, select a supplier and bid variant from a published tender opening report. Bell records when the organization first observed each selected public result. [China](docs/countries/cn/README.md) · [Nigeria](docs/countries/ng/README.md) · [Bahrain](docs/countries/bh/README.md)
