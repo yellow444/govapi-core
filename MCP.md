@@ -4,7 +4,7 @@ The local MCP server gives an agent read-only access to the configured country a
 
 Ask “How can someone follow a Cuban birth certificate request?” Read the public resource `govapi://catalog/countries` to find the jurisdiction code, then `govapi://catalog/countries/CUB` for filing, case tracking, notification or receipt, the eligible role, existing tools and source links. The directory covers all 198 jurisdictions and needs no provider account. Each country’s alternatives can concern several services. A question mark means the operation lacks confirmation, and a dash marks an operation outside the service’s scope. To check an individual record, use the connected reads advertised by `govapi://local/capabilities`. [Birth certificate guide](docs/countries/cu/README.md)
 
-To find out who can independently check a service, read its `deferred_check` in the same country resource. It gives the eligible role and access, what a future operator can verify, and any `additional_sources` beyond the service’s own links. In Core, open **Find a government service**, choose a country and expand **Deferred operator check** for the service. This catalog feature requires Core from `main` after v0.33.0 and works with the released v0.33.0 MCP clients. [Operator queue](docs/project/HUMAN_TEST_QUEUE.md)
+To find out who can independently check a service, read its `deferred_check` in the same country resource. It gives the eligible role and access, what a future operator can verify, and any `additional_sources` beyond the service’s own links. In Core, open **Find a government service**, choose a country and expand **Deferred operator check** for the service. Operator checks are available from Core v0.34.0. The v0.33.0 wheel and desktop bundle can also read them when connected to this version of Core. [Operator queue](docs/project/HUMAN_TEST_QUEUE.md)
 
 For an Azerbaijani payment institution, read the public date of issue or revocation for the selected licence. For an Eswatini supplier, read the first publication date of an ENPF intention to award. For a Saint Lucian insurer, the date identifies the edition of the register that carries the judicial-management annotation. Once a Bell archive is connected, ask separately when your organization first saw the record. [Azerbaijan](docs/countries/az/README.md) · [Eswatini](docs/countries/sz/README.md) · [Saint Lucia](docs/countries/lc/README.md)
 
@@ -95,7 +95,7 @@ For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")`
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
-For a reproducible installation, clone Core with `git clone --branch v0.33.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.33.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.34.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.34.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 For an Irish planning appeal, `get_provider_status(country="ie", alias="my-appeal")` returns the Commission's published decision. The `decision_date` field is its signed calendar date. A bot can also use `list_notifications` to ask whether a specific supplier appears on a dated award imported from the Dominican Republic (`do`), Uruguay (`uy`) or Zambia (`zm`). The organization's local mapping selects the exact award and supplier. [Irish planning decisions](docs/countries/ie/PLANNING_APPEALS.md) · [Dominican Republic](docs/countries/do/README.md) · [Uruguay](docs/countries/uy/README.md) · [Zambia](docs/countries/zm/README.md)
 
@@ -115,7 +115,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.33.0/govapi_mcp-0.33.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.34.0/govapi_mcp-0.34.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:
