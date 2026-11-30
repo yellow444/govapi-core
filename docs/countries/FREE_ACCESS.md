@@ -4,6 +4,8 @@ Use this table to find existing software before choosing an integration. Each co
 
 The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eligible role and next action. The [other 58 jurisdictions](PUBLIC_CLIENTS.md) have a companion comparison. [Implementation status](../project/COUNTRY_ROLLOUT.md) distinguishes working adapters, local receipt imports and provider TEST results.
 
+The [Madrid comparison](MADRID_DESIGNATIONS.md#free-services-public-code-and-data-rights) covers WIPO’s free search and alerts, a publicly visible community client, commercial trademark watching, and terms for the downloadable backfile.
+
 | Code | Jurisdiction and source | Route | Public code or implementation material | Human or hosted service and pricing |
 |---|---|---|---|---|
 | USA | [Chicago 311](us/CHICAGO_311.md) | Published municipal service request status | The independent [sodapy](https://github.com/afeld/sodapy) Python client has an MIT license. The [city repository](https://github.com/Chicago/open311-api-docs) contains documentation. Source for the deployed filing service is unconfirmed. | The city publishes a searchable dataset. The direct data endpoint returned HTTP 403 from the check environment. Open311 application access is separate. [City portal](https://data.cityofchicago.org/Service-Requests/311-Service-Requests/v6vf-nfxy) |

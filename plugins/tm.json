@@ -21,6 +21,12 @@
       "detail": "Configure a private alias to read a matched WIPO case. Bell can retain the result for one organization.",
       "source": "Turkmenistan setup",
       "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/tm/README.md"
+    },
+    {
+      "title": "Check a Madrid trademark designation",
+      "detail": "Use a local registration alias to read the office actions WIPO published for the TM designation.",
+      "source": "Madrid designation reader",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/MADRID_DESIGNATIONS.md"
     }
   ]
 }

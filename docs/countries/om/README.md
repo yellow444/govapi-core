@@ -19,3 +19,7 @@ Keep test identities, original files, account details and credentials on the ope
 The Tax Authority’s public information and SMP specification are starting points for an issuer or service provider. The reviewed material did not establish a public TEST registration, a free issuer client, the provider’s price or a publicly inspectable Oman-specific submission or response client. A generic Peppol provider listing does not define which Fawtara invoice responses a participant receives. Ask the provider to distinguish any onboarding, invoice-exchange and status-access fees. [Tax Authority FAQs](https://tms.taxoman.gov.om/portal/documents/d/taxportal/faq-s)
 
 **Recorded operator check.** An accredited service provider and its authorized issuing customer can run the test above in the provider’s approved environment. The open question for Core is which documented result proves a status for one mapped invoice. For Bell, it is whether a separate provider event exists or whether the operator can only record a first observation of a retrieved result.
+
+## Read a Madrid designation
+
+Use the `om` profile and a privately configured registration to read WIPO-published actions for Oman. The 27 November 2026 update contained `R18NV`, `RFNT` on the selected designation. The guide explains the labels, dates, source file, official filing channels and how to keep a local observation. [Madrid designation guide](../MADRID_DESIGNATIONS.md) · [WIPO download service](https://www.wipo.int/en/web/madrid-system/monitor/download)

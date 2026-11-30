@@ -87,6 +87,7 @@ async function refreshFeed(profile) {
 
 function select(profile) {
   active = profile;
+  void updateMadridArchive(profile, "");
   workspace.hidden = false;
   byId("status").hidden = true;
   byId("country").textContent = profile.country;
@@ -390,6 +391,36 @@ mnotifySubmit.addEventListener("click", async () => {
 
 let vatSelection;
 
+let madridArchiveRequest;
+
+async function updateMadridArchive(profile, alias) {
+  const panel = byId("madrid-archive");
+  const list = byId("madrid-observations");
+  const status = byId("madrid-archive-status");
+  const request = {};
+  madridArchiveRequest = request;
+  panel.hidden = !profile?.madrid_archives?.includes(alias);
+  list.replaceChildren();
+  status.textContent = "";
+  if (panel.hidden) return;
+  status.textContent = "Reading local observations…";
+  try {
+    const data = await api("/api/bell-archive?" + new URLSearchParams({country: profile.id, reference: alias, source: "madrid"}));
+    if (madridArchiveRequest !== request || active !== profile) return;
+    list.replaceChildren(...data.notifications.map(row => node("li", [
+      row.status,
+      "Recorded " + row.recorded_on,
+      "Published " + row.published_on,
+      ...(row.notified_on ? ["Notification recorded " + row.notified_on] : []),
+      "First source extract " + row.extract_date,
+      "First observed " + row.observed_at,
+    ].join(" · "))));
+    status.textContent = "";
+  } catch (error) {
+    if (madridArchiveRequest === request && active === profile) status.textContent = error.message;
+  }
+}
+
 async function loadVatReferences(profile) {
   const selection = vatSelection = {};
   byId("vies-check").disabled = true;
@@ -472,10 +503,17 @@ async function loadProviderReferences(profile) {
     }));
     providerResult.textContent = "";
     providerCheck.disabled = !data.references.length;
+    void updateMadridArchive(profile, providerReference.value);
   } catch (error) {
     if (active === profile) providerResult.textContent = error.message;
   }
 }
+
+providerReference.addEventListener("change", () => {
+  providerResult.textContent = "";
+  providerEvents.replaceChildren();
+  void updateMadridArchive(active, providerReference.value);
+});
 
 providerForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -487,10 +525,18 @@ providerForm.addEventListener("submit", async event => {
   providerResult.textContent = "Reading provider status…";
   try {
     const data = await api(providerEndpoint + "?" + query);
-    if (active !== profile) return;
+    if (active !== profile || providerReference.value !== query.get("reference")) return;
     providerResult.textContent = data.decision_date
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
+    if (data.kind === "WIPO Madrid designation") {
+      providerResult.textContent += " · WIPO export " + data.extract_date;
+      for (const action of [...data.actions].reverse()) {
+        const notified = action.notified_on ? " · WIPO notification date " + action.notified_on : "";
+        providerEvents.append(node("li", action.status + " · Recorded " + action.recorded_on + " · Published " + action.published_on + notified));
+      }
+      return;
+    }
     if (data.kind === "CARICOM MDEX voyage arrival") {
       providerResult.textContent += " · MDEX TEST";
       if (data.mdex_receipt) providerResult.textContent += data.receipt_email_successful
@@ -602,7 +648,7 @@ providerForm.addEventListener("submit", async event => {
     if (data.retrieved_on) providerResult.textContent += " · Retrieved " + data.retrieved_on;
     providerEvents.replaceChildren(...data.events.map(e => node("li", e.type + " · " + e.timestamp)));
   } catch (error) {
-    if (active === profile) providerResult.textContent = error.message;
+    if (active === profile && providerReference.value === query.get("reference")) providerResult.textContent = error.message;
   } finally {
     if (active === profile) providerCheck.disabled = false;
   }
