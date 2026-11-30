@@ -34,6 +34,7 @@ from public_case_watch import public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
+from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT, KIND as RO_KIND, MATCHED as RO_MATCHED, AnafPilot
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT, CERTIFIED as CG_CERTIFIED, SfecPilot
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATED as IO_CREATED, AppIoPilot
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT, VALIDATED as MY_VALIDATED, MyInvoisPilot
@@ -49,6 +50,7 @@ MILESTONE_LABELS = {"cg": {CG_CERTIFIED}, "no": {NO_PUBLISHED}, "it": {IO_CREATE
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "ro": {"original-matched": RO_MATCHED},
     "bo": {"pending": "Batch validation pending", "observations": "Batch validation has observations", "validated": "Batch validated"},
     "jp": {"notice-listed": "Selected application notice listed"},
     "za": {"active-award-observed": "Active award observed in South African National Treasury data"},
@@ -167,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["pl"].update(ksef_test_enabled=True)
             if getattr(self.server, "no_pilot", None) is not None:
                 profiles["no"]["correspondence_test_enabled"] = True
+            if getattr(self.server, "anaf_pilot", None) is not None:
+                profiles["ro"]["anaf_test_enabled"] = True
             if getattr(self.server, "sfec_pilot", None) is not None:
                 profiles["cg"]["sfec_test_enabled"] = True
             if getattr(self.server, "io_pilot", None) is not None:
@@ -254,13 +258,14 @@ class Handler(BaseHTTPRequestHandler):
         mnotify_test = self.path == "/api/mnotify-test/notifications"
         isds_test = self.path == "/api/isds-test/send"
         no_test = self.path == "/api/altinn-tt02/send"
+        anaf = self.path == "/api/anaf-test/upload"
         sfec = self.path == "/api/sfec-test/certify"
         io_test = self.path == "/api/io-test/send"
         myinvois = self.path == "/api/myinvois-test/submit"
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
         nav = self.path == "/api/nav-test/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat, sef, no_test, sfec, nav))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, io_test, vat, sef, no_test, sfec, nav, anaf))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -276,6 +281,19 @@ class Handler(BaseHTTPRequestHandler):
             if not 1 <= size <= 8192:
                 raise ValueError("The request size must be 1 to 8192 bytes.")
             request = json.loads(self.rfile.read(size))
+            if anaf:
+                if request != {"confirm": "upload-one-anaf-test-invoice"}:
+                    raise ValueError("Confirm one synthetic ANAF TEST upload.")
+                if self.server.anaf_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The ANAF TEST sender is disabled."})
+                    return
+                try:
+                    result = self.server.anaf_pilot.send_one()
+                except (OSError, sqlite3.Error):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the local ANAF journal."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
             if nav:
                 if request != {"confirm": "submit-one-nav-test-report"}:
                     raise ValueError("Confirm one NAV TEST invoice report.")
@@ -516,8 +534,8 @@ class Handler(BaseHTTPRequestHandler):
                     _, state, stamp = item["subject"].split(" · ")
                     notifications.append({"alias": alias, "status": state, "provider_time": stamp,
                                           "observed_at": item["received_at"]})
-                elif source == "receipt" and feed["country"] == "bo":
-                    notifications.append({"alias": alias, "status": RECEIPT_LABELS["bo"][value], "observed_at": item["received_at"]})
+                elif source == "receipt" and feed["country"] in ("bo", "ro"):
+                    notifications.append({"alias": alias, "status": RECEIPT_LABELS[feed["country"]][value], "observed_at": item["received_at"]})
                 elif source in ("notify", "receipt"):
                     notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
                 elif source == "watch":
@@ -580,7 +598,7 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -592,6 +610,7 @@ class BellExport:
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
         self.rw_reader = rw_provider[0] if rw_provider else None
         self.case_sources["rw"] = (rw_provider[3], self.rw_reader.binding) if rw_provider else (None, None)
+        self.case_sources["ro"] = ({RO_ALIAS: RO_PILOT}, anaf_pilot.reference_binding) if anaf_pilot else (None, None)
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
         self.case_sources["cn"] = (cn_provider[3] if cn_provider else None, clearance_binding)
         self.case_sources["ng"] = (ng_provider[3] if ng_provider else None, registration_binding)
@@ -647,6 +666,8 @@ class BellExport:
                 raise ValueError("The TT02 archive can contain only one publication.")
         if country in self.case_sources:
             references, make_binding = self.case_sources[country]
+            if country == "ro" and (references is None or len(feed["items"]) > 1):
+                raise ValueError("Load the ANAF journal for the selected TEST receipt.")
             if country == "bh" and references is None:
                 raise ValueError("Load the matching Bahrain supplier offer selector.")
             if country == "hu" and references is None:
@@ -729,11 +750,11 @@ class BellExport:
                     raise ValueError("The archived Bahrain item does not match the selected offer.")
             elif country in RECEIPT_LABELS:
                 match = re.fullmatch(r"receipt:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
-                if not match or match[2] not in RECEIPT_LABELS[country] or country in ("bo", "jp") and match[1] != pair[0]:
+                if not match or match[2] not in RECEIPT_LABELS[country] or country in ("bo", "jp", "ro") and match[1] != pair[0]:
                     raise ValueError("Invalid receipt observation.")
                 subject = f"{match[1]} · {RECEIPT_LABELS[country][match[2]]}"
-                if country == "bo" and item.get("subject") != subject:
-                    raise ValueError("The SIAT status and its observation label disagree.")
+                if country in ("bo", "ro") and item.get("subject") != subject:
+                    raise ValueError("The receipt and its observation label disagree.")
             else:
                 if not isinstance(item.get("subject"), str):
                     raise ValueError("Invalid provider milestone label.")
@@ -794,6 +815,7 @@ def main():
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
     parser.add_argument("--altinn-tt02-dir", type=Path, help="Enable one controlled TT02 correspondence to a synthetic organization.")
+    parser.add_argument("--anaf-test-dir", type=Path, help="Enable a single prepared UBL invoice upload to ANAF TEST.")
     parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
     parser.add_argument("--nav-test-dir", type=Path, help="Enable one synthetic CREATE report from a private NAV TEST directory.")
@@ -867,6 +889,18 @@ def main():
             errors = (SubmissionStatusError, sqlite3.Error, existing[1]) if existing else (SubmissionStatusError, sqlite3.Error)
             references[NO_ALIAS] = NO_PILOT
             provider_statuses.providers["no"] = (no_pilot, errors, "dialog", references)
+        anaf_pilot = None
+        if args.anaf_test_dir:
+            if plugins.get("ro", {}).get("status_adapter") != "anaf-invoice-test":
+                raise ValueError("Load the Romanian status manifest before enabling its TEST sender.")
+            existing = provider_statuses.providers.get("ro")
+            references = dict(existing[3]) if existing else {}
+            if RO_ALIAS in references or any(v.strip() == RO_PILOT for v in references.values()):
+                raise ValueError("The Romanian pilot alias and internal reference are reserved.")
+            anaf_pilot = AnafPilot(os.environ.get("GOVAPI_RO_STATUS_TOKEN", ""), args.anaf_test_dir,
+                                   os.environ.get("GOVAPI_RO_TEST_SELLER", ""), os.environ.get("GOVAPI_RO_TEST_BUYER", ""))
+            references[RO_ALIAS] = RO_PILOT
+            provider_statuses.providers["ro"] = (anaf_pilot, (SubmissionStatusError, sqlite3.Error), "invoice processing", references)
         sfec_pilot = None
         if args.sfec_sandbox_dir:
             if plugins.get("cg", {}).get("status_adapter") != "sfec-sandbox":
@@ -921,7 +955,7 @@ def main():
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
                                  cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"),
-                                 bh_provider=provider_statuses.providers.get("bh"))
+                                 bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot)
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")
@@ -957,6 +991,7 @@ def main():
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
         server.no_pilot = no_pilot
+        server.anaf_pilot = anaf_pilot
         server.sfec_pilot = sfec_pilot
         server.io_pilot = io_pilot
         server.nav_pilot = nav_pilot

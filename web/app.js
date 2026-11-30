@@ -97,6 +97,7 @@ function select(profile) {
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
   byId("altinn-pilot").hidden = !(profile.id === "no" && profile.correspondence_test_enabled);
+  byId("anaf-pilot").hidden = !(profile.id === "ro" && profile.anaf_test_enabled);
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
   byId("io-pilot").hidden = !(profile.id === "it" && profile.io_test_enabled);
   byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
@@ -211,6 +212,12 @@ async function submitPreparedInvoice(event, country, enabled, feedback, question
     button.disabled = false;
   }
 }
+
+byId("anaf-submit").addEventListener("click", event => submitPreparedInvoice(
+  event, "ro", active?.anaf_test_enabled, byId("anaf-feedback"),
+  "Upload the prepared synthetic invoice to ANAF TEST for your selected seller and buyer?",
+  "/api/anaf-test/upload", "upload-one-anaf-test-invoice"
+));
 
 byId("sfec-submit").addEventListener("click", event => submitPreparedInvoice(
   event, "cg", active?.sfec_test_enabled, byId("sfec-feedback"),
@@ -360,6 +367,7 @@ providerForm.addEventListener("submit", async event => {
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
     if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
     if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";
+    if (data.receipt_matched === true && profile.id === "ro") providerResult.textContent += " · Returned original matched";
     if (data.receipt_issued_local) providerResult.textContent += " · Receipt issued (device local time) " + data.receipt_issued_local + " · TEST declared by operator";
     if (data.change_date) providerResult.textContent += " · SEF changes for " + data.change_date + ": " + data.events.length;
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;

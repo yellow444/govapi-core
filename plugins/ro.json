@@ -3,8 +3,8 @@
   "id": "ro",
   "country": "Romania",
   "platform": "RO e-Factura TEST",
-  "summary": "Check ANAF processing of one previously uploaded TEST invoice.",
-  "bell": false,
+  "summary": "Upload one prepared TEST invoice or read an existing upload. Bell can record when ANAF returns the matching original.",
+  "bell": true,
   "status_adapter": "anaf-invoice-test",
   "fields": {"organization": "Demo organization", "invoice": "Sample invoice alias"},
   "steps": [

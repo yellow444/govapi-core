@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT
+from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT
@@ -580,8 +581,10 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
+        if watch and country == "ro" and (reference != RO_PILOT or alias != RO_ALIAS):
+            raise KeyError("Choose the original synthetic ANAF upload for Bell.")
         if watch and country == "no" and (alias != NO_ALIAS or reference != NO_PILOT):
             raise KeyError("Select the correspondence sent through the TT02 pilot.")
         if watch and country == "cg" and (alias != CG_ALIAS or reference != CG_PILOT):
@@ -598,6 +601,14 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "ro" and reference == RO_PILOT:
+            if watch:
+                try:
+                    binding = client.reference_binding(reference)
+                except ValueError:
+                    raise ProviderStatusError("The ANAF TEST upload is unconfirmed.") from None
+                return {"country": "ro", "binding": binding, **result}
+            return result
         if country == "rw":
             if watch:
                 return {"country": country, "kind": kind, "binding": client.binding(reference), **result}

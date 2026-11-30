@@ -1,4 +1,4 @@
-# Romania · Check a previously uploaded RO e-Factura invoice
+# Romania · Submit and follow a synthetic RO e-Factura invoice
 
 ANAF assigns an upload index when it receives an invoice. The status service uses that index to report how the invoice file was processed. Core reads one existing upload in the OAuth TEST environment. [Ministry of Finance API specification, section 2](https://mfinante.gov.ro/static/10/eFactura/prezentare%20api%20efactura.pdf) · [ANAF service catalog](https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/url_eFactura.html)
 
@@ -17,3 +17,20 @@ ANAF assigns an upload index when it receives an invoice. The status service use
 The independent Apache-2.0 Python client **anafpy** already implements this lookup, invoice upload and retrieval. GovAPI provides access to the status through the same local alias in its interface and MCP. [anafpy source](https://github.com/robert-malai/anafpy) · [Client's e-Factura documentation](https://anafpy.readthedocs.io/en/v0.4.2/anaf-reference/efactura/api/)
 
 **Verification.** Core was exercised against synthetic XML responses shaped like the Ministry's examples. A live TEST read requires the operator's token and an upload index accessible to the same identity.
+
+## Upload one invoice in TEST
+
+1. Use an OAuth application authorized for the issuing taxpayer in ANAF TEST and a controlled domestic TEST buyer. In your invoicing software or the ANAF form, prepare a valid Romanian UBL invoice (type 380) in RON. Give it a number starting with `GOVAPI-TEST-` followed by 1–40 letters, digits or hyphens. Use one line named `GovAPI synthetic test service` and omit attachments. Use the two configured CIFs in the respective PartyLegalEntity/CompanyID fields. Save the UTF-8 `invoice.xml` in a private directory outside Git. ANAF performs the fiscal validation. [ANAF UBL generator](https://www.anaf.ro/CompletareFactura/faces/factura/informatiigenerale.xhtml) · [Official technical guide](https://static.anaf.ro/static/10/Anaf/AsistentaContribuabili_r/Ghid_RO_eFactura.pdf)
+2. Set `GOVAPI_RO_STATUS_TOKEN`, `GOVAPI_RO_TEST_SELLER` and `GOVAPI_RO_TEST_BUYER` in Core's local environment. Use numeric CIFs without the RO prefix. Run `python serve.py --plugin plugins/ro.json --anaf-test-dir "<private-directory>" --port 8765`. You can also supply a status configuration for other existing uploads.
+3. Choose **Romania → Upload one TEST invoice** and confirm. Core posts the XML with the seller's CIF to the OAuth TEST endpoint. Its private journal reserves one attempt before transmission and stores the returned upload index. Repeat clicks and restarts reuse the attempt. If the outcome is unknown, the taxpayer can reconcile it in their TEST account.
+4. Select **my-anaf-test** and read the result. Core queries `stareMesaj` for the upload index. On `ok`, it uses the separate download index from that reply to retrieve the ZIP. It requires the exact original XML bytes and a separate XML Signature document. **Returned original matched** describes this comparison. Signature verification and evidence of delivery to the buyer require separate checks. A bot can read this result with `get_provider_status(country="ro", alias="my-anaf-test")`. [ANAF service catalog](https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/url_eFactura.html) · [ANAF describes the ZIP](https://static.anaf.ro/static/10/Iasi/material_informativ_13-08-2024.pdf)
+
+## Observe the returned invoice in Bell
+
+Run this command in the Bell checkout. A processing upload yields zero observations. A matched original yields one. Repeating the read preserves the first UTC observation time.
+
+```sh
+python bell.py --provider-events ro --reference my-anaf-test --environment test --organization local-office --core-port 8765 --db "<private-directory>/ro.sqlite" --output "<private-directory>/ro-feed.json"
+```
+
+Restart Core with the same journal and add `--bell-feed "<private-directory>/ro-feed.json"`. A bot can now call `list_notifications(country="ro", reference="my-anaf-test")`. The issuer's certificate holder or delegate can later compare the upload receipt, processing result and original download in the same taxpayer's TEST account. Keep all actual identifiers and replies locally. [Deferred human checks](../../project/HUMAN_TEST_QUEUE.md)
