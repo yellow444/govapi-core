@@ -22,11 +22,11 @@ from adapters.notify_status import NotifyStatus, NotifyStatusError
 from adapters.public_cases import CanterburyResourceConsent, DanishResolution, EstonianInitiative, EXAMPLE, EXAMPLE_ALIAS, NswDevelopmentApplication
 from adapters.submission_status import SubmissionStatusError as PublicReadError
 from govapi_mcp.contracts import LOCAL_REFERENCE
-from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, status_code
+from public_case_watch import WIPO_CASES, WIPO_LABELS, MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
-    "qa": "wipo-qa-domain-case",
+    **{cc: f"wipo-{cc}-domain-case" for cc in WIPO_CASES},
     "bj": "emecef-test-sale",
     "cd": "edef-test-sale",
     "cy": "cy-notify-test",
@@ -620,12 +620,12 @@ def bind_provider(country, references, config_dir=None):
         for reference in references.values():
             selector(reference.strip())
         return SoftwareApproval(), PublicReadError, "DGI billing software approval"
-    if country == "qa":
-        from adapters.qatar_domain_case import QatarDomainCase, selector
+    if country in WIPO_CASES:
+        from adapters.wipo_domain_case import WipoDomainCase, selector
 
         for reference in references.values():
-            selector(reference.strip())
-        return QatarDomainCase(), PublicReadError, "WIPO Qatar domain dispute"
+            selector(reference.strip(), country)
+        return WipoDomainCase(country), PublicReadError, f"WIPO {WIPO_CASES[country][0]} domain dispute"
     if country == "et":
         from adapters.ethiopia_receipt_order import ReceiptBookOrder, selector
 
@@ -837,7 +837,7 @@ class ProviderStatuses:
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
             max_length = {"ad": 155, "dm": 535, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
-            if country == "qa":
+            if country in WIPO_CASES:
                 max_length = 450
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
@@ -922,12 +922,10 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
-        if country == "qa":
+        if country in WIPO_CASES:
             if watch:
-                from public_case_watch import QA_STATES
-
-                code = next(code for code, label in QA_STATES.items() if label == result["state"])
-                observation = {"country": "qa", "environment": "prod", "binding": client.binding(reference), "code": code}
+                code = next(code for code, label in WIPO_LABELS.items() if label == result["state"])
+                observation = {"country": country, "environment": "prod", "binding": client.binding(reference), "code": code}
                 if "decision_date" in result:
                     observation["decision_date"] = result["decision_date"]
                 return observation

@@ -1,0 +1,7 @@
+# Venezuela · Read the outcome of a .ve domain dispute
+
+1. Open WIPO's country service and follow **Decisions** to the published records. The review matched a transfer order and its decision date and a terminated proceeding without a decision date to the case number, single domain and full complainant in each summary. [WIPO Venezuela](https://www.wipo.int/en/web/amc/domain-name-disputes/cctld/ve/index)
+2. In your private configuration under `ve`, enter the assigned case number starting with `DVE`, the full lowercase .ve domain, and the complete complainant name. Set up Core with `plugins/ve.json` and check your local alias. The shared instructions include the configuration, Bell command and MCP calls. [Setup](../WIPO_DOMAIN_CASES.md)
+3. If you represent a party, compare the public summary with the original decision communication. For a transfer, confirm when the registrar implemented it using the registrar's own record. Bell records when the configured organization first observed an outcome. [Case search](https://www.wipo.int/en/web/amc/domain-name-disputes/search/index)
+
+WIPO lists the Uniform Domain Name Dispute Resolution Policy, the UDRP Rules, WIPO Supplemental Rules, model pleadings and the fee schedule for .ve. Reading a published summary is free. The complaint fee and filing instructions appear on the country service page. The source review did not establish a public filing API, developer TEST or subscription to private notices. [Procedure and fees](https://www.wipo.int/en/web/amc/domain-name-disputes/cctld/ve/index)
