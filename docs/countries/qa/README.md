@@ -18,3 +18,7 @@ A business that filed a complaint about a .qa domain can read WIPO's public case
 ## Filing and personal notices
 
 An eligible complainant or representative prepares the electronic complaint with the Qatar model form and pays the applicable filing fee. Section 16 of the rules requires the provider to send the decision to the parties, registrar and registry. A party can compare that communication to its public case number. Party delivery and subsequent registry implementation require the holder's records. An external filing API, notification subscription and developer TEST were unconfirmed in this review. [Qatar rules](https://www.wipo.int/documents/d/amc/docs-en-qarules.pdf) · [WIPO model pleadings](https://www.wipo.int/en/web/amc/domain-name-disputes/cctld/qa/index) · [WIPO fees](https://www.wipo.int/en/web/amc/domain-name-disputes/fees/cctlds/index)
+
+## Free tools and public source code
+
+WIPO provides the free search used in step 1. For historical research, the MIT-licensed UDRP research project publishes code, notebooks and data-processing tools. A separate public repository contains scripts for downloading and parsing WIPO decisions. Its repository tree showed no license file at review. Neither project's documentation demonstrated a live, single-case status reader for Qatar that checks the case number, domain and party. GovAPI's reader is available under Apache-2.0. [UDRP research code](https://github.com/boladjivinny/udrp-artifacts) · [WIPO decision scripts](https://github.com/roccivic/wipo-udrp) · [GovAPI license](../../../LICENSE)
