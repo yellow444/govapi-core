@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [225 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [226 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 ## Quick start
 
@@ -14,7 +14,11 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
-The catalog contains 103 country profiles. Core has status readers for 84 countries. The read-only MCP can query Bell archives for 61 countries.
+The catalog contains 105 country profiles. Core reads provider or case status in 86 countries. The read-only MCP can query Bell archives for 65 countries.
+
+A Croatian constitutional complainant can read the decision and publication dates of a selected U-III complaint upheld in *Narodne novine*. In Bolivia, an authorized issuer can follow one existing SIAT PILOTO mass invoice batch. Its three documented validation states were exercised locally against the published SOAP contract. [Croatia](docs/countries/hr/README.md) · [Bolivia](docs/countries/bo/README.md)
+
+In Hungary, a taxpayer's technical user can confirm one synthetic invoice report in NAV TEST and follow the processing state for that invoice. In the Republic of the Congo, an authorized ERP operator can confirm one synthetic sales invoice in SFEC sandbox and match the returned fiscal signature and certification time to the same invoice. The two sender workflows have been exercised with local provider responses. [Hungary](docs/countries/hu/README.md) · [Republic of the Congo](docs/countries/cg/README.md)
 
 Residents in Central Java, Indonesia, can follow the current public status of a LaporGub complaint. In Türkiye, a notifying business can check the Competition Board’s published merger authorization and decision date. Both readers were exercised on two existing cases. South Korea’s KIPRISPlus reader identifies a selected patent document and its receipt or dispatch date. The publisher’s XML example was checked. A live query with an approved product key is deferred. [Central Java](docs/countries/id/README.md) · [Türkiye](docs/countries/tr/README.md) · [South Korea](docs/countries/kr/README.md)
 

@@ -6,6 +6,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Croatia](hr/README.md) | Constitutional Court decisions in Narodne novine | Read the outcome, decision date and gazette publication date for a selected upheld U-III complaint | [Core and Bell](../../plugins/hr.json) |
+| [Bolivia](bo/README.md) | SIN · SIAT PILOTO | Follow the validation state of an existing mass invoice batch | [Core and Bell](../../plugins/bo.json) |
 | [Honduras](hn/README.md) | CDPC merger resolutions | Find a Commission acknowledgement of the selected merger notification | [Core and Bell](../../plugins/hn.json) |
 | [Barbados](bb/README.md) | Digital Registers · formal planning applications | Read the state and receipt time of an exact application | [Core and Bell](../../plugins/bb.json) |
 | [India](in/README.md) | CCI Section 31 orders | Read the approval and date from the matched original combination order | [Core and Bell](../../plugins/in.json) |
@@ -58,9 +60,9 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Malaysia](my/README.md) | MyInvois Sandbox | Submit one operator-prepared synthetic invoice, follow its validation and Bell milestone, or read an existing batch | [Core and Bell](../../plugins/my.json) · Local fixture |
 | [Colombia](co/README.md) | DIAN ApplicationResponse | Read one operator-saved validation result by CUFE | [Local reader](../../plugins/co.json) |
 | [Ecuador](ec/README.md) | SRI electronic tax documents | Read a certification document's authorization state | [Read-only](../../plugins/ec.json) |
-| [Republic of the Congo](cg/README.md) | SFEC sandbox | Confirm an existing invoice's certification | [Read-only](../../plugins/cg.json) |
+| [Republic of the Congo](cg/README.md) | SFEC sandbox | Certify one synthetic sales invoice and match its fiscal certification, or read an existing invoice by UUID | [Core and Bell](../../plugins/cg.json) |
 | [Bulgaria](bg/README.md) | Secure Electronic Delivery | Read the receipt state of a previously sent TEST message | [Read-only](../../plugins/bg.json) |
-| [Hungary](hu/README.md) | NAV Online Invoice | Read a TEST reporting transaction's invoice processing results | [Read-only](../../plugins/hu.json) |
+| [Hungary](hu/README.md) | NAV Online Invoice TEST | Submit one synthetic invoice report and follow processing, or read an existing reporting transaction | [Core and Bell](../../plugins/hu.json) |
 | [Netherlands](nl/README.md) | Municipal Open Zaak | Read the current status of an authorized case on a configured deployment | [Read-only](../../plugins/nl.json) |
 | [Malawi](mw/README.md) | MRA EIS | Match one previously saved lookup response to an expected invoice number | [Local read](../../plugins/mw.json) |
 | [Armenia](am/README.md) | SRC cash-register service | Prepare access to the TEST register and the original returned receipt | [Guide and local demo](../../plugins/am.json) |

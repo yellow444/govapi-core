@@ -21,7 +21,11 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.17.0 covers 103 country profiles, status readers in 84 countries and read-only MCP access to Bell archives in 61 countries. Its research and deferred-test indexes cover 225 services across 198 jurisdictions. [Coverage and access](COUNTRY_ROLLOUT.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.18.0 has 105 country profiles, status readers in 86 countries, and read-only MCP access to Bell archives in 65 countries. The operations index and deferred human test queue cover 226 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+
+The 0.18.0 routes add the dated gazette publication of upheld Croatian constitutional complaints and a Bolivian PILOTO batch-status reader. The Hungarian NAV TEST and Congolese SFEC sandbox senders each take one operator confirmation and then check the same invoice or report. Bolivia, Hungary and the Republic of the Congo require an authorized taxpayer or ERP operator for provider acceptance. [Croatia](../countries/hr/README.md) · [Bolivia](../countries/bo/README.md) · [Hungary](../countries/hu/README.md) · [Republic of the Congo](../countries/cg/README.md)
+
+Version 0.17.0 covered 103 country profiles, status readers in 84 countries and read-only MCP access to Bell archives in 61 countries. Its research and deferred-test indexes covered 225 services across 198 jurisdictions. [Coverage and access](COUNTRY_ROLLOUT.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
 
 In 0.17.0, Central Java’s public register returned two different complaint states. Türkiye’s Board register and original PDFs established authorization in two merger decisions. The Korean reader matched three dated document types in the KIPRISPlus publisher’s XML example. An independent Korean product-key run remains deferred. [Indonesia](../countries/id/README.md) · [Türkiye](../countries/tr/README.md) · [South Korea](../countries/kr/README.md)
 
