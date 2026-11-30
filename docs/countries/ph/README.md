@@ -1,4 +1,4 @@
-# Philippines · Check a procurement opinion
+# Philippines · Follow a procurement opinion or merger decision
 
 When a bid team cites an earlier Government Procurement Policy Board opinion, its procurement officer can check how the Board currently labels that opinion. The GPPB Technical Support Office publishes answers to requests for guidance in its Non-Policy Matter (NPM) register. Anyone can read a published entry without an account or a fee, including suppliers and public-sector procurement staff. The agency handling the procurement retains responsibility for decisions on an actual dispute. [GPPB opinion register](https://www.gppb.gov.ph/non-policy-matter/) · [GPPB Circular 06-2013](https://www.gppb.gov.ph/wp-content/uploads/2023/05/GPPB-Circular-No.-06-2013.pdf)
 
@@ -30,6 +30,10 @@ The GPPB already supplies the public register. Its page did not identify an open
 | [Senate legislative records](https://ldr.senate.gov.ph/), [Supreme Court E-Library](https://elibrary.judiciary.gov.ph/) and [Official Gazette](https://www.officialgazette.gov.ph/) | All three returned 403 to the local client. A public bill stage, a published court decision and promulgated text each require their own reference and record semantics. |
 | [Bangko Sentral regulatory sandbox](https://www.bsp.gov.ph/Regulations/Issuances/2022/1153.pdf) | BSP's circular sets entry and assessment requirements for regulated financial experiments. This route requires an eligible participant and an application. The circular documents neither a public case status feed nor anonymous TEST credentials. |
 
+
+## Use a saved GPPB register
+
+When GPPB interrupts a download, save the complete official HTML from the linked opinion register outside Git. Name it `gppb-YYYY-MM-DD.html` using the day you obtained it. Set `GOVAPI_PH_GPPB_SNAPSHOT` to the absolute path and restart Core. Core and MCP then report the operator-recorded retrieval date and the saved source. The operator controls this editable file. Clear the setting to resume live lookup. Bell requires a live lookup to record a new observation.
 
 ## Follow a decision or opinion in Bell
 
