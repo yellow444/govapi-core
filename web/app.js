@@ -421,6 +421,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "mh" && data.report_as_of) {
       providerResult.textContent += " · Existence date " + data.existence_date + " · Report as of " + data.report_as_of;
     }
+    if (profile.id === "bf" && data.approval_date) providerResult.textContent += " · DGI approval dated " + data.approval_date;
     if (profile.id === "gd") {
       const event = data.registration_expired_on ? " · Registration expired " + data.registration_expired_on : " · Cancellation effective " + data.cancellation_effective_on;
       providerResult.textContent += event + " · Notice dated " + data.notice_dated_on;
@@ -490,6 +491,12 @@ providerForm.addEventListener("submit", async event => {
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
       providerResult.textContent += label + data.publication_date;
+    }
+    if (profile.id === "us" && data.created_date_local) {
+      providerResult.textContent += " · " + (data.retrieval === "live" ? "City data portal" : "Saved city record");
+      providerResult.textContent += " · Created " + data.created_date_local + " (city calendar time)";
+      if (data.last_modified_date_local) providerResult.textContent += " · Last modified " + data.last_modified_date_local;
+      if (data.closed_date_local) providerResult.textContent += " · Closed " + data.closed_date_local;
     }
     if (data.updated_datetime) providerResult.textContent += " · Last updated (UTC) " + data.updated_datetime;
     if (data.contract_date) providerResult.textContent += " · Contract date " + data.contract_date;
