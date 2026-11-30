@@ -13,6 +13,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Brazil](br/README.md) | NF-e NfeConsultaProtocolo | Read one operator-saved protocol result by access key | [Local reader](../../plugins/br.json) |
 | [Dominican Republic](do/README.md) | DGCP open procurement data | Match a specific supplier to an active award in a saved release and read the award date | [Bell award event](../../plugins/do.json) |
 | [Uruguay](uy/README.md) | ARCE historical procurement data | Match a supplier to one active award in the original monthly package and read its award date | [Bell award event](../../plugins/uy.json) |
+| [South Africa](za/README.md) | National Treasury eTenders | Observe a specific active award in a saved monthly procurement file | [Bell observation](../../plugins/za.json) |
 | [Zambia](zm/README.md) | ZPPA e-GP public procurement | Match the supplier's registration scheme and identifier to an active award and read the original decision date | [Bell award event](../../plugins/zm.json) |
 | [Estonia](ee/README.md) | Rahvaalgatus public initiatives | Read the phase of a public citizens' initiative without credentials | [Public read](../../plugins/ee.json) |
 | [Denmark](dk/README.md) | Folketinget Open Data | Read a parliamentary resolution proposal's published status without credentials | [Public read](../../plugins/dk.json) |
@@ -87,3 +88,5 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Serbia](rs/README.md) | SEF DEMO | Read the status of one sales invoice issued by the operator | [Read-only adapter](../../plugins/rs.json) |
 
 For a new entry, record the official contract, eligible operator role and permitted operations. Document public source, free service access and authorization to read records separately. [Country guide template](TEMPLATE.md)
+
+[Public procurement sources and access checks in Africa and Asia](PUBLIC_PROCUREMENT_SOURCES.md)

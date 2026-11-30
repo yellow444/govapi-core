@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "id": "za",
+  "country": "South Africa",
+  "platform": "National Treasury · eTenders",
+  "summary": "Follow a selected public procurement award in a saved National Treasury monthly file.",
+  "bell": true,
+  "fields": {"award": "Fictional procurement award label"},
+  "steps": [
+    {"title": "Download a monthly release", "detail": "Save the original JSON for the month outside the checkouts.", "source": "National Treasury monthly downloads", "url": "https://data.etenders.gov.za/Home/ReleasesFiles"},
+    {"title": "Observe an active award", "detail": "Map a process and award ID to a local alias, then import the file into Bell. The timestamp records your first observation.", "source": "South Africa operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/za/README.md"}
+  ]
+}

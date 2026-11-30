@@ -34,6 +34,7 @@ MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_E
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "za": {"active-award-observed": "Active award observed in South African National Treasury data"},
     "es": {"invoice-registered": "Invoice registered at FACe", "accounting-register": "Invoice entered in the accounting register",
            "obligation-recognized": "Payment obligation recognized", "invoice-paid": "Invoice reported paid",
            "invoice-rejected": "Invoice rejected", "invoice-cancelled": "Invoice cancelled"},
@@ -371,6 +372,9 @@ class Handler(BaseHTTPRequestHandler):
                 if len(notifications) == limit:
                     break
         output = {"country": feed["country"], "environment": feed["environment"], "notifications": notifications}
+        if feed["country"] == "za":
+            output["source"] = {"publisher": "National Treasury (South Africa)",
+                                "url": "https://data.etenders.gov.za/Home/ReleasesFiles"}
         if feed["country"] == "np":
             output["environment_source"] = feed["environment_source"]
         self.json_response(HTTPStatus.OK, output)
@@ -432,7 +436,7 @@ class BellExport:
         observations = country == "md" or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or country in PUBLIC_STATES
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
-        if country in ("do", "fr", "jo", "ua", "uy", "zm") or country in PUBLIC_STATES:
+        if country in ("do", "fr", "jo", "ua", "uy", "za", "zm") or country in PUBLIC_STATES:
             allowed_envs = ("prod",)
         elif country not in ("ci", "es", "md", "pk", "pl", "se") and (observations or country in FISCAL_RECEIPT_COUNTRIES or country in ("at", "nl")):
             allowed_envs = ("test", "prod")
