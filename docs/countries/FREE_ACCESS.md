@@ -80,7 +80,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | IRN | [Iran (Islamic Republic of)](https://intamedia.ir/) | Discovery | Unconfirmed | Unconfirmed |
 | IRQ | [Iraq](https://ur.gov.iq/) | Discovery | Unconfirmed | Unconfirmed |
 | JOR | [Jordan](https://www.istd.gov.jo/ebv4.0/root_storage/en/eb_list_page/procedure_manual_for_linking_to_the_jordanian_national_electronic_invoicing_system.pdf) | Contract | Unconfirmed | Unconfirmed |
-| KWT | [Kuwait](https://developer.api-non-prod.cait.gov.kw/index.php/get-started) | Adjacent | Unconfirmed | Unconfirmed |
+| KWT | [Kuwait](kw/README.md) | CAIT developer gateway and two public example cards | The cards publish an OpenAPI description for httpbin. The deployed gateway source, a Kuwaiti case client and applicable reuse licences remain unverified. | Public catalogue and descriptions readable without login. Agency API tariffs and eligibility remain unverified. [Catalogue](https://developer.api-non-prod.cait.gov.kw/apis) · [UAT onboarding](https://developer.api-non-prod.cait.gov.kw/index.php/get-started) |
 | LBN | [Lebanon](https://eservices.finance.gov.lb/login.aspx) | Discovery | Unconfirmed | Unconfirmed |
 | LBY | [Libya](https://customs.gov.ly/services/asycuda-libya/) | Discovery | Unconfirmed | Unconfirmed |
 | MLT | [Malta](https://mita.gov.mt/wp-content/uploads/2025/02/Notifications-Platform-Web-API-Integration-Document-v8.pdf) | Contract | Unconfirmed | Unconfirmed |

@@ -147,4 +147,6 @@ For a new entry, record the official contract, eligible operator role and permit
 
 [Latin American environmental cases and citizen participation](LATIN_AMERICAN_ENVIRONMENTAL_CASES.md)
 
+[Kuwait · Find an agency operation behind the CAIT gateway](kw/README.md)
+
 [Tunisia · What an issuer needs to verify one El Fatoora invoice](tn/README.md)
