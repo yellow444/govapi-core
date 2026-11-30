@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "jp", "country": "Japan",
+  "platform": "e-Gov Electronic Application API v2",
+  "summary": "Read your verification application and check for a selected notice under the same arrival number.",
+  "status_adapter": "egov-shinsei-verification", "bell": true,
+  "fields": {"application": "Example verification application"},
+  "steps": [
+    {"title": "Identify the existing verification filing", "detail": "Use the applicant's authorized verification account and an existing synthetic arrival number. Configure a local alias.", "source": "API access guide", "url": "https://developer.e-gov.go.jp/contents/specification"},
+    {"title": "Check the case and selected notice", "detail": "Choose the alias and check status. Bell can record the first time your organization sees a selected notice.", "source": "Japan setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/jp/README.md"}
+  ]
+}

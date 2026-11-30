@@ -36,6 +36,7 @@ MILESTONE_LABELS = {"my": {MY_VALIDATED}, "fr": {label for _, label in DOSSIER_E
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "jp": {"notice-listed": "Selected application notice listed"},
     "za": {"active-award-observed": "Active award observed in South African National Treasury data"},
     "es": {"invoice-registered": "Invoice registered at FACe", "accounting-register": "Invoice entered in the accounting register",
            "obligation-recognized": "Payment obligation recognized", "invoice-paid": "Invoice reported paid",
@@ -472,13 +473,15 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
         self.myinvois_pilot = myinvois_pilot
         self.myinvois_binding = None
+        self.jp_references = jp_references
+        self.jp_binding = None
         feed = self.read()
         self.country = feed["country"]
         self.scope = (self.country, feed["organization"], feed["environment"])
@@ -490,7 +493,9 @@ class BellExport:
         observations = country == "md" or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
-        if country == "fi":
+        if country == "jp":
+            allowed_envs = ("test",)
+        elif country == "fi":
             allowed_envs = ("test", "prod")
         elif country in ("do", "fr", "jo", "ua", "uy", "za", "zm") or public_feed:
             allowed_envs = ("prod",)
@@ -510,6 +515,18 @@ class BellExport:
             if (self.myinvois_binding is not None and self.myinvois_binding != binding
                     or self.myinvois_pilot is not None and self.myinvois_pilot.archive_binding() != binding):
                 raise ValueError("The Bell archive belongs to a different MyInvois pilot invoice.")
+        if country == "jp":
+            from adapters.japan_egov import notice_binding
+
+            pair = feed.get("case_binding")
+            if (not isinstance(pair, list) or len(pair) != 2 or not fixed_alias(pair[0])
+                    or not isinstance(pair[1], str) or not re.fullmatch(r"[0-9a-f]{64}", pair[1])
+                    or self.jp_binding is not None and pair != self.jp_binding):
+                raise ValueError("The Bell archive needs one fixed e-Gov application notice.")
+            if self.jp_references is not None:
+                reference = self.jp_references.get(pair[0])
+                if not reference or notice_binding(reference.strip()) != pair[1]:
+                    raise ValueError("The Bell archive belongs to a different e-Gov application or notice.")
         items = []
         for item in feed["items"]:
             if not isinstance(item, dict):
@@ -536,7 +553,7 @@ class BellExport:
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
             elif country in RECEIPT_LABELS:
                 match = re.fullmatch(r"receipt:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
-                if not match or match[2] not in RECEIPT_LABELS[country]:
+                if not match or match[2] not in RECEIPT_LABELS[country] or country == "jp" and match[1] != pair[0]:
                     raise ValueError("Invalid receipt observation.")
                 subject = f"{match[1]} · {RECEIPT_LABELS[country][match[2]]}"
             else:
@@ -554,6 +571,8 @@ class BellExport:
         items.sort(key=lambda entry: entry["received_at"], reverse=True)
         output = {"schema": 1, "country": country, "organization": organization, "environment": environment,
                   "items": items}
+        if country == "jp" and self.jp_binding is None:
+            self.jp_binding = pair
         if country == "my" and self.myinvois_binding is None:
             self.myinvois_binding = binding
         output.update(public_attribution(country, environment))
@@ -641,7 +660,8 @@ def main():
             provider_statuses.providers["my"] = (myinvois_pilot, SubmissionStatusError, "e-invoice batch", references)
         bell_exports = {}
         for path in args.bell_feed:
-            archive = BellExport(path, myinvois_pilot)
+            jp_provider = provider_statuses.providers.get("jp")
+            archive = BellExport(path, myinvois_pilot, jp_provider[3] if jp_provider else None)
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")

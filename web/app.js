@@ -299,6 +299,8 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
+    if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
+    if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;
     if (data.latest_response_date) providerResult.textContent += " · Latest agency response (Taipei) " + data.latest_response_date;
     if (data.status_date) providerResult.textContent += " · Status dated " + data.status_date;

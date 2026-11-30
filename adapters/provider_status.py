@@ -14,6 +14,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 
 COUNTRY_ADAPTERS = {
+    "jp": "egov-shinsei-verification",
     "sa": "zatca-saved-sandbox-clearance",
     "mk": "mk-bureau-concluded-contract",
     "th": "bangkok-ocds-award",
@@ -106,6 +107,10 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "jp":
+        from adapters.japan_egov import JapanEgovVerification, KIND
+
+        return JapanEgovVerification(setting("GOVAPI_JP_STATUS_TOKEN")), PublicReadError, KIND
     if country == "sa":
         from adapters.saudi_clearance import SaudiClearance, SubmissionStatusError
 
@@ -513,7 +518,7 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("ua", "my")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("ua", "my", "jp")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "my" and not (alias == MY_ALIAS and reference == MY_PILOT):
             raise KeyError("Select the invoice submitted through the local MyInvois pilot.")
@@ -525,6 +530,15 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "jp":
+            if watch:
+                from adapters.japan_egov import notice_binding
+
+                if "selected_notice_listed" not in result:
+                    raise ProviderStatusError("Choose a fixed e-Gov notice for Bell.")
+                return {"country": "jp", "kind": kind, "environment": "test", "binding": notice_binding(reference),
+                        "selected_notice_listed": result["selected_notice_listed"]}
+            return {"kind": kind, **result}
         if watch and country == "my":
             if "binding" not in result:
                 raise ProviderStatusError("The pilot invoice has no matched sandbox response yet.")
