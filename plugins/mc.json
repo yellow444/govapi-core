@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mc",
+  "country": "Monaco",
+  "platform": "Legimonaco · Tribunal Suprême building-permit decisions",
+  "summary": "Read the court decision date for one published building-permit case.",
+  "status_adapter": "legimonaco-planning-ruling",
+  "bell": false,
+  "fields": {"ruling": "Example building-permit ruling"},
+  "steps": [
+    {"title": "Find the court ruling", "detail": "Find the Tribunal Suprême decision under Permis de construire and copy the final two parts of its official page URL.", "source": "Government legal database", "url": "https://legimonaco.mc/"},
+    {"title": "Read the court date", "detail": "Set a local alias for the decision. Check status shows the date the court ruled in the selected case.", "source": "Monaco setup and data terms", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/mc/README.md"}
+  ]
+}

@@ -73,6 +73,7 @@ COUNTRY_ADAPTERS = {
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
     "jm": "gojep-contract-award",
+    "mc": "legimonaco-planning-ruling",
     "ph": "gppb-procurement-opinion",
     "hk": "tpb-quarterly-decision",
     "us": "uscis-sandbox",
@@ -367,6 +368,10 @@ def bind_provider(country, references):
         from adapters.philippines_gppb import PhilippinePublicRecord, SubmissionStatusError
 
         return PhilippinePublicRecord(), SubmissionStatusError, "Philippine public record"
+    if country == "mc":
+        from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
+
+        return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
     if country == "jm":
         from adapters.jamaica_gojep import JamaicaContractAward, SubmissionStatusError
 
@@ -459,7 +464,7 @@ class ProviderStatuses:
             output["source"] = result["source"]
         if country == "ch":
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch", "jm", "bn", "ph") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]
