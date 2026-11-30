@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ls",
+  "country": "Lesotho",
+  "platform": "Revenue Services Lesotho · Lekuka",
+  "summary": "Verify a saved online receipt acknowledgement or read the TEST status of a previously submitted offline file.",
+  "status_adapter": "lekuka-fiscal-receipt",
+  "bell": true,
+  "fields": {
+    "description": "Example receipt or offline file"
+  },
+  "steps": [
+    {
+      "title": "Select your local evidence",
+      "detail": "Save the original online request and response and obtain the signer from RSL independently. For a TEST offline file, use its original submission operation and enrolled device.",
+      "source": "Revenue Services Lesotho",
+      "url": "https://www.rsl.org.ls/lekuka/documents"
+    },
+    {
+      "title": "Check the outcome",
+      "detail": "Select a local alias. Bell can record the first successful signature verification for one organization and receipt.",
+      "source": "Lesotho guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ls/LEKUKA.md"
+    }
+  ]
+}

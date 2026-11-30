@@ -22,6 +22,31 @@ Revenue Services Lesotho (RSL) publishes a device API, a separate buyer verifica
 | Has an uploaded offline file finished processing? | After `POST /Device/v2/{deviceID}/SubmitFile`, retain its original operation ID. Use `GET /Device/v1/{deviceID}/SubmittedFileList` with that ID and its upload window. | A matched row returns the file processing state. A file can be waiting for a previous file, in progress, complete or failed. The response may also contain invoice-level validation information. File completion alone cannot establish the outcome of an individual invoice. [TEST v1 contract](https://lekukaapi.rsl.org.ls:8443/swagger/Device-v1/swagger.json) · [TEST v2 contract](https://lekukaapi.rsl.org.ls:8443/swagger/Device-v2/swagger.json) |
 | Can the buyer verify a receipt? | Scan the original QR, or enter the invoice number, invoice date, device ID and verification code on the verification portal for the receipt's environment. | The buyer can compare the returned receipt with their copy. No verified receipt or individual notice was available for a hosted case check. [RSL buyer portal](https://invoice.rsl.org.ls/) |
 
+### Verify an online receipt in Core
+
+1. Retain the exact request sent for the invoice and the original JSON response from `SubmitReceipt`. Store them outside Git as `<stem>.request.json` and `<stem>.response.json` in the directory named by `GOVAPI_LS_RECEIPT_DIR`. Calculate a SHA-256 digest of each original file. Choose a stem containing letters, digits, hyphens or underscores.
+2. Obtain the signer certificate response independently from RSL’s `GetServerCertificate` in the matching environment. For an older receipt, request the signer identified by the certificate thumbprint in its acknowledgement. Set `GOVAPI_LS_TEST_SIGNER_FILE` or `GOVAPI_LS_PROD_SIGNER_FILE` to that response file. Install `cryptography` in the Python environment running Core. [RSL document library](https://www.rsl.org.ls/lekuka/documents)
+3. Configure the local alias in a JSON file outside both repositories. Copy the assigned numeric receipt ID from the retained response.
+
+   ```json
+   {"ls":{"my-receipt":"receipt|test|<stem>|<assigned-receipt-id>|<request-sha256>|<response-sha256>"}}
+   ```
+
+4. Run `python serve.py --plugin plugins/ls.json --status-config "<private-path>/cases.json" --port 8765`. Select **Lesotho**, **my-receipt** and **Check status**. The MCP tool is `get_provider_status(country="ls", alias="my-receipt")`. Core verifies the authority's signature over the submitted device signature, assigned receipt ID and RSL signing time. It checks the SHA-256 hash, signing certificate thumbprint, local trust source and certificate validity at signing time. `server_signed_local` is the Lesotho civil time printed in the signed data. The reader supports the specification's whole-second local representation. Validation warnings and buyer delivery are separate from the signed acknowledgement. [Specification §§4.8, 5.3 and 13.2](https://www.rsl.org.ls/lekuka/documents/970/download)
+5. To observe one receipt for one organization, run the following in Bell. Set the environment to the same value as in the local alias.
+
+   ```sh
+   python bell.py --provider-events ls --reference my-receipt --organization my-office --environment test --core-port 8765 --db "<private-path>/receipt.sqlite" --output "<private-path>/receipt-feed.json"
+   ```
+
+   A repeated read keeps the first observation. Restart Core with the same configuration and `--bell-feed "<private-path>/receipt-feed.json"` to read it through `list_notifications(country="ls", reference="my-receipt")`. Bell timestamps the local observation in UTC. Core rechecks the signed original when loading the archive.
+
+### Reproduce the authority's published hash calculation
+
+The example on page 85 gives the Base64 device signature, assigned receipt ID, local signing time and expected SHA-256 hash. Copy these four values into `<stem>.example.json` using keys `receiptDeviceSignature`, `receiptID` (an integer), `serverDate` and `hash`. Remove typesetting line breaks inside the Base64 string. Calculate the SHA-256 digest of the saved file and configure `hash-example|<stem>|<file-sha256>` under a separate local alias. Core reproduces the printed hash and reports a calculation. The published example omits the authority signature needed for a receipt observation. [RSL specification, pp. 84–85](https://www.rsl.org.ls/lekuka/documents/970/download)
+
+The original published hash matched in the local reader. A separate generated signer and response exercised signature validation, including failures for a changed device signature, wrong certificate or altered response. Use `specimen` and `GOVAPI_LS_SPECIMEN_SIGNER_FILE` for generated material. The next operator check requires an enrolled business and its own signed TEST receipt.
+
 ### Configure the read-only offline file inquiry
 
 1. Use an existing upload from an RSL **TEST** device registered for offline operation. In the environment running Core set `GOVAPI_LS_DEVICE_CERT_FILE` and `GOVAPI_LS_DEVICE_KEY_FILE` to the device certificate chain and matching PEM key outside Git. Set `GOVAPI_LS_DEVICE_KEY_PASSWORD` locally for encrypted keys. Supply the device's registered model and version through `GOVAPI_LS_DEVICE_MODEL` and `GOVAPI_LS_DEVICE_VERSION`.
