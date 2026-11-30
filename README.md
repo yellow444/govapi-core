@@ -2,6 +2,8 @@
 
 GovAPI helps people and businesses follow government applications and check official records at home and across borders. Choose a country in one local interface. You can check a record yourself or ask your bot to read the same result.
 
+[Download the 29-second English introduction (MP4)](https://github.com/yellow444/govapi-core/releases/download/v0.28.0/govapi-at-home-and-across-borders.mp4) · [English captions (SRT)](https://github.com/yellow444/govapi-core/releases/download/v0.28.0/govapi-at-home-and-across-borders.en.srt)
+
 - **For residents.** Want to know what is happening with a proposed building on your street? In New South Wales, check whether its planning application is on public exhibition or whether the council has published a decision. You can try a live Sydney example without an account. [Follow a planning application](docs/countries/au/README.md)
 - **For local businesses.** A small supplier in Ghana can check whether a public buyer named it in an award notice and when the buyer approved the award. Bell keeps the first time the business saw that result. [Check a contract award](docs/countries/gh/README.md)
 - **For businesses working across borders.** Before placing an order with a supplier in the UAE, an overseas buyer can match the product type and certificate holder against the ministry's register and read the printed expiry date. The buyer and supplier can refer to the same official record. [Check a product certificate](docs/countries/ae/README.md)
