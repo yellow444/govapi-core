@@ -77,3 +77,27 @@ class BelarusImportReceiptTest(unittest.TestCase):
             ImportReceipt(self.root)
         with self.assertRaises(ValueError):
             binding("spt-import|specimen|../receipt|invalid")
+
+    def test_core_archive_matches_original_time_and_declared_environment(self):
+        from adapters.belarus_taxpayer import BelarusRecords, case_binding
+        from public_case_watch import BY_SPT_URL
+        from serve import BellExport
+
+        ref = self.save(self.envelope(self.info))
+        provider = (BelarusRecords(self.root), None, "", {"my-import": ref})
+        feed = {"schema": 1, "country": "by", "organization": "office", "environment": "specimen",
+                "environment_source": "operator-declared", "case_binding": ["my-import", case_binding(ref)]}
+        item = {"id": "spt-import:my-import:20241231160259", "subject": f"my-import · {STATE}",
+                "received_at": "2025-01-02T00:00:00+00:00"}
+        path = self.root / "feed.json"
+        def load(context, notice):
+            path.write_text(json.dumps({**context, "items": [notice]}), encoding="utf-8")
+            return BellExport(path, by_provider=provider).read()
+
+        self.assertEqual(load(feed, item)["source_url"], BY_SPT_URL)
+        for context, notice in (({**feed, "environment": "prod"}, item),
+                                ({**feed, "environment_source": "provider-confirmed"}, item),
+                                (feed, {**item, "id": "spt-import:my-import:20241231160258"}),
+                                (feed, {**item, "id": "grp-taxpayer:my-import:2001-01-01"})):
+            with self.subTest(), self.assertRaises(ValueError):
+                load(context, notice)

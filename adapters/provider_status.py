@@ -590,9 +590,9 @@ def bind_provider(country, references):
 
         return MarshallEntityReport(setting("GOVAPI_MH_REPORT_DIR")), PublicReadError, "RMI non-resident entity report"
     if country == "by":
-        from adapters.belarus_taxpayer import BelarusTaxpayer
+        from adapters.belarus_taxpayer import BelarusRecords
 
-        return BelarusTaxpayer(), PublicReadError, "MNS public taxpayer registration"
+        return BelarusRecords(os.environ.get("GOVAPI_BY_SPT_DIR")), PublicReadError, "MNS public taxpayer registration"
     if country == "sn":
         from adapters.senegal_procurement_appeal import SenegalProcurementAppeal
 
@@ -815,6 +815,13 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "by" and reference.startswith("spt-import|"):
+            if watch:
+                from adapters.belarus_spt_import import binding as receipt_binding
+
+                return {"country": "by", "binding": receipt_binding(reference),
+                        **{key: result[key] for key in ("state", "environment", "environment_source", "receipt_time_local")}}
+            return {"kind": "SPT import declaration acknowledgement", **result}
         if country == "pl" and reference.startswith("buyer:"):
             if watch:
                 return {"country": country, **result}

@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "by",
   "country": "Belarus",
-  "platform": "MNS · State Register of Taxpayers",
-  "summary": "Look up an organization’s active taxpayer status and registration date in the public MNS register.",
+  "platform": "MNS · Taxpayer register and goods traceability",
+  "summary": "Check a taxpayer’s active registration or read a retained SPT acknowledgement for an import declaration.",
   "status_adapter": "mns-grp-active-taxpayer",
   "bell": true,
   "fields": {
@@ -21,6 +21,12 @@
       "detail": "Check the current status. Bell records when your organization first observed the active registration.",
       "source": "Belarus guide",
       "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/by/README.md"
+    },
+    {
+      "title": "Read a goods-traceability receipt",
+      "detail": "Use a private import receipt and its assigned record number. Bell can record the first local match with the provider’s printed receipt time.",
+      "source": "SPT import acknowledgement",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/by/SPT_IMPORT.md"
     }
   ]
 }

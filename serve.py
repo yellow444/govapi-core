@@ -52,12 +52,12 @@ from adapters.azerbaijan_payments import binding as cbar_binding, selected as cb
 from adapters.seychelles_fsa import binding as fsa_dealer_binding, selection as fsa_dealer_selection
 from public_case_watch import az_observation, sc_observation
 from adapters.marshall_entity_report import binding as mh_binding, selector as mh_selector
-from adapters.belarus_taxpayer import binding as by_binding, selector as by_selector
+from adapters.belarus_taxpayer import case_binding as by_binding, selector as by_selector
 from adapters.senegal_procurement_appeal import binding as sn_binding, selector as sn_selector
 from adapters.timor_bank_licence import binding as tl_binding, selector as tl_selector
 from adapters.eswatini_intention import binding as sz_binding, selector as sz_selector
 from adapters.uzbekistan_napp import binding as napp_binding
-from public_case_watch import mh_observation, mh_report_key, by_registration, sn_observation, sz_publication, tl_publication, uz_observation
+from public_case_watch import mh_observation, mh_report_key, BY_SPT_ENVIRONMENTS, by_receipt_time, by_registration, sn_observation, sz_publication, tl_publication, uz_observation
 from adapters.liberia_award import binding as liberia_binding
 from public_case_watch import LIBERIA_AWARD, liberia_observation_times
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
@@ -749,6 +749,8 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, **az_observation(value), "observed_at": item["received_at"]})
                 elif source == "rmi-report":
                     notifications.append({"alias": alias, **mh_observation(value), "observed_at": item["received_at"]})
+                elif source == "spt-import":
+                    notifications.append({"alias": alias, **by_receipt_time(value), "observed_at": item["received_at"]})
                 elif source == "grp-taxpayer":
                     notifications.append({"alias": alias, **by_registration(value), "observed_at": item["received_at"]})
                 elif source == "arcop-appeal":
@@ -789,7 +791,7 @@ class Handler(BaseHTTPRequestHandler):
                 if len(notifications) == limit:
                     break
         output = {"country": feed["country"], "environment": feed["environment"], "notifications": notifications}
-        output.update(public_attribution(feed["country"], feed["environment"]))
+        output.update(public_attribution(feed["country"], feed["environment"], feed["items"]))
         if feed["country"] == "za":
             output["source"] = {"publisher": "National Treasury (South Africa)",
                                 "url": "https://data.etenders.gov.za/Home/ReleasesFiles"}
@@ -897,6 +899,7 @@ class BellExport:
         self.case_sources["az"] = (az_provider[3] if az_provider else None, cbar_binding)
         self.uz_reader = uz_provider[0] if uz_provider else None
         self.case_sources["mh"] = (mh_provider[3] if mh_provider else None, mh_binding)
+        self.by_provider = by_provider[0] if by_provider else None
         self.case_sources["by"] = (by_provider[3] if by_provider else None, by_binding)
         self.case_sources["sn"] = (sn_provider[3] if sn_provider else None, sn_binding)
         self.case_sources["tl"] = (tl_provider[3] if tl_provider else None, tl_binding)
@@ -969,7 +972,11 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected a public LAOREG product observation.")
-        elif country in ("gm", "kh", "sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh", "tl", "sn", "by"):
+        elif country == "by":
+            allowed_envs = BY_SPT_ENVIRONMENTS
+            if len(feed.get("items", [])) != 1:
+                raise ValueError("Expected one Belarus taxpayer or receipt observation.")
+        elif country in ("gm", "kh", "sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh", "tl", "sn"):
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
@@ -1256,11 +1263,25 @@ class BellExport:
                 seen_ids.add(item["id"])
             elif country == "by":
                 prefix, alias, value = item["id"].split(":")
-                saved = by_registration(value)
+                if reference.startswith("spt-import|"):
+                    from adapters.submission_status import SubmissionStatusError
+
+                    saved = by_receipt_time(value)
+                    try:
+                        receipt = self.by_provider.status(reference)
+                    except (SubmissionStatusError, OSError) as exc:
+                        raise ValueError("The original SPT receipt is unavailable for this archive.") from exc
+                    if (prefix != "spt-import" or environment != receipt["environment"]
+                            or feed.get("environment_source") != "operator-declared"
+                            or saved["receipt_time_local"] != receipt["receipt_time_local"]):
+                        raise ValueError("The archive differs from the selected SPT receipt.")
+                else:
+                    saved = by_registration(value)
+                    if prefix != "grp-taxpayer" or environment != "prod" or value != by_selector(reference)[-1]:
+                        raise ValueError("The archive differs from the selected GRP taxpayer registration.")
                 subject = f"{alias} · {saved['status']}"
-                if (prefix != "grp-taxpayer" or alias != pair[0] or item.get("subject") != subject
-                        or value != by_selector(reference.strip())[-1] or item["id"] in seen_ids):
-                    raise ValueError("The archive differs from the selected GRP taxpayer registration.")
+                if alias != pair[0] or item.get("subject") != subject or item["id"] in seen_ids:
+                    raise ValueError("The archive differs from the selected Belarus observation.")
                 seen_ids.add(item["id"])
             elif country == "sn":
                 prefix, alias, value = item["id"].split(":")
@@ -1428,7 +1449,7 @@ class BellExport:
             self.pilot_binding = binding
         if country == "pl":
             self.pl_buyer_feed = buyer_feed
-        output.update(public_attribution(country, environment))
+        output.update(public_attribution(country, environment, items))
         if country in ("np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
         return output

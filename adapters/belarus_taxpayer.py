@@ -69,3 +69,23 @@ class BelarusTaxpayer:
         finally:
             connection.close()
         return active_record(raw, number, name, day)
+
+
+def case_binding(reference):
+    if reference.startswith("spt-import|"):
+        from adapters.belarus_spt_import import binding as receipt_binding
+        return receipt_binding(reference)
+    return binding(reference)
+
+
+class BelarusRecords:
+    def __init__(self, receipt_directory):
+        self.receipt_directory = receipt_directory
+
+    def status(self, reference):
+        if reference.startswith("spt-import|"):
+            from adapters.belarus_spt_import import ImportReceipt
+            if not self.receipt_directory:
+                raise ValueError("Set GOVAPI_BY_SPT_DIR to your private receipt directory.")
+            return ImportReceipt(self.receipt_directory).status(reference)
+        return BelarusTaxpayer().status(reference)

@@ -15,3 +15,13 @@ An importer reporting traceable goods brought into Belarus from another Eurasian
 Core checks the file digest, successful processing result, import-specific XML namespace and document type, and the taxpayer in the acknowledgement. It compares the status code, assigned record number and receipt time between the JSON and embedded XML. The result gives the provider's printed time, which has no UTC offset. The receipt acknowledges portal intake. The XML omits the original request's `DocumentId`, so the importer needs its own request/response log to establish which outgoing file received this acknowledgement. The reader performs no cryptographic signature verification.
 
 **Evidence.** GovAPI read the actual example reply extracted from the ministry's specification. Its outer JSON and embedded XML agreed. The encoded outgoing document as printed in the adjoining request example failed strict Base64 decoding. A live submission, a later status query and delivery to a separate recipient remain unverified. For independent TEST acceptance, an eligible importer must connect using the certificate and transport software specified by MNS and save the original successful exchange for one synthetic declaration in the designated test environment. [MNS connection and TEST FAQ](https://nalog.gov.by/landing-traceability/)
+
+## Record a first observation for one organization
+
+With Core running on port 8765, run Bell from its checkout. This example uses a private alias `my-import` configured for the ministry's published specimen. For a receipt actually obtained from TEST or production, use the matching `test` or `prod` environment declared in your own selection.
+
+```sh
+python bell.py --provider-events by --reference my-import --organization office --environment specimen --core-port 8765 --db ../local/by-import.db --output ../local/by-import-feed.json
+```
+
+Restart Core with the same configuration, the same private receipt directory and `--bell-feed ../local/by-import-feed.json`. Read `list_notifications(country="by", reference="my-import")`. The archive contains the printed local receipt time and Bell’s UTC observation time. The environment is operator-declared. Keep this archive separate from a public taxpayer observation.

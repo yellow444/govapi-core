@@ -211,7 +211,8 @@ def create_server(port):
             output.update(source=status["source"], source_url=status["source_url"], retrieval=status["retrieval"],
                           class_of_business=status["class_of_business"], register_as_of=status["register_as_of"])
         if country == "by":
-            output["registration_date"] = status["registration_date"]
+            fields = ("registration_date",) if "registration_date" in status else ("environment", "environment_source", "receipt_time_local")
+            output.update((key, status[key]) for key in fields)
         if country in ("by", "gm", "kh", "kw"):
             output.update(source=status["source"], source_url=status["source_url"], retrieval=status["retrieval"])
         if country == "li":
