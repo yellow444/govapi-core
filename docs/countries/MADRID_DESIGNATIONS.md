@@ -26,7 +26,7 @@ A trademark holder, adviser or software client can use the international registr
    python bell.py --madrid om --reference my-mark --environment prod --organization my-office --db /private/madrid-bell.sqlite3 --output /private/madrid-bell.json
    ```
 
-   Reopen Core with the same `--madrid-config` and add `--madrid-feed /private/madrid-bell.json`. Select the registration locally or call `list_notifications(country="om", reference="my-mark", source="madrid")`. Keep the original export, private mapping and Bell database. A repeated observation of the same official action preserves the original **local** observation time. [Bell instructions](https://github.com/yellow444/govapi-bell/blob/main/SINGLE_ORGANIZATION.md)
+   Reopen Core with the same `--madrid-config` and add `--madrid-feed /private/madrid-bell.json`. Select the registration locally or call `list_notifications(country="om", reference="my-mark", source="madrid")`. Keep the original export, private mapping and Bell database. A repeated observation of the same official action preserves the original **local** observation time. [Bell instructions](https://github.com/yellow444/govapi-bell/blob/main/README.md#madrid-protection-actions)
 
 ## An accredited office can submit a decision to WIPO
 
