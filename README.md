@@ -14,6 +14,8 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
+Suppliers can follow published procurement review decisions in Kenya and Uganda. Residents can follow public field reports in Huế, Viet Nam. In Trinidad and Tobago, a project applicant can follow a published environmental clearance. Configure a local alias for the record and use it in Core, Bell or a bot. [Kenya](docs/countries/ke/README.md) · [Uganda](docs/countries/ug/README.md) · [Huế](docs/countries/vn/README.md) · [Trinidad and Tobago](docs/countries/tt/README.md)
+
 In Helsinki and Zürich, a resident or civic group can follow a published street report through Core and Bell. Helsinki provides the time of the last update. Zürich publishes its current status in a daily register. A bot can read the same report and the organization's observation using the local MCP bridge. [Helsinki](docs/countries/fi/HELSINKI_FEEDBACK.md) · [Zürich](docs/countries/ch/ZURICH_REPORTS.md) · [Install the bridge](MCP.md)
 
 Taiwan's JOIN reader shows the latest agency response date for a supported public proposal or whether its endorsement period closed below the threshold. Bell can record the first observation of either milestone. [Taiwan](docs/countries/tw/README.md)
@@ -58,6 +60,10 @@ Install the local MCP bridge to let an agent read a case, a provider status or y
 ## Send one Polish TEST e-invoice
 
 Enable the Poland plugin with an external state directory, confirm one synthetic FA(3) in Core and read its matched UPO receipt in Bell. The Polish e-Doręczenia dispatch status uses separate credentials and a different service. [KSeF operator steps](docs/countries/pl/KSEF_TEST.md#run-the-pilot)
+
+## Send one Malaysian sandbox e-invoice
+
+A registered MyInvois sandbox ERP operator can select Malaysia, confirm one synthetic invoice, read its document status and archive the validation time in Bell. A local journal prevents a second send after a restart. The UI, Bell and MCP flow has been exercised with a simulated provider. The operator run against MyInvois is in the deferred test queue. [Sandbox setup](docs/countries/my/README.md#submit-one-synthetic-standard-invoice) · [Operator checks](docs/project/HUMAN_TEST_QUEUE.md)
 
 ## Add the Bell demo feed
 
