@@ -119,7 +119,7 @@ def create_server(port):
                                "la", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
                                "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
                                "np", "nz", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
-                               "rw", "sb", "sc", "se", "sg", "si", "sk", "sm", "sn", "so", "st", "sy", "sz", "th", "tj",
+                               "rw", "sb", "sc", "se", "sg", "si", "sk", "sl", "sm", "sn", "so", "st", "sy", "sz", "th", "tj",
                                "tl", "tm", "tn", "to", "tr", "tt", "tv", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc",
                                "ve", "vn", "vu", "ws", "xk", "za", "zm", "zw",
                            ] = "de",
@@ -185,6 +185,8 @@ def create_server(port):
         if country == "us" and "retrieval" in status:
             output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "created_date_local",
                                                         "last_modified_date_local", "closed_date_local") if key in status)
+        if country == "sl":
+            output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval", "contract_signed_on"))
         if country in ("qa", "fm", "pw", "so", "tj", "tm", "tv", "ve"):
             output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval", "decision_date") if key in status)
         if country == "et":
