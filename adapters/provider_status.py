@@ -35,6 +35,7 @@ COUNTRY_ADAPTERS = {
     "ae": "moiat-ecas-certificate",
     "ma": "onssa-plant-food-approval",
     "bt": "moit-bid-acceptance",
+    "az": "cbar-payment-licence",
     "uz": "napp-exchange-licence-reissue",
     "lr": "ppcc-compiled-supplier-award",
     "li": "fma-trust-licence-change",
@@ -551,6 +552,10 @@ def bind_provider(country, references):
         from adapters.bhutan_acceptance import BhutanAcceptance
 
         return BhutanAcceptance(os.environ.get("GOVAPI_BT_LETTER_DIR")), PublicReadError, "e-GP letter of acceptance"
+    if country == "az":
+        from adapters.azerbaijan_payments import PaymentLicence
+
+        return PaymentLicence(), PublicReadError, "Central Bank payment institution licence"
     if country == "uz":
         from adapters.uzbekistan_napp import NappExchange
 
@@ -684,7 +689,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"kw": 240, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"az": 260, "kw": 240, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -867,6 +872,15 @@ class ProviderStatuses:
                 number, path = document_reference(reference)
                 bound_reference = f"{number}|{path}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
+            if country == "az":
+                from adapters.azerbaijan_payments import binding as az_binding
+
+                try:
+                    licence_binding = az_binding(reference)
+                except ValueError as error:
+                    raise ProviderStatusError(str(error)) from None
+                return {"country": country, "environment": "prod", "code": status_code(result["state"]),
+                        "binding": licence_binding, **{k: result[k] for k in ("licence_issue_date", "licence_revocation_date") if k in result}}
             if country == "uz":
                 from adapters.uzbekistan_napp import binding as licence_binding
 
@@ -970,6 +984,8 @@ class ProviderStatuses:
         if country == "to":
             output.update(source=result["source"], ct_commencement_date=result["ct_commencement_date"],
                           classification_register_as_of=result["classification_register_as_of"])
+        if country == "az":
+            output.update({k: result[k] for k in ("source", "retrieval", "licence_issue_date", "licence_revocation_date") if k in result})
         if country == "uz":
             output.update(source=result["source"], order_date=result["order_date"],
                           licence_issue_date=result["licence_issue_date"], retrieval=result["retrieval"])
