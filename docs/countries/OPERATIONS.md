@@ -1,6 +1,6 @@
 # What can I submit, track or receive?
 
-This table covers 267 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells.
+This table covers 269 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells.
 
 **Core** marks a GovAPI connector and **Bell** marks an archive or receipt importer. **API** identifies a documented provider operation. Web, client and file entries describe the channel an applicant or operator uses. **?** means the cited material leaves the operation unconfirmed. **—** means the selected service or read-only route serves a different purpose. See the [rollout evidence](../project/COUNTRY_ROLLOUT.md) for live runs, fixtures and admission conditions.
 
@@ -213,6 +213,8 @@ Regional service research covers [four Balkan jurisdictions](BALKAN_PROCUREMENT.
 |---|---|---|---|---|---|---|
 | Canada (CAN) | GC Notify | API · send notification | Core · message delivery | Bell · observed delivery | Federal service team with its own key and a queryable message. | [Guide](ca/README.md) |
 | United States of America (USA) | USCIS Case Status | — | Core · staging receipt status | — | Approved developer with Case Status Sandbox credentials and an eligible receipt. | [Guide](us/README.md) |
+| United States of America (USA) | Regulations.gov federal rulemaking comments | API · posting-enabled key and permitted commenter | Public comment resource after agency review. A published list-response example is available. The current guide’s example GET returned 403. | Submission contract returns the tracking number and received date. Private author notification unverified. | A reader can inspect the published JSON. A posting-key holder needs an authorized test docket and input for a filing pilot. | [Guide](us/COMMENTS_AND_FECFILE.md#regulationsgov--acknowledgement-and-publication) · [GSA API](https://open.gsa.gov/api/regulationsgov/) |
+| United States of America (USA) | FECfile+ test committee registration | Web · certify and submit test Form 1 | FEC documents processing and issuance of a test committee ID. | FEC documents an email containing the issued ID. | A tester must own the inbox, complete verification and certify the form. Third-party submission API and independent tester run unconfirmed. | [Guide](us/COMMENTS_AND_FECFILE.md#fecfile--test-form-1-and-committee-id-email) · [FEC test procedure](https://www.fec.gov/help-candidates-and-committees/filing-reports/electronic-filing/create-fecfile-plus-test-committee/) |
 
 ## South Asia
 
