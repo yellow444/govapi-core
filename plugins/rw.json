@@ -1,0 +1,10 @@
+{
+  "schema": 1, "id": "rw", "country": "Rwanda", "platform": "RRA EBM · VSDC",
+  "summary": "Match a retained Test VSDC sale exchange to a separately printed normal-sale receipt.",
+  "status_adapter": "rra-vsdc-receipt", "bell": true,
+  "fields": {"document": "Example receipt description"},
+  "steps": [
+    {"title": "Collect the original sale and receipt", "detail": "Use the request and response from the same Test VSDC call and independently scan the printed receipt.", "source": "RRA EBM integration", "url": "https://www.rra.gov.rw/en/about-ebm"},
+    {"title": "Read the device time", "detail": "Select the local alias and check the match. Bell can record when your organization first observed the receipt.", "source": "Rwanda guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/rw/README.md"}
+  ]
+}

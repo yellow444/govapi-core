@@ -93,8 +93,8 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "bb", "bo", "bw", "ca", "cg", "ch", "cn", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
-                                            "jo", "jp", "ke", "kr", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "ph", "pk", "pl", "rs", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
+                           country: Literal["al", "at", "au", "bb", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
+                                            "jo", "jp", "ke", "kr", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "ph", "pk", "pl", "rs", "rw", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
@@ -128,6 +128,8 @@ def create_server(port):
         query = urlencode({"country": country, "reference": alias})
         status = get_local(port, "/api/provider-status?" + query, timeout=150 if country == "hn" else 20)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "rw":
+            output.update((key, status[key]) for key in ("source", "environment", "environment_source", "receipt_issued_local"))
         if country == "rs":
             output["environment"] = "test"
             if "change_date" in status:

@@ -360,6 +360,7 @@ providerForm.addEventListener("submit", async event => {
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
     if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
     if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";
+    if (data.receipt_issued_local) providerResult.textContent += " · Receipt issued (device local time) " + data.receipt_issued_local + " · TEST declared by operator";
     if (data.change_date) providerResult.textContent += " · SEF changes for " + data.change_date + ": " + data.events.length;
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;
     if (data.latest_response_date) providerResult.textContent += " · Latest agency response (Taipei) " + data.latest_response_date;

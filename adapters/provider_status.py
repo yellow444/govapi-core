@@ -41,6 +41,7 @@ COUNTRY_ADAPTERS = {
     "ar": "arca-wsfe-homologation",
     "mx": "sat-cfdi-status",
     "gr": "mydata-dev-transmitted-invoice",
+    "rw": "rra-vsdc-receipt",
     "rs": "sef-demo-sales-invoice",
     "cl": "sii-certification-upload",
     "py": "sifen-test-batch",
@@ -195,6 +196,10 @@ def bind_provider(country, references):
         from adapters.colombia_dian import DianApplicationResponseReader, SubmissionStatusError
 
         return DianApplicationResponseReader(setting("GOVAPI_CO_STATUS_DIR")), SubmissionStatusError, "saved DIAN validation"
+    if country == "rw":
+        from adapters.rwanda_vsdc import KIND, VsdcReceipt
+
+        return VsdcReceipt(setting("GOVAPI_RW_RECEIPT_DIR"), setting("GOVAPI_RW_TIN"), setting("GOVAPI_RW_BRANCH")), PublicReadError, KIND
     if country == "bi":
         from adapters.burundi_ebms import EbmsTestInvoice, SubmissionStatusError
 
@@ -545,7 +550,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -570,7 +575,7 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "kr", "bo", "hu")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "no" and (alias != NO_ALIAS or reference != NO_PILOT):
             raise KeyError("Select the correspondence sent through the TT02 pilot.")
@@ -588,6 +593,10 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "rw":
+            if watch:
+                return {"country": country, "kind": kind, "binding": client.binding(reference), **result}
+            return {"kind": kind, **result}
         if country == "bo":
             if watch:
                 return {"country": "bo", "kind": kind, "binding": client.binding(reference), **result}

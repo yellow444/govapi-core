@@ -26,6 +26,7 @@ from adapters.nigeria_greenbook import registration_binding
 from adapters.hungary_nav import STATES as NAV_STATES, NavStatusError
 from adapters.hungary_nav_pilot import ALIAS as NAV_ALIAS, PILOT as NAV_PILOT, NavPilot
 from korean_document_events import observation as korean_observation
+from adapters.rwanda_vsdc import STATE as RW_RECEIPT
 from adapters.serbia_sef import STATES as SEF_STATES, invoice_binding, provider_time
 from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, SefPilot
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses, bind_provider
@@ -508,6 +509,9 @@ class Handler(BaseHTTPRequestHandler):
                 if source == "kipris":
                     notifications.append({"alias": alias, **korean_observation(value, feed["environment"]),
                                           "observed_at": item["received_at"]})
+                elif source == "vsdc":
+                    notifications.append({"alias": alias, "status": RW_RECEIPT, "receipt_issued_local":
+                                          datetime.strptime(value, "%Y%m%d%H%M%S").isoformat(), "observed_at": item["received_at"]})
                 elif source == "sef":
                     _, state, stamp = item["subject"].split(" · ")
                     notifications.append({"alias": alias, "status": state, "provider_time": stamp,
@@ -529,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
         if feed["country"] == "za":
             output["source"] = {"publisher": "National Treasury (South Africa)",
                                 "url": "https://data.etenders.gov.za/Home/ReleasesFiles"}
-        if feed["country"] == "np":
+        if feed["country"] in ("np", "rw"):
             output["environment_source"] = feed["environment_source"]
         self.json_response(HTTPStatus.OK, output)
 
@@ -576,7 +580,7 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -586,6 +590,8 @@ class BellExport:
         self.case_sources = {"kr": (kr_references, korean_binding),
                              "jp": (jp_references, notice_binding),
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
+        self.rw_reader = rw_provider[0] if rw_provider else None
+        self.case_sources["rw"] = (rw_provider[3], self.rw_reader.binding) if rw_provider else (None, None)
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
         self.case_sources["cn"] = (cn_provider[3] if cn_provider else None, clearance_binding)
         self.case_sources["ng"] = (ng_provider[3] if ng_provider else None, registration_binding)
@@ -599,9 +605,11 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("md", "rs", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        observations = country in ("md", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
+        if country == "rw" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
+            raise ValueError("Expected one operator-declared TEST receipt.")
         if country == "kr":
             allowed_envs = ("prod", "demo")
             if len(feed.get("items", [])) != 1:
@@ -674,6 +682,21 @@ class BellExport:
                         or item.get("subject") != subject or item["id"] in seen_ids):
                     raise ValueError("Invalid NAV TEST invoice observation.")
                 seen_ids.add(item["id"])
+            elif country == "rw":
+                prefix, alias, value = item["id"].split(":")
+                if prefix != "vsdc" or alias != pair[0] or not re.fullmatch("[0-9]{14}", value):
+                    raise ValueError("Invalid VSDC receipt identity.")
+                issued = datetime.strptime(value, "%Y%m%d%H%M%S").isoformat()
+                subject = f"{alias} · {RW_RECEIPT} · {issued}"
+                if item.get("subject") != subject:
+                    raise ValueError("The VSDC archive receipt label and time disagree.")
+                if self.rw_reader is not None:
+                    try:
+                        original = self.rw_reader.status(reference.strip())
+                    except SubmissionStatusError:
+                        raise ValueError("The selected VSDC originals are unavailable.") from None
+                    if original["receipt_issued_local"] != issued:
+                        raise ValueError("The VSDC archive and original receipt times disagree.")
             elif country == "rs":
                 match = re.fullmatch(r"sef:([a-z0-9][a-z0-9_-]{0,31}):[0-9a-f]{64}", item["id"])
                 if not match or match[1] != pair[0] or item["id"] in seen_ids or not isinstance(item.get("subject"), str):
@@ -729,7 +752,7 @@ class BellExport:
         if country in self.pilots and self.pilot_binding is None:
             self.pilot_binding = binding
         output.update(public_attribution(country, environment))
-        if country == "np":
+        if country in ("np", "rw"):
             output["environment_source"] = feed["environment_source"]
         return output
 
@@ -892,7 +915,7 @@ def main():
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
-                                 cn_provider=provider_statuses.providers.get("cn"))
+                                 cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"))
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")
