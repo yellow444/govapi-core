@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import re
+import sqlite3
+from contextlib import closing
 from urllib.parse import urlencode
 
 from adapters.iran_invoice_inquiry import (
@@ -110,8 +112,9 @@ def issuer_credentials():
 
 
 class TaxpayerInvoices:
-    def __init__(self, references):
+    def __init__(self, references, config_dir=None):
         self.saved = None
+        self.journal = Path(config_dir) / "govapi-ir-observations.sqlite3" if config_dir else None
         for value in references.values():
             ref = value.strip()
             if ref.startswith("live|"):
@@ -120,6 +123,32 @@ class TaxpayerInvoices:
                 selector(ref)
                 if self.saved is None:
                     self.saved = InvoiceInquiry(os.environ.get("GOVAPI_IR_INQUIRY_DIR"))
+
+    def observe(self, reference, state):
+        if not reference.startswith("live|"):
+            return
+        try:
+            path = self.journal
+            if not path or path.resolve() != path or any((p / ".git").exists() for p in path.parents):
+                raise ValueError
+            with closing(sqlite3.connect(path)) as db, db:
+                db.execute("CREATE TABLE IF NOT EXISTS observations (binding TEXT, state TEXT, PRIMARY KEY(binding, state))")
+                db.execute("INSERT OR IGNORE INTO observations VALUES (?, ?)", (invoice_binding(reference), state))
+        except (ValueError, sqlite3.Error, OSError):
+            raise SubmissionStatusError("Could not retain the confirmed result beside the private Core configuration.") from None
+
+    def confirms_archive(self, reference, state):
+        if not reference.startswith("live|"):
+            return self.saved.status(reference)["state"] == state
+        try:
+            path = self.journal
+            if not path or path.resolve() != path or not path.is_file():
+                return False
+            with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+                return db.execute("SELECT 1 FROM observations WHERE binding=? AND state=?",
+                                  (invoice_binding(reference), state)).fetchone() is not None
+        except (sqlite3.Error, OSError):
+            return False
 
     def status(self, reference):
         if not reference.startswith("live|"):

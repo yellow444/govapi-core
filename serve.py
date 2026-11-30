@@ -63,7 +63,7 @@ from public_case_watch import LIBERIA_AWARD, liberia_observation_times
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
 from public_case_watch import lc_observation
 from adapters.kuwait_cbk import binding as kw_company_binding
-from adapters.iran_invoice_inquiry import binding as ir_invoice_binding
+from adapters.iran_invoice_live import invoice_binding as ir_invoice_binding
 from adapters.submission_status import SubmissionStatusError as InquiryReadError
 from adapters.cambodia_qip import binding as kh_evidence_binding, document_state as kh_state, selector as kh_selection
 from adapters.gambia_clearing_agents import binding as gm_agent_binding
@@ -958,8 +958,10 @@ class BellExport:
             raise ValueError("Expected one operator-declared TEST receipt.")
         if country == "ir":
             allowed_envs = ("specimen", "test", "prod")
-            if len(feed["items"]) != 1 or feed.get("environment_source") != "operator-declared":
-                raise ValueError("An Iranian invoice archive requires one observation and its declared environment.")
+            source = feed.get("environment_source")
+            if len(feed["items"]) != 1 or not (source == "operator-declared" or
+                                               source == "provider-endpoint" and environment == "prod"):
+                raise ValueError("An Iranian invoice archive requires one observation and a matching environment.")
         elif country == "kr":
             allowed_envs = ("prod", "demo")
             if len(feed.get("items", [])) != 1:
@@ -1116,6 +1118,10 @@ class BellExport:
                 reference = references.get(pair[0])
                 if not reference or (country != "ma" and make_binding(reference.strip()) != pair[1]):
                     raise ValueError("The Bell archive belongs to a different provider record.")
+                if country == "ir":
+                    mode = reference.strip().partition("|")[0]
+                    if environment != ("prod" if mode == "live" else mode):
+                        raise ValueError("The archive environment does not match the selected Iranian invoice.")
         items = []
         seen_ids = set()
         for item in feed["items"]:
@@ -1416,11 +1422,10 @@ class BellExport:
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
                 if country == "ir":
                     try:
-                        selected = self.ir_reader.status(reference.strip())
+                        confirmed = self.ir_reader.confirms_archive(reference.strip(), PUBLIC_STATES["ir"][match[2]])
                     except (ValueError, InquiryReadError):
                         raise ValueError("The selected Iranian invoice inquiry is unavailable.") from None
-                    if (match[1] != pair[0] or item.get("subject") != subject
-                            or selected["environment"] != environment or selected["state"] != PUBLIC_STATES["ir"][match[2]]):
+                    if match[1] != pair[0] or item.get("subject") != subject or not confirmed:
                         raise ValueError("The archived result does not match the selected Iranian invoice and environment.")
                 if country == "kh" and PUBLIC_STATES[country][match[2]] != kh_state(kh_selection(reference.strip())[0]):
                     raise ValueError("The archived result does not match the selected CDC certificate type.")

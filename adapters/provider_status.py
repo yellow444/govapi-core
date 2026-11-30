@@ -163,7 +163,7 @@ def setting(name):
     raise ValueError(f"Set {name} in the local Core environment.")
 
 
-def bind_provider(country, references):
+def bind_provider(country, references, config_dir=None):
     if country == "bo":
         from adapters.bolivia_siat import MassBatch
 
@@ -619,11 +619,9 @@ def bind_provider(country, references):
 
         return FsraManagedInsurer(), PublicReadError, "FSRA insurer registration"
     if country == "ir":
-        from adapters.iran_invoice_inquiry import InvoiceInquiry, selector
+        from adapters.iran_invoice_live import TaxpayerInvoices
 
-        for reference in references.values():
-            selector(reference.strip())
-        return InvoiceInquiry(setting("GOVAPI_IR_INQUIRY_DIR")), PublicReadError, "Taxpayer v2 invoice processing"
+        return TaxpayerInvoices(references, config_dir), PublicReadError, "Taxpayer v2 invoice processing"
     if country == "kh":
         from adapters.cambodia_qip import CdcVerification, selector
 
@@ -766,7 +764,7 @@ class ProviderStatuses:
                         for alias, value in references.items())):
                 raise ValueError("Configure each provider reference under a separate local alias.")
             try:
-                client, errors, kind = bind_provider(country, references)
+                client, errors, kind = bind_provider(country, references, path.parent)
             except ValueError as error:
                 if str(error).startswith(("Set GOVAPI_", "Set UPVS_ENV", "Install cryptography in the Core environment")):
                     raise
@@ -935,10 +933,14 @@ class ProviderStatuses:
             return {key: result[key] for key in ("kind", "environment", "events", "binding")}
         if country == "ir":
             if watch:
-                from adapters.iran_invoice_inquiry import binding
+                from adapters.iran_invoice_live import invoice_binding
 
+                try:
+                    client.observe(reference, result["state"])
+                except error as exc:
+                    raise ProviderStatusError(str(exc)) from None
                 return {"country": "ir", "environment": result["environment"],
-                        "environment_source": result["environment_source"], "binding": binding(reference),
+                        "environment_source": result["environment_source"], "binding": invoice_binding(reference),
                         "code": status_code(result["state"])}
             return {"kind": kind, **result}
         if watch:
