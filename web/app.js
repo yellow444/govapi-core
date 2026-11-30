@@ -410,6 +410,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
     if (profile.id === "li" && data.licence_change_date) providerResult.textContent += " · Licence change " + data.licence_change_date + " · FMA report as of " + data.report_as_of;
     if (profile.id === "kg" && data.award_date) providerResult.textContent += " · Award date " + data.award_date + " · Compiled release " + data.compiled_release_date + " · Saved 2022 archive";
