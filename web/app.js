@@ -423,6 +423,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
     if (profile.id === "lc") providerResult.textContent += " · " + data.class_of_business + " · FSRA register as of " + data.register_as_of;
     if (profile.id === "kh") providerResult.textContent += " · Saved Verify.gov.kh result";
+    if (profile.id === "by") providerResult.textContent += " · MNS registration date " + data.registration_date;
     if (profile.id === "gm") providerResult.textContent += " · Live GRA directory";
     if (profile.id === "kw") providerResult.textContent += " · Live Central Bank of Kuwait register";
     if (profile.id === "li" && data.licence_change_date) providerResult.textContent += " · Licence change " + data.licence_change_date + " · FMA report as of " + data.report_as_of;

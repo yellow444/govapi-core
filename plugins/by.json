@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "by",
+  "country": "Belarus",
+  "platform": "MNS · State Register of Taxpayers",
+  "summary": "Look up an organization’s active taxpayer status and registration date in the public MNS register.",
+  "status_adapter": "mns-grp-active-taxpayer",
+  "bell": true,
+  "fields": {
+    "description": "Example organization alias"
+  },
+  "steps": [
+    {
+      "title": "Choose the organization",
+      "detail": "Use the legal entity search to identify its numeric UNP, full name and registration date. Store that selection under a private alias.",
+      "source": "MNS public taxpayer search",
+      "url": "https://grp.nalog.gov.by/grp/"
+    },
+    {
+      "title": "Read the registration",
+      "detail": "Check the current status. Bell records when your organization first observed the active registration.",
+      "source": "Belarus guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/by/README.md"
+    }
+  ]
+}
