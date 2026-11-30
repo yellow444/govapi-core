@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "tl",
+  "country": "Timor-Leste",
+  "platform": "Banco Central de Timor-Leste · bank licensing",
+  "summary": "Check the Governing Board’s published grant of a definitive Level C bank licence to a selected bank.",
+  "status_adapter": "bctl-definitive-bank-licence",
+  "bell": true,
+  "fields": {
+    "description": "Example bank licence announcement"
+  },
+  "steps": [
+    {
+      "title": "Choose an official grant announcement",
+      "detail": "Open the English BCTL press release. Map its article key, complete bank name and publication date under a local alias.",
+      "source": "BCTL press releases",
+      "url": "https://www.bancocentral.tl/news/bctl/"
+    },
+    {
+      "title": "Read the bank’s published grant",
+      "detail": "Check the publication date and use Bell to record when your organization first observed the grant.",
+      "source": "Timor-Leste guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/tl/README.md"
+    }
+  ]
+}
