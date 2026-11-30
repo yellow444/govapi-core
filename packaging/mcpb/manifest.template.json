@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.4",
+  "name": "govapi-mcp",
+  "display_name": "GovAPI Core and Bell",
+  "description": "Read application status and Bell notifications from the operator's local GovAPI Core.",
+  "author": {"name": "GovAPI Hub", "url": "https://github.com/yellow444/govapi-core"},
+  "license": "Apache-2.0",
+  "server": {
+    "type": "uv",
+    "entry_point": "mcp_server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--locked", "--directory", "${__dirname}", "mcp_server.py", "--core-port", "${user_config.core_port}"]
+    }
+  },
+  "user_config": {
+    "core_port": {
+      "type": "number",
+      "title": "Local Core port",
+      "description": "Port of the GovAPI Core instance on this machine.",
+      "default": 8765,
+      "min": 1,
+      "max": 65535
+    }
+  },
+  "compatibility": {"runtimes": {"python": ">=3.11"}}
+}

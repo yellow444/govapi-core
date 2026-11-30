@@ -1,0 +1,8 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yellow444/govapi-core",
+  "title": "GovAPI Core and Bell",
+  "description": "Read application status and Bell notifications from the operator's local GovAPI Core.",
+  "repository": {"url": "https://github.com/yellow444/govapi-core", "source": "github"},
+  "packages": [{"registryType": "mcpb", "transport": {"type": "stdio"}}]
+}

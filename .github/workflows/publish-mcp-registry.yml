@@ -1,0 +1,81 @@
+name: Publish to the official MCP Registry
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing public release tag
+        required: true
+        type: string
+      publish:
+        description: Publish the verified version to the official registry
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: mcp-registry-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'yellow444/govapi-core' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      record: ${{ steps.check.outputs.record }}
+    steps:
+      - name: Verify tag and maintainer
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          for actor in "$GITHUB_ACTOR" "$GITHUB_TRIGGERING_ACTOR"; do
+            role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$actor/permission" --jq .role_name)
+            [[ "$role" == admin || "$role" == maintain ]]
+          done
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - name: Compare the public bundle with the tagged source
+        id: check
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 packaging/mcpb/build.py
+          bundle="govapi-mcp-${RELEASE_TAG#v}.mcpb"
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/$bundle"
+          jq -e --arg version "${RELEASE_TAG#v}" --arg url "$url" '
+            .name == "io.github.yellow444/govapi-core" and .version == $version and
+            .packages[0].identifier == $url' dist/mcpb/server.json > /dev/null
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' "$url" -o "$RUNNER_TEMP/released.mcpb"
+          cmp "dist/mcpb/$bundle" "$RUNNER_TEMP/released.mcpb"
+          echo "record=$(jq -c . dist/mcpb/server.json)" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: verify
+    if: inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+    steps:
+      - name: Publish the verified metadata using GitHub OIDC
+        env:
+          RECORD: ${{ needs.verify.outputs.record }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          printf '%s\n' "$RECORD" > server.json
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz -o publisher.tar.gz
+          echo 'ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  publisher.tar.gz' | sha256sum --check
+          tar -xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher validate server.json
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish server.json
