@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "cn",
+  "country": "China",
+  "platform": "SAMR · merger review",
+  "summary": "Read an unconditional merger clearance from a retained SAMR weekly list.",
+  "status_adapter": "samr-retained-merger-clearance",
+  "bell": true,
+  "fields": {
+    "application": "Example merger clearance"
+  },
+  "steps": [
+    {
+      "title": "Select the weekly publication",
+      "detail": "Find the edition that names the full transaction and its participating undertakings.",
+      "source": "State Administration for Market Regulation",
+      "url": "https://www.samr.gov.cn/fldes/ajgs/wtjjz/index.html"
+    },
+    {
+      "title": "Read the selected clearance",
+      "detail": "Use a local alias to compare the review completion and weekly publication dates. Bell can record the first observation for your organization.",
+      "source": "China setup guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/cn/README.md"
+    }
+  ]
+}

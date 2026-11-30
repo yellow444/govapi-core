@@ -366,6 +366,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "na" && data.received_date) providerResult.textContent += " · Application received " + data.received_date;
     if (profile.id === "bb" && data.received_at) providerResult.textContent += " · Application received (UTC) " + data.received_at;
     if (data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
+    if (data.review_completed_date) providerResult.textContent += " · Review completed " + data.review_completed_date;
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
       providerResult.textContent += label + data.publication_date;

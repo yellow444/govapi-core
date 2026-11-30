@@ -17,6 +17,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 
 COUNTRY_ADAPTERS = {
+    "cn": "samr-retained-merger-clearance",
     "bo": "siat-piloto-batch",
     "kr": "kipris-patent-document",
     "bw": "cca-saved-merger-decision",
@@ -454,6 +455,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "cn":
+        from adapters.china_samr import ChinaMergerClearance
+
+        return ChinaMergerClearance(setting("GOVAPI_CN_CLEARANCE_DIR")), PublicReadError, "SAMR merger review"
     if country == "hr":
         from adapters.croatia_gazette import CroatiaComplaint
 
@@ -535,7 +540,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -627,6 +632,8 @@ class ProviderStatuses:
                 if MALDIVES_APPEALS.get(register) != result["state"]:
                     raise ProviderStatusError("The observed appeal must belong to the configured Tribunal register.")
                 bound_reference = f"{register}:{appeal}"
+            elif country == "cn":
+                bound_reference = f"{reference}|{result['review_completed_date']}|{result['publication_date']}"
             elif country in ("bw", "lk", "ke", "in", "hr"):
                 bound_reference = f"{reference}|{result['decision_date']}"
             elif country == "tr":
@@ -663,7 +670,9 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
             if "retrieved_on" in result:
                 output.update(source=result["source"], retrieved_on=result["retrieved_on"])
-        if country in ("ba", "gy", "hr", "sm"):
+        if country == "cn":
+            output["review_completed_date"] = result["review_completed_date"]
+        if country in ("ba", "cn", "gy", "hr", "sm"):
             output["publication_date"] = result["publication_date"]
         if country == "th":
             output["award_date"] = result["award_date"]
@@ -677,7 +686,7 @@ class ProviderStatuses:
             output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
-        if country in ("bw", "ch", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bw", "ch", "cn", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
