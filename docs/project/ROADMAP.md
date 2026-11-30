@@ -21,7 +21,11 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-Germany and Poland have completed a synthetic filing, status read and matching Bell event in provider TEST. The current catalog includes 100 country profiles, status readers in 81 countries and read-only MCP access to Bell archives in 58 countries. Its research and deferred-test indexes cover 219 services across 198 jurisdictions. [Coverage and access](COUNTRY_ROLLOUT.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.17.0 covers 103 country profiles, status readers in 84 countries and read-only MCP access to Bell archives in 61 countries. Its research and deferred-test indexes cover 225 services across 198 jurisdictions. [Coverage and access](COUNTRY_ROLLOUT.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+
+In 0.17.0, Central Java’s public register returned two different complaint states. Türkiye’s Board register and original PDFs established authorization in two merger decisions. The Korean reader matched three dated document types in the KIPRISPlus publisher’s XML example. An independent Korean product-key run remains deferred. [Indonesia](../countries/id/README.md) · [Türkiye](../countries/tr/README.md) · [South Korea](../countries/kr/README.md)
+
+The 0.16.0 catalog included 100 profiles, status readers in 81 countries, 58 MCP-accessible Bell archives and 219 indexed services across 198 jurisdictions.
 
 Two existing Namibian merger cases and two Barbados planning cases were read through public registers. The Botswana merger reader has been exercised with a synthetic original-format PDF. Norway’s TT02 correspondence sender and Serbia’s SEF DEMO invoice sender passed local contract replays, as did the UK VAT, Italian App IO and Japanese e-Gov routes. Each sender pilot still needs an independently authorized provider run. [Country guides](../countries/README.md) · [MCP installation](../../MCP.md)
 

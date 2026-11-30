@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [219 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [225 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 ## Quick start
 
@@ -14,7 +14,11 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
-The country catalog contains 100 profiles. Core has status readers for 81 countries, and the read-only MCP can query Bell archives for 58 countries. In Namibia, an undertaking can follow an actual merger investigation or a documented unconditional approval. In Botswana, an undertaking can check a saved CCA decision offline. The Botswana reader has been exercised with a synthetic PDF. [Namibia](docs/countries/na/README.md) · [Botswana](docs/countries/bw/README.md)
+The catalog contains 103 country profiles. Core has status readers for 84 countries. The read-only MCP can query Bell archives for 61 countries.
+
+Residents in Central Java, Indonesia, can follow the current public status of a LaporGub complaint. In Türkiye, a notifying business can check the Competition Board’s published merger authorization and decision date. Both readers were exercised on two existing cases. South Korea’s KIPRISPlus reader identifies a selected patent document and its receipt or dispatch date. The publisher’s XML example was checked. A live query with an approved product key is deferred. [Central Java](docs/countries/id/README.md) · [Türkiye](docs/countries/tr/README.md) · [South Korea](docs/countries/kr/README.md)
+
+In Namibia, an undertaking can follow an actual merger investigation or a documented unconditional approval. In Botswana, an undertaking can check a saved CCA decision offline. The Botswana reader has been exercised with a synthetic PDF. [Namibia](docs/countries/na/README.md) · [Botswana](docs/countries/bw/README.md)
 
 Norwegian service owners can confirm one TT02 correspondence in Core and follow its publication. Serbian DEMO issuers can confirm one synthetic sales invoice, match its returned UBL and read changes for a selected day. Both routes passed local contract replays. Independent runs with authorized provider accounts are deferred. [Norway](docs/countries/no/README.md) · [Serbia](docs/countries/rs/README.md)
 
@@ -137,6 +141,9 @@ Choose an existing record that your organization is authorized to read. The prov
 | `rs.json` | [SEF DEMO access](docs/countries/rs/README.md) | Existing outgoing invoice, or one confirmed synthetic filing for a controlled recipient and its dated changes |
 | `na.json` | [Public NaCC registers](docs/countries/na/README.md) | One exact merger case and its published receipt and decision dates |
 | `bw.json` | [Saved CCA decision](docs/countries/bw/README.md) | One original text-readable PDF and a private, independently known transaction |
+| `id.json` | [Central Java province](docs/countries/id/README.md) | Track the current badge of one public LaporGub complaint by its provincial code |
+| `tr.json` | [Competition Board decisions](docs/countries/tr/README.md) | Match the selected merger, decision, original PDF and Board date |
+| `kr.json` | [KIPRISPlus product access](docs/countries/kr/README.md) | Match one patent application and document in a saved XML response or with an approved API key |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 

@@ -108,6 +108,9 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Greece](gr/README.md) | AADE myDATA DEV | Confirm that one transmitted invoice with the specified MARK is present | [Read-only adapter](../../plugins/gr.json) |
 | [Serbia](rs/README.md) | SEF DEMO | Confirm a synthetic sale, read its matched invoice and archive changes for a selected day | [Core and Bell](../../plugins/rs.json) |
 | [Namibia](na/README.md) | NaCC merger registers | Read a case under investigation or an explicit unconditional approval and observe it in Bell | [Live public read](../../plugins/na.json) |
+| [Indonesia](id/README.md) | Central Java · LaporGub public complaints | Read a provincial complaint’s current status and observe it in Bell | [Public case reader](../../plugins/id.json) |
+| [Türkiye](tr/README.md) | Competition Board · merger decisions | Match an authorization and its Board date in the official card and PDF | [Public decision reader](../../plugins/tr.json) |
+| [Republic of Korea](kr/README.md) | KIPRISPlus · patent administrative history | Follow a single document’s receipt or dispatch day. Official XML example checked. Live use requires an approved product key | [Document reader](../../plugins/kr.json) |
 | [Botswana](bw/README.md) | CCA merger decisions | Check unconditional approval and date in a saved original, and archive the local observation | [Offline PDF reader](../../plugins/bw.json) |
 
 For a new entry, record the official contract, eligible operator role and permitted operations. Document public source, free service access and authorization to read records separately. [Country guide template](TEMPLATE.md)

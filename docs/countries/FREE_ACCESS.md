@@ -10,7 +10,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | KHM | [Cambodia](https://bakong.nbc.gov.kh/en/download/QR%20Payment%20Integration.pdf) | Adjacent | Unconfirmed | Unconfirmed |
 | CHN | [China](https://neimenggu.chinatax.gov.cn/xxgk/tzgg/202501/P020250107771004644674.pdf) | Access first | Unconfirmed | Unconfirmed |
 | FJI | [Fiji](https://tap.sandbox.vms.frcs.org.fj/Help/view/131140990/Developing-a-POS/en-US) | Contract | Unconfirmed | FRCS offers a [free Android POS for small businesses](https://frcs.org.fj/our-services/vat-monitoring-system-vms/vms-faqs/). |
-| IDN | [Indonesia](https://www.pajak.go.id/coretaxpedia/skema-umum-pembuatan-efaktur) | Access first | Unconfirmed | Unconfirmed |
+| IDN | [Indonesia](id/README.md) | Central Java LaporGub and separate national complaint, food and e-invoice services | The GovAPI provincial reader is public. No release of the deployed provincial or national reporting clients was established. | Anyone can use the provincial directory without a fee or account. Filing requires login. National SP4N-LAPOR!, BPOM and Coretax have their own access and fee rules. [Provincial directory](https://laporgub.jatengprov.go.id/jelajah) · [Other applicant services](EAST_ASIA_APPLICANT_ROUTES.md) · [Coretax](https://www.pajak.go.id/coretaxpedia/skema-umum-pembuatan-efaktur) |
 | KIR | [Kiribati](https://www.mict.gov.ki/node/112) | Discovery | Unconfirmed | Unconfirmed |
 | PRK | [Democratic People’s Republic of Korea](https://digitaldevelopmentcompass.undp.org/country/PRK) | Discovery | Unconfirmed | Unconfirmed |
 | LAO | [Lao People’s Democratic Republic](https://laotradeportal.gov.la/en-gb/site/display/2615) | Discovery | Unconfirmed | Unconfirmed |
