@@ -142,6 +142,7 @@ COUNTRY_ADAPTERS = {
     "in": "cci-combination-approval",
     "ng": "nafdac-greenbook",
     "bh": "bahrain-tender-opening",
+    "ga": "mining-permit-gazette",
     "hr": "constitutional-complaint-gazette",
     "tr": "rekabet-merger-decision",
     "ug": "ppda-tribunal-decision",
@@ -676,6 +677,10 @@ def bind_provider(country, references, config_dir=None):
         from adapters.bahrain_opening import BahrainOpening
 
         return BahrainOpening(setting("GOVAPI_BH_REPORTS_DIR")), PublicReadError, "Retained supplier bid opening report"
+    if country == "ga":
+        from adapters.gabon_mining_permit import GabonMiningPermit
+
+        return GabonMiningPermit(), PublicReadError, "Gabon Gazette mining permit decision"
     if country == "hr":
         from adapters.croatia_gazette import CroatiaComplaint
 
@@ -757,7 +762,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"ga": 250, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -1096,6 +1101,8 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "ga":
+            output.update((key, result[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in result)
         if country == "sa":
             output.update(environment=result["environment"], source=result["source"])
         if country in ("cg", "no", "it", "my") and "kind" in result:

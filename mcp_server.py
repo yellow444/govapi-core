@@ -145,6 +145,8 @@ def create_server(port):
         query = urlencode({"country": country, "reference": alias})
         status = get_local(port, "/api/provider-status?" + query, timeout={"gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "ga":
+            output.update((key, status[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in status)
         if country == "ir":
             if status.get("submission_acknowledged") is True:
                 output["submission_acknowledged"] = True
