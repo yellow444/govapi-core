@@ -14,6 +14,8 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
+Select **Philippines** to follow a GPPB procurement opinion or a dated PCC merger decision. A fixed local alias works in the UI, Bell and the read-only MCP. [Philippines guide](docs/countries/ph/README.md)
+
 For an Israeli planning case, choose **Israel → public-example** to read XPLAN, or follow a fixed plan in Bell. Jamaica returns the contract award date on a GoJEP notice. In South Africa, Bell can observe an active Treasury award in an operator-selected monthly file. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
 You can also try **Latvia → public-example** for the stage of a national construction case, or **Switzerland → public-example** for the published status of a formal petition. Use a fixed local alias to follow your own record. [Latvia](docs/countries/lv/README.md) · [Switzerland](docs/countries/ch/README.md)

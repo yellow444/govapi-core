@@ -29,3 +29,14 @@ The GPPB already supplies the public register. Its page did not identify an open
 | [IPOPHL Gazette and registers](https://www.ipophil.gov.ph/reference/notice-of-publication/) | IPOPHL publishes patent and trademark notices. Its Gazette landing host returned 403 and the linked public patent search returned 500 locally. Publication is a distinct milestone from grant or registration. [IPOPHL report to WIPO](https://confluence.wipo.int/confluence/spaces/ATR/pages/1772814695/CWS%2BATR%2BPI%2B2025%2BPH) |
 | [Senate legislative records](https://ldr.senate.gov.ph/), [Supreme Court E-Library](https://elibrary.judiciary.gov.ph/) and [Official Gazette](https://www.officialgazette.gov.ph/) | All three returned 403 to the local client. A public bill stage, a published court decision and promulgated text each require their own reference and record semantics. |
 | [Bangko Sentral regulatory sandbox](https://www.bsp.gov.ph/Regulations/Issuances/2022/1153.pdf) | BSP's circular sets entry and assessment requirements for regulated financial experiments. This route requires an eligible participant and an application. The circular documents neither a public case status feed nor anonymous TEST credentials. |
+
+
+## Follow a decision or opinion in Bell
+
+The Philippines plugin also reads [PCC merger decisions](MERGER_DECISIONS.md). Give each GPPB or PCC record a distinct local alias. Start Core with the Philippines plugin and your external mapping. While Core is running, run this command from Bell for an opinion named `my-opinion`.
+
+```powershell
+python bell.py --public-case ph --reference my-opinion --environment prod --organization my-office --db "<archive.sqlite>" --output "<feed.json>"
+```
+
+Restart Core with the same mapping and `--bell-feed "<feed.json>"`. Use the Philippines notifications pane or ask your bot for `list_notifications(country="ph", reference="my-opinion")`. For a merger decision, substitute its alias in both places. The observation time comes from Bell. The separate PCC status lookup returns the date the Commission gives for its decision.

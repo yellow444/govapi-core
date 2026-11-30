@@ -21,7 +21,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | NRU | [Nauru](https://naoero.gov.nr/government/departments/department-of-telecommunications.aspx) | Discovery | Unconfirmed | Unconfirmed |
 | PLW | [Palau](https://bcbp.pw/?page_id=182) | Discovery | Unconfirmed | Unconfirmed |
 | PNG | [Papua New Guinea](https://www.ict.gov.pg/png-joins-global-50-in-5-campaign-to-accelerate-digital-public-infrastructure-transformation/) | Discovery | Unconfirmed | Unconfirmed |
-| PHL | [Philippines · eFOI](https://www.foi.gov.ph/) | Public FOI pages and standard requests for eligible citizens. | Portal source and a supported public client API have not been established. | [Official FAQ](https://www.foi.gov.ph/en/faqs/) · [Standard requests](https://www.foi.gov.ph/standard-requests/) |
+| PHL | [Philippine public records](ph/README.md) | Free GPPB opinion lookup, PCC decisions and standard FOI requests. | BetterGov publishes code and a historical PhilGEPS dataset. It covers a different procurement use case. Government application source for these two registers is unconfirmed. | [BetterGov](https://github.com/bettergovph) · [PCC guide](ph/MERGER_DECISIONS.md) |
 | WSM | [Samoa](https://mygov.gov.ws/service/business-license/) | Discovery | Unconfirmed | Unconfirmed |
 | SLB | [Solomon Islands](https://www.customs.gov.sb/files/contents/shipping/Summary%20Options%20for%20inputing%20a%20manifest.pdf) | File workflow | Unconfirmed | Unconfirmed |
 | TLS | [Timor-Leste](https://customs.gov.tl/doing-business/national-single-windows/) | Discovery | Unconfirmed | Unconfirmed |

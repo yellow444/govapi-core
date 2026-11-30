@@ -2,13 +2,14 @@
   "schema": 1,
   "id": "ph",
   "country": "Philippines",
-  "platform": "Government Procurement Policy Board · Non-Policy Matter opinions",
-  "summary": "Check how the Board's public register labels one procurement opinion.",
+  "platform": "GPPB procurement opinions and PCC merger decisions",
+  "summary": "Read a procurement opinion's applicability or a dated merger decision. Follow either record through Bell.",
   "status_adapter": "gppb-procurement-opinion",
-  "bell": false,
+  "bell": true,
   "fields": {"opinion": "Example procurement opinion"},
   "steps": [
     {"title": "Find the opinion number", "detail": "Look up the Non-Policy Matter opinion referenced in your procurement correspondence and copy its three-digit number and year.", "source": "GPPB-TSO opinion register", "url": "https://www.gppb.gov.ph/non-policy-matter/"},
-    {"title": "Read the applicability remark", "detail": "Map the number to a local alias. Choose Check status to see how the Board labels the opinion, then consult the official reasoning for its scope.", "source": "Philippines setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ph/README.md"}
+    {"title": "Read the applicability remark", "detail": "Map the number to a local alias. Choose Check status to see how the Board labels the opinion, then consult the official reasoning for its scope.", "source": "Philippines setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ph/README.md"},
+    {"title": "Read a merger decision", "detail": "Use a merger-prefixed case reference in the local mapping. Choose its alias to read the publication state and the date on the decision.", "source": "PCC decision guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ph/MERGER_DECISIONS.md"}
   ]
 }

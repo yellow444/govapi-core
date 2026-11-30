@@ -26,6 +26,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
 | [Israel](il/README.md) | XPLAN statutory plans | Read a published plan stage and observe a fixed plan in Bell | [Core and Bell](../../plugins/il.json) |
 | [Jamaica](jm/README.md) | GoJEP procurement | Read the published contract award date by notice and tender | [Public reader](../../plugins/jm.json) |
+| [Philippines](ph/README.md) | GPPB and PCC | Follow a procurement opinion or a published merger decision | [Core and Bell](../../plugins/ph.json) |
 | [Belgium](be/README.md) | Brussels-Capital Region · OpenPermits | Read one public planning application's state and date of decision notification | [Core reader](../../plugins/be.json) |
 | [Latvia](lv/README.md) | BIS public construction case list | Follow a published case stage and archive its first observation | [Core and Bell](../../plugins/lv.json) |
 | [Moldova](md/README.md) | MNotify | Send one fixed synthetic TEST Email and read its canonical status | [Core TEST + read-only](../../plugins/md.json) |

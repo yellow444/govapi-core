@@ -354,9 +354,9 @@ def bind_provider(country, references):
 
         return HongKongPlanningDecision(), SubmissionStatusError, "Town Planning Board decision in the selected quarter"
     if country == "ph":
-        from adapters.philippines_gppb import PhilippinesProcurementOpinion, SubmissionStatusError
+        from adapters.philippines_gppb import PhilippinePublicRecord, SubmissionStatusError
 
-        return PhilippinesProcurementOpinion(), SubmissionStatusError, "GPPB procurement opinion"
+        return PhilippinePublicRecord(), SubmissionStatusError, "Philippine public record"
     if country == "jm":
         from adapters.jamaica_gojep import JamaicaContractAward, SubmissionStatusError
 
@@ -431,13 +431,15 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "ph":
+            output["kind"] = result["kind"]
         if country == "ba":
             output["publication_date"] = result["publication_date"]
         if country in ("ch", "hk"):
             output["source"] = result["source"]
         if country == "ch":
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch", "jm", "bn") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm", "bn", "ph") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]

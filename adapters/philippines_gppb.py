@@ -97,3 +97,14 @@ class PhilippinesProcurementOpinion:
             raise SubmissionStatusError("The public GPPB register could not be read.") from None
         finally:
             connection.close()
+
+
+class PhilippinePublicRecord:
+    def status(self, reference):
+        if reference.startswith("merger:"):
+            from adapters.philippines_mergers import PhilippinesMergerDecision
+
+            result = PhilippinesMergerDecision().status(reference)
+            return dict(result, kind="PCC merger decision")
+        result = PhilippinesProcurementOpinion().status(reference)
+        return dict(result, kind="GPPB procurement opinion")
