@@ -33,6 +33,7 @@ COUNTRY_ADAPTERS = {
     "la": "fdd-laoreg-registered-product",
     "ae": "moiat-ecas-certificate",
     "ma": "onssa-plant-food-approval",
+    "bt": "moit-bid-acceptance",
     "xk": "pprc-archived-supplier-award",
     "mo": "dsal-written-award",
     "gh": "ghaneps-contract-award",
@@ -535,6 +536,10 @@ def bind_provider(country, references):
         from adapters.morocco_onssa import MoroccoApproval
 
         return MoroccoApproval(os.environ.get("GOVAPI_MA_APPROVAL_DIR")), PublicReadError, "Plant-food establishment approval"
+    if country == "bt":
+        from adapters.bhutan_acceptance import BhutanAcceptance
+
+        return BhutanAcceptance(os.environ.get("GOVAPI_BT_LETTER_DIR")), PublicReadError, "e-GP letter of acceptance"
     if country == "xk":
         from adapters.kosovo_procurement import KosovoAward
 
@@ -644,7 +649,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -806,7 +811,7 @@ class ProviderStatuses:
         if watch:
             if country == "ph" and "retrieved_on" in result:
                 raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
-            bound_reference = reference if country in ("ae", "la", "mk", "mo", "pg", "sb", "to") else reference.lower()
+            bound_reference = reference if country in ("ae", "bt", "la", "mk", "mo", "pg", "sb", "to") else reference.lower()
             if country == "ch":
                 bound_reference = reference.split("|", 1)[0]
             elif country == "mv":
@@ -924,12 +929,12 @@ class ProviderStatuses:
             output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
-        if country in ("bh", "bw", "ch", "cn", "gh", "mo", "gy", "hk", "hn", "hr", "id", "in", "mn", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bh", "bt", "bw", "ch", "cn", "gh", "mo", "gy", "hk", "hn", "hr", "id", "in", "mn", "th", "tr", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in result:
+        if country in ("bt", "mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]

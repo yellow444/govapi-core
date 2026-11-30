@@ -93,7 +93,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["ae", "al", "at", "au", "bb", "bd", "bg", "bh", "bj", "bo", "bw", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
+                           country: Literal["ae", "al", "at", "au", "bb", "bd", "bg", "bh", "bj", "bo", "bt", "bw", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
                                             "jo", "jp", "ke", "kr", "la", "lk", "lv", "ma", "md", "me", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "se", "sg", "si", "sk", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "vu", "ws", "xk", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -189,7 +189,7 @@ def create_server(port):
             output["review_completed_date"] = status["review_completed_date"]
         if country in ("ba", "cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]
-        if country in ("mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
+        if country in ("bt", "mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]
         if country == "be" and "notification_date" in status:
             output["notification_date"] = status["notification_date"]
@@ -205,7 +205,7 @@ def create_server(port):
             output.update(received_date=status["received_date"], source=status["source"])
         if country == "bb":
             output.update(received_at=status["received_at"], source=status["source"])
-        if country in ("bh", "bw", "ch", "cn", "gh", "mo", "gy", "hk", "hn", "hr", "id", "in", "mn", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bh", "bt", "bw", "ch", "cn", "gh", "mo", "gy", "hk", "hn", "hr", "id", "in", "mn", "th", "tr", "tt", "tw", "vn"):
             output["source"] = status["source"]
         if country == "ch":
             output["retrieved_on"] = status["retrieved_on"]

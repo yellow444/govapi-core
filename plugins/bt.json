@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "bt",
+  "country": "Bhutan",
+  "platform": "e-GP · Ministry letters of acceptance",
+  "summary": "Read the dated acceptance of one supplier’s bid by the Department of Surface Transport.",
+  "status_adapter": "moit-bid-acceptance",
+  "bell": true,
+  "fields": {
+    "description": "Example procurement description"
+  },
+  "steps": [
+    {
+      "title": "Choose the Ministry letter",
+      "detail": "Save the published e-GP letter and match its tender ID, contract number and addressee to your supplier’s record.",
+      "source": "Ministry of Infrastructure and Transport",
+      "url": "https://www.moit.gov.bt/"
+    },
+    {
+      "title": "Read the decision",
+      "detail": "Check the letter date in Core. Bell records when the acceptance was first observed for this organization.",
+      "source": "Bhutan guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bt/MOIT_ACCEPTANCE.md"
+    }
+  ]
+}
