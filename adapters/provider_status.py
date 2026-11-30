@@ -33,6 +33,7 @@ COUNTRY_ADAPTERS = {
     "la": "fdd-laoreg-registered-product",
     "ae": "moiat-ecas-certificate",
     "ma": "onssa-plant-food-approval",
+    "xk": "pprc-archived-supplier-award",
     "mo": "dsal-written-award",
     "gh": "ghaneps-contract-award",
     "mn": "d-petition-support",
@@ -534,6 +535,10 @@ def bind_provider(country, references):
         from adapters.morocco_onssa import MoroccoApproval
 
         return MoroccoApproval(os.environ.get("GOVAPI_MA_APPROVAL_DIR")), PublicReadError, "Plant-food establishment approval"
+    if country == "xk":
+        from adapters.kosovo_procurement import KosovoAward
+
+        return KosovoAward(setting("GOVAPI_XK_AWARD_DIR")), PublicReadError, "Supplier in archived Kosovo PPRC award"
     if country == "mo":
         from adapters.macao_dsal import MacaoDsalAward
 
@@ -639,7 +644,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -822,6 +827,11 @@ class ProviderStatuses:
                 number, path = document_reference(reference)
                 bound_reference = f"{number}|{path}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
+            if country == "xk":
+                from adapters.kosovo_procurement import binding as award_binding
+
+                return {"country": country, "environment": "prod", "code": status_code(result["state"]),
+                        "binding": award_binding(reference), "award_date": result["award_date"]}
             if country == "sb":
                 binding = client.binding(reference)
             if country == "la":
@@ -885,6 +895,8 @@ class ProviderStatuses:
         if country == "to":
             output.update(source=result["source"], ct_commencement_date=result["ct_commencement_date"],
                           classification_register_as_of=result["classification_register_as_of"])
+        if country == "xk":
+            output.update(source=result["source"], award_date=result["award_date"], retrieval="operator-saved")
         if country == "sb":
             output["retrieval"] = "operator-saved"
         if country == "la":

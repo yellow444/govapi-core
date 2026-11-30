@@ -403,6 +403,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "xk" && data.award_date) providerResult.textContent += " · Award record date " + data.award_date + " · Saved PPRC archive";
     if (profile.id === "sb" && data.retrieval === "operator-saved") providerResult.textContent += " · Saved Company Haus result";
     if (["pg", "sb"].includes(profile.id) && data.registration_date) providerResult.textContent += " · Incorporation date " + data.registration_date;
     if (profile.id === "to" && data.ct_commencement_date) providerResult.textContent += " · CT commencement " + data.ct_commencement_date + " · Company classification in register of " + data.classification_register_as_of;
@@ -440,7 +441,7 @@ providerForm.addEventListener("submit", async event => {
     if (data.status_date) providerResult.textContent += " · Status dated " + data.status_date;
     if (profile.id === "na" && data.received_date) providerResult.textContent += " · Application received " + data.received_date;
     if (profile.id === "bb" && data.received_at) providerResult.textContent += " · Application received (UTC) " + data.received_at;
-    if (data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
+    if (profile.id === "th" && data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
     if (data.review_completed_date) providerResult.textContent += " · Review completed " + data.review_completed_date;
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";

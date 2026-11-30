@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "xk",
+  "country": "Kosovo",
+  "platform": "PPRC · public procurement award records",
+  "summary": "Read a named supplier and award record date in a saved annual release archive.",
+  "status_adapter": "pprc-archived-supplier-award",
+  "bell": true,
+  "fields": {
+    "description": "Example procurement award"
+  },
+  "steps": [
+    {
+      "title": "Select an annual file",
+      "detail": "Keep the original compressed JSONL edition outside Git and record its SHA-256.",
+      "source": "PPRC data in the Open Contracting Partnership registry",
+      "url": "https://data.open-contracting.org/en/publication/115"
+    },
+    {
+      "title": "Read one supplier award",
+      "detail": "Select the release, tender and award. Match the supplier’s UID and legal name in the same award.",
+      "source": "Kosovo guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/xk/README.md"
+    }
+  ]
+}
