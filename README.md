@@ -1,6 +1,12 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [252 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI helps people and businesses follow government applications and check official records at home and across borders. Choose a country in one local interface. You can check a record yourself or ask your bot to read the same result.
+
+- **For residents.** Want to know what is happening with a proposed building on your street? In New South Wales, check whether its planning application is on public exhibition or whether the council has published a decision. You can try a live Sydney example without an account. [Follow a planning application](docs/countries/au/README.md)
+- **For local businesses.** A small supplier in Ghana can check whether a public buyer named it in an award notice and when the buyer approved the award. Bell keeps the first time the business saw that result. [Check a contract award](docs/countries/gh/README.md)
+- **For businesses working across borders.** Before placing an order with a supplier in the UAE, an overseas buyer can match the product type and certificate holder against the ministry's register and read the printed expiry date. The buyer and supplier can refer to the same official record. [Check a product certificate](docs/countries/ae/README.md)
+
+Each country guide names the source and the access it requires. The index covers 252 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
