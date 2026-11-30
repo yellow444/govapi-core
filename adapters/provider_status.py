@@ -13,6 +13,7 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "bn": "judiciary-court-of-appeal",
     "ba": "ejn-award-notice",
     "be": "brussels-openpermits-planning",
     "ch": "curia-vista-petition",
@@ -87,6 +88,10 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "bn":
+        from adapters.brunei_judgments import BruneiAppealJudgment
+
+        return BruneiAppealJudgment(), PublicReadError, "Brunei Court of Appeal judgment"
     if country == "ba":
         from adapters.bosnia_award import BosnianAwardNotice
 
@@ -366,7 +371,7 @@ def bind_provider(country, references):
 class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
-        for country in ("au", "ba", "ch", "dk", "ee", "il", "lu", "lv", "nz"):
+        for country in ("au", "ba", "bn", "ch", "dk", "ee", "il", "lu", "lv", "nz"):
             if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
                 references = {EXAMPLE_ALIAS: EXAMPLE}
                 self.providers[country] = (*bind_provider(country, references), references)
@@ -432,7 +437,7 @@ class ProviderStatuses:
             output["source"] = result["source"]
         if country == "ch":
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch", "jm") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm", "bn") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]

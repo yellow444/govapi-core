@@ -1,0 +1,9 @@
+# Brunei Darussalam · Court of Appeal judgments
+
+The Judiciary publishes selected judgments and links to the original documents. Core reads the date explicitly labelled **Date of Judgment** for a Court of Appeal publication. This is a public record, with no account required. A pending appeal or a decision the Judiciary has yet to publish is outside the register. [Judiciary register](https://www.judiciary.gov.bn/judgments/) · [Court of Appeal publications](https://www.judiciary.gov.bn/category/court-of-appeal-bn/)
+
+1. From Core run `python serve.py --plugin plugins/bn.json`. Open the printed URL, choose **Brunei Darussalam**, select **public-example** and click **Check status**. The example uses the most recently posted entry for this court.
+2. To follow a specific judgment, open its publication page on the court website. Copy the final path segment from the page URL. Put it under an alias in an external JSON file, for example `{"bn":{"my-appeal":"<judgment-page-slug>"}}`. The article URL can contain a case number or party name, so use the alias when sharing a status.
+3. Restart Core with `--status-config "<absolute-path-to-file>"`. Select the alias in the interface or call `get_provider_status(country="bn", alias="my-appeal")` through MCP. The output includes the decision date and publication state. The reader checks the court category, publication identity and link to a court PDF. It does not extract party names, holdings or the text of the judgment. [MCP setup](../../../MCP.md)
+
+On November 30, 2026, the publicly listed example was a November 28 website post reporting a judgment dated November 10. Only November 10 is returned as the decision date. The public Judiciary website itself provides free access. A software licence for the Judiciary's custom publication system was unconfirmed. [Official register](https://www.judiciary.gov.bn/judgments/)

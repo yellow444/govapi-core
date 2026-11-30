@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bn",
+  "country": "Brunei Darussalam",
+  "platform": "Judiciary · Court of Appeal judgments",
+  "summary": "Read the date on a published Court of Appeal judgment.",
+  "bell": false,
+  "status_adapter": "judiciary-court-of-appeal",
+  "fields": {"judgment": "Fictional judgment label for the local demo"},
+  "steps": [
+    {"title": "Open a judgment", "detail": "Select a Court of Appeal entry in the Judiciary's judgments register.", "source": "Judiciary judgments", "url": "https://www.judiciary.gov.bn/judgments/"},
+    {"title": "Read the decision date", "detail": "Choose public-example or configure a local alias with the final path segment of the judgment page. Core reads the judgment date shown alongside the court document.", "source": "Court of Appeal publications", "url": "https://www.judiciary.gov.bn/category/court-of-appeal-bn/"}
+  ]
+}
