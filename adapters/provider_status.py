@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import sqlite3
 from pathlib import Path
 
 from adapters.drc_edef import ALIAS as CD_ALIAS, PILOT as CD_PILOT
@@ -16,6 +17,7 @@ from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT
+from adapters.caricom_mdex import ALIAS as MDEX_ALIAS, KIND as MDEX_KIND
 from adapters.notify_status import NotifyStatus, NotifyStatusError
 from adapters.public_cases import CanterburyResourceConsent, DanishResolution, EstonianInitiative, EXAMPLE, EXAMPLE_ALIAS, NswDevelopmentApplication
 from adapters.submission_status import SubmissionStatusError as PublicReadError
@@ -800,6 +802,7 @@ def bind_provider(country, references, config_dir=None):
 class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
+        self.mdex = None
         for country in ("au", "ba", "bn", "ch", "dk", "ee", "il", "lu", "lv", "nz"):
             if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
                 references = {EXAMPLE_ALIAS: EXAMPLE}
@@ -833,11 +836,28 @@ class ProviderStatuses:
                 raise ValueError(f"Invalid local provider credentials for {country}.") from None
             self.providers[country] = (client, errors, kind, references)
 
+    def attach_mdex(self, pilot, plugins):
+        if plugins.get(pilot.country, {}).get("status_adapter") != COUNTRY_ADAPTERS[pilot.country]:
+            raise ValueError("Load the destination country profile before enabling the MDEX TEST pilot.")
+        upstream = self.providers.get(pilot.country)
+        if upstream and MDEX_ALIAS in upstream[3]:
+            raise ValueError("Reserve my-mdex-test for the synthetic MDEX voyage.")
+        self.mdex = pilot
+
     def list(self, country):
+        if self.mdex and country == self.mdex.country:
+            upstream = self.providers.get(country)
+            refs = list(upstream[3]) if upstream else []
+            return {"kind": "Configured records" if upstream else MDEX_KIND, "references": [*refs, MDEX_ALIAS]}
         _, _, kind, references = self.providers[country]
         return {"kind": kind, "references": list(references)}
 
     def status(self, country, alias, watch=False):
+        if self.mdex and country == self.mdex.country and alias == MDEX_ALIAS:
+            try:
+                return self.mdex.status(watch=watch)
+            except (OSError, sqlite3.Error, PublicReadError):
+                raise ProviderStatusError("A correlated MDEX TEST receipt is unavailable in the local journal.") from None
         client, error, kind, references = self.providers[country]
         if alias not in references:
             raise KeyError("Unknown local status alias.")

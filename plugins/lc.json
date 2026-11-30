@@ -19,6 +19,7 @@
       "detail": "Core verifies the original sheet and the selected row. Bell records the first local observation of its annotation.",
       "source": "Saint Lucia setup",
       "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/lc/README.md"
-    }
+    },
+    {"title": "Prepare a synthetic CARICOM voyage", "detail": "A registered operator can configure one Maritime Notice v4 TEST arrival and its controlled receipt mailbox.", "source": "MDEX voyage pilot", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/dm/MDEX_VOYAGE_TEST.md"}
   ]
 }

@@ -66,7 +66,8 @@ async function refreshFeed(profile) {
     }
     const environment = feed.environment.toUpperCase() +
       (feed.environment_source === "operator-declared" ? " (declared by operator)" : "");
-    const label = feed.environment === "demo" ? "Demo feed" : profile.platform + " · " + environment;
+    const platform = feed.service === "caricom-mdex" ? "CARICOM MDEX" : profile.platform;
+    const label = feed.environment === "demo" ? "Demo feed" : platform + " · " + environment;
     const warning = feed.unavailable ? " · Some cases could not be refreshed. Showing archived events." : "";
     feedStatus.textContent = label + " · " + feed.organization + warning;
     messages.replaceChildren(...feed.items.map(item => {
@@ -108,6 +109,7 @@ function select(profile) {
   byId("feap-pilot").hidden = !(profile.id === "pt" && profile.feap_test_enabled);
   byId("mydata-pilot").hidden = !(profile.id === "gr" && profile.mydata_dev_enabled);
   byId("anaf-pilot").hidden = !(profile.id === "ro" && profile.anaf_test_enabled);
+  byId("mdex-pilot").hidden = !profile.mdex_test_enabled;
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
   byId("edef-pilot").hidden = !(profile.id === "cd" && profile.edef_test_enabled);
   byId("emecef-pilot").hidden = !(profile.id === "bj" && profile.emecef_test_enabled);
@@ -270,6 +272,12 @@ byId("anaf-submit").addEventListener("click", event => submitPreparedRequest(
   event, "ro", active?.anaf_test_enabled, byId("anaf-feedback"),
   "Upload the prepared synthetic invoice to ANAF TEST for your selected seller and buyer?",
   "/api/anaf-test/upload", "upload-one-anaf-test-invoice"
+));
+
+byId("mdex-submit").addEventListener("click", event => submitPreparedRequest(
+  event, active?.id, active?.mdex_test_enabled, byId("mdex-feedback"),
+  `Request a TEST notice ID and upload the prepared synthetic voyage to ${active?.country} with your controlled receipt mailbox?`,
+  `/api/mdex-test/${active?.id}/submit`, "send-one-mdex-test-arrival", "Requesting a TEST notice and sending the voyage…"
 ));
 
 byId("sfec-submit").addEventListener("click", event => submitPreparedRequest(
@@ -483,6 +491,17 @@ providerForm.addEventListener("submit", async event => {
     providerResult.textContent = data.decision_date
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
+    if (data.kind === "CARICOM MDEX voyage arrival") {
+      providerResult.textContent += " · MDEX TEST";
+      if (data.mdex_receipt) providerResult.textContent += data.receipt_email_successful
+        ? " · Provider reports receipt email sent" : " · Provider reports receipt email unsuccessful";
+      if (profile.mdex_archive_enabled) {
+        const history = await api("/api/bell-archive?" + new URLSearchParams({country: profile.id, reference: "my-mdex-test"}));
+        if (active !== profile) return;
+        providerEvents.replaceChildren(...history.notifications.map(item => node("li", "Bell first observed " + item.status + " · " + item.observed_at)));
+      }
+      return;
+    }
     if (profile.id === "dm" && data.decision_date_printed && !data.decision_date) providerResult.textContent += " · Date as printed " + data.decision_date_printed;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
     if (profile.id === "ls") {

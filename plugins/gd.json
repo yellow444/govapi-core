@@ -9,6 +9,7 @@
   "fields": {"description": "Example insurance broker notice"},
   "steps": [
     {"title": "Select a cancellation notice", "detail": "Open the notice and record the full broker name, disposition, registration event date and date printed beneath the signature under a local alias.", "source": "GARFIN notices", "url": "https://www.garfin.gd/index.php/publications/warnings"},
-    {"title": "Read the registration decision", "detail": "Check the selected notice in Core. Bell can retain the first time your organization observed the public decision.", "source": "Grenada guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gd/README.md"}
+    {"title": "Read the registration decision", "detail": "Check the selected notice in Core. Bell can retain the first time your organization observed the public decision.", "source": "Grenada guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gd/README.md"},
+    {"title": "Prepare a synthetic CARICOM voyage", "detail": "A registered operator can configure one Maritime Notice v4 TEST arrival and its controlled receipt mailbox.", "source": "MDEX voyage pilot", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/dm/MDEX_VOYAGE_TEST.md"}
   ]
 }
