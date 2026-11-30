@@ -67,7 +67,7 @@ These items supplement the country index. The linked research gives the admissio
 
 ## Coverage
 
-The queue covers **198 jurisdictions and 252 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
+The queue covers **198 jurisdictions and 253 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
 
 ## East Asia and the Pacific
 
@@ -125,6 +125,7 @@ The queue covers **198 jurisdictions and 252 indexed service rows**. Additional 
 |---|---|---|---|
 | Albania (ALB) | Fiscalization Service invoices · [Guide](../countries/al/README.md) | **Saved / account** · Enrolled fiscal issuer with retained exchange and confirmed environment signer | Match the signed registration receipt and FIC to the original invoice, then compare the invoice lookup to Bell's evidence. |
 | Andorra (AND) | e-Tràmits initial residence and work permit · [Service](https://www.e-tramits.ad/tramits/ca/a1-residencia-i-treball-autoritzacio-inicial/p/GV000484) | **Ask** · Residence or work permit applicant or authorized employer | Ask Immigration whether the initial e-Tràmits application has a reference usable outside its portal and who may read the decision. |
+| Andorra (AND) | Andorra la Vella · Portal de Factures supplier invoice · [Supplier guide](../countries/ad/README.md) | **Account** · Registered supplier or delegate with consultation permission | Reopen one existing invoice under Registre de factures. Match supplier, buyer and invoice to the registered presentation date and time. Record the displayed status and any acknowledgement or notice separately. Keep the invoice and identifiers local. |
 | Armenia (ARM) | SRC electronic cash register · [Guide](../countries/am/README.md) | **TEST** · Registered TEST cash-register operator with a certificate-backed session | Look up a previously returned receipt inside that session. Confirm the receipt number and register; use the approved sequence rules for any separate pilot. |
 | Austria (AUT) | eZustellung / Mein Postkorb · [Guide](../countries/at/README.md) | **Saved / account** · Sending authority with original dispatch and verified signer; separately, authorized USP recipient | Verify the existing signed delivery confirmation and timestamp against the dispatch in Bell. Ask how recipient collection in Mein Postkorb is evidenced. |
 | Azerbaijan (AZE) | Tax Service electronic invoices · [Source](https://www.taxes.gov.az/az/page/elektron-qaime-faktura) | **Ask** · Tax authority's approved invoice issuer or interface owner | Ask for the current signed e-invoice schema and a receipt that identifies the accepted document. |
