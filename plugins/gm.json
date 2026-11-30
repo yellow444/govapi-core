@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "gm",
+  "country": "The Gambia",
+  "platform": "Gambia Revenue Authority · ASYCUDAWorld",
+  "summary": "Check whether a clearing agent's code and name appear together in the public GRA directory.",
+  "status_adapter": "gra-clearing-agent-directory",
+  "bell": true,
+  "fields": {"description": "Example local agent alias"},
+  "steps": [
+    {
+      "title": "Select your clearing agent",
+      "detail": "Open Find Clearing Agents and take the published code and exact registered name. Keep the pair in your private alias configuration.",
+      "source": "GRA ASYCUDAWorld public services",
+      "url": "https://asycuda.gra.gm/asyworld/public/services"
+    },
+    {
+      "title": "Check the directory entry",
+      "detail": "Select the local alias and check the listing. Bell records when your organization first observed the match.",
+      "source": "Gambia directory setup",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gm/README.md"
+    }
+  ]
+}
