@@ -1,4 +1,4 @@
-# United States · USCIS Case Status Sandbox
+# United States · USCIS and Chicago 311
 
 Core can retrieve the current status of one configured staging receipt from the USCIS Case Status Sandbox. The UI and MCP tool display the English status title under the operator's local reference. The status response contains no receipt number, descriptions or message content.
 
@@ -11,3 +11,7 @@ The adapter uses two fixed Sandbox endpoints. `POST /oauth/accesstoken` obtains 
 ## Other federal filing services
 
 A federal commenter can follow the difference between GSA’s submission acknowledgement and agency publication. An FECfile+ tester can compare a processed test committee registration with the email that carries its ID. [Regulations.gov comments and FECfile+ test filing](COMMENTS_AND_FECFILE.md)
+
+## Chicago municipal service requests
+
+Track an existing Chicago 311 request with Core, read a saved city row, or observe published status changes for one organization in Bell. [Chicago 311 guide](CHICAGO_311.md)
