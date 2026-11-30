@@ -1,6 +1,6 @@
 # Germany · FIT-Connect
 
-Sources reviewed November 26, 2026. FIT-Connect is the first GovAPI pilot because its TEST environment documents self-service access, a submission interface, and a case event log. GovAPI Core currently includes a local guide and demo form. See the [TEST pilot run log](TEST_PILOT.md) for the latest execution status.
+With a configured FIT-Connect TEST sender and an authorized recipient, Core can submit a synthetic application and read the transport events for the same case. New submissions use v3. Core can refresh existing v2 receipts. Bell archives the sender’s events for one organization. A read-only MCP client has retrieved the submitted status and its matching Bell notifications from a real TEST case. [Configure the TEST adapter](#run-the-test-adapter-in-core) · [Connect Bell](#connect-bell-for-one-test-organization) · [Recorded TEST runs](TEST_PILOT.md)
 
 | Environment | Access and use |
 |---|---|
