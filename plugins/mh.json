@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "mh",
+  "country": "Marshall Islands",
+  "platform": "RMI Corporate Registry · Non-Resident Entity Report",
+  "summary": "Read an Active corporation, its existence date and the report’s own UTC timestamp from a selected registry PDF.",
+  "status_adapter": "rmi-nonresident-report",
+  "bell": true,
+  "fields": {
+    "description": "Example saved entity report"
+  },
+  "steps": [
+    {
+      "title": "Save the public report",
+      "detail": "Search for a corporation, compare its legal name and number, then select Report. Retain the original PDF privately.",
+      "source": "RMI entity search",
+      "url": "https://resources.register-iri.com/CorpEntity/Corporate/Search"
+    },
+    {
+      "title": "Check the times",
+      "detail": "Compare the printed existence date, report time and the first local observation saved by Bell.",
+      "source": "Operator guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/mh/README.md"
+    }
+  ]
+}
