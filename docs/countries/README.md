@@ -10,6 +10,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 |---|---|---|---|
 | [Lao PDR](la/README.md) | LAOREG public registrations | Read a matched licence owner’s printed authorization and expiry dates | [Core and Bell](../../plugins/la.json) |
 | [Macao](mo/README.md) | DSAL written consultation awards | Read the decision date from the original award to one company | [Core and Bell](../../plugins/mo.json) |
+| [Democratic Republic of the Congo](cd/README.md) | DGI e-DEF TEST | Create a synthetic sale, match the pending details and confirm it separately | [Core and Bell](../../plugins/cd.json) |
 | [Benin](bj/README.md) | DGI e-MCeF TEST | Create, inspect and separately confirm a synthetic sale | [Core and Bell](../../plugins/bj.json) |
 | [Samoa](ws/README.md) | TIMS developer workflow | Recover one retained signed invoice in the shared vendor sandbox | [Core and Bell](../../plugins/ws.json) |
 | [Vanuatu](vu/README.md) | VSMS developer workflow | Recover one retained signed invoice in the shared vendor sandbox | [Core and Bell](../../plugins/vu.json) |
