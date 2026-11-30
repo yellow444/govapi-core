@@ -121,7 +121,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | GNB | [Guinea-Bissau](https://asycuda.org/en/guinea-bissau-launches-asycudaworld-to-strengthen-customs-digitalization/) | Access first | Unconfirmed | Unconfirmed |
 | LSO | [Lesotho](https://www.gov.ls/development/rsl-launches-e-payment-e-taxation-platforms/) | Discovery | Unconfirmed | Unconfirmed |
 | LBR | [Liberia](lr/README.md) | PPCC procurement award and selected supplier | GovAPI publishes its reader. The operating public procurement system's source licence has not been established. | The PPCC guest portal exposes compiled releases directly. The Open Contracting Partnership also offers free bulk downloads. Confirm the publisher’s reuse terms before distributing records. |
-| MDG | [Madagascar](https://e-hetra.impots.mg/) | Discovery | Unconfirmed | Unconfirmed |
+| MDG | [Madagascar](mg/README.md) | DGI taxpayer filing and document verification | DGI provides a freely readable [HetraOnline filing manual](https://hetraonline.impots.mg/assets/files/manuel_hetraonline_francais.pdf). A public source licence for the deployed services or a third-party VAT filing client remains unconfirmed. | The [document verifier](https://e-hetra.impots.mg/application/safima/ehetra/recherche-par-reference) opens without login. VAT history requires an enrolled taxpayer. A separate service price remains unconfirmed. |
 | MWI | [Malawi](https://eis-portal.mra.mw/Home/DeveloperResources) | Contract | [Single-invoice record lookup](mw/README.md) | Unconfirmed |
 | MLI | [Mali](https://douanes.ml/index.html) | Discovery | Unconfirmed | Unconfirmed |
 | MRT | [Mauritania](https://khidmaty.gov.mr/) | Discovery | Unconfirmed | Unconfirmed |
