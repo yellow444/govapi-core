@@ -151,6 +151,7 @@ COUNTRY_ADAPTERS = {
     "ng": "nafdac-greenbook",
     "bh": "bahrain-tender-opening",
     "dm": "physical-planning-subdivision-decision",
+    "nr": "land-transfer-gazette",
     "ga": "mining-permit-gazette",
     "hr": "constitutional-complaint-gazette",
     "tr": "rekabet-merger-decision",
@@ -736,6 +737,12 @@ def bind_provider(country, references, config_dir=None):
         for reference in references.values():
             selector(reference.strip())
         return SubdivisionDecision(), PublicReadError, "Land subdivision application"
+    if country == "nr":
+        from adapters.nauru_land_consent import NauruLandConsent, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return NauruLandConsent(), PublicReadError, "Published land-transfer consent"
     if country == "ga":
         from adapters.gabon_mining_permit import GabonMiningPermit
 
@@ -1226,6 +1233,8 @@ class ProviderStatuses:
             output.update((key, result[key]) for key in ("source", "source_url", "environment", "retrieval"))
         if country == "dm":
             output.update((key, result[key]) for key in ("source", "source_url", "retrieval", "decision_date", "decision_date_printed") if key in result)
+        if country == "nr":
+            output.update((key, result[key]) for key in ("source", "source_url", "retrieval", "decision_date", "publication_date"))
         if country == "ga":
             output.update((key, result[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in result)
         if country == "mz":
