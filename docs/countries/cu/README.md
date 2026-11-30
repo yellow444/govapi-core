@@ -11,3 +11,7 @@ The Ministry of Justice publishes a civil registry request form and a separate c
 On 30 November 2026 the request form, its digital-delivery instructions and the two tracker fields were visible without a login or payment. The fee for issuing the selected certificate requires separate confirmation. GovAPI reviewed the public controls. A case-specific response, automatic message delivery, a third-party filing or status API, a TEST environment and public source code for the deployed system are unverified.
 
 An applicant with a prior request can check the stage and compare it with the eventual document or collection notice. A registry officer can confirm which message is sent at each stage and whether a software integrator can obtain a sandbox or specification. The public queue records these checks by role. [Operator queue](../../project/HUMAN_TEST_QUEUE.md)
+
+## Read a Madrid designation
+
+Use the `cu` profile and a privately configured registration to read WIPO-published actions for Cuba. The 27 November 2026 update contained `FINO`, `RFNT` on the selected designation. The guide explains the labels, dates, source file, official filing channels and how to keep a local observation. [Madrid designation guide](../MADRID_DESIGNATIONS.md) · [WIPO download service](https://www.wipo.int/en/web/madrid-system/monitor/download)

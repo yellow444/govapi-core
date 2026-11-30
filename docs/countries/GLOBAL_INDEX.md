@@ -8,6 +8,8 @@ The baseline uses World Bank GTMI 2025 indicators I-19 for online public service
 
 For working Core plugins, Bell coverage, operator access and provider TEST evidence, see the [country rollout](../project/COUNTRY_ROLLOUT.md). It distinguishes case processing, dispatch tasks, tax submission validation and observed message delivery.
 
+The [Madrid designation matrix](MADRID_DESIGNATIONS.md#covered-designated-offices) lists the 101 individual offices checked for WIPO-published actions. The Office API requires WIPO credentials for an authorized national or regional office. [Submission and holder checks](MADRID_DESIGNATIONS.md#an-accredited-office-can-submit-a-decision-to-wipo)
+
 The [comparison of public clients and free services](PUBLIC_CLIENTS.md) covers all 58 jurisdictions in the first technical table. It identifies published source, who qualifies for a hosted service, and where a free user-facing service or commercial product overlaps with Core or Bell.
 
 For the remaining 140 jurisdictions, see the [free services, pricing and public code table](FREE_ACCESS.md) and [implementation queue](IMPLEMENTATION_QUEUE.md). Each entry identifies an operation to implement or the next item to obtain, such as the provider contract, operator approval or file specification.

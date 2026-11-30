@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "dz",
+  "country": "Algeria",
+  "platform": "WIPO Madrid System · designated office actions",
+  "summary": "Read an action WIPO published for the Algeria designation of a privately selected international registration.",
+  "bell": false,
+  "fields": {
+    "description": "Example of a published Madrid designation action"
+  },
+  "steps": [
+    {
+      "title": "Choose a registration and designated office",
+      "detail": "Configure a local registration alias and an original WIPO update for office code DZ.",
+      "source": "WIPO Monitor update files",
+      "url": "https://www.wipo.int/en/web/madrid-system/monitor/download"
+    },
+    {
+      "title": "Read the published action and its dates",
+      "detail": "Check which goods and services the office decision covers. Bell can retain the first local observation of the published record.",
+      "source": "Madrid designation guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/MADRID_DESIGNATIONS.md"
+    }
+  ]
+}
