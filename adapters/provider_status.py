@@ -74,6 +74,7 @@ COUNTRY_ADAPTERS = {
     "ie": "pleanala-public-case",
     "gy": "epa-public-exemption",
     "jm": "gojep-contract-award",
+    "mv": "tat-public-appeal",
     "mc": "legimonaco-planning-ruling",
     "sm": "upte-land-resolution",
     "ph": "gppb-procurement-opinion",
@@ -394,6 +395,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "mv":
+        from adapters.maldives_tax_appeals import MaldivesTaxAppeal, SubmissionStatusError
+
+        return MaldivesTaxAppeal(), SubmissionStatusError, "Tax Appeal Tribunal public register"
     if country == "jm":
         from adapters.jamaica_gojep import JamaicaContractAward, SubmissionStatusError
 

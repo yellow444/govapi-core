@@ -34,7 +34,7 @@ class PhilippinesOpinionsTests(unittest.TestCase):
         self.assertTrue(_live_document(response).startswith(b"<html>"))
         self.assertEqual(response.read1.call_count, 2)
 
-    @patch("adapters.philippines_gppb.subprocess.Popen")
+    @patch("adapters.public_register_http.subprocess.Popen")
     def test_curl_checks_status_and_content_type_with_fixed_https_url(self, popen):
         process = popen.return_value.__enter__.return_value
         process.wait.return_value = process.poll.return_value = 0
@@ -49,7 +49,7 @@ class PhilippinesOpinionsTests(unittest.TestCase):
                 process.stdout.read.return_value = b"document\n" + metadata
                 _curl_document("curl.exe")
 
-    @patch("adapters.philippines_gppb.subprocess.Popen")
+    @patch("adapters.public_register_http.subprocess.Popen")
     def test_only_one_transport_retry_and_no_retry_after_http_refusal(self, popen):
         process = popen.return_value.__enter__.return_value
         process.stdout.read.return_value = b"document\n200 text/html"

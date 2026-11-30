@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "mv",
+  "country": "Maldives",
+  "platform": "Tax Appeal Tribunal · public appeal registers",
+  "summary": "Check whether a named appeal appears in the selected Tribunal list, including a published decision document in Completed.",
+  "status_adapter": "tat-public-appeal",
+  "bell": false,
+  "fields": {"appeal": "Example tax appeal"},
+  "steps": [
+    {"title": "Choose a Tribunal register", "detail": "Use the exact appeal number from the Tribunal's Completed, Ongoing or Returned list.", "source": "Tax Appeal Tribunal", "url": "https://www.tat.gov.mv/en/tribunal/"},
+    {"title": "Check the listed appeal", "detail": "Map the register and appeal number to a local alias. The result confirms the entry in that register.", "source": "Maldives guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/mv/README.md"}
+  ]
+}
