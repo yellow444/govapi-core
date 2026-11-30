@@ -593,7 +593,7 @@ def main():
             myinvois_pilot = MyInvoisPilot(token, args.myinvois_test_dir)
             existing = provider_statuses.providers.get("my")
             references = dict(existing[3]) if existing else {}
-            if MY_ALIAS in references or MY_PILOT in references.values():
+            if MY_ALIAS in references or any(value.strip() == MY_PILOT for value in references.values()):
                 raise ValueError("The Malaysia pilot alias and internal reference are reserved.")
             references[MY_ALIAS] = MY_PILOT
             provider_statuses.providers["my"] = (myinvois_pilot, SubmissionStatusError, "e-invoice batch", references)

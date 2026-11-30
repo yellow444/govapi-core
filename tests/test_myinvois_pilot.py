@@ -2,7 +2,10 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import MagicMock, patch
@@ -68,3 +71,14 @@ class MyInvoisTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.pilot.send_one()
         self.assertEqual(self.pilot.status(PILOT)["state"], "Not sent")
+
+    def test_reserved_reference_cannot_be_configured_with_whitespace(self):
+        config = self.path / "aliases.json"
+        config.write_text(json.dumps({"my": {"other": " " + PILOT + " "}}), encoding="utf-8")
+        root = Path(__file__).resolve().parents[1]
+        process = subprocess.run([sys.executable, str(root / "serve.py"), "--plugin", str(root / "plugins/my.json"),
+                                  "--myinvois-test-dir", str(self.path), "--status-config", str(config), "--port", "0"],
+                                 env={**os.environ, "GOVAPI_MY_STATUS_TOKEN": "test-token"},
+                                 capture_output=True, text=True, timeout=8)
+        self.assertEqual(process.returncode, 2)
+        self.assertIn("reserved", process.stderr)
