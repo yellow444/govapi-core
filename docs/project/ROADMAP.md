@@ -21,7 +21,11 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.19.0 has 109 profiles, status readers in 90 countries, and read-only MCP access to Bell archives in 69 countries. The operations and human-check indexes cover 231 services across 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.20.0 has 111 profiles, status readers in 92 countries and read-only MCP access to Bell archives in 73 countries. The operations matrix and deferred queue cover 235 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+
+Public procurement award records in Ghana and Bangladesh identify individual suppliers. Mongolia’s parliamentary register reports a petition’s signature threshold. Romania’s operator-confirmed invoice upload and archive receipt passed a local ANAF TEST replay. A provider run requires a taxpayer-authorized certificate holder and controlled buyer. [Ghana](../countries/gh/README.md) · [Bangladesh](../countries/bd/BPPA_AWARDS.md) · [Mongolia](../countries/mn/README.md) · [Romania](../countries/ro/README.md)
+
+Version 0.19.0 had 109 profiles, status readers in 90 countries and read-only MCP access to Bell archives in 69 countries. Its operations and human-check indexes covered 231 services across 198 jurisdictions.
 
 China and Bahrain match a party or bid to saved original publications. Nigeria reads the dated registration in the live NAFDAC register. Rwanda matches an operator-declared TEST sale and local VSDC receipt. Bhutan’s census-transfer guide explains how the applicant can use the reference from their SMS in G2C. [China](../countries/cn/README.md) · [Bahrain](../countries/bh/README.md) · [Nigeria](../countries/ng/README.md) · [Rwanda](../countries/rw/README.md) · [Bhutan](../countries/bt/README.md)
 

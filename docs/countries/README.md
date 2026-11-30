@@ -6,11 +6,14 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Ghana](gh/README.md) | GHANEPS contract award | Match the named supplier and tender against the approval in the original notice | [Core and Bell](../../plugins/gh.json) |
+| [Mongolia](mn/README.md) | D-Petition | Read a petition’s public signature-threshold milestone. [eBarimt](mn/EBARIMT.md) is a separate issuer access study. | [Core and Bell](../../plugins/mn.json) |
+| [Bangladesh](bd/BPPA_AWARDS.md) | BPPA contract award | Match the notification-of-award recipient to the signing supplier and read the two dates | [Core and Bell](../../plugins/bd.json) |
 | [Bahrain](bh/README.md) | Tender Board public opening reports | Read the opening status of one supplier’s Main or Alternate financial offer in a saved original | [Core and Bell](../../plugins/bh.json) |
 | [China](cn/README.md) | SAMR weekly merger clearances | Read an unconditional clearance and its review-completion and publication dates from the selected edition | [Core and Bell](../../plugins/cn.json) |
 | [Nigeria](ng/README.md) | NAFDAC Greenbook | Read the public Active registration for one certificate’s NAFDAC registration number, record and approval date | [Core and Bell](../../plugins/ng.json) |
 | [Rwanda](rw/README.md) | RRA EBM VSDC | Read one matched TEST normal-sale receipt and device issue time from retained evidence | [Core and Bell](../../plugins/rw.json) |
-| [Bhutan](bt/README.md) | DCRC census transfer | An applicant can use the application number in their own SMS with G2C View Status | Operator guide |
+| [Bhutan](bt/README.md) | DCRC census transfer and e-GP public awards | An applicant uses their SMS reference in G2C. A bidder can separately compare a public procurement notice when an individual e-GP result is accessible. | Operator research |
 | [Croatia](hr/README.md) | Constitutional Court decisions in Narodne novine | Read the outcome, decision date and gazette publication date for a selected upheld U-III complaint | [Core and Bell](../../plugins/hr.json) |
 | [Bolivia](bo/README.md) | SIN · SIAT PILOTO | Follow the validation state of an existing mass invoice batch | [Core and Bell](../../plugins/bo.json) |
 | [Honduras](hn/README.md) | CDPC merger resolutions | Find a Commission acknowledgement of the selected merger notification | [Core and Bell](../../plugins/hn.json) |
@@ -88,7 +91,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Portugal](pt/README.md) | FE-AP procurement invoices | Read the buyer's preproduction invoice state by its original business key | [Read-only adapter](../../plugins/pt.json) |
 | [Egypt](eg/README.md) | ETA eInvoicing | Read an existing preproduction e-invoice submission's status | [Read-only](../../plugins/eg.json) |
 | [Costa Rica](cr/README.md) | Comprobantes Electrónicos | Read a sandbox tax document's validation state | [Read-only](../../plugins/cr.json) |
-| [Romania](ro/README.md) | ANAF RO e-Factura TEST | Read the processing result of one uploaded invoice | [Read-only adapter](../../plugins/ro.json) |
+| [Romania](ro/README.md) | ANAF RO e-Factura TEST | Confirm a synthetic upload in a controlled taxpayer scope and match the returned archive to the submitted XML. Local contract replay completed. | [Core and Bell](../../plugins/ro.json) |
 | [Slovakia](sk/README.md) | eDesk FIX delivery notice | Match a received eDesk delivery notice to its original consignment and archive its timestamp in Bell | [Read-only adapter](../../plugins/sk.json) |
 | [Angola](ao/README.md) | AGT homologation | Read the processing result of one invoice filing batch | [Read-only adapter](../../plugins/ao.json) |
 | [Cabo Verde](cv/README.md) | DNRE e-Fatura TEST | Check authorization, cancellation or presence of one fiscal document | [Read-only adapter](../../plugins/cv.json) |
