@@ -49,6 +49,11 @@ def short_reference(value):
 def create_server(port):
     server = MCPServer("GovAPI Hub", version=__version__)
 
+    @server.resource("govapi://local/capabilities", mime_type="application/json")
+    def local_capabilities() -> dict[str, Any]:
+        """List loaded countries, their configured read tools and any built-in public example."""
+        return get_local(port, "/api/read-capabilities")
+
     @server.tool(annotations=ToolAnnotations(
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=True,
     ))

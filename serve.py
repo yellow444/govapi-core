@@ -43,6 +43,7 @@ from adapters.niger_secef import SOURCE as NE_SOURCE, STATE as NE_RECEIPT
 from adapters.serbia_sef import STATES as SEF_STATES, invoice_binding, provider_time
 from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, SefPilot
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses, bind_provider
+from adapters.public_cases import EXAMPLE, EXAMPLE_ALIAS
 from adapters.bangladesh_award import award_binding as bppa_binding
 from adapters.philippines_eis import STATES as EIS_STATES, binding as eis_binding
 from adapters.uzbekistan_napp import binding as napp_binding
@@ -168,6 +169,26 @@ def demo_receipt(profile, fields):
     return {"mode": "demo", "country": profile["id"], "receipt": f"DEMO-{digest[:12].upper()}"}
 
 
+def read_capabilities(server):
+    applications = {"de": server.fit_connect, "pl": server.ksef_test, "gb": server.vat_sandbox}
+    countries = []
+    for country in sorted(server.plugins):
+        tools = []
+        entry = {"country": country, "tools": tools}
+        provider = server.provider_statuses.providers.get(country)
+        if provider is not None:
+            tools.append("get_provider_status")
+            if provider[3].get(EXAMPLE_ALIAS) == EXAMPLE:
+                entry["public_example"] = EXAMPLE_ALIAS
+        if applications.get(country) is not None:
+            tools.append("get_application_status")
+        bell_connected = server.fit_connect_bell is not None if country == "de" else country in server.bell_exports
+        if bell_connected:
+            tools.append("list_notifications")
+        countries.append(entry)
+    return {"countries": countries}
+
+
 class Handler(BaseHTTPRequestHandler):
     def respond(self, status, body, content_type):
         self.send_response(status)
@@ -196,6 +217,8 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in ASSETS:
             name, content_type = ASSETS[url.path]
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
+        elif url.path == "/api/read-capabilities":
+            self.json_response(HTTPStatus.OK, read_capabilities(self.server))
         elif url.path == "/api/plugins":
             profiles = {key: {**profile, "test_enabled": False, "ksef_test_enabled": False}
                         for key, profile in self.server.plugins.items()}
