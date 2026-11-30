@@ -22,6 +22,10 @@ const ksefApplications = byId("ksef-applications");
 const mnotifyPanel = byId("mnotify-test");
 const mnotifySubmit = byId("mnotify-submit");
 const mnotifyFeedback = byId("mnotify-feedback");
+const isdsPanel = byId("isds-test");
+const isdsSubmit = byId("isds-submit");
+const isdsFeedback = byId("isds-feedback");
+const isdsEndpoint = "/api/isds-test";
 const providerEndpoint = "/api/provider-status";
 const providerForm = byId("provider-form");
 const providerReference = byId("provider-reference");
@@ -91,6 +95,7 @@ function select(profile) {
   byId("fit-connect").hidden = !profile.test_enabled;
   ksefPanel.hidden = !(profile.id === "pl" && profile.ksef_test_enabled);
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
+  isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
   if (profile.test_enabled) {
@@ -98,6 +103,7 @@ function select(profile) {
     void refreshFitApplications();
   }
   if (profile.id === "pl" && profile.ksef_test_enabled) void refreshKsefApplications();
+  if (profile.id === "cz" && profile.isds_test_enabled) void refreshIsdsState();
   receipt.hidden = true;
   for (const button of countries.children) {
     button.setAttribute("aria-pressed", String(button.dataset.country === profile.id));
@@ -125,6 +131,36 @@ function select(profile) {
   messages.replaceChildren();
   if (profile.bell) void refreshFeed(profile);
 }
+
+async function refreshIsdsState() {
+  isdsSubmit.disabled = true;
+  try {
+    const data = await api(isdsEndpoint + "/state");
+    if (active?.id === "cz") {
+      isdsFeedback.textContent = data.state;
+      isdsSubmit.disabled = data.state !== "Not sent";
+    }
+  } catch (error) {
+    if (active?.id === "cz") isdsFeedback.textContent = error.message;
+  }
+}
+
+isdsSubmit.addEventListener("click", async () => {
+  if (isdsSubmit.disabled || active?.id !== "cz" || !active.isds_test_enabled) return;
+  if (!window.confirm("Send one synthetic ISDS TEST message to your locally configured test mailbox?")) return;
+  isdsSubmit.disabled = true;
+  isdsFeedback.textContent = "Sending one synthetic TEST message…";
+  try {
+    const data = await api(isdsEndpoint + "/send", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: "send-one-isds"})
+    });
+    isdsFeedback.textContent = data.state;
+  } catch (error) {
+    isdsFeedback.textContent = error.message;
+  } finally {
+    await refreshIsdsState();
+  }
+});
 
 async function refreshKsefApplications() {
   try {
@@ -219,8 +255,11 @@ providerForm.addEventListener("submit", async event => {
     const data = await api(providerEndpoint + "?" + query);
     if (active !== profile) return;
     providerResult.textContent = data.decision_date
-      ? data.state + " · Decision signed " + data.decision_date
+      ? data.state + " · Decision date " + data.decision_date
       : data.state;
+    if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
+    if (data.source) providerResult.textContent += " · " + data.source;
+    if (data.retrieved_on) providerResult.textContent += " · Retrieved " + data.retrieved_on;
     providerEvents.replaceChildren(...data.events.map(e => node("li", e.type + " · " + e.timestamp)));
   } catch (error) {
     if (active === profile) providerResult.textContent = error.message;

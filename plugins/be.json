@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "be",
+  "country": "Belgium",
+  "platform": "Brussels-Capital Region · OpenPermits",
+  "summary": "Read the published status of one Brussels regional planning permit application and its decision notification date when available.",
+  "status_adapter": "brussels-openpermits-planning",
+  "bell": false,
+  "fields": {"description": "Fictional permit description for the local demo"},
+  "steps": [
+    {"title": "Select a public planning application", "detail": "Copy the regional PU reference from OpenPermits into a private local alias mapping.", "source": "Brussels OpenPermits", "url": "https://openpermits.brussels/fr"},
+    {"title": "Read its status", "detail": "Choose the alias in Core. The French status and any published calendar date of notification come from that specific case.", "source": "How OpenPermits uses Nova data", "url": "https://openpermits.brussels/fr/about"}
+  ]
+}

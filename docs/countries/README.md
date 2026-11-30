@@ -15,12 +15,14 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Zambia](zm/README.md) | ZPPA e-GP public procurement | Match the supplier's registration scheme and identifier to an active award and read the original decision date | [Bell award event](../../plugins/zm.json) |
 | [Estonia](ee/README.md) | Rahvaalgatus public initiatives | Read the phase of a public citizens' initiative without credentials | [Public read](../../plugins/ee.json) |
 | [Denmark](dk/README.md) | Folketinget Open Data | Read a parliamentary resolution proposal's published status without credentials | [Public read](../../plugins/dk.json) |
-| [Czechia](cz/README.md) | ISDS, Datové schránky | Authorized TEST delivery status | [Read-only](../../plugins/cz.json) |
+| [Czechia](cz/README.md) | ISDS, Datové schránky | Human-confirmed TEST dispatch, delivery status and dated Bell events | [Plugin](../../plugins/cz.json) · Local fixture |
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
 | [Uzbekistan](uz/README.md) | MyGov, License, interagency exchange | Finding the Way for Private IP to Licensing Status | — |
 | [Finland](fi/README.md) | Suomi.fi Messages REST | Observe matching outbound message events in QA | [Read-only](../../plugins/fi.json) |
 | [Italy](it/README.md) | App IO | Read a test service's message sending status | [Read-only](../../plugins/it.json) |
 | [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
+| [Belgium](be/README.md) | Brussels-Capital Region · OpenPermits | Read one public planning application's state and date of decision notification | [Core reader](../../plugins/be.json) |
+| [Latvia](lv/README.md) | BIS public construction case list | Follow a published case stage and archive its first observation | [Core and Bell](../../plugins/lv.json) |
 | [Moldova](md/README.md) | MNotify | Send one fixed synthetic TEST Email and read its canonical status | [Core TEST + read-only](../../plugins/md.json) |
 | [Ukraine](ua/README.md) | Prozorro | Read a formal procurement complaint and archive its published milestones | [Core and Bell](../../plugins/ua.json) |
 | [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Authorized TEST service-owner dialog status | [Read-only](../../plugins/no.json) |
@@ -42,6 +44,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Malta](mt/README.md) | MITA Notifications Platform | Read the operator's delivery report for one previously sent message | [Read-only](../../plugins/mt.json) |
 | [Bangladesh](bd/README.md) | D-Nothi training | Read movement of one known DAK receipt after confirming the provider's HTTPS training route | [Read-only](../../plugins/bd.json) |
 | [Ireland](ie/README.md) | Commission planning appeals and Revenue customs | Read a [published planning appeal decision](ie/PLANNING_APPEALS.md) or import a customs transport receipt | [Core and Bell](../../plugins/ie.json) |
+| [Hong Kong SAR, China](hk/README.md) | Town Planning Board | Read the decision and date of the latest consideration of a mapped application in a particular statutory section and quarter | [Public reader](../../plugins/hk.json) |
 | [Iceland](is/README.md) | Digital Mailbox | Import and read a document-reference registration outcome | [Bell receipt](../../plugins/is.json) |
 | [Georgia](ge/README.md) | Revenue Service WayBill | Read a known electronic transport waybill's state | [Read-only](../../plugins/ge.json) |
 | [Zimbabwe](zw/README.md) | ZIMRA FDMS TEST | Read the processing state of a fiscal device upload | [Read-only](../../plugins/zw.json) |
@@ -78,6 +81,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Paraguay](py/README.md) | DNIT SIFEN TEST | Read batch progress and a matched electronic document's decision | [Read-only adapter](../../plugins/py.json) |
 | [Mexico](mx/README.md) | SAT CFDI | Verify an invoice held by the operator through its QR expression | [Read-only adapter](../../plugins/mx.json) |
 | [Luxembourg](lu/README.md) | Chamber of Deputies petition dataset | Read a published petition's phase with the edition date | [Public snapshot](../../plugins/lu.json) |
+| [Switzerland](ch/README.md) | Federal Assembly · Curia Vista petitions | Read a petition's parliamentary status and, for a matched resolution in each chamber, the later decision date | [Public status](../../plugins/ch.json) |
 | [Greece](gr/README.md) | AADE myDATA DEV | Confirm that one transmitted invoice with the specified MARK is present | [Read-only adapter](../../plugins/gr.json) |
 | [Serbia](rs/README.md) | SEF DEMO | Read the status of one sales invoice issued by the operator | [Read-only adapter](../../plugins/rs.json) |
 

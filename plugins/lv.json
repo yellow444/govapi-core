@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "lv",
+  "country": "Latvia",
+  "platform": "BIS construction cases",
+  "summary": "Read a construction case's published stage from Latvia's national open data portal. Bell records when it first observed a stage for a fixed case.",
+  "status_adapter": "bis-public-construction",
+  "bell": true,
+  "fields": {"description": "Fictional construction project for the local demo"},
+  "steps": [
+    {"title": "Read a published case", "detail": "Select public-example to try one case at the construction work stage. Use a local alias to follow your own public record.", "source": "BIS construction case dataset", "url": "https://data.gov.lv/dati/lv/dataset/bis_jlyakg7hgslonjnwyrwc6w"},
+    {"title": "Follow a case", "detail": "Copy the complete case number from BIS into your external status mapping. Select the alias in Core and use it in Bell.", "source": "Construction information system", "url": "https://bis.gov.lv/sabiedribas-informesana/buvnieciba"}
+  ]
+}

@@ -3,7 +3,7 @@
   "id": "cz",
   "country": "Czechia",
   "platform": "ISDS TEST",
-  "summary": "Read sent-message delivery metadata or match a known Registry of Contracts reply to your ISDS TEST request.",
+  "summary": "Read delivery milestones, match a registry reply or send one human-confirmed synthetic message between your own ISDS TEST mailboxes.",
   "bell": true,
   "status_adapter": "isds-test-status",
   "fields": {

@@ -33,7 +33,9 @@ In Luxembourg, `get_provider_status(country="lu", alias="public-example")` retur
 
 GitHub distributes the source. Each operator runs Core and the MCP bridge on the same machine. The bot's MCP client starts the bridge over stdio. This works on a workstation or on the bot operator's own server.
 
-For a reproducible installation, clone Core with `git clone --branch v0.8.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.8.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a no-account read, try `get_provider_status(country="lv", alias="public-example")` for a Latvian construction case or `get_provider_status(country="ch", alias="public-example")` for a Swiss federal petition. A fixed Belgian permit can return its notification date. A Hong Kong planning outcome is scoped to the chosen quarter and section. Preserve the source credit supplied for Swiss and Hong Kong results. [Latvia](docs/countries/lv/README.md) · [Switzerland](docs/countries/ch/README.md) · [Belgium](docs/countries/be/README.md) · [Hong Kong](docs/countries/hk/README.md)
+
+For a reproducible installation, clone Core with `git clone --branch v0.9.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.9.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 For an Irish planning appeal, `get_provider_status(country="ie", alias="my-appeal")` returns the Commission's published decision. The `decision_date` field is its signed calendar date. A bot can also use `list_notifications` to ask whether a specific supplier appears on a dated award imported from the Dominican Republic (`do`), Uruguay (`uy`) or Zambia (`zm`). The organization's local mapping selects the exact award and supplier. [Irish planning decisions](docs/countries/ie/PLANNING_APPEALS.md) · [Dominican Republic](docs/countries/do/README.md) · [Uruguay](docs/countries/uy/README.md) · [Zambia](docs/countries/zm/README.md)
 
@@ -53,7 +55,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.8.0/govapi_mcp-0.8.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.9.0/govapi_mcp-0.9.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:

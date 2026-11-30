@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "hk",
+  "country": "Hong Kong SAR, China",
+  "platform": "Town Planning Board · published planning decisions",
+  "summary": "Read the latest recorded consideration of a specific application within one published quarter and statutory section.",
+  "bell": false,
+  "status_adapter": "tpb-quarterly-decision",
+  "fields": {"application": "Fictional planning application label for the local demo"},
+  "steps": [
+    {"title": "Find the application and quarter", "detail": "Use the Board's search to identify the exact case number, statutory section and quarter in which the application was considered.", "source": "Town Planning Board application search", "url": "https://www.tpb.gov.hk/en/application-search.html"},
+    {"title": "Read the outcome for that period", "detail": "Core matches the application in the Board's published XML report and reads its latest decision date in that quarter. A deferral means the application was deferred.", "source": "Town Planning Board open data", "url": "https://data.gov.hk/en-data/dataset/tpd-tpb1-planning-applications-considered-by-the-tpb"}
+  ]
+}

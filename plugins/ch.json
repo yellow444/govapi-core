@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "ch",
+  "country": "Switzerland",
+  "platform": "Federal Assembly · Curia Vista petitions",
+  "summary": "Read Parliament's published status for one public petition.",
+  "status_adapter": "curia-vista-petition",
+  "bell": false,
+  "fields": {"petition": "Example petition label"},
+  "steps": [
+    {"title": "Find the petition", "detail": "Use a published petition handled by the Federal Assembly. The business page has an eight-digit ID in its address.", "source": "Curia Vista explained", "url": "https://www.parlament.ch/en/ratsbetrieb/curia-vista/curia-vista-explained"},
+    {"title": "Read the parliamentary status", "detail": "Choose public-example or an alias for a fixed petition. The source's German status appears with its attribution and download date.", "source": "Parliamentary Services open data", "url": "https://www.parlament.ch/de/%C3%BCber-das-parlament/fakten-und-zahlen/open-data-web-services"}
+  ]
+}

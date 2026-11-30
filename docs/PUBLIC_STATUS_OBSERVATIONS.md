@@ -6,12 +6,13 @@ A resident or organization can follow one published record from each of four reg
 | --- | --- | --- |
 | Australia | Development application, New South Wales | NSW planning stage and a recognized decision when determined. [Country guide](countries/au/README.md) |
 | New Zealand | Regional resource consent, Environment Canterbury | Council application and consent stages. [Country guide](countries/nz/README.md) |
+| Latvia | BIS national construction case list | Construction stage from the national open data portal. [Country guide](countries/lv/README.md) |
 | Estonia | Citizens’ initiative, Rahvaalgatus | Initiative phases from draft discussion to conclusion. [Country guide](countries/ee/README.md) |
 | Denmark | Parliamentary resolution proposal, Folketinget | Original Danish resolution status. [Country guide](countries/dk/README.md) · [Folketinget case status vocabulary](https://oda.ft.dk/api/Sagsstatus) |
 
 1. Choose a particular published record in the country guide. Create a JSON mapping outside both repositories, using a neutral alias such as `my-case` and the record’s exact provider reference. For example, the shape for New Zealand is `{"nz":{"my-case":"<CRC number from the council>"}}`. Use a separate alias for each record.
 2. From the Core checkout run `python serve.py --plugin plugins/nz.json --status-config "<mapping.json>"`. Keep Core running on its default loopback port, 8765.
-3. From the Bell checkout run the following command. Use `--public-case au`, `dk` or `ee` for a case in the corresponding registry. Each archive belongs to one country, organization and environment.
+3. From the Bell checkout run the following command. Use `--public-case au`, `dk`, `ee` or `lv` for a case in the corresponding registry. Each archive belongs to one country, organization and environment.
 
    ```sh
    python bell.py --public-case nz --reference my-case --organization local-office --environment prod --db "<canterbury.db>" --output "<canterbury.json>"

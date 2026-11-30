@@ -1,6 +1,6 @@
 # Czechia · CZ
 
-Sources reviewed November 29, 2026.
+Sources reviewed November 30, 2026.
 
 ## Portal and interfaces
 
@@ -11,7 +11,7 @@ Sources reviewed November 29, 2026.
 
 ## Core and Bell
 
-Core reads delivery metadata in ISDS TEST. It can also correlate the registry's reply envelope with a previously sent request. A Bell importer for Czech correspondence remains a separate integration.
+Core reads sender-side delivery metadata in ISDS TEST. Bell can archive dated milestones for one organization. A confirmed pilot can also create a single synthetic message between two test mailboxes controlled by the operator.
 
 ## Free and open-source alternatives
 
@@ -27,6 +27,26 @@ Core reads delivery metadata in ISDS TEST. It can also correlate the registry's 
 3. Open Czechia in Core and read the status for the alias. Core returns the delivery state and recognized event types with UTC timestamps.
 
 Core uses the official [GetDeliveryInfo SOAP operation](https://www.datovka-test.gov.cz/static/wsdl/v20/dm_info.wsdl) on the TEST endpoint. This operation has no pickup or delivery side effect on incoming messages. Core drops sender and recipient data and the free-text event descriptions from the output. The mailbox operator selects the outbound TEST message. See section 2.8.1 of the [official ISDS technical specification](https://testrs.gov.cz/smlouva/soubor/382322/WS_manipulace_s_datovymi_zpravami.pdf).
+
+## Send one synthetic message between two TEST mailboxes
+
+1. Use a sender authorized to send through the ISDS TEST web service with username and password authentication, and a second TEST mailbox your organization controls and can receive messages in. The destination is set locally. Core sends a single fixed TEST subject and a small plain-text test attachment. [TEST mailbox guide](https://datovka.gov.cz/info/cs/help/8.9.text.html) · [Operating rules and API access](https://info.mojedatovaschranka.cz/info/files/2143_Provozni_rad_ISDS.pdf)
+2. In the operator's local environment configure `GOVAPI_CZ_STATUS_USERNAME`, `GOVAPI_CZ_STATUS_PASSWORD` and `GOVAPI_CZ_TEST_RECIPIENT`. From Core run the following with a dedicated private directory outside the checkouts. An existing `--status-config` can be included for other message and registry-reply aliases.
+
+   ```powershell
+   python serve.py --plugin plugins/cz.json --isds-test-state "<private-operation-directory>"
+   ```
+
+3. Select **Czechia → Send one message to TEST** and confirm the destination is your configured test mailbox. Core reserves a single operation before calling `CreateMessage` on the fixed TEST service. The short alias `my-test-message` becomes available to Core and the bot. Reopening the UI or repeating the request reuses the reservation. After a timeout, check the sender's sent mail using the local sender reference. Preserve the operation directory while investigating an unknown outcome.
+4. Select **my-test-message → Check status**. Core calls `GetDeliveryInfo` for the assigned message ID and checks the returned recipient and sender reference against the reservation. In Bell, archive the provider's dated events while Core is running.
+
+   ```powershell
+   python bell.py --provider-events cz --reference my-test-message --environment test --organization pilot-office --db "<archive.sqlite>" --output "<feed.json>"
+   ```
+
+5. Restart Core with the same arguments and `--bell-feed "<feed.json>"`. Use `get_provider_status(country="cz", alias="my-test-message")` for status and `list_notifications(country="cz", reference="my-test-message")` for archived events. To run Core in read-only mode, set `GOVAPI_CZ_TEST_OPERATION_DIR` to the existing operation directory, use an external status mapping `{"cz":{"my-test-message":"isds-test-pilot"}}`, and start with `--status-config "<mapping.json>"` in place of the send flag.
+
+The local browser pilot used the official TEST contracts to validate both requests and both responses. After two Bell syncs, the installed MCP reader returned the delivery status and its archived milestone. Reopening Core after a simulated provider timeout preserved the reservation. Provider acceptance requires a run with the operator's TEST mailboxes. [CreateMessage WSDL](https://www.datovka-test.gov.cz/static/wsdl/v20/dm_operations.wsdl) · [Message schema](https://www.datovka-test.gov.cz/static/wsdl/v20/dmBaseTypes.xsd) · [GetDeliveryInfo WSDL](https://www.datovka-test.gov.cz/static/wsdl/v20/dm_info.wsdl)
 
 ## Match a Registry of Contracts TEST reply
 

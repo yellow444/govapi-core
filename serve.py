@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 from adapters.fit_connect import FitConnectError, TestAdapter
 from adapters.fit_connect_bell import FitConnectBell
 from adapters.demarches_numeriques import EVENTS as DOSSIER_EVENTS
-from adapters.isds_status import EVENT_TYPES as ISDS_EVENTS, REGISTRY_REPLY_EVENT
+from adapters.isds_status import EVENT_TYPES as ISDS_EVENTS, PILOT_ALIAS, PILOT_REFERENCE, REGISTRY_REPLY_EVENT, IsdsStatusError, IsdsTestSender
 from adapters.message_status import FI_OUTBOUND
 from adapters.slovak_edesk import NOTICE_RECEIVED
 from adapters.slovenian_edavki import REPLY_DEPOSITED
@@ -147,6 +147,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["de"].update(test_enabled=True, test_api_version=adapter.api_version)
             if self.server.ksef_test is not None and "pl" in profiles:
                 profiles["pl"].update(ksef_test_enabled=True)
+            if self.server.isds_test is not None and "cz" in profiles:
+                profiles["cz"].update(isds_test_enabled=True)
             for country in self.server.provider_statuses.providers:
                 profiles[country]["status_enabled"] = True
             if self.server.mnotify_test is not None and "md" in profiles:
@@ -160,6 +162,8 @@ class Handler(BaseHTTPRequestHandler):
             self.ksef_test_response(url.path.removeprefix("/api/ksef-test/applications/"))
         elif url.path == "/api/mnotify-test/notifications":
             self.mnotify_test_response()
+        elif url.path == "/api/isds-test/state":
+            self.isds_test_response()
         elif url.path in ("/api/notify-archive", "/api/bell-archive"):
             self.bell_archive_response(parse_qs(url.query, keep_blank_values=True))
         elif url.path == "/api/fit-connect/applications":
@@ -203,11 +207,12 @@ class Handler(BaseHTTPRequestHandler):
         live = self.path == "/api/fit-connect/applications"
         ksef_test = self.path == "/api/ksef-test/applications"
         mnotify_test = self.path == "/api/mnotify-test/notifications"
-        if not live and not ksef_test and not mnotify_test and self.path != "/api/mock":
+        isds_test = self.path == "/api/isds-test/send"
+        if not live and not ksef_test and not mnotify_test and not isds_test and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
         origin = self.headers.get("Origin")
-        if (live or ksef_test or mnotify_test or origin) and origin != "http://" + self.headers["Host"]:
+        if (live or ksef_test or mnotify_test or isds_test or origin) and origin != "http://" + self.headers["Host"]:
             self.json_response(HTTPStatus.FORBIDDEN, {"error": "The request came from a different origin."})
             return
         if self.headers.get_content_type() != "application/json":
@@ -247,6 +252,19 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self.json_response(HTTPStatus.OK, result)
                 return
+            if isds_test:
+                if not isinstance(request, dict) or set(request) != {"confirm"} or request["confirm"] != "send-one-isds":
+                    raise ValueError("Confirm one synthetic ISDS TEST operation.")
+                if self.server.isds_test is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "ISDS TEST send is not configured."})
+                    return
+                try:
+                    result = self.server.isds_test.send_one(confirmed=True)
+                except (OSError, ValueError, IsdsStatusError):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Could not read or reserve the local ISDS TEST operation."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
             if live:
                 self.fit_connect_response(request=request)
                 return
@@ -283,6 +301,15 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(HTTPStatus.OK, self.server.mnotify_test.status("operator-test"))
         except (OSError, ValueError, TypeError, KeyError, SubmissionStatusError):
             self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local MNotify TEST operation is unavailable."})
+
+    def isds_test_response(self):
+        if self.server.isds_test is None:
+            self.json_response(HTTPStatus.NOT_FOUND, {"error": "ISDS TEST send is not configured."})
+            return
+        try:
+            self.json_response(HTTPStatus.OK, self.server.isds_test.status())
+        except (OSError, ValueError, TypeError, KeyError, IsdsStatusError):
+            self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local ISDS TEST operation is unavailable."})
 
     def fit_connect_response(self, ref=None, request=None):
         adapter = self.server.fit_connect
@@ -491,6 +518,8 @@ def main():
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
+    parser.add_argument("--isds-test-state", type=Path,
+                        help="Enable the human-confirmed one-shot Czech ISDS TEST pilot in an external operation directory.")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
     try:
@@ -507,6 +536,7 @@ def main():
         fit_connect = None
         fit_connect_bell = None
         ksef_test = None
+        isds_test = None
         if args.fit_connect_state:
             plugin_adapter = plugins.get("de", {}).get("test_adapter")
             if plugin_adapter not in FIT_CONNECT_ADAPTERS:
@@ -522,6 +552,20 @@ def main():
             if plugins.get("pl", {}).get("test_adapter") != "ksef-fa3":
                 raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
             ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
+        if args.isds_test_state:
+            if plugins.get("cz", {}).get("status_adapter") != "isds-test-status":
+                raise ValueError("Load the Czechia ISDS TEST manifest before enabling the pilot.")
+            keys = ("GOVAPI_CZ_STATUS_USERNAME", "GOVAPI_CZ_STATUS_PASSWORD", "GOVAPI_CZ_TEST_RECIPIENT")
+            if not all(os.environ.get(k, "").strip() for k in keys):
+                raise ValueError("Configure the Czech ISDS TEST credentials and fixed recipient.")
+            isds_test = IsdsTestSender(os.environ["GOVAPI_CZ_STATUS_USERNAME"], os.environ["GOVAPI_CZ_STATUS_PASSWORD"],
+                                       args.isds_test_state, os.environ["GOVAPI_CZ_TEST_RECIPIENT"])
+            existing = provider_statuses.providers.get("cz")
+            references = dict(existing[3]) if existing else {}
+            if PILOT_ALIAS in references and references[PILOT_ALIAS] != PILOT_REFERENCE:
+                raise ValueError("The my-test-message alias is reserved when the ISDS TEST sender is enabled.")
+            references[PILOT_ALIAS] = PILOT_REFERENCE
+            provider_statuses.providers["cz"] = (isds_test.reader, IsdsStatusError, "delivery", references)
         mnotify = provider_statuses.providers["md"][0] if "md" in provider_statuses.providers else None
         if args.mnotify_test_send:
             keys = ("GOVAPI_MD_TEST_DIR", "GOVAPI_MD_TEST_MAILBOX", "GOVAPI_MD_TEST_CERT", "GOVAPI_MD_TEST_KEY")
@@ -538,6 +582,7 @@ def main():
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
+        server.isds_test = isds_test
         server.mnotify_test = mnotify
         server.mnotify_test_send_enabled = args.mnotify_test_send
         server.provider_statuses = provider_statuses

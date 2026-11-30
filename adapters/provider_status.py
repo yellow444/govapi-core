@@ -13,6 +13,8 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "be": "brussels-openpermits-planning",
+    "ch": "curia-vista-petition",
     "se": "mina-meddelanden-test",
     "ua": "prozorro-public-complaint",
     "pt": "feap-preprod-invoice",
@@ -20,6 +22,7 @@ COUNTRY_ADAPTERS = {
     "co": "dian-saved-validation",
     "bi": "obr-ebms-test-invoice",
     "lu": "chd-petition-edition",
+    "lv": "bis-public-construction",
     "ar": "arca-wsfe-homologation",
     "mx": "sat-cfdi-status",
     "gr": "mydata-dev-transmitted-invoice",
@@ -64,6 +67,7 @@ COUNTRY_ADAPTERS = {
     "mw": "malawi-eis-record-lookup",
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
+    "hk": "tpb-quarterly-decision",
     "us": "uscis-sandbox",
 }
 
@@ -79,6 +83,18 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "be":
+        from adapters.brussels_permits import BrusselsPlanningPermit, SubmissionStatusError
+
+        return BrusselsPlanningPermit(), SubmissionStatusError, "Brussels public planning permit"
+    if country == "ch":
+        from adapters.swiss_petitions import SwissPetition
+
+        return SwissPetition(), PublicReadError, "Federal Assembly petition"
+    if country == "lv":
+        from adapters.latvia_bis import ConstructionCase, SubmissionStatusError
+
+        return ConstructionCase(), SubmissionStatusError, "BIS construction case"
     if country == "se":
         from adapters.sweden_digital_mail import MinaMessageStatus, SubmissionStatusError
 
@@ -282,7 +298,8 @@ def bind_provider(country, references):
     if country == "cz":
         from adapters.isds_status import IsdsStatusError, IsdsTestStatus
 
-        client = IsdsTestStatus(setting("GOVAPI_CZ_STATUS_USERNAME"), setting("GOVAPI_CZ_STATUS_PASSWORD"))
+        client = IsdsTestStatus(setting("GOVAPI_CZ_STATUS_USERNAME"), setting("GOVAPI_CZ_STATUS_PASSWORD"),
+                                os.environ.get("GOVAPI_CZ_TEST_OPERATION_DIR"))
         return client, IsdsStatusError, "delivery"
     if country == "no":
         from adapters.dialogporten import DialogportenError, DialogportenTest
@@ -315,6 +332,10 @@ def bind_provider(country, references):
 
         return MNotifyTestStore(setting("GOVAPI_MD_TEST_DIR"), None,
                                  setting("GOVAPI_MD_TEST_CERT"), setting("GOVAPI_MD_TEST_KEY")), SubmissionStatusError, "MNotify TEST notification"
+    if country == "hk":
+        from adapters.hong_kong_planning import HongKongPlanningDecision, SubmissionStatusError
+
+        return HongKongPlanningDecision(), SubmissionStatusError, "Town Planning Board decision in the selected quarter"
     if country == "ie":
         from adapters.ireland_planning import IrelandPlanningCaseReader, SubmissionStatusError
 
@@ -325,7 +346,7 @@ def bind_provider(country, references):
 class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
-        for country in ("ee", "dk", "au", "nz", "lu"):
+        for country in ("ee", "dk", "au", "nz", "lu", "lv", "ch"):
             if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
                 references = {EXAMPLE_ALIAS: EXAMPLE}
                 self.providers[country] = (*bind_provider(country, references), references)
@@ -385,8 +406,14 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
-        if country == "ie" and "decision_date" in result:
+        if country in ("ch", "hk"):
+            output["source"] = result["source"]
+        if country == "ch":
+            output["retrieved_on"] = result["retrieved_on"]
+        if country in ("ie", "hk", "ch") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
+        if country == "be" and "notification_date" in result:
+            output["notification_date"] = result["notification_date"]
         if country in ("si", "sk", "se"):
             output["environment"] = "test"
         return output
