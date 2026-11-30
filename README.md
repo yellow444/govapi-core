@@ -28,7 +28,7 @@ Open **Find a government service** to explore filing routes, status checks, noti
 
 For cross-border trade, open an EU country profile or the UK profile for Northern Ireland. The VIES panel checks a customer’s VAT registration. The two official test examples work without an account. [Cross-border VAT guide](docs/countries/VIES.md)
 
-The catalog contains 155 country profiles. Core reads provider or case status in 134 countries. The read-only MCP can query Bell archives for 117 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
+The catalog contains 155 country profiles. Core reads provider or case status in 134 countries. The read-only MCP can query Bell archives for 121 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 
 An overseas buyer can read a Marshall Islands corporation’s status and the time printed on its registry report. In Seychelles, a customer can check the effective date of a securities dealer’s licence surrender. A Tunisian invoice issuer can compare a retained SFTP response with the invoice it sent. The Tunisia guide identifies what the local match proves and what still needs an enrolled issuer. [Marshall Islands](docs/countries/mh/README.md) · [Seychelles](docs/countries/sc/README.md) · [Tunisia](docs/countries/tn/README.md)
 

@@ -120,6 +120,8 @@ function select(profile) {
   byId("vies-panel").hidden = !profile.vies_issuer;
   byId("vies-reference").replaceChildren();
   byId("vies-result").textContent = "";
+  byId("vies-archive").hidden = true;
+  byId("vies-observations").replaceChildren();
   if (profile.vies_issuer) void loadVatReferences(profile);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
@@ -391,13 +393,40 @@ async function loadVatReferences(profile) {
     for (const alias of data.aliases) {
       const option = node("option", alias);
       option.value = alias;
+      option.dataset.archive = String((data.archives || []).includes(alias));
       byId("vies-reference").append(option);
     }
+    selectVatAlias();
     byId("vies-check").disabled = false;
   } catch (error) {
     if (active === profile && vatSelection === selection) byId("vies-result").textContent = error.message;
   }
 }
+
+function selectVatAlias() {
+  vatSelection = {};
+  byId("vies-result").textContent = "";
+  byId("vies-check").disabled = false;
+  byId("vies-observations").replaceChildren();
+  byId("vies-archive").hidden = byId("vies-reference").selectedOptions[0]?.dataset.archive !== "true";
+}
+
+byId("vies-reference").addEventListener("change", selectVatAlias);
+
+byId("vies-archive").addEventListener("click", async () => {
+  const profile = active;
+  const selection = vatSelection;
+  const reference = byId("vies-reference").value;
+  const list = byId("vies-observations");
+  try {
+    const data = await api("/api/bell-archive?" + new URLSearchParams({country: profile.id, reference, source: "vies"}));
+    if (active !== profile || vatSelection !== selection) return;
+    list.replaceChildren(...data.notifications.map(item => node("li",
+      (item.valid ? "Valid" : "Invalid") + " · VIES check " + item.checked_on + " · Observed locally " + item.observed_at)));
+  } catch (error) {
+    if (active === profile && vatSelection === selection) list.replaceChildren(node("li", error.message));
+  }
+});
 
 byId("vies-form").addEventListener("submit", async event => {
   event.preventDefault();
