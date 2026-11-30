@@ -7,6 +7,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
 | [Honduras](hn/README.md) | CDPC merger resolutions | Find a Commission acknowledgement of the selected merger notification | [Core and Bell](../../plugins/hn.json) |
+| [Barbados](bb/README.md) | Digital Registers · formal planning applications | Read the state and receipt time of an exact application | [Core and Bell](../../plugins/bb.json) |
 | [India](in/README.md) | CCI Section 31 orders | Read the approval and date from the matched original combination order | [Core and Bell](../../plugins/in.json) |
 | [Tanzania](tz/README.md) | PPAA procurement appeals | Check whether the fiscal-year register links the selected original appeal decision | [Core and Bell](../../plugins/tz.json) |
 | [Taiwan](tw/README.md) | JOIN public policy proposals | Read a missed endorsement threshold or latest published agency response date | [Core and Bell](../../plugins/tw.json) |
@@ -35,8 +36,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
 | [Uzbekistan](uz/README.md) | MyGov, License, interagency exchange | Finding the Way for Private IP to Licensing Status | — |
 | [Finland](fi/README.md) | Helsinki Open311 and Suomi.fi Messages REST | Read published resident feedback status in Helsinki or matching outbound QA message events | [Read-only](../../plugins/fi.json) |
-| [Italy](it/README.md) | App IO | Read a test service's message sending status | [Read-only](../../plugins/it.json) |
-| [Japan](jp/README.md) | Mynaportal API of submission and notifications | Evaluate both routes for an approved supplier | — |
+| [Italy](it/README.md) | pagoPA App IO | Send one standard sandbox message and follow its sending state and creation time | [Core and Bell](../../plugins/it.json) |
+| [Japan](jp/README.md) | e-Gov Electronic Application API v2 | Read a verification filing and observe one selected notice | [Core and Bell](../../plugins/jp.json) |
 | [Monaco](mc/README.md) | Tribunal Suprême · planning | Read one court decision's date and publication state | [Reader](../../plugins/mc.json) |
 | [San Marino](sm/README.md) | UPTE land acquisition | Read the publication date of a specific resolution | [Reader](../../plugins/sm.json) |
 | [North Macedonia](mk/README.md) | Public Procurement Bureau | Read a contract date and a separate date of dispatch to the Bureau from an annual file | [Core and Bell](../../plugins/mk.json) |
@@ -71,7 +72,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Georgia](ge/README.md) | Revenue Service WayBill | Read a known electronic transport waybill's state | [Read-only](../../plugins/ge.json) |
 | [Zimbabwe](zw/README.md) | ZIMRA FDMS TEST | Read the processing state of a fiscal device upload | [Read-only](../../plugins/zw.json) |
 | [France](fr/README.md) | Démarche Numérique | Authorized dossier status | [Read-only](../../plugins/fr.json) |
-| [United Kingdom](gb/README.md) | GOV.UK Forms and Notify | Authorized notification delivery status | [Read-only](../../plugins/gb.json) |
+| [United Kingdom](gb/README.md) | GOV.UK Notify and [HMRC VAT sandbox](gb/HMRC_VAT.md) | Track a Notify delivery or match a synthetic VAT filing and processing receipt | [Core and Bell](../../plugins/gb.json) |
 | [Canada](ca/README.md) | GC Notify | Authorized notification delivery status and Bell observations | [Read-only](../../plugins/ca.json) |
 | [United States](us/README.md) | USCIS Case Status | Authorized Sandbox receipt status | [Read-only](../../plugins/us.json) |
 | [Austria](at/README.md) | eZustellung / ERV | Verify a sender's archived ERV confirmation against its dispatch and signing certificate | [Bell event](../../plugins/at.json) |
