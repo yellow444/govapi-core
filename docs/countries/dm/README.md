@@ -10,6 +10,8 @@ Dominica Customs and Excise publishes a May 2020 ASYCUDA World manual for the na
 | Find an already registered manifest | Section 3.8 uses customs office, registration year and registration number. Look up the resulting entry using that key, then compare its shipment details to the stored manifest. The manual establishes those fields for retrieval. The reviewed evidence establishes neither a government response schema nor an authority-issued timestamp. Printed page 19. [Registered-manifest finder](https://customs.gov.dm/uploads/DOM_User_Manual_May_2020_db501e9092.pdf#page=20) |
 | Obtain a port release | Section 3.6 describes the agent's electronic port release as a separate action in the process for port charges and delivery. Successful Customs manifest registration alone does not establish port release, payment or delivery of the goods. Printed page 18. [Agent port release](https://customs.gov.dm/uploads/DOM_User_Manual_May_2020_db501e9092.pdf#page=19) |
 
+For passenger and crew information, use the separate [CARICOM MDEX TEST guide](CARICOM_MDEX.md). People researching an existing land subdivision can retrieve the [Planning Division decision](SUBDIVISION.md) in Core.
+
 ## Operator, access and existing software
 
 The operator signs in to Dominica Customs’ ASYCUDA World client using a login and password (printed page 5). The manual recommends XML integration for large carriers (printed pages 12–13). The official client and publicly readable manual are the existing filing and lookup route. [Login instructions](https://customs.gov.dm/uploads/DOM_User_Manual_May_2020_db501e9092.pdf#page=6) · [Carrier guidance](https://customs.gov.dm/uploads/DOM_User_Manual_May_2020_db501e9092.pdf#page=13)

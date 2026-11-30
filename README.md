@@ -8,7 +8,7 @@ GovAPI helps people and businesses follow government applications and check offi
 - **For local businesses.** A small supplier in Ghana can check whether a public buyer named it in an award notice and when the buyer approved the award. Bell keeps the first time the business saw that result. [Check a contract award](docs/countries/gh/README.md)
 - **For businesses working across borders.** Before placing an order with a supplier in the UAE, an overseas buyer can match the product type and certificate holder against the ministry's register and read the printed expiry date. The buyer and supplier can refer to the same official record. [Check a product certificate](docs/countries/ae/README.md)
 
-Each country guide names the source and the access it requires. The index covers 313 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+Each country guide names the source and the access it requires. The index covers 316 services across 198 jurisdictions and identifies which operations have a working connection. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
@@ -28,7 +28,7 @@ Open **Find a government service** to explore filing routes, status checks, noti
 
 For cross-border trade, open an EU country profile or the UK profile for Northern Ireland. The VIES panel checks a customer’s VAT registration. The two official test examples work without an account. [Cross-border VAT guide](docs/countries/VIES.md)
 
-The catalog contains 153 country profiles. Core reads provider or case status in 132 countries. The read-only MCP can query Bell archives for 116 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
+The catalog contains 154 country profiles. Core reads provider or case status in 133 countries. The read-only MCP can query Bell archives for 116 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 
 An overseas buyer can read a Marshall Islands corporation’s status and the time printed on its registry report. In Seychelles, a customer can check the effective date of a securities dealer’s licence surrender. A Tunisian invoice issuer can compare a retained SFTP response with the invoice it sent. The Tunisia guide identifies what the local match proves and what still needs an enrolled issuer. [Marshall Islands](docs/countries/mh/README.md) · [Seychelles](docs/countries/sc/README.md) · [Tunisia](docs/countries/tn/README.md)
 
