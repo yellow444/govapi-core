@@ -75,6 +75,7 @@ COUNTRY_ADAPTERS = {
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
     "gy": "epa-public-exemption",
+    "bb": "digital-register-formal-planning",
     "hn": "cdpc-merger-notification",
     "tt": "ema-environmental-clearance",
     "tz": "ppaa-appeal-decision",
@@ -434,6 +435,10 @@ def bind_provider(country, references):
         from adapters.kenya_pparb import KenyaProcurementReview
 
         return KenyaProcurementReview(), PublicReadError, "Procurement Administrative Review Board decision"
+    if country == "bb":
+        from adapters.barbados_planning import BarbadosPlanning
+
+        return BarbadosPlanning(), PublicReadError, "Formal planning application"
     if country == "hn":
         from adapters.honduras_cdpc import HondurasMerger
 
@@ -580,6 +585,8 @@ class ProviderStatuses:
             output["processing_date"] = result["processing_date"]
         if country == "tt":
             output["status_date"] = result["status_date"]
+        if country == "bb":
+            output.update(received_at=result["received_at"], source=result["source"])
         if country in ("ch", "gy", "hk", "hn", "in", "th", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":

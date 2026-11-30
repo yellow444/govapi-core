@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bb",
+  "country": "Barbados",
+  "platform": "Planning and Development Department · Digital Registers",
+  "summary": "Read a formal planning application's published status and the timestamp when the department received it.",
+  "status_adapter": "digital-register-formal-planning",
+  "bell": true,
+  "fields": {"application": "Fictional planning application label"},
+  "steps": [
+    {"title": "Find your formal application", "detail": "Use Digital Search and copy the complete reference for the Formal Application into a private local mapping.", "source": "Department register", "url": "https://registers.townplanning.gov.bb/digital"},
+    {"title": "Read its current status", "detail": "Select the local alias. Core shows the original receipt timestamp and Bell can observe the published status for one organization.", "source": "Barbados operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bb/README.md"}
+  ]
+}
