@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "ir",
+  "country": "Iran",
+  "platform": "National Tax Administration · Taxpayer System v2",
+  "summary": "Read an invoice processing result from a saved inquiry. The published example matches a submission acknowledgement to a processing failure.",
+  "status_adapter": "taxpayer-v2-invoice-inquiry",
+  "bell": true,
+  "fields": {"description": "Local invoice alias"},
+  "steps": [
+    {
+      "title": "Select the saved inquiry",
+      "detail": "Keep the original response, optional submission acknowledgement and issuer references locally. Choose the published specimen or the environment in which your authorized system obtained the response.",
+      "source": "Iranian taxpayer v2 guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ir/README.md"
+    },
+    {
+      "title": "Check the processing result",
+      "detail": "Core matches the fiscal memory, invoice UID and assigned reference. Bell can retain the first local reading. Buyer approval has a separate inquiry.",
+      "source": "Technical specification and public copy",
+      "url": "https://github.com/BaseMax/moadian-api-example"
+    }
+  ]
+}
