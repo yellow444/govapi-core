@@ -754,7 +754,7 @@ class BellExport:
         self.ph_references = ph_provider[3] if ph_provider else None
         self.ssev_pilot = ssev_pilot
         self.case_sources["bg"] = ({BG_ALIAS: BG_PILOT}, ssev_pilot.reference_binding) if ssev_pilot else (None, None)
-        for code in ("pg",):
+        for code in ("pg", "sb"):
             provider = (company_providers or {}).get(code)
             self.case_sources[code] = (provider[3], provider[0].binding) if provider else (None, None)
         self.case_sources["to"] = (to_provider[3] if to_provider else None, ct_binding)
@@ -797,7 +797,7 @@ class BellExport:
             allowed_envs = ("prod", "demo")
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one Korean patent document observation.")
-        elif country in ("pg",):
+        elif country in ("pg", "sb"):
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected an observation for one company.")
@@ -866,7 +866,7 @@ class BellExport:
                 raise ValueError("Load the original myDATA journal and its matched invoice.")
             if country == "ro" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
-            if country in ("pg",) and references is None:
+            if country in ("pg", "sb") and references is None:
                 raise ValueError("Load the matching company number and legal name for this archive.")
             if country == "to" and references is None:
                 raise ValueError("Load the CT company selection for this archive.")
@@ -1018,7 +1018,7 @@ class BellExport:
                 if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country] or country in ("ae", "cn", "gh", "ma", "mn", "mo", "ng") and match[1] != pair[0]:
                     raise ValueError("Invalid public status observation.")
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
-                if country in ("pg",):
+                if country in ("pg", "sb"):
                     if match[1] != pair[0] or item.get("subject") != subject or item["id"] in seen_ids:
                         raise ValueError("The company observation does not match the selected record.")
                     seen_ids.add(item["id"])
@@ -1308,7 +1308,7 @@ def main():
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
                                  to_provider=provider_statuses.providers.get("to"),
-                                 company_providers={code: provider_statuses.providers.get(code) for code in ("pg",)},
+                                 company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "sb",
+  "country": "Solomon Islands",
+  "platform": "Company Haus public companies register",
+  "summary": "Read a selected company’s status and incorporation date in a saved Company Haus search result.",
+  "bell": true,
+  "status_adapter": "company-haus-registration",
+  "fields": {
+    "description": "Example company registration"
+  },
+  "steps": [
+    {
+      "title": "Find a company",
+      "detail": "Save the complete official guest search result as HTML and record its digest. Copy the number and exact legal name from its company row.",
+      "source": "Company Haus public companies register",
+      "url": "https://www.solomonbusinessregistry.gov.sb/companies/how-to-search-companies/"
+    },
+    {
+      "title": "Watch the registration",
+      "detail": "Configure a local alias. Bell can record the first observation of each published registration status.",
+      "source": "Company registration guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sb/README.md"
+    }
+  ]
+}

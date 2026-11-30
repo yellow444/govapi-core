@@ -15,7 +15,7 @@ LOOKUP_FAILED = "The registry did not return one matching company with a recogni
 
 def select_company(country, reference):
     number, separator, name = reference.partition("|")
-    pattern = r"1-[0-9]{1,10}"
+    pattern = r"1-[0-9]{1,10}" if country == "pg" else r"[0-9]{8}"
     if (not separator or not re.fullmatch(pattern, number) or not 1 <= len(name) <= 240
             or name != " ".join(name.split()) or not name.isprintable() or "|" in name):
         raise ValueError("Choose a company registration number and the exact legal name as displayed.")
@@ -26,14 +26,14 @@ def matching_status(country, reference, rows, total):
     number, name = select_company(country, reference)
     if total != len(rows) or len(rows) > 10:
         raise SubmissionStatusError(LOOKUP_FAILED)
-    suffix = f" {number}"
+    suffix = f" {number}" if country == "pg" else f" ({number})"
     matches = [row for row in rows if row.get("company") is True and (row.get("title") or "").endswith(suffix)]
     if (len(matches) != 1 or matches[0]["title"] != name + suffix
             or matches[0].get("status") not in COMPANY_STATES[country]):
         raise SubmissionStatusError(LOOKUP_FAILED)
     row = matches[0]
     try:
-        registered = datetime.strptime(row.get("date"), "%d/%m/%Y").date()
+        registered = datetime.strptime(row.get("date"), "%d/%m/%Y" if country == "pg" else "%d-%b-%Y").date()
     except (ValueError, TypeError):
         raise SubmissionStatusError(LOOKUP_FAILED) from None
     return {"state": row["status"], "registration_date": registered.isoformat(),
