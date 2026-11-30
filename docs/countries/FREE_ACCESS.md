@@ -16,7 +16,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | LAO | [Lao People’s Democratic Republic](https://laotradeportal.gov.la/en-gb/site/display/2615) | Discovery | Unconfirmed | Unconfirmed |
 | MHL | [Marshall Islands](https://rmi.asycuda.org/document.html) | Discovery | Unconfirmed | Unconfirmed |
 | FSM | [Micronesia (Federated States of)](https://dofa.gov.fm/news/pohnpei-businesses-adopt-rms-for-faster-paperless-tax-returns/) | Discovery | Unconfirmed | Unconfirmed |
-| MNG | [Mongolia](https://e-invoice.ebarimt.mn/) | Discovery | Unconfirmed | Unconfirmed |
+| MNG | [Mongolia](https://e-invoice.ebarimt.mn/) | Discovery | A free client library is available. Operator enrollment and provider charges still need confirmation. | Independent Go SDK for eBarimt POS 3.0, distributed under MIT. GovAPI has yet to verify the deployed issuer contract. [SDK and licence](https://github.com/techpartners-asia/ebarimt-pos3-go) |
 | MMR | [Myanmar](https://customs.gov.mm/admin/storage/files/%5BFor%20Traders%5D%20Guidelines%20for%20Submission%20Import%20and%20Export%20and%20AAMRA%20AEO%20MRA%20Codes%209%20AMS.pdf) | Discovery | Unconfirmed | Unconfirmed |
 | NRU | [Nauru](https://naoero.gov.nr/government/departments/department-of-telecommunications.aspx) | Discovery | Unconfirmed | Unconfirmed |
 | PLW | [Palau](https://bcbp.pw/?page_id=182) | Discovery | Unconfirmed | Unconfirmed |
@@ -116,7 +116,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | ETH | [Ethiopia](https://www.eservices.gov.et/en/getting-started) | Discovery | Unconfirmed | Unconfirmed |
 | GAB | [Gabon](https://dgi.ga/e-fact/) | Discovery | Unconfirmed | Unconfirmed |
 | GMB | [Gambia (Republic of The)](https://asycuda.gra.gm/asyworld/public/services) | Discovery | Unconfirmed | Unconfirmed |
-| GHA | [Ghana](https://gra.gov.gh/wp-content/uploads/2024/07/E-VAT-GUIDELINES_20240222.pdf) | Access first | Unconfirmed | Unconfirmed |
+| GHA | [Ghana](https://gra.gov.gh/e-services/e-vat/) | Access first | GRA provides free invoicing software to eligible taxpayers. For integration with an existing system, GRA gives API documentation to the taxpayer during onboarding. [Guidelines, section 10](https://gra.gov.gh/wp-content/uploads/2024/07/E-VAT-GUIDELINES_20240222.pdf) | Public source or reuse licence for the deployed GRA client unconfirmed. |
 | GIN | [Guinea](https://mbudget.gov.gn/2020/10/communique-relatif-au-lancement-officiel-du-portail-de-paiement-en-ligne-des-impots-et-taxes/) | Discovery | Unconfirmed | Unconfirmed |
 | GNB | [Guinea-Bissau](https://asycuda.org/en/guinea-bissau-launches-asycudaworld-to-strengthen-customs-digitalization/) | Access first | Unconfirmed | Unconfirmed |
 | LSO | [Lesotho](https://www.gov.ls/development/rsl-launches-e-payment-e-taxation-platforms/) | Discovery | Unconfirmed | Unconfirmed |
