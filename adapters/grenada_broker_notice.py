@@ -69,7 +69,10 @@ class BrokerRegistrationNotice:
         except ImportError:
             raise SubmissionStatusError("Install pypdf in the Core environment to read the GARFIN notice.") from None
         try:
-            doc = PdfReader(BytesIO(raw), strict=True)
+            if not raw.startswith(b"%PDF-"):
+                raise SubmissionStatusError(FAIL)
+            # The published notices contain extra whitespace in their PDF object headers.
+            doc = PdfReader(BytesIO(raw))
             if doc.is_encrypted or len(doc.pages) != 1:
                 raise SubmissionStatusError(FAIL)
             text = doc.pages[0].extract_text()
