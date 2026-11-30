@@ -2,6 +2,8 @@
 
 Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific service, submission channel, available status, notifications and access conditions for each jurisdiction.
 
+Core 0.23 includes 119 country profiles. The [queue for the other 79 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
+
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
 | Country | Integration | Priority for the project | Plugin |

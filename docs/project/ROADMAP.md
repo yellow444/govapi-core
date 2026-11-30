@@ -21,6 +21,8 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
+For the 79 jurisdictions still awaiting a first Core profile after v0.23, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies which public records or published contracts can be investigated immediately and which operations need an authorized operator.
+
 Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.23.0 has 119 profiles, status readers in 100 countries and read-only MCP access to Bell archives in 85 countries. The operations matrix and operator queue cover 240 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
 
 Benin supports a two-step synthetic sale in DGI TEST. Lao PDR and Macao expose public product registrations and procurement decisions. Samoa and Vanuatu share a TaxCore vendor sandbox for recovering a retained fiscal receipt. [Benin](../countries/bj/README.md) · [Lao PDR](../countries/la/README.md) · [Macao](../countries/mo/README.md) · [Samoa](../countries/ws/README.md) · [Vanuatu](../countries/vu/README.md)
