@@ -2,13 +2,15 @@
   "schema": 1,
   "id": "bd",
   "country": "Bangladesh",
-  "platform": "D-Nothi training",
-  "summary": "Read the latest movement step of an existing DAK filed by a participating government office.",
-  "bell": false,
+  "platform": "D-Nothi training · BPPA contract awards",
+  "summary": "Read an office’s DAK movement or the published award and signing dates for a supplier.",
+  "bell": true,
   "status_adapter": "nothi-training",
   "fields": {"receipt": "Example DAK description"},
   "steps": [
     {"title": "Arrange training access", "detail": "Use an approved office integration with a registered system IP, training token and verified HTTPS access to the tracking host.", "source": "D-Nothi integration manual", "url": "https://integration-training.nothi.gov.bd/integration-with-nothi"},
-    {"title": "Check a DAK movement", "detail": "Map the receipt of a DAK filed by this office to an alias. Core shows the latest movement step for that receipt.", "source": "D-Nothi DAK Track API", "url": "https://integration-training.nothi.gov.bd/integration-with-nothi"}
+    {"title": "Check a DAK movement", "detail": "Map the receipt of a DAK filed by this office to an alias. Core shows the latest movement step for that receipt.", "source": "D-Nothi DAK Track API", "url": "https://integration-training.nothi.gov.bd/integration-with-nothi"},
+    {"title": "Find the public supplier award", "detail": "Match the invitation reference, package and supplier on the official BPPA card.", "source": "BPPA contract awards", "url": "https://www.bppa.gov.bd/contract-award/contract-award-list.html"},
+    {"title": "Read both award dates", "detail": "Select the local contract alias to see the award notification and signing dates.", "source": "BPPA setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bd/BPPA_AWARDS.md"}
   ]
 }

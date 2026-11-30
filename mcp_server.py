@@ -93,7 +93,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "bb", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
+                           country: Literal["al", "at", "au", "bb", "bd", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
                                             "jo", "jp", "ke", "kr", "lk", "lv", "md", "me", "mk", "mn", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "ph", "pk", "pl", "ro", "rs", "rw", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -154,6 +154,9 @@ def create_server(port):
                           source=status["source"])
         if country == "ph" and "retrieved_on" in status:
             output.update(source=status["source"], retrieved_on=status["retrieved_on"])
+        if country == "bd" and "notification_date" in status:
+            output.update(notification_date=status["notification_date"], contract_signing_date=status["contract_signing_date"],
+                          source=status["source"], retrieval=status["retrieval"])
         if country == "ng":
             output.update(approval_date=status["approval_date"], source=status["source"])
         if country == "cn":

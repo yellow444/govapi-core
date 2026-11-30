@@ -364,7 +364,12 @@ providerForm.addEventListener("submit", async event => {
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
     if (data.approval_date) providerResult.textContent += " · Approval date " + data.approval_date;
-    if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
+    if (data.notification_date) {
+      const label = profile.id === "bd" ? " · Award notification date " : " · Decision notified ";
+      providerResult.textContent += label + data.notification_date;
+    }
+    if (data.contract_signing_date) providerResult.textContent += " · Contract signing date " + data.contract_signing_date;
+    if (profile.id === "bd" && data.retrieval === "retained") providerResult.textContent += " · Saved BPPA original";
     if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
     if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";
     if (data.receipt_matched === true && profile.id === "ro") providerResult.textContent += " · Returned original matched";

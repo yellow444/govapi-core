@@ -336,9 +336,16 @@ def bind_provider(country, references):
         client = MaltaNotifications(setting("GOVAPI_MT_STATUS_KEY"), setting("GOVAPI_MT_STATUS_SECRET"))
         return client, SubmissionStatusError, "outbound delivery"
     if country == "bd":
+        from adapters.bangladesh_award import BangladeshAward, BangladeshServices
         from adapters.nothi_tracking import NothiTraining, SubmissionStatusError
 
-        return NothiTraining(setting("GOVAPI_BD_STATUS_TOKEN")), SubmissionStatusError, "DAK movement"
+        has_award = any(ref.strip().startswith("bppa:") for ref in references.values())
+        if not has_award:
+            return NothiTraining(setting("GOVAPI_BD_STATUS_TOKEN")), SubmissionStatusError, "DAK movement"
+        has_dak = any(not ref.strip().startswith("bppa:") for ref in references.values())
+        office = NothiTraining(setting("GOVAPI_BD_STATUS_TOKEN")) if has_dak else None
+        awards = BangladeshAward(os.environ.get("GOVAPI_BD_AWARD_DIR"))
+        return BangladeshServices(awards, office), SubmissionStatusError, "Bangladesh filing or award"
     if country == "nl":
         from adapters.open_zaak import OpenZaak, OpenZaakError
 
@@ -566,7 +573,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -589,6 +596,8 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "bd" and not reference.startswith("bppa:"):
+            raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
         if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro")) or not fixed_alias(alias) or reference == EXAMPLE):
@@ -696,6 +705,12 @@ class ProviderStatuses:
                 from adapters.mongolia_petition import petition_binding
 
                 binding = petition_binding(reference)
+            elif country == "bd":
+                from adapters.bangladesh_award import award_binding
+
+                return {"country": country, "environment": "prod", "code": status_code(result["state"]),
+                        "binding": award_binding(reference), "notification_date": result["notification_date"],
+                        "contract_signing_date": result["contract_signing_date"]}
             elif country == "bh":
                 binding = result["offer_binding"]
             if country == "ua":
@@ -722,6 +737,11 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
             if "retrieved_on" in result:
                 output.update(source=result["source"], retrieved_on=result["retrieved_on"])
+        if country == "bd" and reference.startswith("bppa:"):
+            output.update(notification_date=result["notification_date"], contract_signing_date=result["contract_signing_date"],
+                          source=result["source"], retrieval=result["retrieval"])
+        if country == "bd" and "kind" in result:
+            output["kind"] = result["kind"]
         if country == "ng":
             output.update(approval_date=result["approval_date"], source=result["source"])
         if country == "cn":

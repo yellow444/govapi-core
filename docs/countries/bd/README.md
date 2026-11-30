@@ -1,5 +1,7 @@
 # Bangladesh · D-Nothi DAK tracking
 
+The Bangladesh profile also reads public supplier contract awards and their published dates. [BPPA contract awards](BPPA_AWARDS.md)
+
 A government office that files applications through its own system can request the movement history of one submitted DAK. The training manual's **04 · DAK Track API** specifies a read-only `POST /DakNagoriks/getTracking`. Its JSON body contains the integration token and the original submission receipt in `receive_no`. **05 · Feedback Push API** is a separate asynchronous callback to the filing system's registered URL. [Training API manual](https://integration-training.nothi.gov.bd/integration-with-nothi) · [Eligible offices and registration](https://integration.nothi.gov.bd/integration-with-nothi)
 
 1. Work with an approved government office. The integration administrator registers the system name, network IP and contact email. Obtain a training access token through the office's authorized channel. Keep it in the local environment as `GOVAPI_BD_STATUS_TOKEN`.
