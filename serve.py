@@ -92,6 +92,7 @@ from adapters.feap_pilot import FeapPilot, ALIAS as PT_ALIAS, PILOT as PT_PILOT,
 from adapters.portugal_feap import STATES as PT_MESSAGES
 from adapters.mydata_pilot import ALIAS as GR_ALIAS, PILOT as GR_PILOT, MATCHED as GR_MATCHED, MyDataPilot
 from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT, KIND as RO_KIND, MATCHED as RO_MATCHED, AnafPilot
+from adapters.caricom_mdex import ALIAS as MDEX_ALIAS, MdexPilot, verify_archive as mdex_archive
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT, CERTIFIED as CG_CERTIFIED, SfecPilot
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATED as IO_CREATED, AppIoPilot
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT, VALIDATED as MY_VALIDATED, MyInvoisPilot
@@ -202,9 +203,10 @@ def read_capabilities(server):
         tools = []
         entry = {"country": country, "tools": tools}
         provider = server.provider_statuses.providers.get(country)
-        if provider is not None:
+        mdex = getattr(server.provider_statuses, "mdex", None)
+        if provider is not None or mdex and country == mdex.country:
             tools.append("get_provider_status")
-            if provider[3].get(EXAMPLE_ALIAS) == EXAMPLE:
+            if provider and provider[3].get(EXAMPLE_ALIAS) == EXAMPLE:
                 entry["public_example"] = EXAMPLE_ALIAS
         if applications.get(country) is not None:
             tools.append("get_application_status")
@@ -299,6 +301,9 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["gb"]["vat_test_enabled"] = True
             if self.server.isds_test is not None and "cz" in profiles:
                 profiles["cz"].update(isds_test_enabled=True)
+            mdex = getattr(self.server.provider_statuses, "mdex", None)
+            if mdex:
+                profiles[mdex.country].update(status_enabled=True, mdex_test_enabled=bool(mdex.key))
             for country in self.server.provider_statuses.providers:
                 profiles[country]["status_enabled"] = True
             if self.server.mnotify_test is not None and "md" in profiles:
@@ -380,6 +385,7 @@ class Handler(BaseHTTPRequestHandler):
         feap = self.path == "/api/feap-test/upload"
         mydata = self.path == "/api/mydata-dev/send"
         anaf = self.path == "/api/anaf-test/upload"
+        mdex = re.fullmatch(r"/api/mdex-test/(dm|gd|lc)/submit", self.path)
         sfec = self.path == "/api/sfec-test/certify"
         fiscal_sale = {
             "/api/emecef-test/create": ("bj_pilot", "emecef", "create"),
@@ -393,7 +399,7 @@ class Handler(BaseHTTPRequestHandler):
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
         nav = self.path == "/api/nav-test/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, fiscal_sale, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf, ssev, feap, mydata))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, fiscal_sale, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf, ssev, feap, mydata, mdex))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -543,6 +549,20 @@ class Handler(BaseHTTPRequestHandler):
                     self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check TT02 access and the local journal."})
                     return
                 self.json_response(HTTPStatus.OK, result)
+                return
+            if mdex:
+                sender = self.server.provider_statuses.mdex
+                if not sender or not sender.key or sender.country != mdex[1]:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The MDEX TEST sender is disabled for this destination."})
+                    return
+                if request != {"confirm": "send-one-mdex-test-arrival"}:
+                    raise ValueError("Confirm one synthetic MDEX voyage arrival in TEST.")
+                try:
+                    result = sender.send_one()
+                except (OSError, sqlite3.Error):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the private MDEX journal."})
+                else:
+                    self.json_response(HTTPStatus.OK, result)
                 return
             if sfec:
                 if request != {"confirm": "certify-one-sfec-test-invoice"}:
@@ -729,6 +749,13 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, OSError, TypeError, KeyError, OverflowError):
             self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local Bell archive is unavailable."})
             return
+        if feed.get("service") == "caricom-mdex":
+            outcome, email = feed["items"][0]["id"].split(":")[1:]
+            item = {"alias": MDEX_ALIAS, "status": outcome, "receipt_email_successful": email == "email-yes",
+                    "observed_at": feed["items"][0]["received_at"], "source": "CARICOM MDEX TEST"}
+            self.json_response(HTTPStatus.OK, {"country": feed["country"], "environment": "test", "service": "caricom-mdex",
+                                              "notifications": [item] if reference in (None, MDEX_ALIAS) else []})
+            return
         notifications = []
         for item in feed["items"]:
             source, alias, value = item["id"].split(":")
@@ -913,11 +940,13 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None, mdex=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
+        self.mdex = mdex
+        self.mdex_export = None
         self.pl_buyer_feed = None
         self.pl_provider = pl_provider
         self.pilots = {"bj": bj_pilot, "cd": cd_pilot, "cy": cy_pilot, "cg": sfec_pilot, "no": no_pilot, "it": io_pilot, "my": myinvois_pilot}
@@ -1007,6 +1036,12 @@ class BellExport:
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         if feed.get("service") == "vies":
             raise ValueError("Connect VIES archives with --vies-feed.")
+        is_mdex = feed.get("service") == "caricom-mdex"
+        if self.mdex_export is not None and self.mdex_export != is_mdex:
+            raise ValueError("The Bell export changed services.")
+        self.mdex_export = is_mdex
+        if is_mdex:
+            return mdex_archive(self.mdex, feed, self.scope)
         # The original Polish export has only sender UPO events and no binding.
         buyer_feed = country == "pl" and "case_binding" in feed
         if country == "pl" and self.pl_buyer_feed is not None and self.pl_buyer_feed != buyer_feed:
@@ -1667,6 +1702,7 @@ def main():
     parser.add_argument("--feap-test-dir", type=Path, help="Submit one signed synthetic invoice to FE-AP preproduction.")
     parser.add_argument("--mydata-dev-dir", type=Path, help="Send one fixed synthetic invoice through a controlled Greek development ERP account.")
     parser.add_argument("--anaf-test-dir", type=Path, help="Enable a single prepared UBL invoice upload to ANAF TEST.")
+    parser.add_argument("--mdex-test-dir", type=Path, help="Open one operator-controlled CARICOM maritime arrival TEST journal.")
     parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
     parser.add_argument("--edef-test-dir", type=Path, help="Open a private journal for one DRC e-DEF TEST sale.")
@@ -1825,6 +1861,8 @@ def main():
                                    os.environ.get("GOVAPI_RO_TEST_SELLER", ""), os.environ.get("GOVAPI_RO_TEST_BUYER", ""))
             references[RO_ALIAS] = RO_PILOT
             provider_statuses.providers["ro"] = (anaf_pilot, (SubmissionStatusError, sqlite3.Error), "invoice processing", references)
+        if args.mdex_test_dir:
+            provider_statuses.attach_mdex(MdexPilot(args.mdex_test_dir, os.environ.get("GOVAPI_MDEX_TEST_KEY", "").strip()), plugins)
         sfec_pilot = None
         if args.sfec_sandbox_dir:
             if plugins.get("cg", {}).get("status_adapter") != "sfec-sandbox":
@@ -1874,7 +1912,7 @@ def main():
             jp_provider = provider_statuses.providers.get("jp")
             kr_provider = provider_statuses.providers.get("kr")
             rs_provider = provider_statuses.providers.get("rs")
-            archive = BellExport(path, myinvois_pilot, us_provider=provider_statuses.providers.get("us"), pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), ir_provider=provider_statuses.providers.get("ir"), ls_provider=provider_statuses.providers.get("ls"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
+            archive = BellExport(path, myinvois_pilot, mdex=provider_statuses.mdex, us_provider=provider_statuses.providers.get("us"), pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), ir_provider=provider_statuses.providers.get("ir"), ls_provider=provider_statuses.providers.get("ls"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),

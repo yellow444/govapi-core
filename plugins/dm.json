@@ -5,7 +5,7 @@
   "platform": "Physical Planning Division · subdivision applications",
   "summary": "Read the recorded decision on a specific land subdivision application from its district register.",
   "status_adapter": "physical-planning-subdivision-decision",
-  "bell": false,
+  "bell": true,
   "fields": {"description": "Example subdivision decision"},
   "steps": [
     {"title": "Choose a district and application", "detail": "Open the district PDF and match the printed application reference, applicant and location.", "source": "Physical Planning Division", "url": "https://www.physicalplanning.gov.dm/applications/planning-approved/approved-subdivisions.html"},
