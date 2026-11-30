@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "uz",
+  "country": "Uzbekistan",
+  "platform": "NAPP · crypto-exchange licensing",
+  "summary": "Read one published crypto-exchange licence reissue following reorganization or an address change. Core matches the legal entity, licence number and issue date.",
+  "status_adapter": "napp-exchange-licence-reissue",
+  "bell": true,
+  "fields": {
+    "application": "Example exchange licence"
+  },
+  "steps": [
+    {
+      "title": "Select the licence",
+      "detail": "Find the legal entity and legal form in the Crypto-exchange section of the English register, then copy its licence number and issue date into your local case map.",
+      "source": "NAPP public register",
+      "url": "https://napp.uz/en/pages/erlsp"
+    },
+    {
+      "title": "Read the regulator’s order",
+      "detail": "Core returns the reason for reissue, the order date and the date on the reissued licence. Bell stores the first time your organization observed that record.",
+      "source": "Country guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/uz/README.md"
+    },
+    {
+      "title": "Apply as the authorized company",
+      "detail": "A resident legal entity can have its head sign the application for a licence or reissue and submit the documents to NAPP.",
+      "source": "NAPP service provider licensing",
+      "url": "https://napp.uz/en/pages/service-providers"
+    }
+  ]
+}
