@@ -1,6 +1,6 @@
 # What can I submit, track or receive?
 
-This table covers 274 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells.
+This table covers 275 services across 198 jurisdictions. Find your service and follow the source for its operator role. Where a country uses different systems for filing and notifications, their names appear in the relevant cells.
 
 **Core** marks a GovAPI connector and **Bell** marks an archive or receipt importer. **API** identifies a documented provider operation. Web, client and file entries describe the channel an applicant or operator uses. **?** means the cited material leaves the operation unconfirmed. **—** means the selected service or read-only route serves a different purpose. See the [rollout evidence](../project/COUNTRY_ROLLOUT.md) for live runs, fixtures and admission conditions.
 
@@ -281,6 +281,7 @@ Regional service research covers [four Balkan jurisdictions](BALKAN_PROCUREMENT.
 | Mali (MLI) | Customs electronic declarations | Electronic procedures | ? | ? | Broker asks Customs for the declaration interface and release notification. | [Source](https://douanes.ml/index.html) |
 | Mauritania (MRT) | Customs SYDONIAWorld declarations | Customs client | ? | ? | Registered broker requests the national integration and acknowledgement guide. | [Service](https://www.douanes.mr/service/YWn3R6M/nyjpvlRA6OP) |
 | Mauritius (MUS) | MRA EBS e-invoicing | API · transmit invoice | Invoice-level fiscalisation result | Bell · saved EBS response | Authorized billing-system operator with the original request and invoice. | [Guide](mu/README.md) |
+| Mozambique (MOZ) | INTIC licensed cloud provider register | — | Core · selected provider’s category and printed register month | — | Anyone can check a complete legal name in the public PDF. | [Guide](mz/INTIC_CLOUD.md) |
 | Mozambique (MOZ) | Tax Authority electronic services | Taxpayer portal | ? | ? | Ask the authority to identify a filing-software contract for one return type. | [Source](https://www.at.gov.mz/) |
 | Namibia (NAM) | NamRA electronic taxpayer services | Taxpayer portal | ? | ? | Request the authorized return submission or tracking specification. | [Source](https://www.namra.org.na/) |
 | Namibia (NAM) | NaCC merger investigations and determinations | Merging undertakings notify through Forms 38 and 39 | Core · Under investigation or Approved without conditions, with provider dates | Bell · first local observation of either status | Anyone with the full case number. Two existing cases verified. The party can compare its private notice. | [Guide](na/README.md) · [NaCC registers](https://nacc.com.na/mergers-and-acquisitions) |

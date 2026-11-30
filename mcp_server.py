@@ -143,7 +143,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "ir":
             if status.get("submission_acknowledged") is True:
@@ -202,6 +202,8 @@ def create_server(port):
             output.update({k: status[k] for k in ("source", "retrieval", "licence_issue_date", "licence_revocation_date") if k in status})
         if country == "mh":
             output.update(source=status["source"], existence_date=status["existence_date"], report_as_of=status["report_as_of"])
+        if country == "mz":
+            output.update((key, status[key]) for key in ("licence_category", "register_edition", "source", "source_url", "retrieval"))
         if country == "sn":
             output.update((key, status[key]) for key in ("source", "filing_received_on", "decision_date", "retrieval"))
         if country in ("sz", "tl"):

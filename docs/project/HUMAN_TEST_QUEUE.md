@@ -73,7 +73,7 @@ These items supplement the country index. The linked research gives the admissio
 
 ## Coverage
 
-The queue covers **198 jurisdictions and 274 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
+The queue covers **198 jurisdictions and 275 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
 
 ## East Asia and the Pacific
 
@@ -348,6 +348,7 @@ The queue covers **198 jurisdictions and 274 indexed service rows**. Additional 
 | Mali (MLI) | Customs electronic declarations · [Source](https://douanes.ml/index.html) | **Ask** · Broker admitted to the Malian customs system | Ask which national electronic declaration an integrator can transmit and how its release notification is correlated. |
 | Mauritania (MRT) | Customs SYDONIAWorld declarations · [Service](https://www.douanes.mr/service/YWn3R6M/nyjpvlRA6OP) | **Ask** · Registered SYDONIAWorld broker | Ask for the current national integration guide and the acknowledgement that resolves the broker's original declaration. |
 | Mauritius (MUS) | MRA EBS e-invoicing · [Guide](../countries/mu/README.md) | **Saved** · Authorized MRA billing-system operator with original request and issued invoice | Correlate the saved EBS response to the individual invoice and compare the reported fiscalisation result with Bell. |
+| Mozambique (MOZ) | INTIC licensed cloud provider register · [Guide](../countries/mz/INTIC_CLOUD.md) | **Public / account** · Listed cloud provider or compliance officer with the original licence | Compare the PDF row and printed edition with the holder’s decision. Record issuance and delivery channel only from the holder’s own evidence. |
 | Mozambique (MOZ) | Tax Authority electronic services · [Source](https://www.at.gov.mz/) | **Ask** · Tax authority service owner to identify an eligible filer | Select a return type and ask which approved client can submit it and obtain its processing receipt. |
 | Namibia (NAM) | NamRA electronic taxpayer services · [Source](https://www.namra.org.na/) | **Ask** · NamRA-enrolled taxpayer or appointed agent | Ask whether a chosen return has an approved software filing or status channel and what reference an agent may use. |
 | Namibia (NAM) | NaCC merger investigations and determinations · [Guide](../countries/na/README.md) | **Public / saved** · Merging undertaking or authorized adviser with its filing acknowledgement | Compare the exact case and receipt date in both registers and the detail to the acknowledgement. For a determined case, check the operative wording and decision date against the party’s notice. Repeat the Bell read and retain observation and private service times separately. |
