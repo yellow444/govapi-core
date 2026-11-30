@@ -76,6 +76,7 @@ COUNTRY_ADAPTERS = {
     "ie": "pleanala-public-case",
     "gy": "epa-public-exemption",
     "tt": "ema-environmental-clearance",
+    "tz": "ppaa-appeal-decision",
     "tw": "join-national-proposal",
     "vn": "hue-field-report",
     "jm": "gojep-contract-award",
@@ -399,6 +400,10 @@ def bind_provider(country, references):
         from adapters.vietnam_hue import HueFieldReport, SubmissionStatusError
 
         return HueFieldReport(), SubmissionStatusError, "Huế public field report"
+    if country == "tz":
+        from adapters.tanzania_appeals import TanzaniaAppeal
+
+        return TanzaniaAppeal(), PublicReadError, "PPAA procurement appeal decision register"
     if country == "tt":
         from adapters.trinidad_clearance import TrinidadClearance
 

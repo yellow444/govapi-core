@@ -26,8 +26,9 @@ TITLE = re.compile(
 
 
 class DecisionsTable(HTMLParser):
-    def __init__(self):
+    def __init__(self, headers=("Name", "Category", "View")):
         super().__init__()
+        self.headers = [("th", label) for label in headers]
         self.tables = []
         self.rows = self.row = self.cell = None
         self.more = False
@@ -61,8 +62,7 @@ class DecisionsTable(HTMLParser):
             self.rows.append(self.row)
             self.row = None
         elif tag == "table" and self.rows is not None:
-            if self.rows and [(kind, text) for kind, text, _ in self.rows[0]] == [
-                    ("th", "Name"), ("th", "Category"), ("th", "View")]:
+            if self.rows and [(kind, text) for kind, text, _ in self.rows[0]] == self.headers:
                 self.tables.append(self.rows[1:])
             self.rows = self.row = self.cell = None
 

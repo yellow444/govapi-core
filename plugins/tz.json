@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "tz", "country": "Tanzania",
+  "platform": "Public Procurement Appeals Authority",
+  "summary": "Check whether the authority lists your appeal with the same published decision document.",
+  "status_adapter": "ppaa-appeal-decision", "bell": true,
+  "fields": {"application": "Example procurement appeal"},
+  "steps": [
+    {"title": "Select a published appeal", "detail": "Select the list year, find the exact appeal number and save its PDF outside Git.", "source": "PPAA appeal decisions", "url": "https://www.ppaa.go.tz/appeals"},
+    {"title": "Read the decision listing", "detail": "Configure the case and PDF checksum under a local alias. Bell can record when your organization first observes it.", "source": "Tanzania setup", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/tz/README.md"}
+  ]
+}
