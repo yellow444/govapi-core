@@ -6,7 +6,7 @@ Operator walkthroughs and provider access checks that need a person are recorded
 
 ## Which routes to start first
 
-In the separate 58-jurisdiction review, Serbia’s SEF DEMO sender can match a confirmed invoice and its dated changes. Norway’s Altinn TT02 sender can match one correspondence and its publication. Both need independent checks by authorized senders and controlled recipients. Greece needs an AADE development ERP user and the MARK of an invoice it already transmitted. [Serbia](rs/README.md) · [Norway](no/README.md) · [Greece](gr/README.md)
+In the separate 58-jurisdiction review, Serbia’s SEF DEMO sender can match a confirmed invoice and its dated changes. Norway’s Altinn TT02 sender can match one correspondence and its publication. Both need independent checks by authorized senders and controlled recipients. A Greek development ERP user can confirm a synthetic invoice for a controlled issuer and buyer or look up an existing MARK. [Serbia](rs/README.md) · [Norway](no/README.md) · [Greece](gr/README.md)
 
 Romania is in the separate 58-jurisdiction group. Its TEST invoice uploader and receipt matcher passed a local ANAF contract replay. The authorized taxpayer and controlled buyer are needed for an independent provider run. [Romania](ro/README.md)
 
@@ -21,10 +21,11 @@ Rwanda’s EBM receipt reader also belongs to the 58-jurisdiction group. A local
 | Disposition | Jurisdictions | What it means for implementation |
 |---|---:|---|
 | Contract | 29 | A named operation has published technical material. Implement or extend that operation against the cited contract. The provider run still requires the correct role, environment and a usable record. |
-| Access first | 8 | A plausible integration channel exists. Obtain the specific contract, participant role or access profile before choosing an operation. |
+| Access first | 7 | A plausible integration channel exists. Obtain the specific contract, participant role or access profile before choosing an operation. |
 | File workflow | 10 | The evidence documents structured manifests, client imports or a lodgment pilot. A local file tool can help a carrier where a format is published. Check the transport and acknowledgment before advertising remote filing. |
 | Adjacent | 7 | The confirmed capability concerns payments, identity, technical routing, a fiscal device, or a gateway catalogue. A case or mailbox integration needs another service-specific contract. |
 | Implemented public or saved case reader | 10 | Ghana, Bangladesh, Mongolia, Central Java, Morocco, Namibia and Nigeria have live public records. Bahrain and China support retained publications. Botswana has a synthetic saved-decision replay. |
+| Implemented certification inquiry | 1 | The Philippine BIR reader signs a certification inquiry for an earlier invoice. Local replay matched its verification result. A credentialed taxpayer can repeat the check in certification. |
 | Discovery | 76 | The reviewed materials establish a portal, sector, policy or insufficient evidence. A service may offer additional interfaces to registered participants. |
 
 A result can mean a delivery receipt, fiscal certification, transport document state or administrative case status. Keep that distinction in the country plugin. A submission flow belongs in Core and needs an authorized environment and operator action. Any MCP tool remains read-only. Published examples permit local development where licenses allow. Only a recorded provider call qualifies as a TEST result.
