@@ -453,8 +453,16 @@ def bind_provider(country, references, config_dir=None):
     if country == "us":
         from adapters.uscis import UscisError, UscisSandbox
 
-        client = UscisSandbox(setting("GOVAPI_US_STATUS_CLIENT_ID"), setting("GOVAPI_US_STATUS_CLIENT_SECRET"))
-        return client, UscisError, "sandbox case"
+        from adapters.chicago_311 import ChicagoError, KIND, USRecords
+
+        modes = {ref.strip().startswith("chicago:") for ref in references.values()}
+        uscis = None
+        if False in modes:
+            uscis = UscisSandbox(setting("GOVAPI_US_STATUS_CLIENT_ID"), setting("GOVAPI_US_STATUS_CLIENT_SECRET"))
+        if True not in modes:
+            return uscis, UscisError, "sandbox case"
+        reader = USRecords(uscis, config_dir, references)
+        return reader, (UscisError, ChicagoError), "US records" if uscis else KIND
     if country == "cz":
         from adapters.isds_status import IsdsStatusError, IsdsTestStatus
 
@@ -806,6 +814,8 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "us" and not reference.startswith("chicago:live:"):
+            raise ProviderStatusError("Bell requires a live Chicago 311 record.")
         if watch and country == "ls" and not reference.startswith("receipt|"):
             raise ProviderStatusError("Bell requires a signed receipt acknowledgement for this alias.")
         if watch and country == "pl" and not reference.startswith("buyer:"):
@@ -848,6 +858,15 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "us":
+            if not reference.startswith("chicago:"):
+                return {"kind": "sandbox case", **result}
+            if watch:
+                from adapters.chicago_311 import live_binding
+
+                return {"country": "us", "environment": "prod", "binding": live_binding(reference),
+                        "code": status_code(result["state"])}
+            return result
         if country == "by" and reference.startswith("spt-import|"):
             if watch:
                 from adapters.belarus_spt_import import binding as receipt_binding

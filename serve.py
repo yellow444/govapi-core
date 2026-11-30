@@ -861,7 +861,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -907,6 +907,9 @@ class BellExport:
         self.case_sources["mh"] = (mh_provider[3] if mh_provider else None, mh_binding)
         self.by_provider = by_provider[0] if by_provider else None
         self.case_sources["by"] = (by_provider[3] if by_provider else None, by_binding)
+        from adapters.chicago_311 import live_binding as chicago_binding
+
+        self.case_sources["us"] = (us_provider[3] if us_provider else None, chicago_binding)
         self.case_sources["gd"] = (gd_provider[3] if gd_provider else None, gd_binding)
         self.case_sources["sn"] = (sn_provider[3] if sn_provider else None, sn_binding)
         self.case_sources["tl"] = (tl_provider[3] if tl_provider else None, tl_binding)
@@ -994,6 +997,10 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected a public LAOREG product observation.")
+        elif country == "us":
+            allowed_envs = ("prod",)
+            if not 1 <= len(feed.get("items", [])) <= len(PUBLIC_STATES["us"]):
+                raise ValueError("Expected a Chicago 311 observation for each distinct recorded status.")
         elif country == "by":
             allowed_envs = BY_SPT_ENVIRONMENTS
             if len(feed.get("items", [])) != 1:
@@ -1044,6 +1051,8 @@ class BellExport:
                 raise ValueError("The TT02 archive can contain only one publication.")
         if country in self.case_sources or eis_feed:
             references, make_binding = (self.ph_references, eis_binding) if eis_feed else self.case_sources[country]
+            if country == "us" and references is None:
+                raise ValueError("Load the live Chicago 311 reference for this archive.")
             if country == "ne" and (references is None or self.ne_reader.environment != environment):
                 raise ValueError("Load the matching SECeF capture and its original environment.")
             if country in ("ws", "vu") and (references is None or len(feed["items"]) != 1):
@@ -1469,6 +1478,10 @@ class BellExport:
                             or item["id"] in seen_ids):
                         raise ValueError("The archived result does not match the selected Iranian invoice and environment.")
                     seen_ids.add(item["id"])
+                if country == "us":
+                    if match[1] != pair[0] or item.get("subject") != subject or item["id"] in seen_ids:
+                        raise ValueError("The Chicago 311 observation does not match the selected request.")
+                    seen_ids.add(item["id"])
                 if country == "kh" and PUBLIC_STATES[country][match[2]] != kh_state(kh_selection(reference.strip())[0]):
                     raise ValueError("The archived result does not match the selected CDC certificate type.")
                 if country in ("gm", "kh", "pg", "sb", "kw"):
@@ -1753,7 +1766,7 @@ def main():
             jp_provider = provider_statuses.providers.get("jp")
             kr_provider = provider_statuses.providers.get("kr")
             rs_provider = provider_statuses.providers.get("rs")
-            archive = BellExport(path, myinvois_pilot, pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), ir_provider=provider_statuses.providers.get("ir"), ls_provider=provider_statuses.providers.get("ls"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
+            archive = BellExport(path, myinvois_pilot, us_provider=provider_statuses.providers.get("us"), pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), ir_provider=provider_statuses.providers.get("ir"), ls_provider=provider_statuses.providers.get("ls"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),

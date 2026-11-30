@@ -2,12 +2,12 @@
   "schema": 1,
   "id": "us",
   "country": "United States",
-  "platform": "USCIS Case Status Sandbox",
-  "summary": "Read the current immigration case status for a configured USCIS staging receipt.",
-  "bell": false,
+  "platform": "USCIS Case Status Sandbox and Chicago 311",
+  "summary": "Track a USCIS sandbox receipt or a public City of Chicago 311 request. Bell records locally observed Chicago statuses.",
+  "bell": true,
   "status_adapter": "uscis-sandbox",
   "fields": {
-    "case": "Sample case label"
+    "case": "Local case label"
   },
   "steps": [
     {
@@ -21,6 +21,12 @@
       "detail": "Add a published staging receipt to your local Core status configuration under a neutral label.",
       "source": "USCIS Case Status API",
       "url": "https://developer.uscis.gov/api/case-status"
+    },
+    {
+      "title": "Track a City of Chicago 311 request",
+      "detail": "Map a Chicago service request number to a local alias. Read its city status from the data portal or a saved JSON row.",
+      "source": "City of Chicago · 311 Service Requests",
+      "url": "https://data.cityofchicago.org/Service-Requests/311-Service-Requests/v6vf-nfxy"
     }
   ]
 }
