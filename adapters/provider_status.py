@@ -95,6 +95,7 @@ COUNTRY_ADAPTERS = {
     "lk": "rti-published-order",
     "ke": "pparb-signed-decision",
     "in": "cci-combination-approval",
+    "hr": "constitutional-complaint-gazette",
     "tr": "rekabet-merger-decision",
     "ug": "ppda-tribunal-decision",
     "mc": "legimonaco-planning-ruling",
@@ -453,6 +454,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "hr":
+        from adapters.croatia_gazette import CroatiaComplaint
+
+        return CroatiaComplaint(), PublicReadError, "Published constitutional complaint decision"
     if country == "tr":
         from adapters.turkiye_rekabet import TurkiyeMergerDecision
 
@@ -616,7 +621,7 @@ class ProviderStatuses:
                 if MALDIVES_APPEALS.get(register) != result["state"]:
                     raise ProviderStatusError("The observed appeal must belong to the configured Tribunal register.")
                 bound_reference = f"{register}:{appeal}"
-            elif country in ("bw", "lk", "ke", "in"):
+            elif country in ("bw", "lk", "ke", "in", "hr"):
                 bound_reference = f"{reference}|{result['decision_date']}"
             elif country == "tr":
                 bound_reference = f"{reference}|{result['decision_date']}|{result['subject_digest']}"
@@ -652,7 +657,7 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
             if "retrieved_on" in result:
                 output.update(source=result["source"], retrieved_on=result["retrieved_on"])
-        if country in ("ba", "gy", "sm"):
+        if country in ("ba", "gy", "hr", "sm"):
             output["publication_date"] = result["publication_date"]
         if country == "th":
             output["award_date"] = result["award_date"]
@@ -666,12 +671,12 @@ class ProviderStatuses:
             output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
-        if country in ("bw", "ch", "gy", "hk", "hn", "id", "in", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bw", "ch", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr") and "decision_date" in result:
+        if country in ("bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]

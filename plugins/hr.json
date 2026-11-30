@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "hr",
+  "country": "Croatia",
+  "platform": "Constitutional Court · Narodne novine",
+  "summary": "Read the decision and publication dates of a selected upheld constitutional complaint.",
+  "status_adapter": "constitutional-complaint-gazette",
+  "bell": true,
+  "fields": {
+    "application": "Example constitutional complaint"
+  },
+  "steps": [
+    {
+      "title": "Find your court decision",
+      "detail": "Match the U-III case number and the ELI identifier in the official gazette.",
+      "source": "Narodne novine",
+      "url": "https://narodne-novine.nn.hr/"
+    },
+    {
+      "title": "Check the dates",
+      "detail": "Choose your local alias. Bell can record when your organization first observes the published outcome.",
+      "source": "Croatia setup guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/hr/README.md"
+    }
+  ]
+}
