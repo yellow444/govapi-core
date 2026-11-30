@@ -27,6 +27,8 @@ For Nepal, `list_notifications(country="np", reference="<local-alias>")` reads t
 For `nl`, import a status notification received by an authorized municipal subscriber. The tool reports its provider timestamp. The separate `get_provider_status` tool can fetch the current case status when the municipality has granted access. [Netherlands](docs/countries/nl/README.md#import-a-municipal-case-notification)
 
 
+For a Helsinki or Zürich municipal report, `get_provider_status` reads the city's status and `list_notifications` returns the organization's observations from its Bell feed. Use `fi` for Helsinki and `ch` for Zürich, with the selected report’s local alias. [Helsinki](docs/countries/fi/HELSINKI_FEEDBACK.md) · [Zürich](docs/countries/ch/ZURICH_REPORTS.md)
+
 For `au`, `dk`, `ee` and `nz`, `list_notifications` reads public status observations from Bell. Each item includes a fixed local alias, the published status and the first time Bell observed that status. [Connect a public register to Bell](docs/PUBLIC_STATUS_OBSERVATIONS.md)
 
 ## Install and connect a bot

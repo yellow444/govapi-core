@@ -92,7 +92,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Paraguay](py/README.md) | DNIT SIFEN TEST | Read batch progress and a matched electronic document's decision | [Read-only adapter](../../plugins/py.json) |
 | [Mexico](mx/README.md) | SAT CFDI | Verify an invoice held by the operator through its QR expression | [Read-only adapter](../../plugins/mx.json) |
 | [Luxembourg](lu/README.md) | Chamber of Deputies petition dataset | Read a published petition's phase with the edition date | [Public snapshot](../../plugins/lu.json) |
-| [Switzerland](ch/README.md) | Federal Assembly · Curia Vista petitions | Read a petition's parliamentary status and, for a matched resolution in each chamber, the later decision date | [Public status](../../plugins/ch.json) |
+| [Switzerland](ch/README.md) | Federal Assembly petitions and City of Zürich | Read a petition's parliamentary status or follow a [Zürich infrastructure report](ch/ZURICH_REPORTS.md) in Core and Bell | [Public status](../../plugins/ch.json) |
 | [Greece](gr/README.md) | AADE myDATA DEV | Confirm that one transmitted invoice with the specified MARK is present | [Read-only adapter](../../plugins/gr.json) |
 | [Serbia](rs/README.md) | SEF DEMO | Read the status of one sales invoice issued by the operator | [Read-only adapter](../../plugins/rs.json) |
 
