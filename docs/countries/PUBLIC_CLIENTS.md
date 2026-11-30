@@ -10,6 +10,8 @@ Insurers Global already provides free JSON and hosted MCP access for Saint Vince
 
 ## Published code for an application, API, or client
 
+The [Madrid comparison](MADRID_DESIGNATIONS.md#free-services-public-code-and-data-rights) covers WIPO’s free search and alerts, a publicly visible community client, commercial trademark watching, and terms for the downloadable backfile.
+
 | Country and service | What is already available | Who can use the government service |
 |---|---|---|
 | Czechia · ISDS | CZ.NIC’s Datovka is a free government mailbox client with a CLI and published source under GNU GPL version 3. A user who only wants to read or send data messages can start there. | Use an authorized data-box account in the corresponding environment. [Datovka source](https://gitlab.nic.cz/datovka/datovka) · [CLI](https://www.datovka.cz/datovka-docs/en/datovka/cli/) · [ISDS services](https://datovka.gov.cz/info/cs/help/15.3.text.html) |
