@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bo",
+  "country": "Bolivia",
+  "platform": "SIAT · PILOTO mass invoice batches",
+  "summary": "Read the validation result for a purchase-and-sale invoice batch already received by SIN.",
+  "status_adapter": "siat-piloto-batch",
+  "bell": true,
+  "fields": {"description": "Fictional batch label"},
+  "steps": [
+    {"title": "Select the batch receipt", "detail": "Use an authorized PILOTO system and the reception code for a sector-one mass batch.", "source": "SIN mass validation", "url": "https://siatinfo.impuestos.gob.bo/index.php/facturacion-en-linea/implementacion-servicios-facturacion/facturacion-electronica/validacion-recepcion-masiva-electronica"},
+    {"title": "Follow the validation outcome", "detail": "Read the selected batch in Core and preserve the first observation of each state in Bell.", "source": "Operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bo/README.md"}
+  ]
+}

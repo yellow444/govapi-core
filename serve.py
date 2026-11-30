@@ -43,6 +43,7 @@ MILESTONE_LABELS = {"no": {NO_PUBLISHED}, "it": {IO_CREATED}, "my": {MY_VALIDATE
                     "fi": set(FI_OUTBOUND), "sk": {NOTICE_RECEIVED}, "si": {REPLY_DEPOSITED}, "nl": {"Case status created"},
                     **{country: {"Invoice registration acknowledged"} for country in FISCAL_RECEIPT_COUNTRIES}}
 RECEIPT_LABELS = {
+    "bo": {"pending": "Batch validation pending", "observations": "Batch validation has observations", "validated": "Batch validated"},
     "jp": {"notice-listed": "Selected application notice listed"},
     "za": {"active-award-observed": "Active award observed in South African National Treasury data"},
     "es": {"invoice-registered": "Invoice registered at FACe", "accounting-register": "Invoice entered in the accounting register",
@@ -474,6 +475,8 @@ class Handler(BaseHTTPRequestHandler):
                     _, state, stamp = item["subject"].split(" · ")
                     notifications.append({"alias": alias, "status": state, "provider_time": stamp,
                                           "observed_at": item["received_at"]})
+                elif source == "receipt" and feed["country"] == "bo":
+                    notifications.append({"alias": alias, "status": RECEIPT_LABELS["bo"][value], "observed_at": item["received_at"]})
                 elif source in ("notify", "receipt"):
                     notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
                 elif source == "watch":
@@ -536,7 +539,7 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -546,6 +549,7 @@ class BellExport:
         self.case_sources = {"kr": (kr_references, korean_binding),
                              "jp": (jp_references, notice_binding),
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
+        self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
         self.case_binding = None
         feed = self.read()
         self.country = feed["country"]
@@ -642,9 +646,11 @@ class BellExport:
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
             elif country in RECEIPT_LABELS:
                 match = re.fullmatch(r"receipt:([a-z0-9][a-z0-9_-]{0,31}):([a-z-]+)", item["id"])
-                if not match or match[2] not in RECEIPT_LABELS[country] or country == "jp" and match[1] != pair[0]:
+                if not match or match[2] not in RECEIPT_LABELS[country] or country in ("bo", "jp") and match[1] != pair[0]:
                     raise ValueError("Invalid receipt observation.")
                 subject = f"{match[1]} · {RECEIPT_LABELS[country][match[2]]}"
+                if country == "bo" and item.get("subject") != subject:
+                    raise ValueError("The SIAT status and its observation label disagree.")
             else:
                 if not isinstance(item.get("subject"), str):
                     raise ValueError("Invalid provider milestone label.")
@@ -799,7 +805,7 @@ def main():
             rs_provider = provider_statuses.providers.get("rs")
             archive = BellExport(path, myinvois_pilot, jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
-                                 kr_references=kr_provider[3] if kr_provider else None)
+                                 kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"))
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")

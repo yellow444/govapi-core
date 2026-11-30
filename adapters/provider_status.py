@@ -16,6 +16,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 
 COUNTRY_ADAPTERS = {
+    "bo": "siat-piloto-batch",
     "kr": "kipris-patent-document",
     "bw": "cca-saved-merger-decision",
     "jp": "egov-shinsei-verification",
@@ -114,6 +115,12 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "bo":
+        from adapters.bolivia_siat import MassBatch
+
+        client = MassBatch(*(setting("GOVAPI_BO_" + name) for name in
+                             ("TOKEN", "SYSTEM", "NIT", "BRANCH", "POINT", "MODE", "CUIS", "CUFD")))
+        return client, PublicReadError, "SIAT PILOTO mass invoice batch"
     if country == "kr":
         from adapters.korea_kipris import KiprisDocument
 
@@ -547,7 +554,7 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("it", "ua", "my", "jp", "no", "rs", "kr")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("it", "ua", "my", "jp", "no", "rs", "kr", "bo")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "no" and (alias != NO_ALIAS or reference != NO_PILOT):
             raise KeyError("Select the correspondence sent through the TT02 pilot.")
@@ -563,6 +570,10 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "bo":
+            if watch:
+                return {"country": "bo", "kind": kind, "binding": client.binding(reference), **result}
+            return {"kind": kind, **result}
         if country == "kr":
             if watch:
                 from adapters.korea_kipris import document_binding
