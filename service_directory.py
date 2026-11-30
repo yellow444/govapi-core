@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 from urllib.parse import urljoin, urlsplit
 
+from madrid_regions import REGIONS, regional_directory
+
 CATALOG = Path(__file__).resolve().parent / "docs/countries"
 SOURCE_BASE = "https://github.com/yellow444/govapi-core/blob/main/docs/countries/"
 COUNTRY = re.compile(r"(.+) \(([A-Z]{3})\)")
@@ -91,11 +93,14 @@ def service_directory():
             countries[code]["alternatives"].append({
                 "route": route, "availability": evidence_text(row[1]), "access": evidence_text(row[2]), "sources": source_links(*row),
             })
+    for office, region in REGIONS.items():
+        for code in region["members"]:
+            countries[code].setdefault("regional_service_ids", []).append("madrid-" + office)
     return countries
 
 
 def country_list(directory):
-    return {"countries": [
+    return {**regional_directory(), "countries": [
         {"code": item["code"], "country": item["country"], "service_count": len(item["services"])}
         for item in sorted(directory.values(), key=lambda item: item["country"])
     ]}

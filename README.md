@@ -30,7 +30,7 @@ For cross-border trade, open an EU country profile or the UK profile for Norther
 
 A voyage operator can prepare one synthetic maritime arrival to Dominica, Grenada or Saint Lucia. Core requests a notice ID and uploads the manifest with MDEX’s TEST flag. Bell can retain the matched response locally. An operator-held TEST run is queued. [CARICOM voyage pilot](docs/countries/dm/MDEX_VOYAGE_TEST.md)
 
-Trademark holders can read WIPO’s published actions for a privately selected registration and one of 101 designated offices, and keep a local Bell observation. The Madrid Office API accepts decisions from authorized IP offices. [Reader, office TEST, data terms and coverage](docs/countries/MADRID_DESIGNATIONS.md)
+Trademark holders can read WIPO’s published actions for a privately selected registration and one of 101 national designated offices, and keep a local Bell observation. The regional directory covers three shared designation offices and links each one from its member jurisdictions. The Madrid Office API accepts decisions from authorized IP offices. [Reader, office TEST, data terms and coverage](docs/countries/MADRID_DESIGNATIONS.md) · [Regional designations](docs/countries/MADRID_REGIONAL_OFFICES.md)
 
 The catalog contains 171 country profiles. There are 143 country-specific status adapters. Including the shared Madrid reader, Core can read provider or case records in 163 distinct countries with a configured reference. The read-only MCP can query Bell archives for 158 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 

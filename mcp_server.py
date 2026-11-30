@@ -59,6 +59,11 @@ def create_server(port):
         """List jurisdictions in the public service directory, including those with no connected plugin."""
         return get_local(port, "/api/service-directory")
 
+    @server.resource("govapi://catalog/regional-services", mime_type="application/json")
+    def catalog_regional_services() -> dict[str, Any]:
+        """List regional services once, with separate member jurisdiction availability."""
+        return get_local(port, "/api/regional-services")
+
     @server.resource("govapi://catalog/countries/{code}", mime_type="application/json")
     def catalog_services(code: str) -> dict[str, Any]:
         """Read services, roles, existing tools, pricing, sources and deferred operator checks. '?' means unconfirmed and '—' means outside that service's scope."""
@@ -112,19 +117,19 @@ def create_server(port):
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal[
                                "ad", "ae", "ag", "al", "am", "at", "au", "az", "ba", "bb", "bd", "be", "bf", "bg", "bh",
-                               "bj", "bn", "bo", "br", "bs", "bt", "bw", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
-                               "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "es", "et",
+                               "bj", "bn", "bo", "br", "bs", "bt", "bw", "bx", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
+                               "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "em", "es", "et",
                                "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie",
                                "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "kp", "kr", "kw", "kz",
                                "la", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
                                "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
-                               "np", "nz", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
+                               "np", "nz", "oa", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
                                "rw", "sb", "sc", "se", "sg", "si", "sk", "sm", "sn", "so", "st", "sy", "sz", "th", "tj",
                                "tl", "tm", "tn", "to", "tr", "tt", "tv", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc",
                                "ve", "vn", "vu", "ws", "xk", "za", "zm", "zw",
                            ] = "de",
                            source: Literal["country", "vies", "madrid"] = "country") -> dict[str, Any]:
-        """Read a local Bell archive. For VIES or Madrid, specify the source and configured local alias."""
+        """Read a local Bell archive. For VIES or Madrid, specify the source and local alias. Use the regional office code for a regional Madrid record."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
         if source in ("vies", "madrid"):

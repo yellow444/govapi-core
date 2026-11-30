@@ -12,6 +12,7 @@ from zipfile import BadZipFile, ZipFile, is_zipfile
 
 from adapters.submission_status import SubmissionStatusError
 from govapi_mcp.contracts import LOCAL_REFERENCE
+from madrid_regions import REGIONS
 
 
 KIND = "WIPO Madrid designation"
@@ -176,8 +177,9 @@ class MadridDesignations:
             self.cases = {}
             requested = defaultdict(lambda: defaultdict(set))
             for office, aliases in data["cases"].items():
-                if office not in OFFICES or office not in plugins or not isinstance(aliases, dict) or not aliases:
-                    raise ValueError("Select a loaded country profile with a supported Madrid office.")
+                if (office not in REGIONS and (office not in OFFICES or office not in plugins)
+                        or not isinstance(aliases, dict) or not aliases):
+                    raise ValueError("Select a supported regional office or a loaded national office.")
                 self.cases[office] = {}
                 for alias, item in aliases.items():
                     if not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(item, dict) or set(item) != {"export", "registration"}:

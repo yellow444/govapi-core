@@ -15,11 +15,11 @@ aside { padding: 30px 20px; background: #132a40; color: #fff; }
 .mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: #b3ebda; color: #143d37; }
 nav { margin-top: 50px; }
 .nav-label { color: #b6c9d8; font-size: .85rem; }
-#countries { display: grid; gap: 5px; margin-top: 12px; }
+:is(#countries, #regional-offices) { display: grid; gap: 5px; margin-top: 12px; }
 #country-search { width: 100%; margin: 6px 0 0; }
 button { font: inherit; cursor: pointer; }
-#countries button { padding: 9px 12px; color: #e7eef4; background: none; border: 0; border-radius: 6px; text-align: left; }
-#countries button:hover, #countries button[aria-pressed="true"] { background: #27465e; color: #fff; }
+:is(#countries, #regional-offices) button { padding: 9px 12px; color: #e7eef4; background: none; border: 0; border-radius: 6px; text-align: left; }
+:is(#countries, #regional-offices) button:hover, :is(#countries, #regional-offices) button[aria-pressed="true"] { background: #27465e; color: #fff; }
 main { padding: clamp(24px, 5vw, 72px); width: 100%; max-width: 1320px; }
 header { padding-bottom: 24px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
 header p:last-child { margin-bottom: 0; max-width: 65ch; }
@@ -66,5 +66,5 @@ output { display: block; overflow-wrap: anywhere; margin-top: 15px; padding: 8px
   .shell, .workspace-grid { grid-template-columns: 1fr; }
   aside { padding: 14px 22px; }
   nav { margin-top: 15px; }
-  #countries { display: flex; flex-wrap: wrap; }
+  :is(#countries, #regional-offices) { display: flex; flex-wrap: wrap; }
 }
