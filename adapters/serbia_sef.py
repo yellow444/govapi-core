@@ -5,6 +5,7 @@ from hashlib import sha256
 from http.client import HTTPException, HTTPSConnection
 import json
 import re
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from adapters.submission_status import SubmissionStatusError, get_json
 
@@ -35,6 +36,12 @@ def provider_time(value):
 
 
 def daily_changes(api_key, day):
+    try:
+        today = datetime.now(ZoneInfo("Europe/Belgrade")).date()
+    except ZoneInfoNotFoundError:
+        raise SubmissionStatusError("Install tzdata on this Core host to check the SEF reporting date.") from None
+    if day >= today:
+        raise SubmissionStatusError("Choose a past Serbian calendar date for the SEF change search.")
     connection = HTTPSConnection(HOST, timeout=12)
     limit = 2 * 1024 * 1024
     try:

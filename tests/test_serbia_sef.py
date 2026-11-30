@@ -1,10 +1,11 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from adapters.serbia_sef import SefStatus, SubmissionStatusError, invoice_binding
+from adapters.serbia_sef import SefStatus, SubmissionStatusError, daily_changes, invoice_binding
 from adapters.serbia_sef_pilot import NS, PILOT, SefPilot
 
 
@@ -83,8 +84,15 @@ class SefTests(unittest.TestCase):
             self.pilot()
 
     def test_wrong_recipient_or_document_is_rejected_before_journaling(self):
-        for data in (example().replace(CUSTOMER.encode(), b"3"*9), b"<!DOCTYPE Invoice>"+example(), b"<Invoice/>"):
+        public_body = b"<a:PartyIdentification><c:ID>JBKJS" + b"1"*5 + b"</c:ID></a:PartyIdentification>"
+        for data in (example().replace(CUSTOMER.encode(), b"3"*9), example().replace(b"</a:Party>",public_body+b"</a:Party>"),
+                     b"<!DOCTYPE Invoice>"+example(), b"<Invoice/>"):
             self.input.write_bytes(data)
             with self.assertRaises(ValueError):
                 self.pilot()
         self.assertFalse((self.folder/"sef-demo.sqlite3").exists())
+
+    def test_future_day_never_queries_the_provider(self):
+        with patch("adapters.serbia_sef.HTTPSConnection") as transport, self.assertRaises(SubmissionStatusError):
+            daily_changes("fixture", date.max)
+        transport.assert_not_called()

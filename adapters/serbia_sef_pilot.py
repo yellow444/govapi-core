@@ -49,11 +49,15 @@ def read_document(raw, supplier, customer):
             return value
 
         for role, expected in (("AccountingSupplierParty", supplier), ("AccountingCustomerParty", customer)):
-            prefix = f"a:{role}/a:Party/"
-            endpoint = element(root, prefix + "c:EndpointID")
+            party_block, = root.findall(f"a:{role}", NS)
+            party, = party_block.findall("a:Party", NS)
+            endpoint = element(party, "c:EndpointID")
             if (endpoint.get("schemeID") != "9948" or endpoint.text != expected
-                    or element(root, prefix + "a:PartyTaxScheme/c:CompanyID").text != "RS" + expected):
+                    or element(party, "a:PartyTaxScheme/c:CompanyID").text != "RS" + expected):
                 raise ValueError
+            for party_id in party.findall("a:PartyIdentification/c:ID", NS):
+                if (party_id.text or "").strip().upper().startswith("JBKJS"):
+                    raise ValueError
         if element(root, "c:InvoiceTypeCode").text != "380":
             raise ValueError
         number = element(root, "c:ID").text
