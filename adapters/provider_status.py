@@ -98,6 +98,7 @@ COUNTRY_ADAPTERS = {
     "ke": "pparb-signed-decision",
     "in": "cci-combination-approval",
     "ng": "nafdac-greenbook",
+    "bh": "bahrain-tender-opening",
     "hr": "constitutional-complaint-gazette",
     "tr": "rekabet-merger-decision",
     "ug": "ppda-tribunal-decision",
@@ -469,6 +470,10 @@ def bind_provider(country, references):
         from adapters.nigeria_greenbook import NigeriaGreenbook
 
         return NigeriaGreenbook(), PublicReadError, "Public drug registration"
+    if country == "bh":
+        from adapters.bahrain_opening import BahrainOpening
+
+        return BahrainOpening(setting("GOVAPI_BH_REPORTS_DIR")), PublicReadError, "Retained supplier bid opening report"
     if country == "hr":
         from adapters.croatia_gazette import CroatiaComplaint
 
@@ -662,6 +667,8 @@ class ProviderStatuses:
                 from adapters.china_samr import clearance_binding
 
                 binding = clearance_binding(reference)
+            elif country == "bh":
+                binding = result["offer_binding"]
             if country == "ua":
                 return {"country": country, "environment": "prod", "kind": kind,
                         "binding": binding, "events": result["events"]}
@@ -704,7 +711,7 @@ class ProviderStatuses:
             output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
-        if country in ("bw", "ch", "cn", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bh", "bw", "ch", "cn", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")

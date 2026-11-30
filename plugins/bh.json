@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bh",
+  "country": "Bahrain",
+  "platform": "Tender Board · eTendering bid opening",
+  "summary": "Read whether the Tender Board opened a supplier's exact financial offer.",
+  "status_adapter": "bahrain-tender-opening",
+  "bell": true,
+  "fields": {"offer": "Example supplier bid"},
+  "steps": [
+    {"title": "Locate your offer", "detail": "Under Opened, choose the tender and its opening report. Match your supplier name and the Main or Alternate offer.", "source": "Bahrain Tender Board", "url": "https://etendering.tenderboard.gov.bh/Tenders/publicDash"},
+    {"title": "Capture the public opening report", "detail": "Save the original through the public browser flow, then select the local alias to check the offer.", "source": "Bahrain guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bh/README.md"}
+  ]
+}
