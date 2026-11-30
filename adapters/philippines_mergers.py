@@ -1,10 +1,13 @@
 """Read explicitly dated merger decisions listed by the Philippine Competition Commission."""
 
 from contextlib import closing
-from datetime import date
+from datetime import date, datetime, timezone
 from html.parser import HTMLParser
-from http.client import HTTPException, HTTPSConnection
+from http.client import HTTPException, HTTPSConnection, IncompleteRead
+import os
+from pathlib import Path
 import re
+from time import monotonic
 from urllib.parse import urlencode, urlsplit
 
 from adapters.submission_status import SubmissionStatusError
@@ -13,7 +16,8 @@ from adapters.submission_status import SubmissionStatusError
 HOST = "www.phcc.gov.ph"
 INDEX = "/resource-category/commission-decisions"
 LIMIT = 512 * 1024
-REFERENCE = re.compile(r"merger:(M-20[0-9]{2}-[0-9]{3})")
+REFERENCE = re.compile(r"merger:(M-20[0-9]{2}-[0-9]{3})(?:\|snapshot:([0-9]{4}-[0-9]{2}-[0-9]{2}))?")
+SNAPSHOT_SOURCE = "Saved Philippine Competition Commission index (operator-recorded retrieval date)"
 MONTHS = "January February March April May June July August September October November December".split()
 TITLE = re.compile(
     r"\[PCC Case No\. (M-20[0-9]{2}-[0-9]{3})\] Commission Decision No\. [0-9]+-M-(20[0-9]{2}) "
@@ -98,28 +102,78 @@ def merger_decision(raw, case):
     return {"state": "Commission decision published", "decision_date": decided.isoformat(), "events": []}
 
 
+def read_saved_decision(case, retrieved_on):
+    try:
+        retrieved = date.fromisoformat(retrieved_on)
+    except ValueError:
+        raise ValueError("Use the UTC download date for the saved PCC index.") from None
+    if retrieved > datetime.now(timezone.utc).date():
+        raise ValueError("The saved index cannot have a future download date.")
+    setting = os.environ.get("GOVAPI_PH_PCC_SNAPSHOT_DIR")
+    if not setting or not Path(setting).is_absolute():
+        raise ValueError("Configure an absolute external PCC snapshot directory.")
+    root = Path(setting).resolve()
+    checkout = Path(__file__).resolve().parents[1]
+    path = (root / retrieved_on / (case + ".html")).resolve()
+    if root.is_relative_to(checkout) or not path.is_relative_to(root) or path.is_relative_to(checkout):
+        raise ValueError("Keep PCC snapshots outside the Core checkout.")
+    try:
+        with path.open("rb") as source:
+            raw = source.read(LIMIT + 1)
+    except OSError:
+        raise SubmissionStatusError("The explicitly selected local PCC snapshot is unavailable.") from None
+    result = merger_decision(raw, case)
+    if result["decision_date"] > retrieved_on:
+        raise SubmissionStatusError("The decision date is later than the snapshot's download date.")
+    return {**result, "source": SNAPSHOT_SOURCE, "retrieved_on": retrieved_on}
+
+
+def seconds_left(deadline):
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise TimeoutError
+    return remaining
+
+
+def fetch_decisions(case, deadline):
+    with closing(HTTPSConnection(HOST, timeout=seconds_left(deadline))) as connection:
+        connection.connect()
+        sock = connection.sock
+        sock.settimeout(seconds_left(deadline))
+        path = INDEX + "?" + urlencode({"keyword": case})
+        connection.request("GET", path, headers={"Accept": "text/html", "User-Agent": "GovAPI-Core/1"})
+        sock.settimeout(seconds_left(deadline))
+        with connection.getresponse() as response:
+            if response.status != 200 or response.headers.get_content_type() != "text/html":
+                raise SubmissionStatusError("The PCC decision index is unavailable.")
+            # Stop at complete HTML. The origin can delay its final HTTP chunk.
+            raw = bytearray()
+            while len(raw) <= LIMIT:
+                sock.settimeout(seconds_left(deadline))
+                part = response.read1(min(16384, LIMIT + 1 - len(raw)))
+                if not part:
+                    break
+                start = max(0, len(raw) - len(b"</html>") + 1)
+                raw.extend(part)
+                if b"</html>" in raw[start:]:
+                    break
+            return raw
+
+
 class PhilippinesMergerDecision:
     def status(self, reference):
         match = REFERENCE.fullmatch(reference) if isinstance(reference, str) else None
         if not match:
             raise ValueError("Configure the complete Philippine merger case number under a local alias.")
+        if match[2]:
+            return read_saved_decision(match[1], match[2])
+        # Leave headroom inside the 20-second Bell and MCP loopback timeouts.
+        started = monotonic()
         try:
-            with closing(HTTPSConnection(HOST, timeout=15)) as connection:
-                path = INDEX + "?" + urlencode({"keyword": match[1]})
-                connection.request("GET", path, headers={"Accept": "text/html", "User-Agent": "GovAPI-Core/1"})
-                with connection.getresponse() as response:
-                    if response.status != 200 or response.headers.get_content_type() != "text/html":
-                        raise SubmissionStatusError("The PCC decision index is unavailable.")
-                    # This origin can delay the final HTTP chunk after sending the complete HTML document.
-                    raw = bytearray()
-                    while len(raw) <= LIMIT:
-                        part = response.read1(min(16384, LIMIT + 1 - len(raw)))
-                        if not part:
-                            break
-                        start = max(0, len(raw) - len(b"</html>") + 1)
-                        raw.extend(part)
-                        if b"</html>" in raw[start:]:
-                            break
+            try:
+                raw = fetch_decisions(match[1], started + 5)
+            except (TimeoutError, ConnectionError, IncompleteRead):
+                raw = fetch_decisions(match[1], started + 11)
         except (OSError, HTTPException):
             raise SubmissionStatusError("Could not reach the Philippine Competition Commission.") from None
         return merger_decision(raw, match[1])
