@@ -30,7 +30,7 @@ class KenyanReviewDecision(unittest.TestCase):
                 _result(first, last, "987", "2099")
 
     def test_only_numeric_document_and_application_accepted(self):
-        with patch("adapters.kenya_pparb._download") as download:
+        with patch("adapters.kenya_pparb.read_decision_pages") as download:
             for value in ["https://invalid.example/", "1|987/2099?x", "00|987/2099"]:
                 with self.assertRaises(ValueError):
                     KenyaProcurementReview().status(value)

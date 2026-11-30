@@ -81,6 +81,7 @@ COUNTRY_ADAPTERS = {
     "mv": "tat-public-appeal",
     "lk": "rti-published-order",
     "ke": "pparb-signed-decision",
+    "ug": "ppda-tribunal-decision",
     "mc": "legimonaco-planning-ruling",
     "sm": "upte-land-resolution",
     "ph": "gppb-procurement-opinion",
@@ -417,6 +418,10 @@ def bind_provider(country, references):
         from adapters.kenya_pparb import KenyaProcurementReview
 
         return KenyaProcurementReview(), PublicReadError, "Procurement Administrative Review Board decision"
+    if country == "ug":
+        from adapters.uganda_ppda import UgandaProcurementAppeal
+
+        return UgandaProcurementAppeal(), PublicReadError, "PPDA Appeals Tribunal decision"
     if country == "lk":
         from adapters.sri_lanka_rti import SriLankaRtiOrder, SubmissionStatusError
 
@@ -458,7 +463,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"mk": 512, "mx": 512, "gy": 220}.get(country, 120)
+            max_length = {"mk": 512, "mx": 512, "gy": 220, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -513,6 +518,11 @@ class ProviderStatuses:
                 bound_reference = f"{register}:{appeal}"
             elif country in ("lk", "ke"):
                 bound_reference = f"{reference}|{result['decision_date']}"
+            elif country == "ug":
+                from adapters.uganda_ppda import document_reference
+
+                number, path = document_reference(reference)
+                bound_reference = f"{number}|{path}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
             if country == "ua":
                 return {"country": country, "environment": "prod", "kind": kind,
@@ -551,7 +561,7 @@ class ProviderStatuses:
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]

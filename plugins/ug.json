@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "ug", "country": "Uganda",
+  "platform": "Public Procurement and Disposal of Public Assets Appeals Tribunal",
+  "summary": "Check the dated decision on a published procurement appeal and read an explicit disposition when supported.",
+  "status_adapter": "ppda-tribunal-decision", "bell": true,
+  "fields": {"application": "Example procurement appeal"},
+  "steps": [
+    {"title": "Select a Tribunal decision", "detail": "Open the annual decisions catalogue. Copy the Download Document link and the application number from the PDF.", "source": "PPDA Appeals Tribunal", "url": "https://www.pat.go.ug/"},
+    {"title": "Read the decision", "detail": "Choose the locally configured alias and check status. Bell can record its first observation.", "source": "Uganda setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ug/README.md"}
+  ]
+}
