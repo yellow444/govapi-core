@@ -99,7 +99,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | LKA | [Sri Lanka · RTI Commission](lk/README.md) | Free public access to the Commission's orders and their decision dates. | The service reviewed did not identify a public backend repository or a separate licence for redistributing orders. | [Working reader, sources and terms](lk/README.md) · [Other applicant services](SOUTH_ASIA_CASES.md) |
 | AGO | [Angola](https://portaldoparceiro.minfin.gov.ao/doc-agt/doc-agt/2/servicos/especificados.html) | Contract | [AFE-Core middleware, MIT](https://github.com/aguinaldomavenda0/AFE-core). | Unconfirmed |
 | BEN | [Benin](https://developper.impots.bj/sygmef-emcf/registration) | Access first | Unconfirmed | Unconfirmed |
-| BWA | [Botswana](https://www.1gov.gov.bw) | Discovery | Unconfirmed | Unconfirmed |
+| BWA | [Botswana](https://www.1gov.gov.bw) | BURS declarations and separate CCA merger decisions | A public release of the deployed decision catalogue and reuse licence for the orders remain unconfirmed. | The authority provides public decision summaries and original PDFs, with no separate reading price shown. Two official originals were available via indexed pages. Direct local downloads failed. [CCA findings](AFRICAN_MERGER_RECORDS.md) |
 | BFA | [Burkina Faso](https://service-public.gov.bf/actualites/esintax-declarez-vos-impots-en-ligne) | Discovery | Unconfirmed | Unconfirmed |
 | BDI | [Burundi](bi/README.md) | Contract | [Navari's AGPL-3.0 ERPNext integration](https://github.com/navariltd/burundi-compliance) | [AminiTech's free Odoo connection module](https://apps.odoo.com/apps/modules/18.0/aminitech_ebms_base) uses a proprietary license. OBR service pricing unconfirmed. |
 | CPV | [Cabo Verde](https://efatura.cv/docs/manual/servicos-eletronicos/) | Contract | [Kriolos e-Fatura Java client, Apache-2.0](https://github.com/kriolos/kriolos-efatura). | Unconfirmed |
@@ -127,7 +127,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | MRT | [Mauritania](https://khidmaty.gov.mr/) | Discovery | Unconfirmed | Unconfirmed |
 | MUS | [Mauritius](https://www.mra.mu/download/eInvoicing/e-InvoicingTechnicalSpecs.pdf) | Contract | Unconfirmed | Unconfirmed |
 | MOZ | [Mozambique](https://www.at.gov.mz/) | Discovery | Unconfirmed | Unconfirmed |
-| NAM | [Namibia](https://www.namra.org.na/) | Discovery | Unconfirmed | Unconfirmed |
+| NAM | [Namibia](https://www.namra.org.na/) | NamRA taxpayer services and separate NaCC public merger cases | A public release of the NaCC register software and a dataset reuse licence remain unconfirmed. | Free direct public lookups were available for NaCC investigations and determinations. Taxpayer services have separate access requirements. [Findings and registers](AFRICAN_MERGER_RECORDS.md) |
 | NER | [Niger](https://www.impots.gouv.ne/media/telech/SECeF%20-%20Protocole%20SFE-MCF%20pour%20les%20fournisseurs.pdf) | Adjacent | Unconfirmed | Unconfirmed |
 | NGA | [Nigeria](https://einvoice.nrs.gov.ng/docs/introduction/getting-started) | Access first | Unconfirmed | Unconfirmed |
 | SEN | [Senegal](https://www.dgid.sn/articles/dgid-digitale-la-nouvelle-plateforme-pour-vos-demandes-de-services-et-de-documents-en-ligne) | Discovery | Unconfirmed | Unconfirmed |
