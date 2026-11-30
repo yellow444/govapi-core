@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "nr",
+  "country": "Nauru",
+  "platform": "Government Gazette · Presidential land-transfer consent",
+  "summary": "Read Presidential consent for a Cabinet submission in selected Gazette issues.",
+  "status_adapter": "land-transfer-gazette",
+  "bell": false,
+  "fields": {"description": "Example Presidential land-transfer consent"},
+  "steps": [
+    {"title": "Open the public gazette", "detail": "Find the issue and the Cabinet Submission number in the land-transfer notice.", "source": "Republic of Nauru Government Gazette", "url": "https://www.nauru.gov.nr/government-information-office/government-gazette.aspx"},
+    {"title": "Read the consent", "detail": "Configure a local alias with the Gazette issue and Cabinet submission number. Core returns the date and source of published consent.", "source": "GovAPI Core", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/nr/README.md"}
+  ]
+}

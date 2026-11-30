@@ -160,7 +160,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"dm": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country in ("dm", "gd", "lc") and status["kind"] == "CARICOM MDEX voyage arrival":
             output.update((key, status[key]) for key in ("environment", "retrieval", "source", "source_url", "mdex_receipt", "receipt_email_successful") if key in status)
@@ -177,6 +177,8 @@ def create_server(port):
             output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval"))
         if country == "dm":
             output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "decision_date", "decision_date_printed") if key in status)
+        if country == "nr":
+            output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "decision_date", "publication_date"))
         if country == "ga":
             output.update((key, status[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in status)
         if country == "ir":
