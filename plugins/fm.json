@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "fm",
+  "country": "Micronesia",
+  "platform": "WIPO · Micronesia domain name disputes",
+  "summary": "Read the published result of a dispute over a .fm domain.",
+  "status_adapter": "wipo-fm-domain-case",
+  "bell": true,
+  "fields": {
+    "description": "Example Micronesia domain dispute"
+  },
+  "steps": [
+    {
+      "title": "Find your case",
+      "detail": "Search the WIPO case number and match the complainant and domain to your own record.",
+      "source": "WIPO case search",
+      "url": "https://www.wipo.int/en/web/amc/domain-name-disputes/search/index"
+    },
+    {
+      "title": "Read the result",
+      "detail": "Configure a private alias to read a matched WIPO case. Bell can retain the result for one organization.",
+      "source": "Micronesia setup",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/fm/README.md"
+    }
+  ]
+}
