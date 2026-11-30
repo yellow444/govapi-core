@@ -93,7 +93,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["ae", "al", "at", "au", "bb", "bd", "bg", "bh", "bj", "bo", "bt", "bw", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
+                           country: Literal["ae", "al", "at", "au", "bb", "bd", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
                                             "jo", "jp", "ke", "kr", "la", "lk", "lv", "ma", "md", "me", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "se", "sg", "si", "sk", "to", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vc", "vn", "vu", "ws", "xk", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -172,6 +172,8 @@ def create_server(port):
         if country == "to":
             output.update(source=status["source"], ct_commencement_date=status["ct_commencement_date"],
                           classification_register_as_of=status["classification_register_as_of"])
+        if country == "bs":
+            output.update(source=status["source"], register_as_of=status["register_as_of"], retrieval=status["retrieval"])
         if country == "xk":
             output.update(source=status["source"], award_date=status["award_date"], retrieval=status["retrieval"])
         if country == "sb":

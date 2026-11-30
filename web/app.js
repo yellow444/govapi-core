@@ -410,6 +410,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "bs" && data.register_as_of) providerResult.textContent += " · Central Bank register as of " + data.register_as_of + " · Saved edition";
     if (profile.id === "xk" && data.award_date) providerResult.textContent += " · Award record date " + data.award_date + " · Saved PPRC archive";
     if (profile.id === "sb" && data.retrieval === "operator-saved") providerResult.textContent += " · Saved Company Haus result";
     if (["pg", "sb"].includes(profile.id) && data.registration_date) providerResult.textContent += " · Incorporation date " + data.registration_date;

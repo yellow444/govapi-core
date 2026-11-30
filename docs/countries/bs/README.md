@@ -1,4 +1,25 @@
-# The Bahamas · Who can submit a Click2Clear declaration
+# The Bahamas · Check a supervised financial institution
+
+Core reads credit unions and electronic money service providers listed in the Central Bank of The Bahamas’ **Supervised Financial Institutions List as at 23 October 2026**. The result describes that edition. In the credit-union table, Core also reports the explicit **In Liquidation** annotation. The regulator’s dated landing page establishes the register date. The PDF's creation, modification and local download timestamps serve different purposes. [Central Bank edition and download](https://www.centralbankbahamas.com/bank-supervision/supervised-financial-institutions/supervised-financial-institutions-list-as-at-23-october-2026)
+
+1. Download the original PDF from the landing page. Keep it unmodified outside the Core and Bell directories. Set the `GOVAPI_BS_REGISTER_FILE` environment variable to its full local path. Core checks the SHA-256 of the entire public edition before reading it. A newer edition needs its own source review. [Original Central Bank PDF](https://cdn.centralbankbahamas.com/tenantcbob_prod/assets/documents/Supervised-Financial-Institutions-List-1794501231-ON5Idk.pdf)
+2. Choose one institution from **Co-Operative Credit Unions** on page 12 (`credit-union`) or **Electronic Money Service Providers** on page 13 (`electronic-money`). Copy its **Master Code** and exact **Name** from the same row. Keep a trading name if it appears in the name cell. For a credit union marked `[In Liquidation]`, enter the institution name without that annotation. Core reads the annotation directly from the cell, including text continued on the next line.
+3. Create a private UTF-8 JSON mapping outside the checkouts. Replace all three placeholders. Keep the real code and name in this file.
+
+   ```json
+   {"bs":{"my-institution":"<section>|<master code>|<exact institution name>"}}
+   ```
+
+4. Install `pypdf` in the Python environment running Core. From the Core checkout run `python serve.py --plugin plugins/bs.json --status-config "<private cases.json>"`. Select **The Bahamas → my-institution → Check status**. Core returns the listed class or printed liquidation annotation, the edition date and `retrieval=operator-saved`. The edition provides no individual licence grant date, liquidation order date, renewal decision or delivery time.
+5. From Bell run `python bell.py --public-case bs --reference my-institution --organization local-office --environment prod --db "<private office.sqlite>" --output "<private feed.json>"`. A repeat observation keeps the original UTC timestamp. Restart Core with its original configuration and `--bell-feed "<private feed.json>"`. Use `get_provider_status(country="bs", alias="my-institution")` and `list_notifications(country="bs", reference="my-institution")` from the installed MCP. Each notification includes the register's as-of date and the separate local observation time.
+
+**Free alternatives and source availability.** Anyone can open the regulator’s free PDF directly and read the same two sections. The project provides an Apache-2.0 reader for a selected row. The sources reviewed did not establish a separately licensed implementation of the Central Bank register, a public data reuse licence, or an independent client reading this exact edition. The full document remains on the operator’s machine. [Central Bank publication](https://www.centralbankbahamas.com/bank-supervision/supervised-financial-institutions/supervised-financial-institutions-list-as-at-23-october-2026) · [Core source and licence](https://github.com/yellow444/govapi-core)
+
+**Automated evidence.** Two organizations in different sections of the official PDF matched their master codes and names. One credit union carried the printed liquidation annotation. The other institution appeared under electronic money service providers. Core's local HTTP endpoint returned both entries and the dated edition. Bell inserted one observation per institution and zero on repeat. After restart, the installed read-only MCP returned both statuses and observations. Reassigning an alias to the other institution rejected the old archive.
+
+**Deferred operator check.** An authorized compliance officer of a listed institution can compare its own master code, displayed name, section and any annotation against this edition. For the current legal position, consult the latest regulator publication and any institutional correspondence. Record dates of a supervisory decision or its delivery only from the corresponding evidence.
+
+## Who can submit a Click2Clear declaration
 
 Click2Clear is the electronic customs window of The Bahamas. Before choosing a workflow, identify the party whose declaration it is. The Customs Department distinguishes individual importers, companies, clearing agents and carriers. [Bahamas Customs role guide](https://www.bahamascustoms.gov.bs/imports-and-exports/about-click2clear/info-about-user-roles/) · [Bahamas trade portal](https://www.bahamastradeinfo.gov.bs/click2clear-c2c/)
 

@@ -45,6 +45,8 @@ from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, Se
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses, bind_provider
 from adapters.bangladesh_award import award_binding as bppa_binding
 from adapters.philippines_eis import STATES as EIS_STATES, binding as eis_binding
+from adapters.bahamas_central_bank import binding as bahamas_institution_binding
+from public_case_watch import bs_observation
 from adapters.kosovo_procurement import binding as kosovo_award_binding
 from public_case_watch import VC_INSURANCE, vc_period, KOSOVO_AWARD, LAOREG_LISTED, laoreg_dates, BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
@@ -675,6 +677,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif source in ("vc-general", "vc-long-term"):
                     notifications.append({"alias": alias, "status": VC_INSURANCE[source[3:]], **vc_period(value),
                                           "observed_at": item["received_at"]})
+                elif source == "cbob":
+                    notifications.append({"alias": alias, **bs_observation(value), "observed_at": item["received_at"]})
                 elif source == "pprc-award":
                     notifications.append({"alias": alias, "status": KOSOVO_AWARD, "award_date": value,
                                           "observed_at": item["received_at"]})
@@ -755,7 +759,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, bs_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -791,6 +795,8 @@ class BellExport:
         self.case_sources["ae"] = (ae_provider[3] if ae_provider else None, certificate_binding)
         self.case_sources["ma"] = (ma_provider[3] if ma_provider else None, permit_binding)
         self.case_sources["bt"] = (bt_provider[3] if bt_provider else None, bhutan_acceptance_binding)
+        self.bs_reader = bs_provider[0] if bs_provider else None
+        self.case_sources["bs"] = (bs_provider[3] if bs_provider else None, bahamas_institution_binding)
         self.xk_reader = xk_provider[0] if xk_provider else None
         self.case_sources["xk"] = (xk_provider[3] if xk_provider else None, kosovo_award_binding)
         self.case_sources["mo"] = (mo_provider[3] if mo_provider else None, macao_award_binding)
@@ -837,7 +843,7 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected a public LAOREG product observation.")
-        elif country in ("ae", "bd", "bh", "cn", "bt", "gh", "ma", "mn", "mo", "ng", "xk"):
+        elif country in ("ae", "bd", "bh", "cn", "bt", "gh", "ma", "mn", "mo", "ng", "xk", "bs"):
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
@@ -912,6 +918,8 @@ class BellExport:
                 raise ValueError("Load the ONSSA approval alias for this register observation.")
             if country == "bt" and references is None:
                 raise ValueError("Load the Ministry letter alias for the archived supplier and tender.")
+            if country == "bs" and references is None:
+                raise ValueError("Load the original Central Bank register and institution mapping.")
             if country == "xk" and references is None:
                 raise ValueError("Load the matching Kosovo PPRC archive and supplier selector.")
             if country == "mo" and references is None:
@@ -1048,6 +1056,18 @@ class BellExport:
                 if prefix != f"vc-{category}" or alias != pair[0] or subject != item.get("subject") or item["id"] in seen_ids:
                     raise ValueError("The archived insurance class or period does not match the selected insurer.")
                 seen_ids.add(item["id"])
+            elif country == "bs":
+                prefix, alias, value = item["id"].split(":")
+                data = bs_observation(value)
+                subject = f"{alias} · {data['status']}"
+                if prefix != "cbob" or alias != pair[0] or subject != item.get("subject"):
+                    raise ValueError("The archive does not match the selected supervised institution.")
+                try:
+                    original = self.bs_reader.status(reference.strip())
+                except SubmissionStatusError:
+                    raise ValueError("The selected original Central Bank edition is unavailable.") from None
+                if original["state"] != data["status"] or original["register_as_of"] != data["register_as_of"]:
+                    raise ValueError("The archive differs from the original Central Bank entry.")
             elif country == "xk":
                 prefix, alias, day = item["id"].split(":")
                 subject = f"{alias} · {KOSOVO_AWARD}"
@@ -1366,7 +1386,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
+                                 bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
             country = archive.country

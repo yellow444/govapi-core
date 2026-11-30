@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "bs",
+  "country": "The Bahamas",
+  "platform": "Central Bank · supervised financial institutions",
+  "summary": "Read a credit union or electronic money provider in the Central Bank register as at 23 October 2026.",
+  "status_adapter": "cbob-supervised-institution",
+  "bell": true,
+  "fields": {
+    "description": "Example supervised institution"
+  },
+  "steps": [
+    {
+      "title": "Select the dated edition",
+      "detail": "Keep the regulator’s original October 2026 supervised institutions PDF outside Git.",
+      "source": "Central Bank of The Bahamas",
+      "url": "https://www.centralbankbahamas.com/bank-supervision/supervised-financial-institutions/supervised-financial-institutions-list-as-at-23-october-2026"
+    },
+    {
+      "title": "Check one institution",
+      "detail": "Match the section, master code and exact institution name. Bell preserves when your organization first observed the entry.",
+      "source": "Bahamas setup guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bs/README.md"
+    }
+  ]
+}
