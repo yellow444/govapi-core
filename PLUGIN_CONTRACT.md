@@ -72,6 +72,8 @@ The response contains `mode: "demo"`, `country: "ru"`, and `receipt: "DEMO-…"`
 
 For Niger, `get_provider_status` returns `receipt_issued_local` with the declared `demo`, `test` or `prod` environment. The Bell archive remains bound to the original digests, issuer and activated device. Its UTC observation records when the local operator first matched that receipt. [Niger SECeF](docs/countries/ne/README.md)
 
+For Bhutan, a selected Department of Surface Transport bid acceptance exposes its letter date as `decision_date`. For Kosovo the selected archived award exposes its own `award_date`. Saint Vincent and the Grenadines returns `licence_period_start` and `licence_period_end` from the FSA notice. Bell records each local first observation independently of the public source dates. [Bhutan](docs/countries/bt/MOIT_ACCEPTANCE.md) · [Kosovo](docs/countries/xk/README.md) · [Saint Vincent and the Grenadines](docs/countries/vc/README.md)
+
 ## Bell feed
 
 Pass each feed as `--feed <file>`. Core accepts at most one feed for each loaded country plugin with `bell: true`. The JSON envelope contains integer `schema: 1`, a matching `country`, string `organization`, `environment: "demo"`, and an `items` array. Each item has string `id`, `subject`, and `received_at`. Core reads the configured file on each feed request. The [Bell importer](https://github.com/yellow444/govapi-bell#feed-contract) creates this format and checks the archive context.

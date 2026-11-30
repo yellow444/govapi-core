@@ -1,38 +1,28 @@
 # Jurisdictions still awaiting a Core profile
 
-**74 of 198 jurisdictions have no Core country manifest in v0.24.** This queue gives each one a service to investigate, the evidence available, and the next deliverable. A country manifest indicates coverage of at least one workflow. Submission, status and notifications have separate evidence in the [operations matrix](OPERATIONS.md).
+**71 of 198 jurisdictions have no Core country manifest in v0.25.** This queue gives each one a service to investigate, the evidence available, and the next deliverable. A country manifest indicates coverage of at least one workflow. Submission, status and notifications have separate evidence in the [operations matrix](OPERATIONS.md).
 
 | Reconciliation | Jurisdictions | With a profile | Remaining |
 | --- | ---: | ---: | ---: |
 | Original technical review | 58 | 56 | 2 |
-| Additional country review | 140 | 68 | 72 |
-| Total | 198 | 124 | 74 |
+| Additional country review | 140 | 71 | 69 |
+| Total | 198 | 127 | 71 |
 
-The regional tables in the [global index](GLOBAL_INDEX.md) and the operations matrix contain the same 198 three-letter jurisdiction codes. Counting each code once removes multi-service duplicates. The [old implementation queue](IMPLEMENTATION_QUEUE.md) identifies the 140-country review cohort. Kyrgyzstan and Uzbekistan are the two remaining jurisdictions from the first cohort. The v0.22 baseline has 114 distinct [manifest IDs](../../plugins). The v0.23 snapshot adds Benin, Laos, Macao, Samoa and Vanuatu. The v0.24 profiles add Papua New Guinea, Solomon Islands, Tonga, DR Congo and Niger. The [rollout](../project/COUNTRY_ROLLOUT.md) retains their operation-specific evidence. For the join, the project's `KSV` maps to `xk` and `WBG` to `ps`. Hong Kong, Macao and Taiwan each keep their own entry. The counts describe this release snapshot.
+The regional tables in the [global index](GLOBAL_INDEX.md) and the operations matrix contain the same 198 three-letter jurisdiction codes. Counting each code once removes multi-service duplicates. The [old implementation queue](IMPLEMENTATION_QUEUE.md) identifies the 140-country review cohort. Kyrgyzstan and Uzbekistan are the two remaining jurisdictions from the first cohort. The v0.22 baseline has 114 distinct [manifest IDs](../../plugins). The v0.23 snapshot adds Benin, Laos, Macao, Samoa and Vanuatu. The v0.24 profiles add Papua New Guinea, Solomon Islands, Tonga, DR Congo and Niger. The v0.25 profiles add Bhutan, Kosovo and Saint Vincent and the Grenadines. The [rollout](../project/COUNTRY_ROLLOUT.md) retains their operation-specific evidence. For the join, the project's `KSV` maps to `xk` and `WBG` to `ps`. Hong Kong, Macao and Taiwan each keep their own entry. The counts describe this release snapshot.
 
 ## Next public reads and local contract checks
 
-1. **Kosovo — archived PPRC award records.** The 2026 OCP JSONL snapshot contains 597 processes. Of these, 377 have the singular `award` key with 388 award objects. Every object's tender number matched its parent tender ID and its `awardStatus` was empty. Of the objects, 361 name exactly one supplier. Prototype a local exact tender and supplier match against the dated archive. Preserve the observation as an archived award entry. Direct API DNS and contract performance remain unverified. [Government API help](https://ocdskrpp.rks-gov.net/Help) · [Archive source, quality and licence](https://data.open-contracting.org/en/publication/115)
-2. **Saint Vincent and the Grenadines — carrier manifest.** Customs lists the national manifest schema, a full-cargo example and a UAT link. The local download connection reset before either file could be validated. Retry from the publisher and start with local XML validation. Remote filing still needs a confirmed participant role and evidence of a Customs registration response. [Customs technical downloads](https://customs.gov.vc/xml-xsd-integration)
-3. Bhutan — e-GP award. Retry the official public listing. Match tender, agency and awardee on the award detail before recording its notification-of-award date. [Government search](https://egp.gov.bt/resources/common/ContractListing.jsp) · [Previous access finding](bt/README.md)
-4. **Belize — cargo manifest XML.** Extract the carrier message and validate one locally generated manifest. Use Customs' separate registration acknowledgement to decide whether an applicant-facing status can be supported. [Belize Customs message description](https://www.customs.gov.bz/download/Manifest%20XML%20Message%20Desc.pdf)
+1. **Belize — cargo manifest XML.** Extract the carrier message and validate a synthetic manifest locally. Determine whether Customs documents a separately correlated acknowledgement. [Message description](https://www.customs.gov.bz/download/Manifest%20XML%20Message%20Desc.pdf)
+2. **Antigua and Barbuda — carrier manifest.** Compare the national manifest layout with a synthetic file, then establish what Customs returns following registration. [Published layout](https://customs.gov.ag/docs/manifest/XML%20manifest%20structure%20-%20ANTIGUA.pdf)
+3. **Bahamas — Click2Clear.** Find the importer instructions and identify which reference links a declaration acceptance to a separately issued release. [Bahamas trade portal](https://www.bahamastradeinfo.gov.bs/click2clear-c2c/)
 
 ## Evidence and completion criteria
 
-The PPRC award counts above were checked against the OCP snapshots as part of v0.24 research. Direct access to the PPRC API remains unconfirmed from this environment. The Saint Vincent and the Grenadines Customs download catalogue documents the files; an accepted carrier manifest has not been verified. Other remaining rows summarize their cited evidence. The country guides describe subsequent live and replay evidence for implemented profiles.
+The remaining rows summarize the cited research. The [rollout](../project/COUNTRY_ROLLOUT.md) records which newly implemented profiles read current or retained public evidence. Customs operations in an already covered country can remain open in the [implementation queue](IMPLEMENTATION_QUEUE.md).
 
 For a public reader, retain only the exact case or entity state supported by the source. A company record shows legal registration status, a procurement award identifies a selected supplier, and a manifest XSD tests file structure. Each is a different operation. A local Bell first observation needs a repeatable source and a stable case key. A provider notification needs evidence of the message itself. The [human test queue](../project/HUMAN_TEST_QUEUE.md) records deferred checks with eligible roles.
 
-## Public records to match (2)
-
-Start from a published record, preserve its provider meaning, and stop on an ambiguous or unavailable result.
-
-| Jurisdiction | Service and current evidence | Next deliverable or deferred check | Source |
-| --- | --- | --- | --- |
-| Bhutan (BTN) | Finance e-GP documents a public awardee and notification-of-award date. Earlier research could not retrieve matching detail. DCRC separately documents a move applicant's status and SMS. | Retry the public award listing and match tender, procuring agency, supplier and date on one detail. Leave the G2C application and SMS to a participating resident. | [Guide](bt/README.md) · [e-GP contract search](https://egp.gov.bt/resources/common/ContractListing.jsp) |
-| Kosovo (KSV) | PPRC procurement records in OCP's JSONL archive have `award` entries in 7,151 of 9,063 processes for 2025 and 377 of 597 for 2026. The 2026 entries match tender IDs but supply no execution state. The archive lists no declared publisher licence. | Bind exact tender number and one named supplier in an operator-selected archival record. Expose the archive record date with its source. A current government award state or a bidder notification needs separate evidence. | [PPRC methods](https://ocdskrpp.rks-gov.net/Help) · [Archive](https://data.open-contracting.org/en/publication/115) |
-
-## Public specifications to implement locally (3)
+## Public specifications to implement locally (2)
 
 Build a synthetic example from the national publication. Record which fields have an issuer response and which have only local validation.
 
@@ -40,7 +30,6 @@ Build a synthetic example from the national publication. Record which fields hav
 | --- | --- | --- | --- |
 | Antigua and Barbuda (ATG) | Customs publishes the carrier XML manifest layout. The published evidence describes file preparation. | Map voyage and manifest references to a small synthetic carrier file. Record which response fields remain undocumented. | [Source](https://customs.gov.ag/docs/manifest/XML%20manifest%20structure%20-%20ANTIGUA.pdf) |
 | Belize (BLZ) | Customs documents the ASYCUDA manifest XML. An XML file alone establishes no registration outcome. | Build an offline structural check for a single carrier manifest. Locate a Belize Customs registration response definition before exposing a case status. | [Source](https://www.customs.gov.bz/download/Manifest%20XML%20Message%20Desc.pdf) |
-| Saint Vincent and the Grenadines (VCT) | Customs lists local manifest XSDs, sample XML and a UAT server. The published files describe the carrier input. | Validate a synthetic full cargo manifest against the local SVG schema. Identify the broker's separate UAT receipt before claiming lodgement. | [Source](https://customs.gov.vc/xml-xsd-integration) |
 
 ## Find the official operation or response contract (52)
 

@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [243 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [245 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
@@ -16,7 +16,9 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
-The catalog contains 124 country profiles. Core reads provider or case status in 105 countries. The read-only MCP can query Bell archives for 90 countries.
+The catalog contains 127 country profiles. Core reads provider or case status in 108 countries. The read-only MCP can query Bell archives for 93 countries.
+
+In Bhutan, read the date on the Department of Surface Transport’s letter accepting a bid. In Kosovo, read a named supplier from a dated public procurement archive. In Saint Vincent and the Grenadines, check an insurer’s class and licence term in the live FSA register. [Bhutan](docs/countries/bt/MOIT_ACCEPTANCE.md) · [Kosovo](docs/countries/xk/README.md) · [Saint Vincent and the Grenadines](docs/countries/vc/README.md)
 
 Papua New Guinea's IPA provides live company registration status and date. Solomon Islands Company Haus supports an exact company read from a saved public search result. Tonga matches a company's published consumption tax listing across two Revenue PDFs. In DR Congo, the e-DEF TEST create and fiscal confirmation were replayed locally. A provider run needs an eligible SFE operator. [Papua New Guinea](docs/countries/pg/README.md) · [Solomon Islands](docs/countries/sb/README.md) · [Tonga](docs/countries/to/README.md) · [DR Congo](docs/countries/cd/README.md)
 

@@ -6,6 +6,8 @@ Czechia already has an alternative with a free tier and paid automation. Dokkio 
 
 The additional-jurisdiction comparison records the free official company lookup in Papua New Guinea, the free Company Haus search in Solomon Islands, and Tonga's free Revenue PDFs. The comparison lists public-client and authority-source evidence separately. [Country comparisons](FREE_ACCESS.md)
 
+Insurers Global already provides free JSON and hosted MCP access for Saint Vincent and the Grenadines. The publisher identifies CC BY 4.0 for its directory data and MIT for website code. For Kosovo, Open Data Kosovo publishes a GPL-2.0 municipal procurement platform. Bhutan’s Ministry freely publishes selected bid acceptance letters. [Insurer interfaces](https://insurers.global/ai/) · [Licences](https://insurers.global/terms/) · [Kosovo public code](https://github.com/opendatakosovo/e-prokurimi) · [Bhutan](bt/MOIT_ACCEPTANCE.md)
+
 ## Published code for an application, API, or client
 
 | Country and service | What is already available | Who can use the government service |

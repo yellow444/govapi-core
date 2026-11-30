@@ -2,7 +2,7 @@
 
 Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific service, submission channel, available status, notifications and access conditions for each jurisdiction.
 
-Core 0.24 includes 124 country profiles. The [queue for the other 74 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
+Core 0.25 includes 127 country profiles. The [queue for the other 71 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
 
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
@@ -26,7 +26,9 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Niger](ne/README.md) | DGI SECeF MCF | Match a local sale-close exchange to the printed QR and counters, with separate device and Bell times | [Core and Bell](../../plugins/ne.json) |
 | [Nigeria](ng/README.md) | NAFDAC Greenbook | Read the public Active registration for one certificate’s NAFDAC registration number, record and approval date | [Core and Bell](../../plugins/ng.json) |
 | [Rwanda](rw/README.md) | RRA EBM VSDC | Read one matched TEST normal-sale receipt and device issue time from retained evidence | [Core and Bell](../../plugins/rw.json) |
-| [Bhutan](bt/README.md) | DCRC census transfer and e-GP public awards | An applicant uses their SMS reference in G2C. A bidder can separately compare a public procurement notice when an individual e-GP result is accessible. | Operator research |
+| [Bhutan](bt/README.md) | Department of Surface Transport • public procurement | Read the exact supplier acceptance and letter date. Census transfer tracking is separate. | [Profile](../../plugins/bt.json) |
+| [Kosovo](xk/README.md) | PPRC archived procurement award | Read the sole named supplier and dated award record from an annual OCP file. | [Profile](../../plugins/xk.json) |
+| [Saint Vincent and the Grenadines](vc/README.md) | FSA domestic insurer register | Read the exact insurer’s class and published licence period. | [Profile](../../plugins/vc.json) |
 | [Croatia](hr/README.md) | Constitutional Court decisions in Narodne novine | Read the outcome, decision date and gazette publication date for a selected upheld U-III complaint | [Core and Bell](../../plugins/hr.json) |
 | [Bolivia](bo/README.md) | SIN · SIAT PILOTO | Follow the validation state of an existing mass invoice batch | [Core and Bell](../../plugins/bo.json) |
 | [Honduras](hn/README.md) | CDPC merger resolutions | Find a Commission acknowledgement of the selected merger notification | [Core and Bell](../../plugins/hn.json) |
