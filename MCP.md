@@ -37,13 +37,15 @@ For a no-account read, try `get_provider_status(country="lv", alias="public-exam
 
 For Bosnia and Herzegovina, `get_provider_status(country="ba", alias="public-example")` returns the publication date of one national procurement award notice. To read the same notice again, configure a fixed alias. [Award notice setup](docs/countries/ba/README.md)
 
+Use a fixed alias to read a Guyana environmental notice, Monaco building-permit ruling, or San Marino land-acquisition resolution. For Guyana, the same alias can be used to read Bell's first observation. [Guyana](docs/countries/gy/README.md) · [Monaco](docs/countries/mc/README.md) · [San Marino](docs/countries/sm/README.md)
+
 For North Macedonia, `get_provider_status(country="mk", alias="my-contract")` returns the contract date, Bureau dispatch date and source edition. After a Bell import, `list_notifications(country="mk", reference="my-contract")` returns the time your organization first observed that entry. [Bureau file guide](docs/countries/mk/README.md)
 
 For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")` or your configured merger alias. Use `list_notifications(country="ph", reference="my-opinion")` for Bell's observation. [Philippines](docs/countries/ph/README.md)
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
-For a reproducible installation, clone Core with `git clone --branch v0.10.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.10.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.11.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.11.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 For an Irish planning appeal, `get_provider_status(country="ie", alias="my-appeal")` returns the Commission's published decision. The `decision_date` field is its signed calendar date. A bot can also use `list_notifications` to ask whether a specific supplier appears on a dated award imported from the Dominican Republic (`do`), Uruguay (`uy`) or Zambia (`zm`). The organization's local mapping selects the exact award and supplier. [Irish planning decisions](docs/countries/ie/PLANNING_APPEALS.md) · [Dominican Republic](docs/countries/do/README.md) · [Uruguay](docs/countries/uy/README.md) · [Zambia](docs/countries/zm/README.md)
 
@@ -63,7 +65,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.10.0/govapi_mcp-0.10.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.11.0/govapi_mcp-0.11.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:

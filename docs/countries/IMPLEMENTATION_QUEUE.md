@@ -127,3 +127,5 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 | [West Bank and Gaza (WBG)](https://eportal.gov.ps/newportal/) | Discovery | The public portal describes user services. Locate a published machine interface and a service owner willing to authorize TEST. |
 
 Regional service research covers [four Balkan jurisdictions](BALKAN_PROCUREMENT.md), [the Caribbean and Honduras](CARIBBEAN_AND_HONDURAS.md), [African and Asian procurement sources](PUBLIC_PROCUREMENT_SOURCES.md) and [eight Pacific applicant services](PACIFIC_APPLICANT_SERVICES.md). [TEST filing access and next steps](../project/TEST_SUBMISSION_ACCESS.md)
+
+[European small states](EUROPEAN_SMALL_STATES.md) compares public planning and court records in five jurisdictions. [Environmental participation](LATIN_AMERICAN_ENVIRONMENTAL_CASES.md) distinguishes observing a published decision from bringing an appeal. [Applicant sandbox access](../project/APPLICANT_SANDBOX_ACCESS.md) records the caller role and authority for test submissions.
