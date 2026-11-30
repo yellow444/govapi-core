@@ -33,3 +33,7 @@ For the deferred acceptance check, the enrolled department’s authorized operat
 ## Public alternatives and source
 
 The government's public .NET REST template demonstrates authentication, API versioning and sample endpoints. The repository includes an MIT license and a non-production usage statement in its README. Source and pricing for the deployed CY Notify gateway remain unconfirmed. [Government REST template](https://github.com/gov-cy/dsf-api-template-net6) · [Official service overview](https://dev.azure.com/cyprus-gov-cds/Documentation/_wiki/wikis/Documentation/65/Overview)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

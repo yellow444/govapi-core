@@ -9,3 +9,7 @@ Rahvaalgatus is operated by the Estonian Cooperation Assembly in cooperation wit
 3. A bot can call `get_provider_status(country="ee", alias="public-example")` on the default setup or supply its own configured alias. Results describe discussion, signature collection, parliamentary processing, government processing or conclusion. The service exposes separate procedures for actual signatures and submissions.
 
 The GovAPI adapter read the public service directly without credentials. The combined event feed documented by the operator supports ordering and limiting across initiatives. Core returns the phase for the selected initiative. Rahvaalgatus publishes its own implementation and license. [Public source and license](https://github.com/rahvaalgatus/rahvaalgatus) · [Parliament initiative portal](https://rahvaalgatus.ee/parliament)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

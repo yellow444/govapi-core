@@ -26,3 +26,7 @@ A third-party MIT-licensed PHP SDK covers mailbox operations and authentication.
 ## Verification
 
 The Core adapter was exercised with local synthetic responses from the UA API v3 contract. A provider run requires an approved INT mailbox, current token and its existing dispatch task.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

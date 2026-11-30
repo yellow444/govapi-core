@@ -40,3 +40,7 @@ A developer registered for the IO sandbox can test standard messaging with the s
 The public profile endpoint returned HTTP 401 to an unauthenticated GET. With a synthetic PagoPA transport, the loopback UI endpoint submitted one message, Core read its matched status and two Bell imports added one then zero events. After restarting Core, an installed MCP wheel read the status and the original creation time. A separate exercise confirmed that a lost response leaves the journal locked against resubmission. No credentialed submission was exercised.
 
 **Pending operator check.** An institution's registered IO sandbox developer with a sandbox-only subscription and its service ID runs steps 1–6. Confirm that the test citizen permits the sender, that one submission is created, that the matched status and creation date are returned and that two Bell imports retain one event. Record the result and access date without copying the key, service or message identifier into the project.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

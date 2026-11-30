@@ -10,3 +10,7 @@ VMI gives an uploaded register file a `trackingNumber`. Its `CheckState` operati
 **Existing software.** Apskaita5 publishes its Lithuanian accounting system and its i.SAF invoice register exporter under the Microsoft Public License. Operators can use that code to prepare register data. GovAPI reads the state VMI assigns after upload. [Apskaita5 source](https://github.com/Apskaita5/Apskaita5) · [i.SAF exporter](https://github.com/Apskaita5/Apskaita5/blob/master/Source/Apskaita5/Apskaita5/ActiveReports/Declarations/InvoiceRegisterISaf_1.vb)
 
 **Verification.** An anonymous request for the DEMO WSDL stopped at the TLS handshake, consistent with VMI's access instructions. GovAPI's request binding and response handling were exercised with a synthetic WSDL and SOAP messages. A live status requires the authorized DEMO certificate and an existing file.
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

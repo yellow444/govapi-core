@@ -36,3 +36,7 @@ A sending authority whose delivery system routed an item through the Austrian el
 Companies can use Mein Postkorb in USP to receive government mail. An authorized mail recipient activates automatic collection and a USP administrator configures the certificate. USP documents a TEST/demo service. Fetching a specific message can affect pickup records, so the GovAPI importer reads only a proof already held by the sender. [USP automatic collection](https://www.usp.gv.at/en/mein-postkorb/einstellungen/automatische-abholung.html) · [Official setup and operation guide](https://www.usp.gv.at/dam/jcr%3A0909b669-4372-438f-b3fd-c42a37ffc5f4/Mein_Postkorb_AutomatischeAbholung_HowTo.pdf)
 
 The Federal Chancellery lists **MOA-ZS**, existing open-source sender middleware that processes delivery evidence and status information. Its public source is available for teams planning a full sender integration. Service access still depends on the authority's agreement with a delivery system. [Government description](https://www.bundeskanzleramt.gv.at/agenda/digitalisierung/elektronische-zustellung/e-zustellung-technische-informationen.html) · [MOA-ZS source](https://git.egiz.gv.at/moa-zs/)
+
+## Cross-border VAT registration
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

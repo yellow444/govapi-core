@@ -15,3 +15,7 @@ GOV.UK Forms accepts forms. Notify sends emails, SMS and letters for eligible pu
 Eligible services can send email free of charge. SMS has an allowance and letters are chargeable. Both Notify's API and GOV.UK Forms have published source. [Notify pricing](https://www.notifications.service.gov.uk/pricing) · [Notify backend](https://github.com/alphagov/notifications-api) · [Forms](https://github.com/govuk-forms/forms)
 
 The adapter and archive have been exercised with local synthetic responses. A provider run requires an authorized test key and a queryable notification.
+
+## Northern Ireland VAT registration for EU goods trade
+
+A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)
