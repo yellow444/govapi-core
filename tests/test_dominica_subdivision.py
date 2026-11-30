@@ -24,7 +24,7 @@ class SubdivisionDecisionTests(TestCase):
     def test_reads_printed_precision_and_label(self):
         self.assertEqual(decision("Approved 8/12/2005"), {"state": STATES["Approved"],
                          "decision_date_printed": "8/12/2005", "decision_date": "2005-12-08"})
-        self.assertEqual(decision("Withdrawn-29/06/99"), {"state": STATES["Withdrawn"], "decision_date_printed": "29/06/99"})
+        self.assertEqual(decision("Withdrawn-17/05/89"), {"state": STATES["Withdrawn"], "decision_date_printed": "17/05/89"})
         self.assertEqual(decision("Disapproved-07/06/97"), {"state": STATES["Disapproved"], "decision_date_printed": "07/06/97"})
         self.assertEqual(decision("Approved 2001"), {"state": STATES["Approved"], "decision_date_printed": "2001"})
         self.assertEqual(decision("Pending"), {"state": STATES["Pending"]})
