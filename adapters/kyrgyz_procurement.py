@@ -13,7 +13,8 @@ from public_case_watch import KG_AWARD, KG_SOURCE
 LIMIT = 8 * 1024 * 1024
 FAIL = "No unique matching active award, valid bid and legal supplier in this archived procurement."
 ID = re.compile(r"[1-9][0-9]{0,17}")
-STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})")
+STAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?"
+                   r"(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])")
 
 
 def selector(reference):
