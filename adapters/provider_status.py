@@ -63,6 +63,8 @@ COUNTRY_ADAPTERS = {
     "si": "furs-incoming-reply",
     "pe": "sunat-beta-ticket",
     "fj": "vms-sandbox-signed-invoice",
+    "ws": "tims-vsdc-vendor-receipt",
+    "vu": "vsms-vsdc-vendor-receipt",
     "sv": "dte-test-reception",
     "gt": "digifact-test-invoice",
     "ro": "anaf-invoice-test",
@@ -284,13 +286,14 @@ def bind_provider(country, references):
         client = GuatemalanDigifactTest(setting("GOVAPI_GT_STATUS_TOKEN"), setting("GOVAPI_GT_STATUS_ISSUER"),
                                         setting("GOVAPI_GT_STATUS_USERNAME"))
         return client, SubmissionStatusError, "certifier invoice record"
-    if country == "fj":
-        from adapters.fiji_taxcore import FijiTaxCoreSandbox, SubmissionStatusError
+    if country in ("fj", "ws", "vu"):
+        from adapters.fiji_taxcore import TaxCoreSandbox, SubmissionStatusError
 
-        client = FijiTaxCoreSandbox(
-            setting("GOVAPI_FJ_STATUS_ORIGIN"), setting("GOVAPI_FJ_STATUS_PAC"),
-            setting("GOVAPI_FJ_STATUS_CERT_FILE"), setting("GOVAPI_FJ_STATUS_KEY_FILE"),
-            os.environ.get("GOVAPI_FJ_STATUS_KEY_PASSWORD"), os.environ.get("GOVAPI_FJ_STATUS_CA_FILE"),
+        prefix = "GOVAPI_" + country.upper() + "_STATUS_"
+        client = TaxCoreSandbox(
+            setting(prefix + "ORIGIN"), setting(prefix + "PAC"), setting(prefix + "CERT_FILE"), setting(prefix + "KEY_FILE"),
+            os.environ.get(prefix + "KEY_PASSWORD"), os.environ.get(prefix + "CA_FILE"),
+            country=country, issuer=setting(prefix + "ISSUER") if country != "fj" else None,
         )
         return client, SubmissionStatusError, "signed fiscal invoice"
     if country == "ro":
@@ -617,7 +620,7 @@ class ProviderStatuses:
             raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if country == "cy" and (reference != CY_PILOT or alias != CY_ALIAS):
             raise KeyError("Select the controlled CY Notify TEST email.")
@@ -676,6 +679,10 @@ class ProviderStatuses:
                     raise ProviderStatusError("The SSeV message has no confirmed TEST ID.") from None
                 return {"country": "bg", "binding": binding, **result}
             return result
+        if country in ("ws", "vu"):
+            if watch:
+                return {"country": country, "kind": kind, "binding": client.binding(reference), **result}
+            return {"kind": kind, **result}
         if country == "pt" and reference == PT_PILOT:
             if watch:
                 try:

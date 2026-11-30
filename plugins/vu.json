@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "vu",
+  "country": "Vanuatu",
+  "platform": "VSMS · TaxCore vendor sandbox",
+  "summary": "Recover a signed invoice for an enrolled test POS in the shared vendor sandbox.",
+  "status_adapter": "vsms-vsdc-vendor-receipt",
+  "bell": true,
+  "fields": {
+    "description": "Example POS receipt"
+  },
+  "steps": [
+    {
+      "title": "Choose an existing test invoice",
+      "detail": "Set the POS certificate, PAC and expected test issuer locally. Link one request and invoice to an alias.",
+      "source": "Vanuatu vendor enrollment",
+      "url": "https://vanuatucustoms.gov.vu/taxes-and-licensing/vsms.html"
+    },
+    {
+      "title": "Read the retained result",
+      "detail": "Check status while the controller retains the invoice. Bell can record the first matching observation.",
+      "source": "V-SDC sandbox operations",
+      "url": "https://vsdc.sandbox.taxcore.online/swagger/v3/swagger.json"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Samoa · TIMS vendor sandbox
+
+Samoa's Ministry of Revenue invites POS and E-SDC vendors to use the v3 Tax Invoice Monitoring System sandbox. The Ministry's environment guide names a shared V-SDC development host and distinguishes the administrative accreditation for Samoa. [Ministry notice for vendors](https://revenue.gov.ws/2025/07/01/testing-v2-accredited-pos-and-e-sdc-solutions-in-the-version-3-v3-sandbox-of-the-tax-invoice-monitoring-system-tims/) · [Environment and accreditation authorities](https://tap.tims.revenue.gov.ws/Help/Home/ExportToPdf?all=true&file=Identification-of-Environments&hash=437606366)
+
+Register through the Ministry's vendor process, choose the Samoa test enrollment and obtain the test POS certificate and PAC. Use the `ws` profile for the [step-by-step receipt and Bell workflow](../SHARED_VSDC_RECEIPTS.md). An accredited product's listing, an operator's sandbox invoice and a private applicant message are three independent records. The Ministry publishes vendor and product names and offers a free POS app. A registered vendor can compare its own product's accreditation in its portal. [Ministry accreditation lists and free POS](https://revenue.gov.ws/inland-revenue-services/)
+
+The vendor publishes a C# V-SDC client and an Android POS under MIT. Both are free source alternatives for implementing POS functions. [C# client](https://github.com/Data-Tech-International/VSDCRequestSubmitterV3.0) · [Android POS](https://github.com/Data-Tech-International/Taxcore-MobilePOS-Android)

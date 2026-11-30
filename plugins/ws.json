@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ws",
+  "country": "Samoa",
+  "platform": "TIMS · TaxCore vendor sandbox",
+  "summary": "Recover a signed invoice for an enrolled test POS in the shared vendor sandbox.",
+  "status_adapter": "tims-vsdc-vendor-receipt",
+  "bell": true,
+  "fields": {
+    "description": "Example POS receipt"
+  },
+  "steps": [
+    {
+      "title": "Choose an existing test invoice",
+      "detail": "Set the POS certificate, PAC and expected test issuer locally. Link one request and invoice to an alias.",
+      "source": "Samoa vendor enrollment",
+      "url": "https://revenue.gov.ws/2025/07/01/testing-v2-accredited-pos-and-e-sdc-solutions-in-the-version-3-v3-sandbox-of-the-tax-invoice-monitoring-system-tims/"
+    },
+    {
+      "title": "Read the retained result",
+      "detail": "Check status while the controller retains the invoice. Bell can record the first matching observation.",
+      "source": "V-SDC sandbox operations",
+      "url": "https://vsdc.sandbox.taxcore.online/swagger/v3/swagger.json"
+    }
+  ]
+}
