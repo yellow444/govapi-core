@@ -26,9 +26,13 @@ For an authenticated bot pilot, Core already has a Fiji-specific reader for the 
 
 A registry client account can file a business licence application. The account administrator provides government-issued photo ID and can add authorized staff. The Registrar may request information by email and hold the application as pending. On approval, the applicant receives the licence certificate by email. Changing an existing entity requires authority over that entity. An authorized representative can view its full registry information for free. Filing fees have a separate published schedule. A free public TEST, an applicant-status API and a structured email delivery contract were not identified. [Registry procedures](https://businessregistries.gov.to/public/howto.aspx) · [Client account and staff roles](https://businessregistries.gov.to/public/setupaccount.aspx?lang=en-US) · [Ministry fee schedules](https://www.mted.gov.to/download-revised-fee-schedules-excel-for-companies-business-licences-and-business-names/)
 
+Tonga's separate [CT listing reader](to/README.md) matches two public Revenue PDFs. The corporate Entity Search documents a free status lookup. An unattended query reached an interactive challenge. An eligible applicant can separately compare a filing and the Registrar's email. [Registry help](https://businessregistries.gov.to/public/howto.aspx?cn=SearchBusinessEntities)
+
 ## Solomon Islands · File a business name and retrieve its certificate
 
 The applicant creates a free Company Haus account, enters business and owner information, tops up the account and submits the application. Registering the name costs SBD 150. Company Haus emails the certificate when the application is finalized. The applicant can also access it through their dashboard, and the register supports a public search for issued certificates. For GovAPI, the remaining dependency is an operator-authorized structured receipt or a documented applicant-status interface. The reviewed materials describe a production web service without a published free TEST. [Account, filing and outcome](https://www.solomonbusinessregistry.gov.sb/business-names/how-to-register-a-business-name/the-registration-process/) · [Registry fee schedule](https://www.solomonbusinessregistry.gov.sb/business-names/fees-help-support-business-names/fees-and-penalties/)
+
+A separate [Core company reader](sb/README.md) checks the legal status and incorporation date in the operator's saved public Company Haus search result. [Company search](https://www.solomonbusinessregistry.gov.sb/companies/how-to-search-companies/)
 
 ## Palau · Traveler's entry form and emailed QR receipt
 
@@ -37,6 +41,8 @@ An actual departing traveler completes the official entry form within 72 hours b
 ## Papua New Guinea · Registration and a public entity status
 
 A client account can submit a business name or company registration for the Registrar's review. The Registrar can request more information by email and sends the certificate by email on approval. Changes to an existing entity require filing authority. An authorized account can inspect the entity's full record free of charge. Anyone can use the free basic entity search to see its registration number, date and current status. The public search concerns registered entities. Forms pending review belong in the applicant workflow, and filing or detailed search fees may apply. A public applicant API or TEST environment was not identified. [IPA registry guide](https://www.ipa.gov.pg/public/howto.aspx) · [Authority and free searches](https://www.ipa.gov.pg/public/howto.aspx?cn=SearchBusinessEntities&ctk=CompanyHowTo) · [Business registration](https://ipa.gov.pg/public/howto.aspx?cn=RegisterBusinessName&ctk=CompanyHowTo)
+
+The [Core IPA reader](pg/README.md) matches the public company number and legal name. Its registration date belongs to the register. Bell records when the local organization observed the status. [Public search](https://www.ipa.gov.pg/Corp/Search.aspx)
 
 ## Marshall Islands · Verify an issued vessel certificate
 

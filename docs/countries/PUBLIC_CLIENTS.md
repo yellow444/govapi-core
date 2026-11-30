@@ -4,6 +4,8 @@ Reviewed November 29, 2026. A [companion comparison](FREE_ACCESS.md) covers the 
 
 Czechia already has an alternative with a free tier and paid automation. Dokkio Basic includes a data mailbox and deadline tracking for one company and one user. The provider lists API and MCP in Pro, and multiple companies and webhooks in Team. Its pricing page establishes feature availability. A public source repository for Dokkio remains unverified. Datovka, listed below, publishes its mailbox client source. [Dokkio feature comparison](https://dokkio.cz/cenik/) · [Datovka source](https://gitlab.nic.cz/datovka/datovka)
 
+The additional-jurisdiction comparison records the free official company lookup in Papua New Guinea, the free Company Haus search in Solomon Islands, and Tonga's free Revenue PDFs. The comparison lists public-client and authority-source evidence separately. [Country comparisons](FREE_ACCESS.md)
+
 ## Published code for an application, API, or client
 
 | Country and service | What is already available | Who can use the government service |

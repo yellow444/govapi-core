@@ -2,12 +2,15 @@
 
 Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific service, submission channel, available status, notifications and access conditions for each jurisdiction.
 
-Core 0.23 includes 119 country profiles. The [queue for the other 79 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
+Core 0.24 includes 124 country profiles. The [queue for the other 74 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
 
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Papua New Guinea](pg/README.md) | IPA Business Entity Search | Read the legal registration status and date from the public company row. | [Profile](../../plugins/pg.json) |
+| [Solomon Islands](sb/README.md) | Company Haus companies register | Read the status and incorporation date from one saved public result. | [Profile](../../plugins/sb.json) |
+| [Tonga](to/README.md) | Revenue consumption tax register | Match a company across two CT publications. | [Profile](../../plugins/to.json) |
 | [Lao PDR](la/README.md) | LAOREG public registrations | Read a matched licence owner’s printed authorization and expiry dates | [Core and Bell](../../plugins/la.json) |
 | [Macao](mo/README.md) | DSAL written consultation awards | Read the decision date from the original award to one company | [Core and Bell](../../plugins/mo.json) |
 | [Democratic Republic of the Congo](cd/README.md) | DGI e-DEF TEST | Create a synthetic sale, match the pending details and confirm it separately | [Core and Bell](../../plugins/cd.json) |

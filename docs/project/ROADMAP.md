@@ -21,9 +21,13 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-For the 79 jurisdictions still awaiting a first Core profile after v0.23, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies which public records or published contracts can be investigated immediately and which operations need an authorized operator.
+For the 74 jurisdictions still awaiting a first Core profile after v0.24, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies which public records or published contracts can be investigated immediately and which operations need an authorized operator.
 
-Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.23.0 has 119 profiles, status readers in 100 countries and read-only MCP access to Bell archives in 85 countries. The operations matrix and operator queue cover 240 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.24.0 has 124 profiles, status readers in 105 countries and read-only MCP access to Bell archives in 90 countries. The operations matrix and operator queue cover 243 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+
+Papua New Guinea's IPA provides live company registration status and date. Solomon Islands Company Haus supports an exact company read from a saved public search result. Tonga matches a company's published consumption tax listing across two Revenue PDFs. In DR Congo, the e-DEF TEST create and fiscal confirmation were replayed locally. A provider run needs an eligible SFE operator. [Papua New Guinea](../countries/pg/README.md) · [Solomon Islands](../countries/sb/README.md) · [Tonga](../countries/to/README.md) · [DR Congo](../countries/cd/README.md)
+
+In Niger, Core checks the SECeF device's invoice-close response against the printed QR fields. The DGI's published example was checked offline. An authorized operator can compare a real device response with its corresponding printout. [Niger](../countries/ne/README.md)
 
 Benin supports a two-step synthetic sale in DGI TEST. Lao PDR and Macao expose public product registrations and procurement decisions. Samoa and Vanuatu share a TaxCore vendor sandbox for recovering a retained fiscal receipt. [Benin](../countries/bj/README.md) · [Lao PDR](../countries/la/README.md) · [Macao](../countries/mo/README.md) · [Samoa](../countries/ws/README.md) · [Vanuatu](../countries/vu/README.md)
 
