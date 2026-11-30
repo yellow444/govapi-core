@@ -410,9 +410,12 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "az" && data.licence_issue_date) providerResult.textContent += " · Licence issue date " + data.licence_issue_date;
+    if (profile.id === "az" && data.licence_revocation_date) providerResult.textContent += " · Licence revocation date " + data.licence_revocation_date;
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
+    if (profile.id === "lc") providerResult.textContent += " · " + data.class_of_business + " · FSRA register as of " + data.register_as_of;
     if (profile.id === "kw") providerResult.textContent += " · Live Central Bank of Kuwait register";
     if (profile.id === "li" && data.licence_change_date) providerResult.textContent += " · Licence change " + data.licence_change_date + " · FMA report as of " + data.report_as_of;
     if (profile.id === "kg" && data.award_date) providerResult.textContent += " · Award date " + data.award_date + " · Compiled release " + data.compiled_release_date + " · Saved 2022 archive";
