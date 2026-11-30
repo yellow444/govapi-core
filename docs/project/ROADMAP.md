@@ -2,6 +2,8 @@
 
 November 30, 2026
 
+The [public task board](https://github.com/users/yellow444/projects/7) tracks open Core and Bell work, contributor tasks and completed milestones. Open a card to see the expected outcome or propose a change through a linked repository.
+
 GovAPI Hub brings country plugins and Bell together in one interface. The public distribution supports one operator and organization. The team edition adds roles, multiple organizations, scheduling, routing, and an audit trail.
 
 | Phase | Deliverables | Exit criteria |
