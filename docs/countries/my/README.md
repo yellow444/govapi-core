@@ -21,7 +21,9 @@ MyInvois exposes tax document submission and validation through Malaysia's Inlan
    python bell.py --provider-events my --reference my-pilot-invoice --organization test-office --environment test --db "<local database>" --output "<local feed>"
    ```
 
-   Restart Core with the same arguments plus `--bell-feed "<local feed>"`. Open **Notifications** or call `list_notifications(country="my", reference="my-pilot-invoice")`. Bell preserves the provider's validation time and binds the archive alias to the specific submitted document. The MyInvois notification-history endpoint separately tracks taxpayer messages and channel delivery. [Notification-history API](https://sdk.myinvois.hasil.gov.my/api/06-get-notifications/)
+   Restart Core with the same arguments plus `--bell-feed "<local feed>"`. Open **Notifications** or call `list_notifications(country="my", reference="my-pilot-invoice")`. Bell preserves the provider's validation time. Core matches the local feed to the accepted invoice in the pilot journal on each read. The MyInvois notification-history endpoint separately tracks taxpayer messages and channel delivery. [Notification-history API](https://sdk.myinvois.hasil.gov.my/api/06-get-notifications/)
+
+   To upgrade an older feed, run `python bell.py --db "<original Bell database>" --read --output "<local feed>"` from Bell. This recovers the invoice fingerprint offline. Keep the raw export and database outside Git. For archive-only access, start `python serve.py --plugin plugins/my.json --bell-feed "<local feed>"` with the upgraded file. This mode reads the saved validation time without a sandbox token or a connected pilot.
 
 ## Free alternatives and public code
 

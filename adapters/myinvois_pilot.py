@@ -87,6 +87,13 @@ def submit(token, document):
     return "Accepted for processing", batch, item["uuid"]
 
 
+def invoice_binding(batch, uuid, digest):
+    if (not isinstance(batch, str) or not UID.fullmatch(batch) or not isinstance(uuid, str) or not UID.fullmatch(uuid)
+            or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+        raise ValueError("The local MyInvois journal has no accepted invoice to match.")
+    return sha256(f"my|{batch}|{uuid}|{digest}".encode()).hexdigest()
+
+
 class MyInvoisPilot(MyInvoisSandbox):
     def __init__(self, token, directory):
         super().__init__(token)
@@ -121,6 +128,17 @@ class MyInvoisPilot(MyInvoisSandbox):
                 db.execute("UPDATE invoice SET state=?, batch=?, uuid=? WHERE id=1", (state, batch, uuid))
             return {"state": state}
 
+    def archive_binding(self):
+        """Identify the accepted invoice from the local journal without contacting MyInvois."""
+        try:
+            with closing(sqlite3.connect(self.db.as_uri() + "?mode=ro", uri=True)) as db:
+                row = db.execute("SELECT batch,uuid,digest FROM invoice WHERE id=1").fetchone()
+        except sqlite3.Error:
+            raise ValueError("The local MyInvois journal could not be read.") from None
+        if not row:
+            raise ValueError("The local MyInvois journal has no accepted invoice to match.")
+        return invoice_binding(*row)
+
     def status(self, reference):
         if reference != PILOT:
             return super().status(reference)
@@ -133,8 +151,10 @@ class MyInvoisPilot(MyInvoisSandbox):
         if not row or not row[2]:
             return result
         _, code, batch, uuid, digest = row
-        if not UID.fullmatch(batch) or not UID.fullmatch(uuid):
-            raise SubmissionStatusError("Invalid pilot journal.")
+        try:
+            binding = invoice_binding(batch, uuid, digest)
+        except ValueError:
+            raise SubmissionStatusError("Invalid pilot journal.") from None
         reply = get_json(HOST, ROUTE + batch + "?pageNo=1&pageSize=1", self.token)
         try:
             item, = reply["documentSummary"]
@@ -143,7 +163,7 @@ class MyInvoisPilot(MyInvoisSandbox):
                     or item["status"] not in ("Submitted", "Valid", "Invalid", "Cancelled")):
                 raise ValueError
             result["state"] = item["status"]
-            result["binding"] = sha256(f"my|{batch}|{uuid}|{digest}".encode()).hexdigest()
+            result["binding"] = binding
             if item["status"] == "Valid":
                 when = datetime.fromisoformat(item["dateTimeValidated"])
                 if when.utcoffset() is None:

@@ -439,11 +439,13 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path):
+    def __init__(self, path, myinvois_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
         self.scope = None
+        self.myinvois_pilot = myinvois_pilot
+        self.myinvois_binding = None
         feed = self.read()
         self.country = feed["country"]
         self.scope = (self.country, feed["organization"], feed["environment"])
@@ -468,6 +470,13 @@ class BellExport:
                 or type(feed.get("schema")) is not int or feed["schema"] != 1 or not isinstance(feed["items"], list)
                 or self.scope is not None and self.scope != (country, organization, environment)):
             raise ValueError("Invalid Bell archive context.")
+        if country == "my":
+            binding = feed.get("case_binding")
+            if not isinstance(binding, str) or not re.fullmatch(r"[0-9a-f]{64}", binding):
+                raise ValueError("Re-export the MyInvois feed from its original Bell database with --read and --output.")
+            if (self.myinvois_binding is not None and self.myinvois_binding != binding
+                    or self.myinvois_pilot is not None and self.myinvois_pilot.archive_binding() != binding):
+                raise ValueError("The Bell archive belongs to a different MyInvois pilot invoice.")
         items = []
         for item in feed["items"]:
             if not isinstance(item, dict):
@@ -497,7 +506,7 @@ class BellExport:
                     raise ValueError("Invalid provider milestone label.")
                 alias, separator, label = item["subject"].partition(" · ")
                 if (not separator or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,31}", alias)
-                        or label not in MILESTONE_LABELS[country]):
+                        or label not in MILESTONE_LABELS[country] or country == "my" and alias != MY_ALIAS):
                     raise ValueError("Invalid provider milestone.")
                 digest = hashlib.sha256(f"{alias}|{label}|{stamp}".encode()).hexdigest()
                 if item["id"] != f"event:{alias}:{digest}":
@@ -507,6 +516,8 @@ class BellExport:
         items.sort(key=lambda entry: entry["received_at"], reverse=True)
         output = {"schema": 1, "country": country, "organization": organization, "environment": environment,
                   "items": items}
+        if country == "my" and self.myinvois_binding is None:
+            self.myinvois_binding = binding
         output.update(public_attribution(country, environment))
         if country == "np":
             output["environment_source"] = feed["environment_source"]
@@ -553,13 +564,6 @@ def main():
         plugins = load_plugins(sorted((WEB.parent / "plugins").glob("*.json")) if args.all_plugins else args.plugin)
         provider_statuses = ProviderStatuses(args.status_config, plugins)
         feeds = load_feeds(args.feed, plugins)
-        bell_exports = {}
-        for path in args.bell_feed:
-            archive = BellExport(path)
-            country = archive.country
-            if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
-                raise ValueError("Load one Bell-enabled country manifest and one export per country.")
-            bell_exports[country] = archive
         fit_connect = None
         fit_connect_bell = None
         ksef_test = None
@@ -591,6 +595,13 @@ def main():
                 raise ValueError("The Malaysia pilot alias and internal reference are reserved.")
             references[MY_ALIAS] = MY_PILOT
             provider_statuses.providers["my"] = (myinvois_pilot, SubmissionStatusError, "e-invoice batch", references)
+        bell_exports = {}
+        for path in args.bell_feed:
+            archive = BellExport(path, myinvois_pilot)
+            country = archive.country
+            if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
+                raise ValueError("Load one Bell-enabled country manifest and one export per country.")
+            bell_exports[country] = archive
         if args.isds_test_state:
             if plugins.get("cz", {}).get("status_adapter") != "isds-test-status":
                 raise ValueError("Load the Czechia ISDS TEST manifest before enabling the pilot.")

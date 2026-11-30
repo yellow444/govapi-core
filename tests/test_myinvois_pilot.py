@@ -1,9 +1,11 @@
 import base64
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -12,6 +14,7 @@ from unittest.mock import MagicMock, patch
 
 from adapters.myinvois_pilot import HOST, PILOT, ROUTE, MyInvoisPilot, VALIDATED
 from adapters.submission_status import SubmissionStatusError
+from serve import BellExport
 
 
 INVOICE = {"_D": "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2",
@@ -65,6 +68,35 @@ class MyInvoisTests(unittest.TestCase):
             self.assertEqual(self.pilot.status(PILOT)["state"], "Outcome unknown")
             MyInvoisPilot("new-token", self.path).send_one()
             self.assertEqual(connect.call_count, 1)
+
+    def test_archived_invoice_must_match_the_local_journal_on_every_read(self):
+        with patch("adapters.myinvois_pilot.HTTPSConnection", return_value=self.submit_response(202)):
+            self.pilot.send_one()
+        feed = self.path / "feed.json"
+        source = {"schema": 1, "country": "my", "organization": "test-office", "environment": "test",
+                  "items": [], "case_binding": self.pilot.archive_binding()}
+        feed.write_text(json.dumps(source), encoding="utf-8")
+        with patch("adapters.myinvois_pilot.get_json", side_effect=AssertionError("offline read")):
+            archive = BellExport(feed, self.pilot)
+            standalone = BellExport(feed)
+            self.assertNotIn("case_binding", archive.read())
+            self.assertEqual(archive.read(), standalone.read())
+            with closing(sqlite3.connect(self.pilot.db)) as journal, journal:
+                journal.execute("UPDATE invoice SET uuid='OtherSyntheticInvoice' WHERE id=1")
+            with self.assertRaisesRegex(ValueError, "different"):
+                archive.read()
+            with self.assertRaisesRegex(ValueError, "different"):
+                BellExport(feed, self.pilot)
+            self.assertEqual(standalone.read()["country"], "my")
+            source["case_binding"] = self.pilot.archive_binding()
+            feed.write_text(json.dumps(source), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "different"):
+                standalone.read()
+            del source["case_binding"]
+            feed.write_text(json.dumps(source), encoding="utf-8")
+            for pilot in (None, self.pilot):
+                with self.subTest(pilot=pilot), self.assertRaisesRegex(ValueError, "Re-export"):
+                    BellExport(feed, pilot)
 
     def test_validation_precedes_reservation(self):
         self.invoice.write_bytes(b"{}")
