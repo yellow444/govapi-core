@@ -97,6 +97,7 @@ function select(profile) {
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
   byId("altinn-pilot").hidden = !(profile.id === "no" && profile.correspondence_test_enabled);
+  byId("ssev-pilot").hidden = !(profile.id === "bg" && profile.ssev_test_enabled);
   byId("anaf-pilot").hidden = !(profile.id === "ro" && profile.anaf_test_enabled);
   byId("sfec-pilot").hidden = !(profile.id === "cg" && profile.sfec_test_enabled);
   byId("cy-notify-pilot").hidden = !(profile.id === "cy" && profile.cy_notify_test_enabled);
@@ -213,6 +214,12 @@ async function submitPreparedRequest(event, country, enabled, feedback, question
     button.disabled = false;
   }
 }
+
+byId("ssev-submit").addEventListener("click", event => submitPreparedRequest(
+  event, "bg", active?.ssev_test_enabled, byId("ssev-feedback"),
+  "Send one synthetic TEST message to the approved institution configured on this machine?",
+  "/api/ssev-test/send", "send-one-ssev-test-message", "Sending the SSeV TEST message…"
+));
 
 byId("cy-notify-send").addEventListener("click", event => submitPreparedRequest(
   event, "cy", active?.cy_notify_test_enabled, byId("cy-notify-feedback"),
@@ -386,6 +393,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "ro" && data.receipt_matched === false && data.state === "Invoice validated and processed") {
       providerResult.textContent += " · Returned original could not be verified";
     }
+    if (data.opened_at && profile.id === "bg") providerResult.textContent += " · Recipient opened " + data.opened_at;
     if (data.receipt_issued_local) providerResult.textContent += " · Receipt issued (device local time) " + data.receipt_issued_local + " · TEST declared by operator";
     if (data.change_date) providerResult.textContent += " · SEF changes for " + data.change_date + ": " + data.events.length;
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;

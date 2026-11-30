@@ -7,6 +7,7 @@ from pathlib import Path
 
 from adapters.cyprus_notify import ALIAS as CY_ALIAS, PILOT as CY_PILOT
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT
+from adapters.bg_pilot import ALIAS as BG_ALIAS, PILOT as BG_PILOT
 from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT
@@ -609,10 +610,12 @@ class ProviderStatuses:
             raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe", "bg")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if country == "cy" and (reference != CY_PILOT or alias != CY_ALIAS):
             raise KeyError("Select the controlled CY Notify TEST email.")
+        if watch and country == "bg" and (reference != BG_PILOT or alias != BG_ALIAS):
+            raise KeyError("Choose the SSeV TEST pilot to watch one message.")
         if watch and country == "ro" and (reference != RO_PILOT or alias != RO_ALIAS):
             raise KeyError("Choose the original synthetic ANAF upload for Bell.")
         if watch and country == "no" and (alias != NO_ALIAS or reference != NO_PILOT):
@@ -640,6 +643,14 @@ class ProviderStatuses:
                     raise ProviderStatusError("No matched CY Notify TEST gateway receipt.")
                 return {"country": country, **public, "binding": result["binding"]}
             return public
+        if country == "bg" and reference == BG_PILOT:
+            if watch:
+                try:
+                    binding = client.reference_binding(reference)
+                except ValueError:
+                    raise ProviderStatusError("The SSeV message has no confirmed TEST ID.") from None
+                return {"country": "bg", "binding": binding, **result}
+            return result
         if country == "ro" and reference == RO_PILOT:
             if watch:
                 try:

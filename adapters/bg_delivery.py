@@ -20,14 +20,17 @@ class BulgarianDelivery:
     def status(self, reference):
         if not re.fullmatch(r"[1-9][0-9]{0,9}", reference) or int(reference) > 2147483647:
             raise ValueError("Use the ID of an existing, authorized sent TEST message.")
-        try:
-            env = {name: value for name, value in os.environ.items() if not name.startswith("GOVAPI_")}
-            env["GOVAPI_BG_CERT_THUMBPRINT"] = self.thumbprint
-            result = subprocess.run([str(self.helper)], input=reference + "\n", capture_output=True, env=env,
-                                    text=True, check=True, timeout=32, creationflags=subprocess.CREATE_NO_WINDOW)
-        except (OSError, subprocess.SubprocessError):
-            raise BulgarianDeliveryError("The TEST delivery status could not be read.") from None
-        state = result.stdout.strip()
+        state = self.call(reference)
         if state not in ("Sent", "Opened by recipient"):
             raise BulgarianDeliveryError("The TEST helper returned an invalid delivery state.")
         return {"state": state, "events": []}
+
+    def call(self, *fields):
+        try:
+            env = {name: value for name, value in os.environ.items() if not name.startswith("GOVAPI_")}
+            env["GOVAPI_BG_CERT_THUMBPRINT"] = self.thumbprint
+            result = subprocess.run([str(self.helper)], input="\n".join(fields) + "\n", capture_output=True, env=env,
+                                    text=True, check=True, timeout=32, creationflags=subprocess.CREATE_NO_WINDOW)
+        except (OSError, subprocess.SubprocessError):
+            raise BulgarianDeliveryError("The TEST delivery service could not confirm the operation.") from None
+        return result.stdout.strip()

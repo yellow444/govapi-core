@@ -39,6 +39,8 @@ from public_case_watch import BANGLADESH_AWARD, bppa_dates, public_attribution, 
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
+from adapters.bg_pilot import ALIAS as BG_ALIAS, PILOT as BG_PILOT, OPENED as BG_OPENED, SsevPilot, valid_stamp
+from adapters.bg_delivery import BulgarianDeliveryError
 from adapters.anaf_pilot import ALIAS as RO_ALIAS, PILOT as RO_PILOT, KIND as RO_KIND, MATCHED as RO_MATCHED, AnafPilot
 from adapters.sfec_pilot import ALIAS as CG_ALIAS, PILOT as CG_PILOT, CERTIFIED as CG_CERTIFIED, SfecPilot
 from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATED as IO_CREATED, AppIoPilot
@@ -175,6 +177,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["pl"].update(ksef_test_enabled=True)
             if getattr(self.server, "no_pilot", None) is not None:
                 profiles["no"]["correspondence_test_enabled"] = True
+            if getattr(self.server, "ssev_pilot", None) is not None:
+                profiles["bg"]["ssev_test_enabled"] = True
             if getattr(self.server, "anaf_pilot", None) is not None:
                 profiles["ro"]["anaf_test_enabled"] = True
             if getattr(self.server, "sfec_pilot", None) is not None:
@@ -266,6 +270,7 @@ class Handler(BaseHTTPRequestHandler):
         mnotify_test = self.path == "/api/mnotify-test/notifications"
         isds_test = self.path == "/api/isds-test/send"
         no_test = self.path == "/api/altinn-tt02/send"
+        ssev = self.path == "/api/ssev-test/send"
         anaf = self.path == "/api/anaf-test/upload"
         sfec = self.path == "/api/sfec-test/certify"
         cy_test = self.path == "/api/cy-notify-test/send"
@@ -274,7 +279,7 @@ class Handler(BaseHTTPRequestHandler):
         vat = self.path == "/api/hmrc-vat-test/submit"
         sef = self.path == "/api/sef-demo/submit"
         nav = self.path == "/api/nav-test/submit"
-        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf))
+        pilot = any((live, ksef_test, mnotify_test, isds_test, myinvois, cy_test, io_test, vat, sef, no_test, sfec, nav, anaf, ssev))
         if not pilot and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
@@ -290,6 +295,19 @@ class Handler(BaseHTTPRequestHandler):
             if not 1 <= size <= 8192:
                 raise ValueError("The request size must be 1 to 8192 bytes.")
             request = json.loads(self.rfile.read(size))
+            if ssev:
+                if request != {"confirm": "send-one-ssev-test-message"}:
+                    raise ValueError("Confirm one synthetic SSeV TEST message.")
+                if self.server.ssev_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "The SSeV TEST sender is disabled."})
+                    return
+                try:
+                    result = self.server.ssev_pilot.send_one()
+                except (OSError, sqlite3.Error, BulgarianDeliveryError):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the TEST recipient, certificate and local journal."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
             if anaf:
                 if request != {"confirm": "upload-one-anaf-test-invoice"}:
                     raise ValueError("Confirm one synthetic ANAF TEST upload.")
@@ -551,6 +569,9 @@ class Handler(BaseHTTPRequestHandler):
                                           "observed_at": item["received_at"]})
                 elif source == "sunat":
                     notifications.append({"alias": alias, **cdr_observation(value), "observed_at": item["received_at"]})
+                elif source == "ssev":
+                    notifications.append({"alias": alias, "status": BG_OPENED, "opened_at": item["subject"].split(" · ")[2],
+                                          "observed_at": item["received_at"]})
                 elif source == "vsdc":
                     notifications.append({"alias": alias, "status": RW_RECEIPT, "receipt_issued_local":
                                           datetime.strptime(value, "%Y%m%d%H%M%S").isoformat(), "observed_at": item["received_at"]})
@@ -627,7 +648,7 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -639,6 +660,8 @@ class BellExport:
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
         self.rw_reader = rw_provider[0] if rw_provider else None
         self.case_sources["rw"] = (rw_provider[3], self.rw_reader.binding) if rw_provider else (None, None)
+        self.ssev_pilot = ssev_pilot
+        self.case_sources["bg"] = ({BG_ALIAS: BG_PILOT}, ssev_pilot.reference_binding) if ssev_pilot else (None, None)
         self.case_sources["ro"] = ({RO_ALIAS: RO_PILOT}, anaf_pilot.reference_binding) if anaf_pilot else (None, None)
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
         self.case_sources["pe"] = (pe_provider[3], pe_provider[0].binding) if pe_provider else (None, None)
@@ -659,7 +682,7 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("cy", "md", "pe", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        observations = country in ("bg", "cy", "md", "pe", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
         if country == "rw" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
@@ -706,6 +729,8 @@ class BellExport:
             references, make_binding = self.case_sources[country]
             if country == "pe" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Select one authorized SUNAT summary for this archive.")
+            if country == "bg" and (references is None or len(feed["items"]) > 1):
+                raise ValueError("Load the SSeV TEST journal for this message.")
             if country == "ro" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
             if country == "ma" and references is None:
@@ -762,6 +787,12 @@ class BellExport:
                         or item.get("subject") != subject or item["id"] in seen_ids):
                     raise ValueError("Invalid NAV TEST invoice observation.")
                 seen_ids.add(item["id"])
+            elif country == "bg":
+                value = self.ssev_pilot.archived_opening()
+                subject = f"{BG_ALIAS} · {BG_OPENED} · {value}"
+                if (item["id"] != f"ssev:{BG_ALIAS}:opened" or pair[0] != BG_ALIAS or not valid_stamp(value)
+                        or item.get("subject") != subject):
+                    raise ValueError("The SSeV opening and the selected TEST journal disagree.")
             elif country == "rw":
                 prefix, alias, value = item["id"].split(":")
                 if prefix != "vsdc" or alias != pair[0] or not re.fullmatch("[0-9]{14}", value):
@@ -879,6 +910,7 @@ def main():
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
     parser.add_argument("--altinn-tt02-dir", type=Path, help="Enable one controlled TT02 correspondence to a synthetic organization.")
+    parser.add_argument("--ssev-test-dir", type=Path, help="Enable one synthetic message to the controlled Bulgarian TEST institution.")
     parser.add_argument("--anaf-test-dir", type=Path, help="Enable a single prepared UBL invoice upload to ANAF TEST.")
     parser.add_argument("--sfec-sandbox-dir", type=Path, help="Enable one synthetic SFEC ERP sales invoice with an external journal.")
     parser.add_argument("--io-sandbox-dir", type=Path, help="Enable one standard message to the App IO sandbox citizen.")
@@ -961,6 +993,19 @@ def main():
             errors = (SubmissionStatusError, sqlite3.Error, existing[1]) if existing else (SubmissionStatusError, sqlite3.Error)
             references[NO_ALIAS] = NO_PILOT
             provider_statuses.providers["no"] = (no_pilot, errors, "dialog", references)
+        ssev_pilot = None
+        if args.ssev_test_dir:
+            if plugins.get("bg", {}).get("status_adapter") != "edelivery-test":
+                raise ValueError("Load the Bulgarian TEST manifest before enabling its sender.")
+            existing = provider_statuses.providers.get("bg")
+            references = dict(existing[3]) if existing else {}
+            if BG_ALIAS in references or any(v.strip() == BG_PILOT for v in references.values()):
+                raise ValueError("The SSeV pilot alias and internal reference are reserved.")
+            ssev_pilot = SsevPilot(os.environ.get("GOVAPI_BG_CERT_THUMBPRINT", ""), args.ssev_test_dir,
+                                   os.environ.get("GOVAPI_BG_TEST_RECIPIENT_BULSTAT", ""),
+                                   os.environ.get("GOVAPI_BG_TEST_RECIPIENT_SUBJECT", ""))
+            references[BG_ALIAS] = BG_PILOT
+            provider_statuses.providers["bg"] = (ssev_pilot, (BulgarianDeliveryError, sqlite3.Error), "outbound delivery", references)
         anaf_pilot = None
         if args.anaf_test_dir:
             if plugins.get("ro", {}).get("status_adapter") != "anaf-invoice-test":
@@ -1027,7 +1072,7 @@ def main():
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
                                  cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"),
-                                 bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot,
+                                 bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot,
                                  gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"))
             country = archive.country
@@ -1065,6 +1110,7 @@ def main():
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
         server.no_pilot = no_pilot
+        server.ssev_pilot = ssev_pilot
         server.anaf_pilot = anaf_pilot
         server.sfec_pilot = sfec_pilot
         server.cy_pilot = cy_pilot

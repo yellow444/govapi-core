@@ -3,8 +3,8 @@
   "id": "bg",
   "country": "Bulgaria",
   "platform": "Secure Electronic Delivery TEST",
-  "summary": "Read whether the recipient opened an existing message sent by an authorized institutional TEST account.",
-  "bell": false,
+  "summary": "An approved institutional sender can follow existing messages and send one controlled synthetic TEST message.",
+  "bell": true,
   "status_adapter": "edelivery-test",
   "fields": {"message": "Demo message description"},
   "steps": [
