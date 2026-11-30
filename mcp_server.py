@@ -114,14 +114,14 @@ def create_server(port):
                                "ad", "ae", "ag", "al", "am", "at", "au", "az", "ba", "bb", "bd", "be", "bf", "bg", "bh",
                                "bj", "bn", "bo", "br", "bs", "bt", "bw", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
                                "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "es", "et",
-                               "fi", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il",
-                               "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "kp", "kr", "kw", "kz", "la",
-                               "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh", "mk",
-                               "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no", "np",
-                               "nz", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "qa", "ro", "rs", "ru", "rw", "sb",
-                               "sc", "se", "sg", "si", "sk", "sm", "sn", "st", "sy", "sz", "th", "tj", "tl", "tm", "tn",
-                               "to", "tr", "tt", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc", "vn", "vu", "ws", "xk",
-                               "za", "zm", "zw",
+                               "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie",
+                               "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "kp", "kr", "kw", "kz",
+                               "la", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
+                               "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
+                               "np", "nz", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
+                               "rw", "sb", "sc", "se", "sg", "si", "sk", "sm", "sn", "so", "st", "sy", "sz", "th", "tj",
+                               "tl", "tm", "tn", "to", "tr", "tt", "tv", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc",
+                               "ve", "vn", "vu", "ws", "xk", "za", "zm", "zw",
                            ] = "de",
                            source: Literal["country", "vies", "madrid"] = "country") -> dict[str, Any]:
         """Read a local Bell archive. For VIES or Madrid, specify the source and configured local alias."""
@@ -185,7 +185,7 @@ def create_server(port):
         if country == "us" and "retrieval" in status:
             output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "created_date_local",
                                                         "last_modified_date_local", "closed_date_local") if key in status)
-        if country == "qa":
+        if country in ("qa", "fm", "pw", "so", "tj", "tm", "tv", "ve"):
             output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval", "decision_date") if key in status)
         if country == "et":
             output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval"))
