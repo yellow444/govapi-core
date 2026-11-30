@@ -73,6 +73,8 @@ For a Helsinki or Zürich municipal report, `get_provider_status` reads the city
 
 For `au`, `dk`, `ee` and `nz`, `list_notifications` reads public status observations from Bell. Each item includes a fixed local alias, the published status and the first time Bell observed that status. [Connect a public register to Bell](docs/PUBLIC_STATUS_OBSERVATIONS.md)
 
+For a locally archived manual VIES check, call `list_notifications(country="de", reference="test-valid", source="vies")` against Core configured with a VIES feed. The tool reads the archive without contacting the Commission. [VIES Bell setup](docs/countries/VIES_BELL.md)
+
 ## Install and connect a bot
 
 For Bolivia (`bo`), Hungary (`hu`), the Republic of the Congo (`cg`) and Croatia (`hr`), use the local case alias to read a status and the matching Bell archive. In Congo an archived pilot receipt supplies the provider's certification time. In Bolivia, Hungary and Croatia the archive preserves when the organization first observed the result. [Bolivia](docs/countries/bo/README.md) · [Hungary](docs/countries/hu/README.md) · [Congo](docs/countries/cg/README.md) · [Croatia](docs/countries/hr/README.md)
@@ -97,7 +99,7 @@ For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")`
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
-For a reproducible installation, clone Core with `git clone --branch v0.36.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.36.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.37.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.37.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 In Lesotho, `get_provider_status(country="ls", alias="my-receipt")` checks a retained signed acknowledgement. An authorized TEST device can use a separate alias for its offline file. `list_notifications(country="ls", reference="my-receipt")` reads the first local receipt observation. [Lekuka setup](docs/countries/ls/LEKUKA.md)
 
@@ -121,7 +123,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.36.0/govapi_mcp-0.36.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.37.0/govapi_mcp-0.37.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:
