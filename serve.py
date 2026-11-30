@@ -22,12 +22,13 @@ from adapters.notify_status import HOSTS as NOTIFY_HOSTS, STATUSES as NOTIFY_STA
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses
 from public_case_watch import HELSINKI_SOURCE, HELSINKI_URL, JOIN_SOURCE, JOIN_URL, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
+from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT, VALIDATED as MY_VALIDATED, MyInvoisPilot
 from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
 from adapters.submission_status import SubmissionStatusError
 
 WEB = Path(__file__).resolve().parent / "web"
 FISCAL_RECEIPT_COUNTRIES = {"al", "me"}
-MILESTONE_LABELS = {"fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
+MILESTONE_LABELS = {"my": {MY_VALIDATED}, "fr": {label for _, label in DOSSIER_EVENTS}, "cz": {*ISDS_EVENTS.values(), REGISTRY_REPLY_EVENT},
                     "ua": {"Complaint submitted", "Complaint decision recorded", "Complaint cancellation recorded"},
                     "at": {"ERV delivery confirmed"},
                     **{country: {"Supplier listed on active procurement award"} for country in ("do", "uy", "zm")},
@@ -148,6 +149,8 @@ class Handler(BaseHTTPRequestHandler):
                 profiles["de"].update(test_enabled=True, test_api_version=adapter.api_version)
             if self.server.ksef_test is not None and "pl" in profiles:
                 profiles["pl"].update(ksef_test_enabled=True)
+            if self.server.myinvois_pilot is not None:
+                profiles["my"]["myinvois_test_enabled"] = True
             if self.server.isds_test is not None and "cz" in profiles:
                 profiles["cz"].update(isds_test_enabled=True)
             for country in self.server.provider_statuses.providers:
@@ -209,11 +212,12 @@ class Handler(BaseHTTPRequestHandler):
         ksef_test = self.path == "/api/ksef-test/applications"
         mnotify_test = self.path == "/api/mnotify-test/notifications"
         isds_test = self.path == "/api/isds-test/send"
-        if not live and not ksef_test and not mnotify_test and not isds_test and self.path != "/api/mock":
+        myinvois = self.path == "/api/myinvois-test/submit"
+        if not any((live, ksef_test, mnotify_test, isds_test, myinvois)) and self.path != "/api/mock":
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "Endpoint not found."})
             return
         origin = self.headers.get("Origin")
-        if (live or ksef_test or mnotify_test or isds_test or origin) and origin != "http://" + self.headers["Host"]:
+        if (live or ksef_test or mnotify_test or isds_test or myinvois or origin) and origin != "http://" + self.headers["Host"]:
             self.json_response(HTTPStatus.FORBIDDEN, {"error": "The request came from a different origin."})
             return
         if self.headers.get_content_type() != "application/json":
@@ -250,6 +254,19 @@ class Handler(BaseHTTPRequestHandler):
                     result = self.server.mnotify_test.send_one("operator-test")
                 except (OSError, SubmissionStatusError):
                     self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local MNotify TEST operation is unavailable."})
+                    return
+                self.json_response(HTTPStatus.OK, result)
+                return
+            if myinvois:
+                if request != {"confirm": "submit-one-my-invoice"}:
+                    raise ValueError("Confirm one synthetic MyInvois sandbox submission.")
+                if self.server.myinvois_pilot is None:
+                    self.json_response(HTTPStatus.NOT_FOUND, {"error": "MyInvois sandbox submission is disabled."})
+                    return
+                try:
+                    result = self.server.myinvois_pilot.send_one()
+                except (OSError, sqlite3.Error):
+                    self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "Check the local pilot directory and journal."})
                     return
                 self.json_response(HTTPStatus.OK, result)
                 return
@@ -533,6 +550,7 @@ def main():
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
     parser.add_argument("--mnotify-test-send", action="store_true",
                         help="Enable the human-confirmed one-shot Moldova MNotify TEST send button.")
+    parser.add_argument("--myinvois-test-dir", type=Path, help="Enable one synthetic MyInvois sandbox invoice from an external directory.")
     parser.add_argument("--isds-test-state", type=Path,
                         help="Enable the human-confirmed one-shot Czech ISDS TEST pilot in an external operation directory.")
     parser.add_argument("--port", type=int, default=8765)
@@ -567,6 +585,18 @@ def main():
             if plugins.get("pl", {}).get("test_adapter") != "ksef-fa3":
                 raise ValueError("Load the Poland KSeF manifest before enabling TEST.")
             ksef_test = KsefTestStore(args.ksef_test_state, WEB.parent)
+        myinvois_pilot = None
+        if args.myinvois_test_dir:
+            token = os.environ.get("GOVAPI_MY_STATUS_TOKEN", "").strip()
+            if plugins.get("my", {}).get("status_adapter") != "myinvois-sandbox" or not token:
+                raise ValueError("Load the Malaysia manifest and set GOVAPI_MY_STATUS_TOKEN for the sandbox taxpayer.")
+            myinvois_pilot = MyInvoisPilot(token, args.myinvois_test_dir)
+            existing = provider_statuses.providers.get("my")
+            references = dict(existing[3]) if existing else {}
+            if MY_ALIAS in references or MY_PILOT in references.values():
+                raise ValueError("The Malaysia pilot alias and internal reference are reserved.")
+            references[MY_ALIAS] = MY_PILOT
+            provider_statuses.providers["my"] = (myinvois_pilot, SubmissionStatusError, "e-invoice batch", references)
         if args.isds_test_state:
             if plugins.get("cz", {}).get("status_adapter") != "isds-test-status":
                 raise ValueError("Load the Czechia ISDS TEST manifest before enabling the pilot.")
@@ -597,6 +627,7 @@ def main():
         server.fit_connect = fit_connect
         server.fit_connect_bell = fit_connect_bell
         server.ksef_test = ksef_test
+        server.myinvois_pilot = myinvois_pilot
         server.isds_test = isds_test
         server.mnotify_test = mnotify
         server.mnotify_test_send_enabled = args.mnotify_test_send

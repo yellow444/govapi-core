@@ -96,6 +96,7 @@ function select(profile) {
   ksefPanel.hidden = !(profile.id === "pl" && profile.ksef_test_enabled);
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
   isdsPanel.hidden = !(profile.id === "cz" && profile.isds_test_enabled);
+  byId("myinvois-pilot").hidden = !(profile.id === "my" && profile.myinvois_test_enabled);
   byId("provider-status").hidden = !profile.status_enabled;
   if (profile.status_enabled) void loadProviderReferences(profile);
   if (profile.test_enabled) {
@@ -131,6 +132,25 @@ function select(profile) {
   messages.replaceChildren();
   if (profile.bell) void refreshFeed(profile);
 }
+
+byId("myinvois-submit").addEventListener("click", async event => {
+  const button = event.currentTarget;
+  if (button.disabled || active?.id !== "my" || !active.myinvois_test_enabled) return;
+  if (!window.confirm("Submit the prepared synthetic invoice to the MyInvois sandbox?")) return;
+  button.disabled = true;
+  const feedback = byId("myinvois-feedback");
+  feedback.textContent = "Submitting the sandbox invoice…";
+  try {
+    const result = await api("/api/myinvois-test/submit", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({confirm: "submit-one-my-invoice"})
+    });
+    feedback.textContent = result.state;
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
 
 async function refreshIsdsState() {
   isdsSubmit.disabled = true;

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 
+from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT
 from adapters.notify_status import NotifyStatus, NotifyStatusError
 from adapters.public_cases import CanterburyResourceConsent, DanishResolution, EstonianInitiative, EXAMPLE, EXAMPLE_ALIAS, NswDevelopmentApplication
 from adapters.submission_status import SubmissionStatusError as PublicReadError
@@ -472,8 +473,10 @@ class ProviderStatuses:
         reference = references[alias].strip()
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country != "ua") or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("ua", "my")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
+        if watch and country == "my" and not (alias == MY_ALIAS and reference == MY_PILOT):
+            raise KeyError("Select the invoice submitted through the local MyInvois pilot.")
         if watch and country == "ch" and not reference.startswith("zuerich:"):
             raise KeyError("Choose a fixed Zürich infrastructure report for Bell.")
         try:
@@ -482,6 +485,10 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if watch and country == "my":
+            if "binding" not in result:
+                raise ProviderStatusError("The pilot invoice has no matched sandbox response yet.")
+            return {key: result[key] for key in ("kind", "environment", "events", "binding")}
         if watch:
             if country == "ph" and "retrieved_on" in result:
                 raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
@@ -507,6 +514,8 @@ class ProviderStatuses:
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
         if country == "sa":
             output.update(environment=result["environment"], source=result["source"])
+        if country == "my" and "kind" in result:
+            output.update(kind=result["kind"], environment=result["environment"])
         if country == "fi" and "kind" in result:
             output["kind"] = result["kind"]
             if "updated_datetime" in result:

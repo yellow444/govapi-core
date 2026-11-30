@@ -3,8 +3,8 @@
   "id": "my",
   "country": "Malaysia",
   "platform": "MyInvois Sandbox",
-  "summary": "Read the overall validation status of an e-invoice batch sent by your taxpayer system.",
-  "bell": false,
+  "summary": "Submit a synthetic sandbox invoice, follow its validation milestone or check an existing batch.",
+  "bell": true,
   "status_adapter": "myinvois-sandbox",
   "fields": {"batch": "Sample submission label"},
   "steps": [
