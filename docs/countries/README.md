@@ -8,6 +8,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 |---|---|---|---|
 | [Ghana](gh/README.md) | GHANEPS contract award | Match the named supplier and tender against the approval in the original notice | [Core and Bell](../../plugins/gh.json) |
 | [Mongolia](mn/README.md) | D-Petition | Read a petition’s public signature-threshold milestone. [eBarimt](mn/EBARIMT.md) is a separate issuer access study. | [Core and Bell](../../plugins/mn.json) |
+| [United Arab Emirates](ae/README.md) | MoIAT ECAS | Read the printed issue and expiry dates of one certificate matched to its holder and product type | [Core and Bell](../../plugins/ae.json) |
 | [Bangladesh](bd/BPPA_AWARDS.md) | BPPA contract award | Match the notification-of-award recipient to the signing supplier and read the two dates | [Core and Bell](../../plugins/bd.json) |
 | [Bahrain](bh/README.md) | Tender Board public opening reports | Read the opening status of one supplier’s Main or Alternate financial offer in a saved original | [Core and Bell](../../plugins/bh.json) |
 | [China](cn/README.md) | SAMR weekly merger clearances | Read an unconditional clearance and its review-completion and publication dates from the selected edition | [Core and Bell](../../plugins/cn.json) |
@@ -53,7 +54,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [North Macedonia](mk/README.md) | Public Procurement Bureau | Read a contract date and a separate date of dispatch to the Bureau from an annual file | [Core and Bell](../../plugins/mk.json) |
 | [Israel](il/README.md) | XPLAN statutory plans | Read a published plan stage and observe a fixed plan in Bell | [Core and Bell](../../plugins/il.json) |
 | [Jamaica](jm/README.md) | GoJEP procurement | Read the published contract award date by notice and tender | [Public reader](../../plugins/jm.json) |
-| [Philippines](ph/README.md) | GPPB and PCC | Follow a procurement opinion or a published merger decision | [Core and Bell](../../plugins/ph.json) |
+| [Philippines](ph/README.md) | GPPB, PCC and BIR EIS | Follow a procurement opinion or merger decision, or sign a [certification inquiry](ph/EIS_CERTIFICATION.md) for a previously submitted invoice | [Core and Bell](../../plugins/ph.json) |
 | [Belgium](be/README.md) | Brussels-Capital Region · OpenPermits | Read one public planning application's state and date of decision notification | [Core reader](../../plugins/be.json) |
 | [Latvia](lv/README.md) | BIS public construction case list | Follow a published case stage and archive its first observation | [Core and Bell](../../plugins/lv.json) |
 | [Moldova](md/README.md) | MNotify | Send one fixed synthetic TEST Email and read its canonical status | [Core TEST + read-only](../../plugins/md.json) |
@@ -88,7 +89,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Austria](at/README.md) | eZustellung / ERV | Verify a sender's archived ERV confirmation against its dispatch and signing certificate | [Bell event](../../plugins/at.json) |
 | [Sweden](se/README.md) | Mina meddelanden | Read one TEST distribution to an organization and archive its observed digital delivery result | [Core and Bell](../../plugins/se.json) |
 | [Spain](es/README.md) | FACe procurement invoices | Import one staging supplier status query and match the filing registry number | [Bell receipt](../../plugins/es.json) |
-| [Portugal](pt/README.md) | FE-AP procurement invoices | Read the buyer's preproduction invoice state by its original business key | [Read-only adapter](../../plugins/pt.json) |
+| [Portugal](pt/README.md) | FE-AP preproduction | Submit one signed procurement invoice, follow its processing and import the corresponding supplier status message | [Core and Bell](../../plugins/pt.json) |
 | [Egypt](eg/README.md) | ETA eInvoicing | Read an existing preproduction e-invoice submission's status | [Read-only](../../plugins/eg.json) |
 | [Costa Rica](cr/README.md) | Comprobantes Electrónicos | Read a sandbox tax document's validation state | [Read-only](../../plugins/cr.json) |
 | [Romania](ro/README.md) | ANAF RO e-Factura TEST | Confirm a synthetic upload in a controlled taxpayer scope and match the returned archive to the submitted XML. Local contract replay completed. | [Core and Bell](../../plugins/ro.json) |
@@ -115,7 +116,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Mexico](mx/README.md) | SAT CFDI | Verify an invoice held by the operator through its QR expression | [Read-only adapter](../../plugins/mx.json) |
 | [Luxembourg](lu/README.md) | Chamber of Deputies petition dataset | Read a published petition's phase with the edition date | [Public snapshot](../../plugins/lu.json) |
 | [Switzerland](ch/README.md) | Federal Assembly petitions and City of Zürich | Read a petition's parliamentary status or follow a [Zürich infrastructure report](ch/ZURICH_REPORTS.md) in Core and Bell | [Public status](../../plugins/ch.json) |
-| [Greece](gr/README.md) | AADE myDATA DEV | Confirm that one transmitted invoice with the specified MARK is present | [Read-only adapter](../../plugins/gr.json) |
+| [Greece](gr/README.md) | AADE myDATA development ERP | Send a synthetic service invoice, match its UID, MARK and original business fields, or read an existing MARK | [Core and Bell](../../plugins/gr.json) |
 | [Serbia](rs/README.md) | SEF DEMO | Confirm a synthetic sale, read its matched invoice and archive changes for a selected day | [Core and Bell](../../plugins/rs.json) |
 | [Namibia](na/README.md) | NaCC merger registers | Read a case under investigation or an explicit unconditional approval and observe it in Bell | [Live public read](../../plugins/na.json) |
 | [Indonesia](id/README.md) | Central Java · LaporGub public complaints | Read a provincial complaint’s current status and observe it in Bell | [Public case reader](../../plugins/id.json) |

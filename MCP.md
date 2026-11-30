@@ -26,6 +26,10 @@ For Romania, an authorized issuer can upload one prepared synthetic UBL invoice 
 
 For Peru, read the result of the selected fiscal batch ticket. A daily summary alias also exposes the outcome and generation day of its matched CDR through `get_provider_status` and `list_notifications`. [Peru](docs/countries/pe/README.md)
 
+For a Portuguese supplier, use `get_provider_status(country="pt", alias="my-feap-test")` and `list_notifications(country="pt", reference="my-feap-test")`. The monitor reports processing for the upload. A separately matched, operator-saved queue message carries its own issue date and technical or buyer status. Use `my-mydata-test` in Greece to read whether the issuer's development account returned the original invoice. [Portugal](docs/countries/pt/README.md) · [Greece](docs/countries/gr/README.md)
+
+An ECAS certificate lookup in the UAE returns its published issue and expiry dates. Bell reports when the organization first observed the listing. An authorized Philippine taxpayer can read a prior EIS certification invoice outcome and its unqualified response time. Bell records its own UTC first observation. [United Arab Emirates](docs/countries/ae/README.md) · [Philippines](docs/countries/ph/EIS_CERTIFICATION.md)
+
 Use the same two tools to read a Bulgarian TEST message's opening time, a Cypriot department's synchronous gateway acceptance, or an establishment approval in a dated Moroccan register. Each guide gives the local alias, required access and meaning of the observation. [Bulgaria](docs/countries/bg/README.md) · [Cyprus](docs/countries/cy/README.md) · [Morocco](docs/countries/ma/README.md)
 
 For Ghana and Bangladesh, select the procurement decision for the relevant supplier. For Mongolia, select the parliamentary petition to read whether it reached the required signature threshold. Each guide explains how to bind the official record to a local alias, then use `get_provider_status` and `list_notifications` with that country. [Ghana](docs/countries/gh/README.md) · [Bangladesh](docs/countries/bd/README.md) · [Mongolia](docs/countries/mn/README.md)

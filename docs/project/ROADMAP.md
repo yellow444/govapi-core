@@ -21,7 +21,9 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.21.0 has 113 profiles, status readers in 94 countries and read-only MCP access to Bell archives in 77 countries. The operations matrix and deferred queue cover 236 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.22.0 has 114 profiles, status readers in 95 countries and read-only MCP access to Bell archives in 80 countries. The operations matrix and operator queue cover 238 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+
+The Greek and Portuguese invoice senders and the Philippine certification inquiry have local contract evidence. The UAE ECAS reader matched two live public certificates. Version 0.21.0 covered 113 profiles, 94 countries with status readers, 77 with Bell archive access and 236 services. [Greece](../countries/gr/README.md) · [Portugal](../countries/pt/README.md) · [Philippines](../countries/ph/EIS_CERTIFICATION.md) · [United Arab Emirates](../countries/ae/README.md)
 
 Public procurement award records in Ghana and Bangladesh identify individual suppliers. Mongolia’s parliamentary register reports a petition’s signature threshold. Romania’s operator-confirmed invoice upload and archive receipt passed a local ANAF TEST replay. A provider run requires a taxpayer-authorized certificate holder and controlled buyer. [Ghana](../countries/gh/README.md) · [Bangladesh](../countries/bd/BPPA_AWARDS.md) · [Mongolia](../countries/mn/README.md) · [Romania](../countries/ro/README.md)
 
