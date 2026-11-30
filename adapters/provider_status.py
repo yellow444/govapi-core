@@ -20,6 +20,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 COUNTRY_ADAPTERS = {
     "cy": "cy-notify-test",
+    "ma": "onssa-plant-food-approval",
     "gh": "ghaneps-contract-award",
     "mn": "d-petition-support",
     "cn": "samr-retained-merger-clearance",
@@ -476,6 +477,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "ma":
+        from adapters.morocco_onssa import MoroccoApproval
+
+        return MoroccoApproval(os.environ.get("GOVAPI_MA_APPROVAL_DIR")), PublicReadError, "Plant-food establishment approval"
     if country == "gh":
         from adapters.ghana_award import GhanaAwardNotice
 
@@ -577,7 +582,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"pe": 146, "bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"pe": 146, "ma": 1600, "bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -712,6 +717,10 @@ class ProviderStatuses:
                 from adapters.china_samr import clearance_binding
 
                 binding = clearance_binding(reference)
+            elif country == "ma":
+                from adapters.morocco_onssa import permit_binding
+
+                binding = permit_binding(reference, result["state"])
             elif country == "gh":
                 from adapters.ghana_award import award_binding
 
@@ -757,6 +766,8 @@ class ProviderStatuses:
                           source=result["source"], retrieval=result["retrieval"])
         if country == "bd" and "kind" in result:
             output["kind"] = result["kind"]
+        if country == "ma":
+            output.update(source=result["source"], approval_issued_date=result["approval_issued_date"], register_as_of=result["register_as_of"])
         if country == "ng":
             output.update(approval_date=result["approval_date"], source=result["source"])
         if country == "cn":

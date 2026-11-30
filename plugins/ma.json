@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ma",
+  "country": "Morocco",
+  "platform": "ONSSA · plant-food establishment approvals",
+  "summary": "Read an establishment’s approval for its registered activity in a selected public ONSSA edition.",
+  "status_adapter": "onssa-plant-food-approval",
+  "bell": true,
+  "fields": {
+    "application": "Example establishment approval"
+  },
+  "steps": [
+    {
+      "title": "Select the approval register",
+      "detail": "Choose plant products and open the approved establishments list. Find the number, establishment and activity.",
+      "source": "ONSSA",
+      "url": "https://www.onssa.gov.ma/agerements-et-autorisations/"
+    },
+    {
+      "title": "Read the selected record",
+      "detail": "Compare the original issue day and the edition’s reporting date. Bell records the organization’s first observation.",
+      "source": "Morocco guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ma/README.md"
+    }
+  ]
+}

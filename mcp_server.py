@@ -94,7 +94,7 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["al", "at", "au", "bb", "bd", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
-                                            "jo", "jp", "ke", "kr", "lk", "lv", "md", "me", "mk", "mn", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "pe", "ph", "pk", "pl", "ro", "rs", "rw", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
+                                            "jo", "jp", "ke", "kr", "lk", "lv", "ma", "md", "me", "mk", "mn", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "pe", "ph", "pk", "pl", "ro", "rs", "rw", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
@@ -159,6 +159,8 @@ def create_server(port):
         if country == "bd" and "notification_date" in status:
             output.update(notification_date=status["notification_date"], contract_signing_date=status["contract_signing_date"],
                           source=status["source"], retrieval=status["retrieval"])
+        if country == "ma":
+            output.update(source=status["source"], approval_issued_date=status["approval_issued_date"], register_as_of=status["register_as_of"])
         if country == "ng":
             output.update(approval_date=status["approval_date"], source=status["source"])
         if country == "cn":
