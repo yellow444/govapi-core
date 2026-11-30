@@ -10,6 +10,8 @@ Write guides, interface text and release notes in English. When a portal labels 
 - **Fix an adapter.** Give the country, operation, expected result and actual result. A small synthetic example that reproduces the problem makes a good first PR. For a new country plugin, follow the [plugin contract](PLUGIN_CONTRACT.md).
 - **Improve the bot quick start.** Try one read from a fresh installation. An Estonian citizens' initiative can be read without an account using `get_provider_status(country="ee", alias="public-example")`. The [MCP guide](MCP.md) describes how to run Core and connect your client.
 
+To introduce GovAPI to your community, use the [29-second video, English captions and sample posts](docs/project/SHARE_GOVAPI.md).
+
 ## Open a pull request
 
 1. Check the [open issues](https://github.com/yellow444/govapi-core/issues) for existing work. Fork the repository, create a branch and make the change there.
