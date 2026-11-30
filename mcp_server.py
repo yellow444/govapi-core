@@ -153,7 +153,7 @@ def create_server(port):
             output["environment"] = "test"
             if "change_date" in status:
                 output["change_date"] = status["change_date"]
-        if country in ("bj", "cd", "cy", "gr", "hu"):
+        if country in ("bj", "cd", "cy", "gr", "hu", "pl"):
             output.update((key, status[key]) for key in ("source", "environment") if key in status)
         if country == "kr":
             output.update(document_date=status["document_date"], source=status["source"], environment=status["environment"])
