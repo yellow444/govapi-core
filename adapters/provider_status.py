@@ -573,7 +573,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"pe": 146, "bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -600,7 +600,7 @@ class ProviderStatuses:
             raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("cg", "it", "ua", "my", "jp", "no", "rs", "rw", "kr", "bo", "hu", "ro", "pe")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if watch and country == "ro" and (reference != RO_PILOT or alias != RO_ALIAS):
             raise KeyError("Choose the original synthetic ANAF upload for Bell.")
@@ -615,6 +615,8 @@ class ProviderStatuses:
         if watch and country == "ch" and not reference.startswith("zuerich:"):
             raise KeyError("Choose a fixed Zürich infrastructure report for Bell.")
         try:
+            if watch and country == "pe" and not client.receipt_selector(reference):
+                raise ValueError("Select a SUNAT BETA summary with its ticket.")
             result = client.status(reference, alias) if country == "mw" else client.status(reference)
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
@@ -628,7 +630,7 @@ class ProviderStatuses:
                     raise ProviderStatusError("The ANAF TEST upload is unconfirmed.") from None
                 return {"country": "ro", "binding": binding, **result}
             return result
-        if country == "rw":
+        if country in ("rw", "pe"):
             if watch:
                 return {"country": country, "kind": kind, "binding": client.binding(reference), **result}
             return {"kind": kind, **result}

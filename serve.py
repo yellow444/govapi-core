@@ -43,6 +43,7 @@ from adapters.italy_io_pilot import ALIAS as IO_ALIAS, PILOT as IO_PILOT, CREATE
 from adapters.myinvois_pilot import ALIAS as MY_ALIAS, PILOT as MY_PILOT, VALIDATED as MY_VALIDATED, MyInvoisPilot
 from adapters.mnotify import MNotifyTestStore, STATUSES as MNOTIFY_STATUSES
 from adapters.submission_status import SubmissionStatusError
+from adapters.peru_sunat import cdr_observation
 
 WEB = Path(__file__).resolve().parent / "web"
 FISCAL_RECEIPT_COUNTRIES = {"al", "me"}
@@ -530,6 +531,8 @@ class Handler(BaseHTTPRequestHandler):
                 if source == "kipris":
                     notifications.append({"alias": alias, **korean_observation(value, feed["environment"]),
                                           "observed_at": item["received_at"]})
+                elif source == "sunat":
+                    notifications.append({"alias": alias, **cdr_observation(value), "observed_at": item["received_at"]})
                 elif source == "vsdc":
                     notifications.append({"alias": alias, "status": RW_RECEIPT, "receipt_issued_local":
                                           datetime.strptime(value, "%Y%m%d%H%M%S").isoformat(), "observed_at": item["received_at"]})
@@ -604,7 +607,7 @@ def read_feed(path, country):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -618,6 +621,7 @@ class BellExport:
         self.case_sources["rw"] = (rw_provider[3], self.rw_reader.binding) if rw_provider else (None, None)
         self.case_sources["ro"] = ({RO_ALIAS: RO_PILOT}, anaf_pilot.reference_binding) if anaf_pilot else (None, None)
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
+        self.case_sources["pe"] = (pe_provider[3], pe_provider[0].binding) if pe_provider else (None, None)
         self.case_sources["cn"] = (cn_provider[3] if cn_provider else None, clearance_binding)
         self.case_sources["gh"] = (gh_provider[3] if gh_provider else None, award_binding)
         self.case_sources["mn"] = (mn_provider[3] if mn_provider else None, petition_binding)
@@ -634,7 +638,7 @@ class BellExport:
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("md", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        observations = country in ("md", "pe", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
         if country == "rw" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
@@ -675,6 +679,8 @@ class BellExport:
                 raise ValueError("The TT02 archive can contain only one publication.")
         if country in self.case_sources:
             references, make_binding = self.case_sources[country]
+            if country == "pe" and (references is None or len(feed["items"]) > 1):
+                raise ValueError("Select one authorized SUNAT summary for this archive.")
             if country == "ro" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
             if country == "gh" and references is None:
@@ -703,7 +709,13 @@ class BellExport:
             if stamp.utcoffset() is None:
                 raise ValueError("Invalid observation timestamp.")
             stamp = stamp.astimezone(timezone.utc).isoformat()
-            if country == "kr":
+            if country == "pe":
+                prefix, alias, value = item["id"].split(":")
+                observation = cdr_observation(value)
+                subject = f"{alias} · {observation['status']} · {observation['cdr_date']}"
+                if prefix != "sunat" or alias != pair[0] or subject != item.get("subject"):
+                    raise ValueError("The archive does not match the selected SUNAT summary.")
+            elif country == "kr":
                 prefix, alias, value = item["id"].split(":")
                 data = korean_observation(value, environment)
                 if (prefix != "kipris" or alias != pair[0]
@@ -976,7 +988,7 @@ def main():
                                  cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"),
                                  bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot,
                                  gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
-                                 bd_provider=provider_statuses.providers.get("bd"))
+                                 bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"))
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")

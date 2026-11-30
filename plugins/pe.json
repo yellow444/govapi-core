@@ -3,8 +3,8 @@
   "id": "pe",
   "country": "Peru",
   "platform": "SUNAT · electronic invoice batch",
-  "summary": "Read the processing outcome of one existing BETA submission ticket.",
-  "bell": false,
+  "summary": "Check a SUNAT BETA ticket and match its daily summary acceptance or rejection receipt.",
+  "bell": true,
   "status_adapter": "sunat-beta-ticket",
   "fields": {"batch": "Sample batch description"},
   "steps": [

@@ -373,6 +373,9 @@ providerForm.addEventListener("submit", async event => {
     if (data.selected_notice_listed === true) providerResult.textContent += " · Selected notice issued " + data.notice_issue_date;
     if (data.selected_notice_listed === false) providerResult.textContent += " · Selected notice not listed";
     if (data.receipt_matched === true && profile.id === "ro") providerResult.textContent += " · Returned original matched";
+    if (profile.id === "pe" && data.cdr_state) {
+      providerResult.textContent += " · Summary receipt: " + data.cdr_state + (data.cdr_date ? " · " + data.cdr_date : "");
+    }
     if (profile.id === "ro" && data.receipt_matched === false && data.state === "Invoice validated and processed") {
       providerResult.textContent += " · Returned original could not be verified";
     }

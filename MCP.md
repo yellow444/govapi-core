@@ -24,6 +24,8 @@ For Rwanda, read a retained normal sale from an operator-declared Test VSDC by i
 
 For Romania, an authorized issuer can upload one prepared synthetic UBL invoice from the Core interface. Read its processing state and the result of the original-file comparison with `get_provider_status(country="ro", alias="my-anaf-test")`. Bell records when the organization first sees a matching returned invoice. [Romania](docs/countries/ro/README.md)
 
+For Peru, read the result of the selected fiscal batch ticket. A daily summary alias also exposes the outcome and generation day of its matched CDR through `get_provider_status` and `list_notifications`. [Peru](docs/countries/pe/README.md)
+
 For Ghana and Bangladesh, select the procurement decision for the relevant supplier. For Mongolia, select the parliamentary petition to read whether it reached the required signature threshold. Each guide explains how to bind the official record to a local alias, then use `get_provider_status` and `list_notifications` with that country. [Ghana](docs/countries/gh/README.md) · [Bangladesh](docs/countries/bd/README.md) · [Mongolia](docs/countries/mn/README.md)
 
 For an operator's imported Ivorian FNE sales certification, use `list_notifications(country="ci", reference="<local-alias>")`. The timestamp records when Bell first observed the matched TEST receipt. [Côte d’Ivoire](docs/countries/ci/README.md)
