@@ -2,6 +2,9 @@
 
 const byId = (id) => document.getElementById(id);
 const countries = byId("countries");
+const regionalOffices = byId("regional-offices");
+const regionalProfiles = new Map();
+const regionalSelections = new Map();
 const countrySearch = byId("country-search");
 const workspace = byId("workspace");
 const form = byId("demo");
@@ -135,7 +138,7 @@ function select(profile) {
   if (profile.id === "pl" && profile.ksef_test_enabled) void refreshKsefApplications();
   if (profile.id === "cz" && profile.isds_test_enabled) void refreshIsdsState();
   receipt.hidden = true;
-  for (const button of countries.children) {
+  for (const button of [...countries.children, ...regionalOffices.children]) {
     button.setAttribute("aria-pressed", String(button.dataset.country === profile.id));
   }
   byId("steps").replaceChildren(...profile.steps.map(step => {
@@ -501,6 +504,8 @@ async function loadProviderReferences(profile) {
       option.value = reference;
       return option;
     }));
+    const previous = regionalSelections.get(profile.id);
+    if (previous && data.references.includes(previous)) providerReference.value = previous;
     providerResult.textContent = "";
     providerCheck.disabled = !data.references.length;
     void updateMadridArchive(profile, providerReference.value);
@@ -510,6 +515,7 @@ async function loadProviderReferences(profile) {
 }
 
 providerReference.addEventListener("change", () => {
+  if (active?.scope === "regional-office") regionalSelections.set(active.id, providerReference.value);
   providerResult.textContent = "";
   providerEvents.replaceChildren();
   void updateMadridArchive(active, providerReference.value);
@@ -757,16 +763,23 @@ byId("refresh").addEventListener("click", () => refreshFeed(active));
 function filterCountries() {
   const term = countrySearch.value.trim().toLowerCase();
   let visible = 0;
-  for (const button of countries.children) {
+  for (const button of [...countries.children, ...regionalOffices.children]) {
     button.hidden = !button.dataset.search.includes(term);
     if (!button.hidden) visible++;
   }
-  byId("country-empty").hidden = !countries.children.length || visible > 0;
+  byId("country-empty").hidden = !countries.childElementCount && !regionalOffices.childElementCount || visible > 0;
 }
 
 countrySearch.addEventListener("input", filterCountries);
 
-api("/api/plugins").then(profiles => {
+function openRegionalOffice(office) {
+  const profile = regionalProfiles.get(office);
+  if (!profile) return;
+  if (active !== profile) select(profile);
+  byId("platform").focus();
+}
+
+const connectedProfiles = api("/api/plugins").then(profiles => {
   if (!profiles.length) {
     byId("status").textContent = "No plugins are connected. Pass a manifest when starting Core.";
     return;
@@ -776,8 +789,14 @@ api("/api/plugins").then(profiles => {
     button.dataset.country = profile.id;
     button.dataset.search = [profile.country, profile.platform, profile.id].join(" ").toLowerCase();
     button.addEventListener("click", () => select(profile));
-    countries.append(button);
+    if (profile.scope === "regional-office") {
+      regionalProfiles.set(profile.id, profile);
+      regionalOffices.append(button);
+    } else {
+      countries.append(button);
+    }
   }
+  byId("regional-navigation").hidden = !regionalProfiles.size;
   filterCountries();
   select(profiles.find(profile => profile.id === "ru") || profiles[0]);
 }).catch(error => {

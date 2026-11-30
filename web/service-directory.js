@@ -4,13 +4,15 @@
   const status = document.getElementById("directory-status");
   const results = document.getElementById("directory-services");
   let loading = false;
+  const regional = new Map();
 
   directory.addEventListener("toggle", async () => {
     if (!directory.open || !country.disabled || loading) return;
     loading = true;
     status.textContent = "Loading the public service directory…";
     try {
-      const {countries} = await api("/api/service-directory");
+      const {countries, regional_services: regions = []} = await api("/api/service-directory");
+      for (const service of regions) regional.set(service.id, service);
       for (const item of countries) country.add(new Option(item.country + " (" + item.code + ")", item.code));
       country.disabled = false;
       status.textContent = "";
@@ -28,8 +30,22 @@
     if (!code) return;
     status.textContent = "Looking up services…";
     try {
-      const {services, alternatives} = await api("/api/service-directory/" + code);
+      const {services, alternatives, regional_service_ids: regionalIds = []} = await api("/api/service-directory/" + code);
+      if (regionalIds.length) await connectedProfiles;
       if (country.value !== code) return;
+      for (const id of regionalIds) {
+        const service = regional.get(id);
+        const section = node("section", "");
+        section.append(node("h3", service.name + " regional designation"));
+        section.append(node("p", service.authority + " provides the shared Madrid route for this jurisdiction."));
+        if (regionalProfiles.has(service.office)) {
+          const button = node("button", "Open " + service.name + " (" + service.office.toUpperCase() + ")");
+          button.addEventListener("click", () => openRegionalOffice(service.office));
+          section.append(button);
+        }
+        addSources(section, [{label: "Regional designation guide", url: service.guide}]);
+        results.append(section);
+      }
       for (const service of services) {
         const section = node("section", "");
         section.append(node("h3", service.name));
