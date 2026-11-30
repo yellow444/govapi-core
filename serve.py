@@ -40,6 +40,7 @@ from adapters.cyprus_notify import ACCEPTED as CY_ACCEPTED, ALIAS as CY_ALIAS, K
 from adapters.hungary_nav_pilot import ALIAS as NAV_ALIAS, PILOT as NAV_PILOT, NavPilot
 from korean_document_events import observation as korean_observation
 from adapters.rwanda_vsdc import STATE as RW_RECEIPT
+from adapters.tunisia_sftp import SOURCE as TN_SOURCE, STATE as TN_STATE, printed_date as tn_date
 from adapters.niger_secef import SOURCE as NE_SOURCE, STATE as NE_RECEIPT
 from adapters.serbia_sef import STATES as SEF_STATES, invoice_binding, provider_time
 from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, SefPilot
@@ -709,6 +710,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif source == "ssev":
                     notifications.append({"alias": alias, "status": BG_OPENED, "opened_at": item["subject"].split(" · ")[2],
                                           "observed_at": item["received_at"]})
+                elif source == "teif":
+                    notifications.append({"alias": alias, "status": TN_STATE, "reference_date_printed": value,
+                                          "observed_at": item["received_at"]})
                 elif source in ("vsdc", "secef"):
                     state = NE_RECEIPT if source == "secef" else RW_RECEIPT
                     notifications.append({"alias": alias, "status": state, "receipt_issued_local":
@@ -774,9 +778,11 @@ class Handler(BaseHTTPRequestHandler):
         if feed["country"] == "za":
             output["source"] = {"publisher": "National Treasury (South Africa)",
                                 "url": "https://data.etenders.gov.za/Home/ReleasesFiles"}
+        if feed["country"] == "tn":
+            output["source"] = TN_SOURCE
         if feed["country"] == "ne":
             output["source"] = NE_SOURCE
-        if feed["country"] in ("np", "rw", "ne"):
+        if feed["country"] in ("np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
         self.json_response(HTTPStatus.OK, output)
 
@@ -832,7 +838,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -842,6 +848,8 @@ class BellExport:
         self.case_sources = {"kr": (kr_references, korean_binding),
                              "jp": (jp_references, notice_binding),
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
+        self.tn_reader = tn_provider[0] if tn_provider else None
+        self.case_sources["tn"] = (tn_provider[3], self.tn_reader.binding) if tn_provider else (None, None)
         self.ne_reader = ne_provider[0] if ne_provider else None
         self.case_sources["ne"] = (ne_provider[3], self.ne_reader.binding) if ne_provider else (None, None)
         self.rw_reader = rw_provider[0] if rw_provider else None
@@ -903,12 +911,12 @@ class BellExport:
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
         eis_feed = country == "ph" and environment == "test"
         public_feed = country in PUBLIC_STATES and (country not in ("ph", "fi") or environment == "prod")
-        observations = country in ("ws", "vu", "bg", "bj", "cd", "cy", "md", "pe", "pt", "rs", "rw", "ne", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed or eis_feed
+        observations = country in ("ws", "vu", "bg", "bj", "cd", "cy", "md", "pe", "pt", "rs", "rw", "tn", "ne", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed or eis_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
         if country == "ne" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
             raise ValueError("The SECeF archive requires one matched device observation and a declared environment.")
-        if country == "rw" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
+        if country in ("rw", "tn") and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
             raise ValueError("Expected one operator-declared TEST receipt.")
         if country == "kr":
             allowed_envs = ("prod", "demo")
@@ -980,6 +988,8 @@ class BellExport:
                 raise ValueError("Load the matching SECeF capture and its original environment.")
             if country in ("ws", "vu") and (references is None or len(feed["items"]) != 1):
                 raise ValueError("Load the original shared V-SDC sandbox receipt mapping for this archive.")
+            if country == "tn" and references is None:
+                raise ValueError("Load the original private TTN invoice mapping for this archive.")
             if country == "pt" and references is None:
                 raise ValueError("Load the original FE-AP preproduction journal for this archive.")
             if country == "pe" and (references is None or len(feed["items"]) > 1):
@@ -1118,6 +1128,18 @@ class BellExport:
                 if (item["id"] != f"ssev:{BG_ALIAS}:opened" or pair[0] != BG_ALIAS or not valid_stamp(value)
                         or item.get("subject") != subject):
                     raise ValueError("The SSeV opening and the selected TEST journal disagree.")
+            elif country == "tn":
+                prefix, alias, printed = item["id"].split(":")
+                subject = f"{alias} · {TN_STATE} · {tn_date(printed)}"
+                if prefix != "teif" or alias != pair[0] or item.get("subject") != subject:
+                    raise ValueError("The retained invoice observation is inconsistent.")
+                if self.tn_reader is not None:
+                    try:
+                        original = self.tn_reader.status(reference.strip())
+                    except SubmissionStatusError:
+                        raise ValueError("The original retained invoice response is unavailable.") from None
+                    if original["reference_date_printed"] != printed:
+                        raise ValueError("The archive and retained reference dates differ.")
             elif country in ("rw", "ne"):
                 expected_prefix, state, reader = (("vsdc", RW_RECEIPT, self.rw_reader) if country == "rw" else
                                                   ("secef", NE_RECEIPT, self.ne_reader))
@@ -1333,7 +1355,7 @@ class BellExport:
         if country in self.pilots and self.pilot_binding is None:
             self.pilot_binding = binding
         output.update(public_attribution(country, environment))
-        if country in ("np", "rw", "ne"):
+        if country in ("np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
         return output
 
@@ -1575,7 +1597,7 @@ def main():
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
-                                 cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"),
+                                 cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"), tn_provider=provider_statuses.providers.get("tn"),
                                  bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot, feap_pilot=feap_pilot, mydata_pilot=mydata_pilot,
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),

@@ -75,6 +75,7 @@ COUNTRY_ADAPTERS = {
     "mx": "sat-cfdi-status",
     "gr": "mydata-dev-transmitted-invoice",
     "rw": "rra-vsdc-receipt",
+    "tn": "ttn-sftp-response",
     "ne": "secef-mcf-close",
     "rs": "sef-demo-sales-invoice",
     "cl": "sii-certification-upload",
@@ -239,6 +240,10 @@ def bind_provider(country, references):
         client = NigerMcf(setting("GOVAPI_NE_RECEIPT_DIR"), setting("GOVAPI_NE_NIF"),
                           setting("GOVAPI_NE_DEVICE"), setting("GOVAPI_NE_ENVIRONMENT"))
         return client, PublicReadError, KIND
+    if country == "tn":
+        from adapters.tunisia_sftp import KIND, RetainedInvoice
+
+        return RetainedInvoice(setting("GOVAPI_TN_TEST_SFTP_DIR"), setting("GOVAPI_TN_ISSUER")), PublicReadError, KIND
     if country == "rw":
         from adapters.rwanda_vsdc import KIND, VsdcReceipt
 
@@ -709,7 +714,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -736,7 +741,7 @@ class ProviderStatuses:
             raise ProviderStatusError("Select a public supplier award to record an observation.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if country == "cd" and (reference != CD_PILOT or alias != CD_ALIAS):
             raise KeyError("Use the private e-DEF TEST sale alias.")
@@ -827,7 +832,7 @@ class ProviderStatuses:
                     raise ProviderStatusError("The ANAF TEST upload is unconfirmed.") from None
                 return {"country": "ro", "binding": binding, **result}
             return result
-        if country in ("rw", "pe", "ne"):
+        if country in ("rw", "pe", "ne", "tn"):
             if watch:
                 return {"country": country, "kind": kind, "binding": client.binding(reference), **result}
             return {"kind": kind, **result}
