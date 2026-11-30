@@ -1,6 +1,6 @@
 # GovAPI Hub roadmap
 
-November 29, 2026
+November 30, 2026
 
 GovAPI Hub brings country plugins and Bell together in one interface. The public distribution supports one operator and organization. The team edition adds roles, multiple organizations, scheduling, routing, and an audit trail.
 
@@ -34,8 +34,9 @@ Deliver an English-first public release of Core and Bell that an individual or a
 | Country coverage | Work through all 198 jurisdictions in the [global index](../countries/GLOBAL_INDEX.md) in parallel. Identify the provider, service, supported operation and eligible caller for each usable official interface. Record free alternatives and link their source when publicly available. |
 | Implementation | Ship country plugins and English setup instructions for the supported routes. Distinguish application submission, application status, and message delivery. For each route, record what is implemented, what ran in provider TEST, and which access or technical prerequisite is still outstanding. |
 | Core, Bell and MCP | Keep the public single-organization workflow usable under Apache-2.0. Show related provider events in Bell where the provider exposes them. Document how another operator connects a bot with their own credentials. MCP tools are read-only. |
+| Human acceptance | Put operator walkthroughs, cabinet access and independent reproduction in the [deferred human test queue](HUMAN_TEST_QUEUE.md). Record the tester role, environment, steps and expected evidence. Engineering and releases proceed independently. [Tracking card](https://github.com/yellow444/govapi-core/issues/18) |
 | Delivery | Track country work and concrete blockers on the project board. Publish releasable code and guides in the appropriate public repository. Keep credentials, case identifiers and raw receipts local. Team and multi-organization automation belongs in the private repositories. |
-| Outreach | Prepare posts for practitioners and installation information for bot developers alongside the integrations. Ground each public claim in an observable operation. Hold external posts for the owner's publication decision. |
+| Outreach | Prepare posts for practitioners and installation information for bot developers alongside the integrations. Ground each public claim in an observable operation. Publish updates when the corresponding capability ships. Keep channel-specific approvals and editorial decisions in the outreach record. |
 
 ## Foundation verification record
 

@@ -16,6 +16,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Brazil](br/README.md) | NF-e NfeConsultaProtocolo | Read one operator-saved protocol result by access key | [Local reader](../../plugins/br.json) |
 | [Dominican Republic](do/README.md) | DGCP open procurement data | Match a specific supplier to an active award in a saved release and read the award date | [Bell award event](../../plugins/do.json) |
 | [Uruguay](uy/README.md) | ARCE historical procurement data | Match a supplier to one active award in the original monthly package and read its award date | [Bell award event](../../plugins/uy.json) |
+| [Sri Lanka](lk/README.md) | Right to Information Commission | Read the decision date from a public appeal order matched to its case page | [Public read](../../plugins/lk.json) |
 | [Maldives](mv/README.md) | Tax Appeal Tribunal | Find a decision document or check an entry in a selected appeal register | [Public read](../../plugins/mv.json) · [South Asia](SOUTH_ASIA_CASES.md) |
 | [Guyana](gy/README.md) | EPA environmental screening | Read an EIA exemption notice and find the affected person’s appeal instructions | [Read and observe](../../plugins/gy.json) |
 | [South Africa](za/README.md) | National Treasury eTenders | Observe a specific active award in a saved monthly procurement file | [Bell observation](../../plugins/za.json) |
