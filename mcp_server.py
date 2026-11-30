@@ -126,7 +126,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"hn": 150, "ae": 60}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"hn": 150, "ae": 60, "ph": 35}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "rw":
             output.update((key, status[key]) for key in ("source", "environment", "environment_source", "receipt_issued_local"))
@@ -158,6 +158,8 @@ def create_server(port):
         if country == "mk":
             output.update(contract_date=status["contract_date"], bureau_dispatch_date=status["bureau_dispatch_date"],
                           source=status["source"])
+        if country == "ph" and status.get("environment") == "test":
+            output.update(source=status["source"], environment="test", response_time_local=status["response_time_local"])
         if country == "ph" and "retrieved_on" in status:
             output.update(source=status["source"], retrieved_on=status["retrieved_on"])
         if country == "bd" and "notification_date" in status:

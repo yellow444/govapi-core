@@ -1,4 +1,6 @@
-# Philippines · Follow a procurement opinion or merger decision
+# Philippines · Follow a procurement opinion, merger decision or TEST invoice
+
+Taxpayer operators can also check one previously submitted synthetic certification invoice. [BIR EIS certification guide](EIS_CERTIFICATION.md)
 
 When a bid team cites an earlier Government Procurement Policy Board opinion, its procurement officer can check how the Board currently labels that opinion. The GPPB Technical Support Office publishes answers to requests for guidance in its Non-Policy Matter (NPM) register. Anyone can read a published entry without an account or a fee, including suppliers and public-sector procurement staff. The agency handling the procurement retains responsibility for decisions on an actual dispute. [GPPB opinion register](https://www.gppb.gov.ph/non-policy-matter/) · [GPPB Circular 06-2013](https://www.gppb.gov.ph/wp-content/uploads/2023/05/GPPB-Circular-No.-06-2013.pdf)
 

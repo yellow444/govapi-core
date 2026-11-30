@@ -160,6 +160,10 @@ class PhilippinesProcurementOpinion:
 
 class PhilippinePublicRecord:
     def status(self, reference):
+        if reference.startswith("eis:"):
+            from adapters.philippines_eis import status
+
+            return status(reference)
         if reference.startswith("merger:"):
             from adapters.philippines_mergers import PhilippinesMergerDecision
 

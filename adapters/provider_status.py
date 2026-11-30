@@ -662,6 +662,12 @@ class ProviderStatuses:
                     raise ProviderStatusError("The ERP invoice has no confirmed development MARK.") from None
                 return {"country": country, "binding": binding, **result}
             return result
+        if country == "ph" and reference.startswith("eis:"):
+            if watch:
+                from adapters.philippines_eis import binding
+
+                return {"country": country, "binding": binding(reference), **result}
+            return result
         if country == "bg" and reference == BG_PILOT:
             if watch:
                 try:

@@ -36,6 +36,7 @@ from adapters.serbia_sef import STATES as SEF_STATES, invoice_binding, provider_
 from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, SefPilot
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses, bind_provider
 from adapters.bangladesh_award import award_binding as bppa_binding
+from adapters.philippines_eis import STATES as EIS_STATES, binding as eis_binding
 from public_case_watch import BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
@@ -622,6 +623,8 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, "status": RECEIPT_LABELS[feed["country"]][value], "observed_at": item["received_at"]})
                 elif source in ("notify", "receipt"):
                     notifications.append({"alias": alias, "status": value, "observed_at": item["received_at"]})
+                elif source == "eis":
+                    notifications.append({"alias": alias, "status": EIS_STATES[value], "observed_at": item["received_at"]})
                 elif source == "cy-notify":
                     notifications.append({"alias": alias, "status": CY_ACCEPTED, "observed_at": item["received_at"]})
                 elif source == "bppa":
@@ -696,7 +699,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -708,6 +711,7 @@ class BellExport:
                              "rs": (rs_references, sef_pilot.reference_binding if sef_pilot else invoice_binding)}
         self.rw_reader = rw_provider[0] if rw_provider else None
         self.case_sources["rw"] = (rw_provider[3], self.rw_reader.binding) if rw_provider else (None, None)
+        self.ph_references = ph_provider[3] if ph_provider else None
         self.ssev_pilot = ssev_pilot
         self.case_sources["bg"] = ({BG_ALIAS: BG_PILOT}, ssev_pilot.reference_binding) if ssev_pilot else (None, None)
         self.case_sources["pt"] = ({PT_ALIAS: PT_PILOT}, feap_pilot.binding) if feap_pilot else (None, None)
@@ -733,8 +737,9 @@ class BellExport:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
-        public_feed = country in PUBLIC_STATES and (country != "fi" or environment == "prod")
-        observations = country in ("bg", "cy", "md", "pe", "pt", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed
+        eis_feed = country == "ph" and environment == "test"
+        public_feed = country in PUBLIC_STATES and (country not in ("ph", "fi") or environment == "prod")
+        observations = country in ("bg", "cy", "md", "pe", "pt", "rs", "rw", "kr", "hu") or country in NOTIFY_HOSTS or country in RECEIPT_LABELS or public_feed or eis_feed
         if country == "np" and feed.get("environment_source") != "operator-declared":
             raise ValueError("Missing CBMS environment declaration.")
         if country == "rw" and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
@@ -747,6 +752,10 @@ class BellExport:
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
+        elif eis_feed:
+            allowed_envs = ("test",)
+            if self.ph_references is None or len(feed.get("items", [])) > 1:
+                raise ValueError("Load the BIR certification selector for this one invoice.")
         elif country == "cy":
             allowed_envs = ("test",)
             if self.pilots["cy"] is None or len(feed.get("items", [])) != 1:
@@ -777,8 +786,8 @@ class BellExport:
                 raise ValueError("The SFEC archive requires its single certification event.")
             if country == "no" and len(feed["items"]) > 1:
                 raise ValueError("The TT02 archive can contain only one publication.")
-        if country in self.case_sources:
-            references, make_binding = self.case_sources[country]
+        if country in self.case_sources or eis_feed:
+            references, make_binding = (self.ph_references, eis_binding) if eis_feed else self.case_sources[country]
             if country == "pt" and references is None:
                 raise ValueError("Load the original FE-AP preproduction journal for this archive.")
             if country == "pe" and (references is None or len(feed["items"]) > 1):
@@ -839,6 +848,12 @@ class BellExport:
                 subject = f"{alias} · {observation['status']} · {observation['cdr_date']}"
                 if prefix != "sunat" or alias != pair[0] or subject != item.get("subject"):
                     raise ValueError("The archive does not match the selected SUNAT summary.")
+            elif eis_feed:
+                prefix, alias, value = item["id"].split(":")
+                if (prefix != "eis" or alias != pair[0] or value not in ("verified", "failed")
+                        or item["subject"] != f"{alias} · {EIS_STATES[value]}"):
+                    raise ValueError("Invalid BIR certification invoice observation.")
+                subject = item["subject"]
             elif country == "kr":
                 prefix, alias, value = item["id"].split(":")
                 data = korean_observation(value, environment)
@@ -942,7 +957,7 @@ class BellExport:
         items.sort(key=lambda entry: entry["received_at"], reverse=True)
         output = {"schema": 1, "country": country, "organization": organization, "environment": environment,
                   "items": items}
-        if country in self.case_sources and self.case_binding is None:
+        if (country in self.case_sources or eis_feed) and self.case_binding is None:
             self.case_binding = pair
         if country in self.pilots and self.pilot_binding is None:
             self.pilot_binding = binding
@@ -1176,7 +1191,7 @@ def main():
                                  bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot, feap_pilot=feap_pilot, mydata_pilot=mydata_pilot,
                                  gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
-                                 ae_provider=provider_statuses.providers.get("ae"))
+                                 ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"))
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):
                 raise ValueError("Load one Bell-enabled country manifest and one export per country.")

@@ -2,14 +2,15 @@
   "schema": 1,
   "id": "ph",
   "country": "Philippines",
-  "platform": "GPPB procurement opinions and PCC merger decisions",
-  "summary": "Read a procurement opinion's applicability or a dated merger decision. Follow either record through Bell.",
+  "platform": "GPPB procurement opinions, PCC merger decisions and BIR EIS certification",
+  "summary": "Read a procurement opinion, a published merger decision or the result of one invoice sent by your organization to BIR EIS TEST.",
   "status_adapter": "gppb-procurement-opinion",
   "bell": true,
   "fields": {"opinion": "Example procurement opinion"},
   "steps": [
     {"title": "Find the opinion number", "detail": "Look up the Non-Policy Matter opinion referenced in your procurement correspondence and copy its three-digit number and year.", "source": "GPPB-TSO opinion register", "url": "https://www.gppb.gov.ph/non-policy-matter/"},
     {"title": "Read the applicability remark", "detail": "Map the number to a local alias. Choose Check status to see how the Board labels the opinion, then consult the official reasoning for its scope.", "source": "Philippines setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ph/README.md"},
-    {"title": "Read a merger decision", "detail": "Use a merger-prefixed case reference in the local mapping. Choose its alias to read the publication state and the date on the decision.", "source": "PCC decision guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ph/MERGER_DECISIONS.md"}
+    {"title": "Read a merger decision", "detail": "Use a merger-prefixed case reference in the local mapping. Choose its alias to read the publication state and the date on the decision.", "source": "PCC decision guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ph/MERGER_DECISIONS.md"},
+    {"title": "Check a BIR TEST invoice", "detail": "Use your certification session and the submit ID, acknowledgment ID and invoice UID from one synthetic test invoice. Select its local alias to read the Bureau's processing result.", "source": "BIR EIS guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ph/EIS_CERTIFICATION.md"}
   ]
 }
