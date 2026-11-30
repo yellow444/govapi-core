@@ -10,7 +10,7 @@ HOST = "www.nauru.gov.nr"
 SOURCE = "Republic of Nauru Government Gazette"
 ISSUES = {
     "77/2022": ("/media/153379/gazette_77-22.pdf", (0, 1, 2)),
-    "145/2021": ("/media/150229/gazette_145-21.pdf", (0, 1)),
+    "145/2021": ("/media/150229/gazette_145-21.pdf", (0, 1, 2)),
 }
 DAY = r"([1-9][0-9]?)(?:st|nd|rd|th) ([A-Za-z]+),? ([0-9]{4})"
 NOTICE = re.compile(r"G\.\s*N\.\s*No\.\s*[1-9][0-9]*/[0-9]{4}", re.I)
