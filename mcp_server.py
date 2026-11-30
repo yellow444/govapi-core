@@ -93,7 +93,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "bb", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
+                           country: Literal["al", "at", "au", "bb", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
                                             "jo", "jp", "ke", "kr", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "ph", "pk", "pl", "ro", "rs", "rw", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -160,7 +160,7 @@ def create_server(port):
             output["review_completed_date"] = status["review_completed_date"]
         if country in ("ba", "cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]
-        if country in ("bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
+        if country in ("gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]
         if country == "be" and "notification_date" in status:
             output["notification_date"] = status["notification_date"]
@@ -176,7 +176,7 @@ def create_server(port):
             output.update(received_date=status["received_date"], source=status["source"])
         if country == "bb":
             output.update(received_at=status["received_at"], source=status["source"])
-        if country in ("bh", "bw", "ch", "cn", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bh", "bw", "ch", "cn", "gh", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
             output["source"] = status["source"]
         if country == "ch":
             output["retrieved_on"] = status["retrieved_on"]

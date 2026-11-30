@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "gh",
+  "country": "Ghana",
+  "platform": "GHANEPS · public contract awards",
+  "summary": "Read the approval date from a selected single-supplier contract award notice.",
+  "status_adapter": "ghaneps-contract-award",
+  "bell": true,
+  "fields": {"application": "Example contract award"},
+  "steps": [
+    {
+      "title": "Find the supplier's award",
+      "detail": "In Awarded Contracts, choose the tender and supplier, then download the original Notice PDF.",
+      "source": "Ghana Electronic Procurement System",
+      "url": "https://www.ghaneps.gov.gh/epps/viewAllAwardedContracts.do"
+    },
+    {
+      "title": "Read the approval",
+      "detail": "Match the reference, procuring entity, tender title and supplier. Bell records when your organization first observes the award.",
+      "source": "Ghana setup guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gh/README.md"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 
 COUNTRY_ADAPTERS = {
+    "gh": "ghaneps-contract-award",
     "cn": "samr-retained-merger-clearance",
     "bo": "siat-piloto-batch",
     "kr": "kipris-patent-document",
@@ -463,6 +464,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "gh":
+        from adapters.ghana_award import GhanaAwardNotice
+
+        return GhanaAwardNotice(os.environ.get("GOVAPI_GH_AWARD_DIR")), PublicReadError, "GHANEPS contract award"
     if country == "cn":
         from adapters.china_samr import ChinaMergerClearance
 
@@ -556,7 +561,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -678,6 +683,10 @@ class ProviderStatuses:
                 from adapters.china_samr import clearance_binding
 
                 binding = clearance_binding(reference)
+            elif country == "gh":
+                from adapters.ghana_award import award_binding
+
+                binding = award_binding(reference)
             elif country == "bh":
                 binding = result["offer_binding"]
             if country == "ua":
@@ -722,12 +731,12 @@ class ProviderStatuses:
             output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
-        if country in ("bh", "bw", "ch", "cn", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
+        if country in ("bh", "bw", "ch", "cn", "gh", "gy", "hk", "hn", "hr", "id", "in", "th", "tr", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in result:
+        if country in ("gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]

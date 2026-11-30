@@ -19,7 +19,7 @@ def signed_date(day, month, year):
         raise SubmissionStatusError("The signed decision date is invalid.") from None
 
 
-def _download(host, path, label):
+def download_decision_pdf(host, path, label):
     if curl := system_curl():
         return fetch_official_document(curl, f"https://{host}{path}", LIMIT, label, "application/pdf")
     connection = HTTPSConnection(host, timeout=10)
@@ -44,7 +44,7 @@ def read_decision_pages(host, path, label, indices):
         from pypdf.errors import PyPdfError
     except ImportError:
         raise SubmissionStatusError("Install pypdf in the Core environment.") from None
-    raw = _download(host, path, label)
+    raw = download_decision_pdf(host, path, label)
     if not raw.startswith(b"%PDF-"):
         raise SubmissionStatusError(f"{label} did not return a PDF decision.")
     try:
