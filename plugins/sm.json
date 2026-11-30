@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "sm",
+  "country": "San Marino",
+  "platform": "UPTE · State Congress land-acquisition resolutions",
+  "summary": "Read the publication date of a selected State Congress resolution in the land-acquisition register.",
+  "status_adapter": "upte-land-resolution",
+  "bell": false,
+  "fields": {"resolution": "Example land resolution"},
+  "steps": [
+    {"title": "Find the State Congress resolution", "detail": "Identify a dated Delibera del Congresso di Stato in the Espropri section. The resolution number and meeting date together identify the record.", "source": "UPTE land-acquisition register", "url": "https://www.gov.sm/pub2/GovSM/Dipartimenti/Dipartimento-Territorio-e-Ambiente/Ufficio-Pianificazione-Territoriale-e-per-l-Edilizia/Espropri.html"},
+    {"title": "Read its publication date", "detail": "Set up a local alias and use Check status to read the calendar date on which UPTE published the record.", "source": "San Marino setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sm/README.md"}
+  ]
+}

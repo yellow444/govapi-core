@@ -127,7 +127,7 @@ def create_server(port):
                           source=status["source"])
         if country == "ph" and "retrieved_on" in status:
             output.update(source=status["source"], retrieved_on=status["retrieved_on"])
-        if country in ("ba", "gy"):
+        if country in ("ba", "gy", "sm"):
             output["publication_date"] = status["publication_date"]
         if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]

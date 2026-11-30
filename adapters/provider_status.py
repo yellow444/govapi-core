@@ -75,6 +75,7 @@ COUNTRY_ADAPTERS = {
     "gy": "epa-public-exemption",
     "jm": "gojep-contract-award",
     "mc": "legimonaco-planning-ruling",
+    "sm": "upte-land-resolution",
     "ph": "gppb-procurement-opinion",
     "hk": "tpb-quarterly-decision",
     "us": "uscis-sandbox",
@@ -373,6 +374,10 @@ def bind_provider(country, references):
         from adapters.guyana_environment import GuyanaExemptionNotice, SubmissionStatusError
 
         return GuyanaExemptionNotice(), SubmissionStatusError, "EPA environmental screening notice"
+    if country == "sm":
+        from adapters.san_marino_land import SanMarinoLandResolution, SubmissionStatusError
+
+        return SanMarinoLandResolution(), SubmissionStatusError, "UPTE land-acquisition resolution"
     if country == "mc":
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
@@ -461,7 +466,7 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
             if "retrieved_on" in result:
                 output.update(source=result["source"], retrieved_on=result["retrieved_on"])
-        if country in ("ba", "gy"):
+        if country in ("ba", "gy", "sm"):
             output["publication_date"] = result["publication_date"]
         if country == "th":
             output["award_date"] = result["award_date"]

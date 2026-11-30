@@ -259,7 +259,10 @@ providerForm.addEventListener("submit", async event => {
       : data.state;
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
     if (data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
-    if (data.publication_date) providerResult.textContent += " · Published (UTC) " + data.publication_date;
+    if (data.publication_date) {
+      const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
+      providerResult.textContent += label + data.publication_date;
+    }
     if (data.contract_date) providerResult.textContent += " · Contract date " + data.contract_date;
     if (data.bureau_dispatch_date) providerResult.textContent += " · Dispatched to Bureau " + data.bureau_dispatch_date;
     if (data.source) providerResult.textContent += " · " + data.source;
