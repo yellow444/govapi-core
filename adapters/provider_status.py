@@ -79,6 +79,7 @@ COUNTRY_ADAPTERS = {
     "ie": "pleanala-public-case",
     "gy": "epa-public-exemption",
     "bb": "digital-register-formal-planning",
+    "na": "nacc-merger-case",
     "hn": "cdpc-merger-notification",
     "tt": "ema-environmental-clearance",
     "tz": "ppaa-appeal-decision",
@@ -450,6 +451,10 @@ def bind_provider(country, references):
         from adapters.barbados_planning import BarbadosPlanning
 
         return BarbadosPlanning(), PublicReadError, "Formal planning application"
+    if country == "na":
+        from adapters.namibia_merger import NamibiaMerger
+
+        return NamibiaMerger(), PublicReadError, "NaCC merger case"
     if country == "hn":
         from adapters.honduras_cdpc import HondurasMerger
 
@@ -615,6 +620,8 @@ class ProviderStatuses:
             output["processing_date"] = result["processing_date"]
         if country == "tt":
             output["status_date"] = result["status_date"]
+        if country == "na":
+            output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
         if country in ("bw", "ch", "gy", "hk", "hn", "in", "th", "tt", "tw", "vn"):
@@ -622,7 +629,7 @@ class ProviderStatuses:
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("bw", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in") and "decision_date" in result:
+        if country in ("bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]

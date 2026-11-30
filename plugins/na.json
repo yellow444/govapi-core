@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "na",
+  "country": "Namibia",
+  "platform": "Namibian Competition Commission · Mergers and Acquisitions",
+  "summary": "Read a notified merger's public investigation status or documented unconditional approval.",
+  "status_adapter": "nacc-merger-case",
+  "bell": true,
+  "fields": {"application": "Fictional merger case label"},
+  "steps": [
+    {"title": "Locate the notified merger", "detail": "Keep the complete Commission case number in your local status file.", "source": "Commission merger registers", "url": "https://nacc.com.na/mergers-and-acquisitions"},
+    {"title": "Read the status and dates", "detail": "Select your local alias to see when the Commission received the case and whether it published unconditional approval.", "source": "Namibia operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/na/README.md"}
+  ]
+}

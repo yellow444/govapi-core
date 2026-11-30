@@ -332,6 +332,7 @@ providerForm.addEventListener("submit", async event => {
     if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;
     if (data.latest_response_date) providerResult.textContent += " · Latest agency response (Taipei) " + data.latest_response_date;
     if (data.status_date) providerResult.textContent += " · Status dated " + data.status_date;
+    if (profile.id === "na" && data.received_date) providerResult.textContent += " · Application received " + data.received_date;
     if (profile.id === "bb" && data.received_at) providerResult.textContent += " · Application received (UTC) " + data.received_at;
     if (data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
     if (data.publication_date) {
