@@ -25,7 +25,9 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-For the 57 jurisdictions still awaiting a first Core profile after v0.30, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies the next official source or authorized operator for each.
+For the 55 jurisdictions still awaiting a first Core profile, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies the next official source or authorized operator for each.
+
+Following v0.31.0, an importer can check a Gambian clearing agent and a bank in Timor-Leste can look up a published licence grant. A Polish buyer can retrieve the seller’s original FA(3) in the official KSeF test environment. [The Gambia](../countries/gm/README.md) · [Timor-Leste](../countries/tl/README.md) · [Poland](../countries/pl/KSEF_BUYER.md)
 
 Version 0.30.0 opens the public service directory to people and bots. It covers 258 services in 198 jurisdictions, including official routes for countries without a plugin. Core has 141 profiles, reads status in 120 countries and supports read-only MCP access to Bell archives in 105. Two corporate reports from the Marshall Islands and two regulatory notices from Seychelles were read from original documents. Tunisia’s issuer workflow passed a local synthetic replay of the published El Fatoora SFTP contract. [Service directory](../countries/OPERATIONS.md) · [Marshall Islands](../countries/mh/README.md) · [Seychelles](../countries/sc/README.md) · [Tunisia](../countries/tn/README.md)
 
