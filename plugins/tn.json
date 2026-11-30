@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "tn",
+  "country": "Tunisia",
+  "platform": "TTN El Fatoora · retained SFTP response",
+  "summary": "Match the issuer’s TEST invoice and its retained response from the same SFTP account.",
+  "status_adapter": "ttn-sftp-response",
+  "bell": true,
+  "fields": {
+    "document": "Example invoice description"
+  },
+  "steps": [
+    {
+      "title": "Choose a signed invoice and the response from out",
+      "detail": "Configure one local alias for the original TEST files and their SHA-256 digests.",
+      "source": "Tunisia guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/tn/README.md"
+    },
+    {
+      "title": "Read the printed reference date",
+      "detail": "Core compares the invoice contents. Bell records when one organization first observed the match.",
+      "source": "Tunisie TradeNet downloads",
+      "url": "https://www.tradenet.com.tn/telechargement"
+    }
+  ]
+}
