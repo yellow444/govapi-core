@@ -1,0 +1,37 @@
+# Liberia · Read a supplier’s active award in a PPCC compiled release
+
+Liberia’s Public Procurement and Concessions Commission (PPCC) provides a guest records search. Core reads one **Compiled Release** downloaded from that portal. It matches the contracting process, tender, award and supplier, then returns the active award and two UTC timestamps. An export marked **GENERATED** describes file generation in the portal. To establish the award, Core reads the selected entry in the OCDS `awards` array. [PPCC public records](https://eprocurement.ppcc.gov.lr/ocds/report/home.action#/records)
+
+## Select one procurement record
+
+1. In the PPCC guest portal, search for your contracting process, open the record actions and choose **Compiled Release → Download**. Keep the original JSON outside Git. The reader supports one OCDS 1.1 package with one compiled release, a PPCC publisher name, and a production package URI matching the selected OCID. It checks the SHA-256 digest each time.
+2. Read the release’s `ocid`, `tender.id` and the selected `awards[].id`. The award must be `active` and identify a single supplier in `awards[].suppliers`. Copy that supplier’s exact `id` and `name`. They must match one party record. A tenderer role in `parties[].roles` alone cannot establish who received the award.
+3. Compute SHA-256 over the original bytes. Store the file as `<sha256>.json` in an absolute private directory and set `GOVAPI_LR_AWARD_DIR` to that directory. Keep an external JSON configuration with a local alias. Replace these placeholders with the values from the release, preserving case and punctuation.
+
+   ```json
+   {"lr":{"my-award":"sha256|ocid|tender-id|award-id|supplier-id|exact supplier name"}}
+   ```
+
+4. Start Core with `python serve.py --plugin plugins/lr.json --status-config /absolute/private/cases.json`. Choose **Liberia**, select **my-award**, and read its status. Through the installed MCP use `get_provider_status(country="lr", alias="my-award")`.
+5. In the Bell checkout, poll the Core instance with the command below. Use a separate database and export for each organization and selected award. Restart Core with the same original, configuration and `--bell-feed /absolute/private/lr.json`. Call `list_notifications(country="lr", reference="my-award")` through MCP.
+
+   ```text
+   python bell.py --public-case lr --environment prod --organization office --reference my-award --core-port 8765 --db /absolute/private/lr.sqlite --output /absolute/private/lr.json
+   ```
+
+| Returned value | Source and meaning |
+| --- | --- |
+| `PPCC lists an active award for the selected supplier` | The matching entry carries `awards[].status = active` and identifies that supplier. A retained export describes that edition. |
+| `award_at` | The UTC `date` on that individual award. |
+| `package_published_at` | The package’s UTC `publishedDate`. It can coincide with the award timestamp. |
+| `observed_at` | Bell’s UTC first observation on the operator’s machine. An unchanged poll adds zero events. |
+
+## Evidence and access
+
+On 30 November 2026, two different processes were searched individually in the production guest portal. Both downloaded compiled JSON packages identified the same award IDs, suppliers, active status and award timestamps as independent reads from the 2026 Open Contracting Partnership (OCP) archive. Two organizations appeared as tenderers in the party list and as suppliers of their respective awards. The record’s package URI points to a production PPCC endpoint. Direct HTTPS GETs for both selected URIs timed out from the test workstation, so use the portal’s download action. [PPCC records](https://eprocurement.ppcc.gov.lr/ocds/report/home.action#/records) · [OCP catalogue and annual archives](https://data.open-contracting.org/en/publication/156)
+
+Chromium displayed both decisions and the two source timestamps. For each record Bell added one observation on the first poll and zero on the second. The installed MCP read the same status and observation after restart. Assigning the other award to the same alias caused Core to reject the original archive. The source files, party names and identifiers remained local.
+
+**Free alternatives and code.** PPCC provides free guest lookup and JSON export. OCP provides publicly downloadable annual archives from the same publisher. Its catalogue lists 3 November 2026 as the last retrieval. The licence link in the reviewed government exports points to a vendor test site, so reuse rights for the procurement data and deployed PPCC application remain unverified. GovAPI Core and Bell use Apache-2.0. [PPCC portal](https://eprocurement.ppcc.gov.lr/ocds/report/home.action#/records) · [OCP catalogue](https://data.open-contracting.org/en/publication/156) · [GovAPI licence](../../../LICENSE)
+
+**Deferred bidder check.** An authorized procurement officer of the issuing entity or bid manager for the named supplier can compare its own tender, supplier, individual award, status and source timestamps with the signed notification or award notice. Verify private service in the bidder’s account or actual correspondence. Contract signature, payment, private delivery, creation of new bids and a submission TEST each require separate evidence.

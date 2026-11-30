@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "lr",
+  "country": "Liberia",
+  "platform": "PPCC · public e-Procurement",
+  "summary": "Read one supplier’s active award and its timestamps from the Commission’s compiled release.",
+  "status_adapter": "ppcc-compiled-supplier-award",
+  "bell": true,
+  "fields": {
+    "description": "Example procurement description"
+  },
+  "steps": [
+    {
+      "title": "Download the compiled release",
+      "detail": "Find the contracting process in the PPCC guest portal. Choose Download under Compiled Release and save the JSON outside Git.",
+      "source": "PPCC records",
+      "url": "https://eprocurement.ppcc.gov.lr/ocds/report/home.action#/records"
+    },
+    {
+      "title": "Select the supplier’s award",
+      "detail": "Match the tender, award and supplier to the same compiled procurement process. Bell records the first local observation for the selected organization.",
+      "source": "Liberia guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/lr/README.md"
+    }
+  ]
+}

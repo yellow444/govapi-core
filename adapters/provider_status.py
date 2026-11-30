@@ -35,6 +35,7 @@ COUNTRY_ADAPTERS = {
     "ae": "moiat-ecas-certificate",
     "ma": "onssa-plant-food-approval",
     "bt": "moit-bid-acceptance",
+    "lr": "ppcc-compiled-supplier-award",
     "kg": "ppa-archived-bid-award",
     "bs": "cbob-supervised-institution",
     "xk": "pprc-archived-supplier-award",
@@ -547,6 +548,10 @@ def bind_provider(country, references):
         from adapters.bhutan_acceptance import BhutanAcceptance
 
         return BhutanAcceptance(os.environ.get("GOVAPI_BT_LETTER_DIR")), PublicReadError, "e-GP letter of acceptance"
+    if country == "lr":
+        from adapters.liberia_award import LiberiaAward
+
+        return LiberiaAward(setting("GOVAPI_LR_AWARD_DIR")), PublicReadError, "Supplier in a Liberia PPCC award"
     if country == "kg":
         from adapters.kyrgyz_procurement import KyrgyzAward
 
@@ -664,7 +669,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"kg": 650, "bs": 275, "vc": 260, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -847,6 +852,12 @@ class ProviderStatuses:
                 number, path = document_reference(reference)
                 bound_reference = f"{number}|{path}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
+            if country == "lr":
+                from adapters.liberia_award import binding as liberia_binding
+
+                return {"country": country, "environment": "prod", "code": status_code(result["state"]),
+                        "binding": liberia_binding(reference), "award_at": result["award_at"],
+                        "package_published_at": result["package_published_at"]}
             if country == "kg":
                 from adapters.kyrgyz_procurement import binding as award_binding
 
@@ -932,6 +943,9 @@ class ProviderStatuses:
         if country == "to":
             output.update(source=result["source"], ct_commencement_date=result["ct_commencement_date"],
                           classification_register_as_of=result["classification_register_as_of"])
+        if country == "lr":
+            output.update(source=result["source"], award_at=result["award_at"],
+                          package_published_at=result["package_published_at"], retrieval="operator-saved")
         if country == "kg":
             output.update(source=result["source"], retrieval=result["retrieval"], award_date=result["award_date"],
                           compiled_release_date=result["compiled_release_date"])
