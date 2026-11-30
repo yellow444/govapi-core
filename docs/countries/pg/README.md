@@ -1,0 +1,20 @@
+# Papua New Guinea · Check a company in the IPA register
+
+The Investment Promotion Authority (IPA) offers a free public search by entity number or name. Core reads the current **Entity Status** and the **Incorporation Date** of one company in that register. The date belongs to the incorporation record. IPA keeps pending forms, filing history and correspondence in a separate account workflow. [IPA public search](https://www.ipa.gov.pg/Corp/Search.aspx) · [IPA guide to access and fees](https://www.ipa.gov.pg/public/howto.aspx?cn=AccessBusinessEntities&ctk=CompanyHowTo)
+
+1. Open the public search. Find the company and copy its legal name and registration number from the same result. This profile accepts domestic **Companies** with a number in the form `1-<digits>`. Business names, associations and prior names can appear in the same search. Select the current legal name displayed alongside the number.
+2. Create a private UTF-8 JSON file outside both checkouts and replace the placeholders with the two values.
+
+   ```json
+   {"pg":{"my-company":"<registration number>|<exact legal name>"}}
+   ```
+
+3. Install the browser dependency in the Python environment where Core runs. Run `python -m pip install playwright` and `python -m playwright install chromium`. Start `python serve.py --plugin plugins/pg.json --status-config "<private cases.json>"`. Open the displayed local URL, select **Papua New Guinea → my-company → Check status**. Core searches the public form by number in a fresh Chromium session. An incomplete result page, conflicting match or unknown status produces an error.
+4. From the Bell checkout run `python bell.py --public-case pg --reference my-company --organization local-office --environment prod --db "<private company.sqlite>" --output "<private feed.json>"`. Bell records when the organization first observed each distinct published state. Repeating a read of that state preserves its original UTC time. A new state adds a separate observation. Official delivery time and the effective date of a change require separate evidence.
+5. Restart Core with the same options and `--bell-feed "<private feed.json>"`. An installed read-only MCP client can use `get_provider_status(country="pg", alias="my-company")` for a new public lookup and `list_notifications(country="pg", reference="my-company")` to read the local archive. Keep the mapping, company details, SQLite database and feed outside Git.
+
+**Free alternatives and source code.** Use the public IPA form directly for an occasional lookup. IPA also describes registry-account alerts. Its official API contract for third-party company status, public TEST and a reusable licence for the registry backend were not verified. The [legacy Aleph software](https://github.com/alephdata/aleph) publishes MIT-licensed company and document search tools. An independent OCCRP/PNGI collection indexes historical Papua New Guinea company records. Check a current state with IPA. [IPA guides and alerts](https://www.ipa.gov.pg/public/howto.aspx) · [OCCRP collection](https://aleph.occrp.org/datasets/4525)
+
+**Automated evidence.** Two separately selected companies returned their registered state and incorporation dates through the anonymous form. Bell added one observation and zero on repeat for each. After Core restarted, the installed MCP read the status and corresponding observation. Reassigning an alias to the other company rejected the old archive. A local regression also exercises a removal.
+
+**Deferred acceptance.** A company secretary or IPA-authorized filing agent can compare their own company’s number, current legal name, incorporation date and displayed status in the official form and Core. For a pending filing, review its separate reference and messages in the authorized IPA account. Record the comparison and any discrepancy locally. Detailed third-party records can carry fees. IPA describes free full access for users with filing authority over that entity. [IPA access guide](https://www.ipa.gov.pg/public/howto.aspx?cn=AccessBusinessEntities&ctk=CompanyHowTo)

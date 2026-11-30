@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "pg",
+  "country": "Papua New Guinea",
+  "platform": "IPA public entity search",
+  "summary": "Read a selected company’s current public registration status and incorporation date.",
+  "bell": true,
+  "status_adapter": "ipa-company-registration",
+  "fields": {
+    "description": "Example company registration"
+  },
+  "steps": [
+    {
+      "title": "Find a company",
+      "detail": "Open the free public search. Copy the registration number and exact legal name from the same company record.",
+      "source": "IPA public entity search",
+      "url": "https://www.ipa.gov.pg/Corp/Search.aspx"
+    },
+    {
+      "title": "Watch the registration",
+      "detail": "Configure a local alias. Bell can record the first observation of each published registration status.",
+      "source": "Company registration guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/pg/README.md"
+    }
+  ]
+}
