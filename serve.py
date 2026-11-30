@@ -52,16 +52,19 @@ from adapters.azerbaijan_payments import binding as cbar_binding, selected as cb
 from adapters.seychelles_fsa import binding as fsa_dealer_binding, selection as fsa_dealer_selection
 from public_case_watch import az_observation, sc_observation
 from adapters.marshall_entity_report import binding as mh_binding, selector as mh_selector
+from adapters.belarus_taxpayer import case_binding as by_binding, selector as by_selector
 from adapters.senegal_procurement_appeal import binding as sn_binding, selector as sn_selector
 from adapters.timor_bank_licence import binding as tl_binding, selector as tl_selector
 from adapters.eswatini_intention import binding as sz_binding, selector as sz_selector
 from adapters.uzbekistan_napp import binding as napp_binding
-from public_case_watch import mh_observation, mh_report_key, sn_observation, sz_publication, tl_publication, uz_observation
+from public_case_watch import mh_observation, mh_report_key, BY_SPT_ENVIRONMENTS, by_receipt_time, by_registration, sn_observation, sz_publication, tl_publication, uz_observation
 from adapters.liberia_award import binding as liberia_binding
 from public_case_watch import LIBERIA_AWARD, liberia_observation_times
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
 from public_case_watch import lc_observation
 from adapters.kuwait_cbk import binding as kw_company_binding
+from adapters.iran_invoice_inquiry import binding as ir_invoice_binding
+from adapters.submission_status import SubmissionStatusError as InquiryReadError
 from adapters.cambodia_qip import binding as kh_evidence_binding, document_state as kh_state, selector as kh_selection
 from adapters.gambia_clearing_agents import binding as gm_agent_binding
 from adapters.liechtenstein_fma import binding as fma_trust_binding
@@ -748,6 +751,10 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, **az_observation(value), "observed_at": item["received_at"]})
                 elif source == "rmi-report":
                     notifications.append({"alias": alias, **mh_observation(value), "observed_at": item["received_at"]})
+                elif source == "spt-import":
+                    notifications.append({"alias": alias, **by_receipt_time(value), "observed_at": item["received_at"]})
+                elif source == "grp-taxpayer":
+                    notifications.append({"alias": alias, **by_registration(value), "observed_at": item["received_at"]})
                 elif source == "arcop-appeal":
                     notifications.append({"alias": alias, **sn_observation(value), "observed_at": item["received_at"]})
                 elif source == "bctl-grant":
@@ -786,7 +793,7 @@ class Handler(BaseHTTPRequestHandler):
                 if len(notifications) == limit:
                     break
         output = {"country": feed["country"], "environment": feed["environment"], "notifications": notifications}
-        output.update(public_attribution(feed["country"], feed["environment"]))
+        output.update(public_attribution(feed["country"], feed["environment"], feed["items"]))
         if feed["country"] == "za":
             output["source"] = {"publisher": "National Treasury (South Africa)",
                                 "url": "https://data.etenders.gov.za/Home/ReleasesFiles"}
@@ -794,7 +801,7 @@ class Handler(BaseHTTPRequestHandler):
             output["source"] = TN_SOURCE
         if feed["country"] == "ne":
             output["source"] = NE_SOURCE
-        if feed["country"] in ("np", "rw", "ne", "tn"):
+        if feed["country"] in ("ir", "np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
         self.json_response(HTTPStatus.OK, output)
 
@@ -850,7 +857,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, sn_provider=None, kh_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -894,6 +901,8 @@ class BellExport:
         self.case_sources["az"] = (az_provider[3] if az_provider else None, cbar_binding)
         self.uz_reader = uz_provider[0] if uz_provider else None
         self.case_sources["mh"] = (mh_provider[3] if mh_provider else None, mh_binding)
+        self.by_provider = by_provider[0] if by_provider else None
+        self.case_sources["by"] = (by_provider[3] if by_provider else None, by_binding)
         self.case_sources["sn"] = (sn_provider[3] if sn_provider else None, sn_binding)
         self.case_sources["tl"] = (tl_provider[3] if tl_provider else None, tl_binding)
         self.case_sources["sz"] = (sz_provider[3] if sz_provider else None, sz_binding)
@@ -904,6 +913,8 @@ class BellExport:
         self.case_sources["bs"] = (bs_provider[3] if bs_provider else None, bahamas_institution_binding)
         self.xk_reader = xk_provider[0] if xk_provider else None
         self.case_sources["lc"] = (lc_provider[3] if lc_provider else None, lc_insurer_binding)
+        self.ir_reader = ir_provider[0] if ir_provider else None
+        self.case_sources["ir"] = (ir_provider[3] if ir_provider else None, ir_invoice_binding)
         self.case_sources["kh"] = (kh_provider[3] if kh_provider else None, kh_evidence_binding)
         self.case_sources["gm"] = (gm_provider[3] if gm_provider else None, gm_agent_binding)
         self.case_sources["kw"] = (kw_provider[3] if kw_provider else None, kw_company_binding)
@@ -945,7 +956,11 @@ class BellExport:
             raise ValueError("The SECeF archive requires one matched device observation and a declared environment.")
         if country in ("rw", "tn") and (feed.get("environment_source") != "operator-declared" or len(feed["items"]) != 1):
             raise ValueError("Expected one operator-declared TEST receipt.")
-        if country == "kr":
+        if country == "ir":
+            allowed_envs = ("specimen", "test", "prod")
+            if len(feed["items"]) != 1 or feed.get("environment_source") != "operator-declared":
+                raise ValueError("An Iranian invoice archive requires one observation and its declared environment.")
+        elif country == "kr":
             allowed_envs = ("prod", "demo")
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one Korean patent document observation.")
@@ -965,6 +980,10 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected a public LAOREG product observation.")
+        elif country == "by":
+            allowed_envs = BY_SPT_ENVIRONMENTS
+            if len(feed.get("items", [])) != 1:
+                raise ValueError("Expected one Belarus taxpayer or receipt observation.")
         elif country in ("gm", "kh", "sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh", "tl", "sn"):
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
@@ -1030,6 +1049,8 @@ class BellExport:
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
             if country == "lc" and references is None:
                 raise ValueError("Load the original FSRA insurer selection for this archive.")
+            if country == "ir" and references is None:
+                raise ValueError("Load the original taxpayer invoice mapping and retained inquiry.")
             if country == "kh" and references is None:
                 raise ValueError("Load the original CDC document and verification capture mapping for this archive.")
             if country == "gm" and references is None:
@@ -1056,6 +1077,8 @@ class BellExport:
                 raise ValueError("Configure the payment licence alias for the archived Central Bank event.")
             if country == "mh" and references is None:
                 raise ValueError("Configure the selected RMI entity report before loading its archive.")
+            if country == "by" and references is None:
+                raise ValueError("Configure the selected GRP taxpayer to open this archive.")
             if country == "sn" and references is None:
                 raise ValueError("Configure the selected ARCOP decision before opening this archive.")
             if country == "tl" and references is None:
@@ -1248,6 +1271,28 @@ class BellExport:
                         or value != mh_report_key(*mh_selector(reference.strip())[-2:]) or item["id"] in seen_ids):
                     raise ValueError("The archive differs from the selected RMI report.")
                 seen_ids.add(item["id"])
+            elif country == "by":
+                prefix, alias, value = item["id"].split(":")
+                if reference.startswith("spt-import|"):
+                    from adapters.submission_status import SubmissionStatusError
+
+                    saved = by_receipt_time(value)
+                    try:
+                        receipt = self.by_provider.status(reference)
+                    except (SubmissionStatusError, OSError) as exc:
+                        raise ValueError("The original SPT receipt is unavailable for this archive.") from exc
+                    if (prefix != "spt-import" or environment != receipt["environment"]
+                            or feed.get("environment_source") != "operator-declared"
+                            or saved["receipt_time_local"] != receipt["receipt_time_local"]):
+                        raise ValueError("The archive differs from the selected SPT receipt.")
+                else:
+                    saved = by_registration(value)
+                    if prefix != "grp-taxpayer" or environment != "prod" or value != by_selector(reference)[-1]:
+                        raise ValueError("The archive differs from the selected GRP taxpayer registration.")
+                subject = f"{alias} · {saved['status']}"
+                if alias != pair[0] or item.get("subject") != subject or item["id"] in seen_ids:
+                    raise ValueError("The archive differs from the selected Belarus observation.")
+                seen_ids.add(item["id"])
             elif country == "sn":
                 prefix, alias, value = item["id"].split(":")
                 saved = sn_observation(value)
@@ -1369,6 +1414,14 @@ class BellExport:
                 if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country] or country in ("ae", "cn", "bt", "gh", "ma", "mn", "mo", "ng") and match[1] != pair[0]:
                     raise ValueError("Invalid public status observation.")
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
+                if country == "ir":
+                    try:
+                        selected = self.ir_reader.status(reference.strip())
+                    except (ValueError, InquiryReadError):
+                        raise ValueError("The selected Iranian invoice inquiry is unavailable.") from None
+                    if (match[1] != pair[0] or item.get("subject") != subject
+                            or selected["environment"] != environment or selected["state"] != PUBLIC_STATES["ir"][match[2]]):
+                        raise ValueError("The archived result does not match the selected Iranian invoice and environment.")
                 if country == "kh" and PUBLIC_STATES[country][match[2]] != kh_state(kh_selection(reference.strip())[0]):
                     raise ValueError("The archived result does not match the selected CDC certificate type.")
                 if country in ("gm", "kh", "pg", "sb", "kw"):
@@ -1414,8 +1467,8 @@ class BellExport:
             self.pilot_binding = binding
         if country == "pl":
             self.pl_buyer_feed = buyer_feed
-        output.update(public_attribution(country, environment))
-        if country in ("np", "rw", "ne", "tn"):
+        output.update(public_attribution(country, environment, items))
+        if country in ("ir", "np", "rw", "ne", "tn"):
             output["environment_source"] = feed["environment_source"]
         return output
 
@@ -1653,7 +1706,7 @@ def main():
             jp_provider = provider_statuses.providers.get("jp")
             kr_provider = provider_statuses.providers.get("kr")
             rs_provider = provider_statuses.providers.get("rs")
-            archive = BellExport(path, myinvois_pilot, pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
+            archive = BellExport(path, myinvois_pilot, pl_provider=provider_statuses.providers.get("pl"), gm_provider=provider_statuses.providers.get("gm"), ir_provider=provider_statuses.providers.get("ir"), kh_provider=provider_statuses.providers.get("kh"), jp_references=jp_provider[3] if jp_provider else None,
                                  io_pilot=io_pilot, sfec_pilot=sfec_pilot, rs_references=rs_provider[3] if rs_provider else None, sef_pilot=sef_pilot, no_pilot=no_pilot,
                                  kr_references=kr_provider[3] if kr_provider else None, bo_provider=provider_statuses.providers.get("bo"),
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
@@ -1662,7 +1715,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
+                                 by_provider=provider_statuses.providers.get("by"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
                                  lr_provider=provider_statuses.providers.get("lr"), kg_provider=provider_statuses.providers.get("kg"), bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
