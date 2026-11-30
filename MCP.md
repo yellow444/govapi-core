@@ -16,6 +16,8 @@ For `fr`, `cz`, `fi`, `si` and `sk`, `list_notifications` reads the operator's c
 
 For `ie`, `is`, `mu`, `pa` and `sg`, the tool reads the matched outcome of a receipt imported by the operator. `observed_at` is the time Bell first saw that outcome for the alias. [Import a local receipt](README.md#read-a-previously-obtained-receipt)
 
+For Uzbekistan use `get_provider_status(country="uz", alias="my-exchange")` to read the reissue reason, `order_date` and `licence_issue_date`. In Kuwait the status of a mapped e-money provider is its published Small or Large class. For either country `list_notifications` returns Bell’s first local `observed_at` for the selected result. The Kuwaiti card publishes no decision date. [Uzbekistan](docs/countries/uz/README.md) · [Kuwait](docs/countries/kw/README.md)
+
 For Liechtenstein, configure a local alias for one corporate trustee and a saved FMA quarterly report. Status returns the type of licence change, its printed date and the report’s as-of date. Notifications include the organization’s first local observation time. [Liechtenstein setup](docs/countries/li/README.md)
 
 For Liberia, use a compiled release saved from the PPCC guest portal. For Kyrgyzstan, use a record extracted from the historical Ministry of Finance archive. Both return an award and a separate publication or compilation date. For the Bahamas, select a credit union or electronic money service provider in the October 23, 2026 Central Bank register. Each route supports the same local status and Bell tools. [Procurement walkthrough](docs/countries/FOLLOW_A_SUPPLIER_AWARD.md) · [Bahamas setup](docs/countries/bs/README.md)

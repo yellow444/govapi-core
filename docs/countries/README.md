@@ -2,7 +2,7 @@
 
 Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific service, submission channel, available status, notifications and access conditions for each jurisdiction.
 
-Core 0.27 includes 133 country profiles. The [queue for the other 65 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
+Core 0.28 includes 135 country profiles. The [queue for the other 63 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
 
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
@@ -60,7 +60,8 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Denmark](dk/README.md) | Folketinget Open Data | Read a parliamentary resolution proposal's published status without credentials | [Public read](../../plugins/dk.json) |
 | [Czechia](cz/README.md) | ISDS, Datové schránky | Human-confirmed TEST dispatch, delivery status and dated Bell events | [Plugin](../../plugins/cz.json) · Local fixture |
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
-| [Uzbekistan](uz/README.md) | MyGov, License, interagency exchange | Finding the Way for Private IP to Licensing Status | — |
+| [Uzbekistan](uz/README.md) | NAPP crypto-exchange licences and MyGov | Read the reissue order date and the separate licence issue date for the selected exchange | [Core and Bell](../../plugins/uz.json) |
+| [Kuwait](kw/README.md) | CBK e-Money Services Providers register | Read one company’s Small or Large class | [Core and Bell](../../plugins/kw.json) |
 | [Finland](fi/README.md) | Helsinki Open311 and Suomi.fi Messages REST | Read published resident feedback status in Helsinki or matching outbound QA message events | [Read-only](../../plugins/fi.json) |
 | [Italy](it/README.md) | pagoPA App IO | Send one standard sandbox message and follow its sending state and creation time | [Core and Bell](../../plugins/it.json) |
 | [Japan](jp/README.md) | e-Gov Electronic Application API v2 | Read a verification filing and observe one selected notice | [Core and Bell](../../plugins/jp.json) |
@@ -147,6 +148,10 @@ For a new entry, record the official contract, eligible operator role and permit
 
 [Latin American environmental cases and citizen participation](LATIN_AMERICAN_ENVIRONMENTAL_CASES.md)
 
-[Kuwait · Find an agency operation behind the CAIT gateway](kw/README.md)
+[Kuwait · CAIT UAT onboarding and the agency-specific contract](kw/README.md)
+
+[Cambodia · Verify an issued school diploma](kh/README.md)
+
+[Oman · What an issuer needs to verify one Fawtara invoice](om/README.md)
 
 [Tunisia · What an issuer needs to verify one El Fatoora invoice](tn/README.md)

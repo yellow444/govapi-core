@@ -23,7 +23,9 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-For the 65 jurisdictions still awaiting a first Core profile after v0.27, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies which public records or published contracts can be investigated immediately and which operations need an authorized operator.
+For the 63 jurisdictions still awaiting a first Core profile after v0.28, the [implementation backlog](../countries/REMAINING_COUNTRY_PROFILES.md) identifies which public records or published contracts can be investigated immediately and which operations need an authorized operator.
+
+Version 0.28.0 covers 135 profiles, status readers in 114 countries and read-only MCP access to Bell archives in 99. Uzbekistan adds two published grounds for crypto-exchange licence reissue with distinct order and issue dates. Kuwait adds Small and Large e-money provider classes. The operations index and human test queue each cover 252 services across 198 jurisdictions, including Cambodia’s diploma verification guide. [Uzbekistan](../countries/uz/README.md) · [Kuwait](../countries/kw/README.md) · [Cambodia](../countries/kh/README.md)
 
 Version 0.27.0 covers 133 profiles, status readers in 112 countries and Bell archives accessible through the read-only MCP in 97. The operations index and operator queue each cover 249 services across 198 jurisdictions. Three entries in Liechtenstein’s June 2026 FMA report verified how the reader distinguishes full grants, restricted grants and returned trust-company licences. [Liechtenstein](../countries/li/README.md) · [Operations](../countries/OPERATIONS.md) · [Operator queue](HUMAN_TEST_QUEUE.md)
 
