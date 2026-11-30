@@ -22,7 +22,7 @@ def binding(name):
 def register_page():
     request = Request(KW_URL, headers={"Accept": "text/html", "User-Agent": "GovAPI public register reader"})
     try:
-        with urlopen(request, timeout=8) as response:
+        with urlopen(request, timeout=15) as response:
             if response.status != 200 or response.url != KW_URL or response.headers.get_content_type() != "text/html":
                 raise SubmissionStatusError("Expected the Central Bank of Kuwait's public e-money register.")
             raw = response.read(LIMIT + 1)
