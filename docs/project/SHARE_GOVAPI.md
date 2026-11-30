@@ -38,6 +38,10 @@ NSW DA tracker, development application, GHANEPS, public procurement, contract a
 
 For X or a developer video, use **local MCP server** in the title and **#MCP** in the caption. In the general introduction, the title and tags describe the three records shown on screen.
 
+**Developer community post about the service directory**
+
+> “Where can I track a Cuban birth certificate request?” GovAPI’s read-only MCP server can find the Ministry of Justice tracker and explain who needs the case code and PIN. The applicant enters those details on the ministry’s site. Ask about Czech government mailboxes and the same directory points to a free client with public source. Which service would you look up first? [Try the directory](../../MCP.md)
+
 ## Country guides
 
 - A resident can follow an application by its Planning Portal number. [NSW development applications](https://github.com/yellow444/govapi-core/blob/main/docs/countries/au/README.md)
