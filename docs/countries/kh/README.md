@@ -10,6 +10,8 @@ A graduate can use **Verify.gov.kh** to check a diploma carrying Cambodia's stan
 
 ## Access, cost and source code
 
+To try Verify.gov.kh without a graduate’s diploma, use the [investment certificate published as a sample by CDC](CDC_QIP.md#try-the-issuers-public-sample). The national verifier displayed the issuer, a valid-document result and the sample certificate type for that specific document.
+
 | Question | Evidence |
 | --- | --- |
 | Can a person try it for free? | The public QR route works in a browser. The Digital Government Committee's iOS app is listed as free. The published fee for issuing a particular diploma is a separate question. [Ministry project description](https://publicadministration.desa.un.org/verifygovkh) · [Official app listing](https://apps.apple.com/kh/app/verify-gov-kh/id6467384119) |

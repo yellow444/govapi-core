@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "kh",
+  "country": "Cambodia",
+  "platform": "CDC · Verify.gov.kh",
+  "summary": "Check a saved national-verifier result against the CDC investment certificate it describes.",
+  "status_adapter": "cdc-qip-verification",
+  "bell": true,
+  "fields": {"description": "Local certificate alias"},
+  "steps": [
+    {
+      "title": "Open the verification link in the CDC certificate",
+      "detail": "Compare the issuing authority and company, then save the completed verification page locally. You can try the public CDC sample first.",
+      "source": "CDC official sample package",
+      "url": "https://file-pub.cdc.gov.kh/api/v2/asset/cdcIPM_web/files/cdcIPM_e_Signature_and_e_Stamp_Announcement_and_Sample_Docs_20250718.pdf#page=5"
+    },
+    {
+      "title": "Read the saved result",
+      "detail": "Select the local alias for the original certificate and saved verification page. Bell can retain the first time your organization checked that pair.",
+      "source": "Cambodian investment certificate guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/kh/CDC_QIP.md"
+    }
+  ]
+}
