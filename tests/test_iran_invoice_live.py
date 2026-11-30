@@ -10,7 +10,7 @@ from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
 
-from adapters.iran_invoice_inquiry import FAILED
+from adapters.iran_invoice_inquiry import FAILED, SUCCESS
 from adapters.iran_invoice_live import TaxpayerInvoices, invoice_binding, live_reference
 from adapters.submission_status import SubmissionStatusError
 
@@ -29,6 +29,18 @@ class IranLiveInquiryTest(unittest.TestCase):
                 live_reference(bad)
         saved = "|".join(("prod", "invoice", self.fiscal, self.uid, self.assigned, "a" * 64))
         self.assertEqual(invoice_binding(self.reference), invoice_binding(saved))
+
+    def test_archive_reopens_offline_for_the_original_case_and_verified_result(self):
+        with tempfile.TemporaryDirectory() as private:
+            config = {"example": self.reference}
+            reader = TaxpayerInvoices(config, private)
+            self.assertFalse(reader.confirms_archive(self.reference, FAILED))
+            reader.observe(self.reference, FAILED)
+            with patch("adapters.iran_invoice_live.get_json", side_effect=AssertionError("unexpected network read")):
+                reopened = TaxpayerInvoices(config, private)
+                self.assertTrue(reopened.confirms_archive(self.reference, FAILED))
+                self.assertFalse(reopened.confirms_archive(self.reference, SUCCESS))
+                self.assertFalse(reopened.confirms_archive(self.reference.replace(self.uid, str(uuid4())), FAILED))
 
     @unittest.skipUnless(find_spec("cryptography"), "Install cryptography to sign the v2 read request.")
     def test_two_fixed_gets_verify_nonce_signature_and_invoice_binding(self):
@@ -82,11 +94,16 @@ class IranLiveInquiryTest(unittest.TestCase):
                     cert.public_key().verify(decode(signature), (head + "." + body).encode(), padding.PKCS1v15(), hashes.SHA256())
                     self.raw = json.dumps([reply]).encode()
 
-                def getresponse(self): return self
-                def __enter__(self): return self
-                def __exit__(self, *exc): pass
-                def read(self, size): return self.raw[:size]
-                def close(self): pass
+                def getresponse(self):
+                    return self
+                def __enter__(self):
+                    return self
+                def __exit__(self, *exc):
+                    pass
+                def read(self, size):
+                    return self.raw[:size]
+                def close(self):
+                    pass
 
             with patch.dict("os.environ", {"GOVAPI_IR_REQUEST_KEY_PASSWORD": "fixture-only",
                                           "GOVAPI_IR_REQUEST_CERT_FILE": str(cert_file), "GOVAPI_IR_REQUEST_KEY_FILE": str(key_file)}), \
