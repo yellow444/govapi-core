@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "sz",
+  "country": "Eswatini",
+  "platform": "ESPPRA · National Provident Fund procurement notices",
+  "summary": "Read the selected supplier in an ENPF intention-to-award notice and its printed first publication date.",
+  "status_adapter": "esppra-enpf-intention",
+  "bell": true,
+  "fields": {
+    "description": "Example intention-to-award notice"
+  },
+  "steps": [
+    {
+      "title": "Choose the notice",
+      "detail": "Open the ESPPRA public intentions list and download the ENPF notice. Map its digest, tender, named best evaluated supplier and printed date on your machine.",
+      "source": "ESPPRA intentions",
+      "url": "https://esppra.co.sz/award_intention.php"
+    },
+    {
+      "title": "Compare the publication with your own records",
+      "detail": "Ask Bell when your organization first observed the notice. Check a signed contract or delivery separately.",
+      "source": "Supplier guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sz/README.md"
+    }
+  ]
+}
