@@ -87,7 +87,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "ie", "il", "is",
+                           country: Literal["al", "at", "au", "ca", "ch", "ci", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gy", "ie", "il", "in", "is",
                                             "jo", "ke", "lk", "lv", "md", "me", "mk", "mu", "mv", "my", "nl", "np", "nz", "pa", "ph", "pk", "pl", "se", "sg", "si", "sk", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -134,7 +134,7 @@ def create_server(port):
             output.update(source=status["source"], retrieved_on=status["retrieved_on"])
         if country in ("ba", "gy", "sm"):
             output["publication_date"] = status["publication_date"]
-        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug") and "decision_date" in status:
+        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]
         if country == "be" and "notification_date" in status:
             output["notification_date"] = status["notification_date"]
@@ -146,7 +146,7 @@ def create_server(port):
             output["processing_date"] = status["processing_date"]
         if country == "tt":
             output["status_date"] = status["status_date"]
-        if country in ("ch", "gy", "hk", "th", "tt", "tw", "vn"):
+        if country in ("ch", "gy", "hk", "in", "th", "tt", "tw", "vn"):
             output["source"] = status["source"]
         if country == "ch":
             output["retrieved_on"] = status["retrieved_on"]

@@ -1,0 +1,11 @@
+{
+  "schema": 1, "id": "in", "country": "India",
+  "platform": "Competition Commission of India",
+  "summary": "Read a published Section 31 combination approval for a selected notifying party's transaction.",
+  "status_adapter": "cci-combination-approval", "bell": true,
+  "fields": {"application": "Example combination notice"},
+  "steps": [
+    {"title": "Find the original order", "detail": "Find your combination registration number and the filename of the Section 31 order in the public register.", "source": "CCI orders", "url": "https://www.cci.gov.in/combination/orders-section31"},
+    {"title": "Check the decision date", "detail": "Choose the local alias and check status. Bell can save the first time your organization observes the order.", "source": "India setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/in/README.md"}
+  ]
+}

@@ -83,6 +83,7 @@ COUNTRY_ADAPTERS = {
     "mv": "tat-public-appeal",
     "lk": "rti-published-order",
     "ke": "pparb-signed-decision",
+    "in": "cci-combination-approval",
     "ug": "ppda-tribunal-decision",
     "mc": "legimonaco-planning-ruling",
     "sm": "upte-land-resolution",
@@ -424,6 +425,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "in":
+        from adapters.india_cci import IndiaCombinationApproval
+
+        return IndiaCombinationApproval(), PublicReadError, "CCI combination decision"
     if country == "ke":
         from adapters.kenya_pparb import KenyaProcurementReview
 
@@ -526,7 +531,7 @@ class ProviderStatuses:
                 if MALDIVES_APPEALS.get(register) != result["state"]:
                     raise ProviderStatusError("The observed appeal must belong to the configured Tribunal register.")
                 bound_reference = f"{register}:{appeal}"
-            elif country in ("lk", "ke"):
+            elif country in ("lk", "ke", "in"):
                 bound_reference = f"{reference}|{result['decision_date']}"
             elif country == "ug":
                 from adapters.uganda_ppda import document_reference
@@ -568,12 +573,12 @@ class ProviderStatuses:
             output["processing_date"] = result["processing_date"]
         if country == "tt":
             output["status_date"] = result["status_date"]
-        if country in ("ch", "gy", "hk", "th", "tt", "tw", "vn"):
+        if country in ("ch", "gy", "hk", "in", "th", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]
