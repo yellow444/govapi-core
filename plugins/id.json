@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "id",
+  "country": "Indonesia",
+  "platform": "Central Java · LaporGub public complaints",
+  "summary": "Read the current public status of a complaint filed with Central Java's provincial government.",
+  "status_adapter": "central-java-laporgub",
+  "bell": true,
+  "fields": {"application": "Fictional Central Java complaint label"},
+  "steps": [
+    {"title": "Choose a public complaint in Central Java", "detail": "Find its full tracking code in the provincial directory and keep it in a private local mapping.", "source": "Jelajah Aduan", "url": "https://laporgub.jatengprov.go.id/jelajah"},
+    {"title": "Read the current provincial status", "detail": "Select the alias in Core or follow the same public case in your organization's Bell archive.", "source": "Central Java operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/id/README.md"}
+  ]
+}

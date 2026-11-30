@@ -81,6 +81,7 @@ COUNTRY_ADAPTERS = {
     "gy": "epa-public-exemption",
     "bb": "digital-register-formal-planning",
     "na": "nacc-merger-case",
+    "id": "central-java-laporgub",
     "hn": "cdpc-merger-notification",
     "tt": "ema-environmental-clearance",
     "tz": "ppaa-appeal-decision",
@@ -452,6 +453,10 @@ def bind_provider(country, references):
         from adapters.barbados_planning import BarbadosPlanning
 
         return BarbadosPlanning(), PublicReadError, "Formal planning application"
+    if country == "id":
+        from adapters.indonesia_laporgub import CentralJavaComplaint
+
+        return CentralJavaComplaint(), PublicReadError, "Central Java LaporGub complaint"
     if country == "na":
         from adapters.namibia_merger import NamibiaMerger
 
@@ -627,7 +632,7 @@ class ProviderStatuses:
             output.update(received_date=result["received_date"], source=result["source"])
         if country == "bb":
             output.update(received_at=result["received_at"], source=result["source"])
-        if country in ("bw", "ch", "gy", "hk", "hn", "in", "th", "tt", "tw", "vn"):
+        if country in ("bw", "ch", "gy", "hk", "hn", "id", "in", "th", "tt", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
