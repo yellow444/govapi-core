@@ -106,6 +106,7 @@ ASSETS = {
     "/": ("index.html", "text/html"),
     "/style.css": ("style.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
+    "/bz-manifest.js": ("bz-manifest.js", "text/javascript"),
 }
 
 

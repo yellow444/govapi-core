@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "bz",
+  "country": "Belize",
+  "platform": "Customs and Excise · cargo manifest XML",
+  "summary": "Check a synthetic carrier manifest's identifiers and reconcile its bill, package, container and weight totals on this device.",
+  "bell": false,
+  "fields": {
+    "manifest": "Fictional manifest label"
+  },
+  "steps": [
+    {
+      "title": "Prepare a synthetic manifest",
+      "detail": "Use the example in the guide. The official ASYFCI client is the carrier's separate import workflow.",
+      "source": "Belize Customs · cargo manifest v2.0",
+      "url": "https://www.customs.gov.bz/download/Manifest%20XML%20Message%20Desc.pdf"
+    },
+    {
+      "title": "Check the XML locally",
+      "detail": "Select the UTF-8 XML in the preflight form. A pass confirms the checks described in the guide. Registration and its receipt require Customs evidence.",
+      "source": "Guide and synthetic XML",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bz/README.md"
+    }
+  ]
+}

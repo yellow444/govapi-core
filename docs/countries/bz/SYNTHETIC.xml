@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Local preflight fixture. The wrapper is illustrative. This is not a filing template. -->
+<LocalManifestExample>
+  <General_segment>
+    <General_segment_id>
+      <Customs_office_code>DEMO</Customs_office_code>
+      <Voyage_number>DEMO-VOYAGE</Voyage_number>
+      <Date_of_departure>2099-05-01</Date_of_departure>
+    </General_segment_id>
+    <Totals_segment>
+      <Total_number_of_bols>2</Total_number_of_bols>
+      <Total_number_of_packages>9</Total_number_of_packages>
+      <Total_number_of_containers>0</Total_number_of_containers>
+      <Total_gross_mass>234.36</Total_gross_mass>
+    </Totals_segment>
+  </General_segment>
+  <Bol_segment>
+    <Bol_id>
+      <Bol_reference>EXAMPLE-A</Bol_reference>
+      <Line_number>1</Line_number>
+      <Bol_nature>23</Bol_nature>
+      <Bol_type_code>ZZ</Bol_type_code>
+    </Bol_id>
+    <Goods_segment>
+      <Number_of_packages>4</Number_of_packages>
+      <Num_of_ctnr_for_this_bol>0</Num_of_ctnr_for_this_bol>
+      <Gross_mass>100.01</Gross_mass>
+    </Goods_segment>
+  </Bol_segment>
+  <Bol_segment>
+    <Bol_id>
+      <Bol_reference>EXAMPLE-B</Bol_reference>
+      <Line_number>2</Line_number>
+      <Bol_nature>23</Bol_nature>
+      <Bol_type_code>ZZ</Bol_type_code>
+    </Bol_id>
+    <Goods_segment>
+      <Number_of_packages>5</Number_of_packages>
+      <Num_of_ctnr_for_this_bol>0</Num_of_ctnr_for_this_bol>
+      <Gross_mass>134.35</Gross_mass>
+    </Goods_segment>
+  </Bol_segment>
+</LocalManifestExample>

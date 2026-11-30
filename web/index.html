@@ -6,6 +6,7 @@
   <title>GovAPI Hub</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/bz-manifest.js" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -39,6 +40,16 @@
               <button type="submit" class="primary">Get receipt</button>
             </form>
             <output id="receipt" role="status" hidden></output>
+          </section>
+          <section id="bz-manifest-panel" class="card" aria-labelledby="bz-manifest-heading" hidden>
+            <h2 id="bz-manifest-heading">Local cargo manifest preflight</h2>
+            <p>Check a synthetic UTF-8 XML file for one manifest. The file stays in this browser.</p>
+            <form id="bz-manifest-form">
+              <label for="bz-manifest-file">Manifest XML (up to 1 MiB)</label>
+              <input type="file" id="bz-manifest-file" accept=".xml,application/xml,text/xml" required>
+              <button type="submit" class="primary">Check identifiers and totals</button>
+            </form>
+            <p id="bz-manifest-result" role="status"></p>
           </section>
           <section id="fit-connect" class="card" aria-labelledby="fit-heading" hidden>
             <h2 id="fit-heading">FIT-Connect TEST application</h2>

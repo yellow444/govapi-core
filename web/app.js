@@ -91,7 +91,10 @@ function select(profile) {
   byId("country").textContent = profile.country;
   byId("platform").textContent = profile.platform;
   byId("summary").textContent = profile.summary;
-  byId("demo-panel").hidden = Boolean(profile.test_enabled || profile.status_enabled);
+  byId("demo-panel").hidden = Boolean(profile.test_enabled || profile.status_enabled || profile.id === "bz");
+  byId("bz-manifest-panel").hidden = profile.id !== "bz";
+  byId("bz-manifest-file").value = "";
+  byId("bz-manifest-result").textContent = "";
   byId("fit-connect").hidden = !profile.test_enabled;
   ksefPanel.hidden = !(profile.id === "pl" && profile.ksef_test_enabled);
   mnotifyPanel.hidden = !(profile.id === "md" && profile.mnotify_test_enabled);
