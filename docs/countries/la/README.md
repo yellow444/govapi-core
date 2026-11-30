@@ -2,6 +2,8 @@
 
 The Lao Food and Drug Department (FDD) publishes a registered-products dashboard. Anyone can read a product information card without an account. Core matches the registration number, exact product name and licence owner, then returns the authorization date and expiry date printed on that card. Bell records when an organization first observed that pair of dates. [LAOREG dashboard](https://laoreg.online/dash/index.php) · [FDD platform and applicant access](https://laoreg.online/)
 
+See how the dates on a product card appear alongside Bell’s first observation. [Watch the 20-second walkthrough](https://www.youtube.com/shorts/mop5IuPd8gE)
+
 ## Select the record
 
 1. Open the public dashboard, choose the registration number search and select **View** for the matching product. Copy **Registration Number**, **Product Name** and **Owner name** from **Product information**. This reader supports imported registration numbers containing `-IM-`. The dashboard and the detail page may differ in how completely they display dosage form. Use the three fields from the detail page for the match.
