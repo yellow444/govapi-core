@@ -11,6 +11,7 @@ import re
 import sqlite3
 from urllib.parse import parse_qs, urlsplit
 from service_directory import country_list, service_directory
+from adapters.vies_archive import ViesArchive
 from adapters.eu_vies import ISSUERS, Vies, ViesUnavailable
 
 from adapters.fit_connect import FitConnectError, TestAdapter
@@ -206,7 +207,7 @@ def read_capabilities(server):
         if applications.get(country) is not None:
             tools.append("get_application_status")
         bell_connected = server.fit_connect_bell is not None if country == "de" else country in server.bell_exports
-        if bell_connected:
+        if bell_connected or any(cc == country for cc, _ in getattr(server, "vies_archives", {})):
             tools.append("list_notifications")
         if country in server.vies.production:
             tools.append("get_vat_registration")
@@ -693,7 +694,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def bell_archive_response(self, params):
         try:
-            if params.keys() - {"country", "reference", "limit"} or any(len(v) != 1 for v in params.values()):
+            if (params.keys() - {"country", "reference", "limit", "source"} or any(len(v) != 1 for v in params.values())
+                    or "source" in params and (params["source"] != ["vies"] or "reference" not in params)):
                 raise ValueError
             limit = int(params.get("limit", ["10"])[0])
             if not 1 <= limit <= 25:
@@ -703,6 +705,18 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
         except ValueError:
             self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Use a local alias and a limit from 1 to 25."})
+            return
+        if "source" in params:
+            archive = self.server.vies_archives.get((params.get("country", [""])[0], reference))
+            if archive is None:
+                self.json_response(HTTPStatus.NOT_FOUND, {"error": "No VIES archive is connected for this counterparty."})
+                return
+            try:
+                result = archive.read(limit)
+            except (ValueError, KeyError, OSError, TypeError, ViesUnavailable):
+                self.json_response(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "The local VIES archive could not be verified."})
+            else:
+                self.json_response(HTTPStatus.OK, result)
             return
         archive = self.server.bell_exports.get(params.get("country", [""])[0])
         if archive is None:
@@ -822,16 +836,20 @@ class Handler(BaseHTTPRequestHandler):
         self.json_response(HTTPStatus.OK, output)
 
     def vies_response(self, params):
-        if (set(params) not in ({"country"}, {"country", "alias"})
+        if (set(params) not in ({"country"}, {"country", "alias"}, {"country", "alias", "watch"})
+                or "watch" in params and params["watch"] != ["1"]
                 or any(len(values) != 1 for values in params.values())):
             self.json_response(HTTPStatus.BAD_REQUEST, {"error": "Choose one issuer and an optional local alias."})
             return
         country = params["country"][0]
         try:
             if "alias" in params:
-                result = self.server.vies.check(country, params["alias"][0])
+                result = self.server.vies.check(country, params["alias"][0], watch="watch" in params)
             else:
                 result = {"issuer": ISSUERS[country], "aliases": self.server.vies.aliases(country)}
+                archives = [alias for cc, alias in self.server.vies_archives if cc == country]
+                if archives:
+                    result["archives"] = archives
         except KeyError:
             self.json_response(HTTPStatus.NOT_FOUND, {"error": "The issuer or VIES alias is unavailable."})
         except ViesUnavailable as error:
@@ -981,6 +999,8 @@ class BellExport:
     def read(self):
         feed = json.loads(self.path.read_text(encoding="utf-8-sig"))
         country, organization, environment = (feed[key] for key in ("country", "organization", "environment"))
+        if feed.get("service") == "vies":
+            raise ValueError("Connect VIES archives with --vies-feed.")
         # The original Polish export has only sender UPO events and no binding.
         buyer_feed = country == "pl" and "case_binding" in feed
         if country == "pl" and self.pl_buyer_feed is not None and self.pl_buyer_feed != buyer_feed:
@@ -1609,6 +1629,9 @@ def main():
     parser.add_argument("--fit-connect-organization", help="Local organization alias for Germany TEST notifications.")
     parser.add_argument("--ksef-test-state", type=Path,
                         help="Enable Poland KSeF TEST with a local operation directory outside this checkout.")
+    parser.add_argument("--vies-binding-key", type=Path, help="Local 32-byte key for production VIES archives.")
+    parser.add_argument("--vies-feed", type=Path, action="append", default=[],
+                        help="Read one organization's VIES archive for a configured counterparty.")
     parser.add_argument("--vies-config", type=Path,
                         help="Load private counterparty VAT aliases for Commission VIES production lookups.")
     parser.add_argument("--status-config", type=Path, help="Local provider reference mappings outside this checkout.")
@@ -1634,7 +1657,16 @@ def main():
     args = parser.parse_args()
     try:
         plugins = load_plugins(sorted((WEB.parent / "plugins").glob("*.json")) if args.all_plugins else args.plugin)
-        vies = Vies(args.vies_config, plugins)
+        vies = Vies(args.vies_config, plugins, args.vies_binding_key)
+        vies_archives = {}
+        vies_organization = None
+        for path in args.vies_feed:
+            archive = ViesArchive(path, vies)
+            country, alias, organization = archive.scope
+            if (country, alias) in vies_archives or vies_organization not in (None, organization):
+                raise ValueError("Select one VIES export per counterparty belonging to the same organization.")
+            vies_archives[country, alias] = archive
+            vies_organization = organization
         provider_statuses = ProviderStatuses(args.status_config, plugins)
         feeds = load_feeds(args.feed, plugins)
         fit_connect = None
@@ -1855,7 +1887,7 @@ def main():
                 raise ValueError("Load the Moldova manifest and configure its TEST directory, mailbox, certificate and key.")
             mnotify = MNotifyTestStore(*(os.environ[k] for k in keys))
         server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
-    except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError, NavStatusError) as error:
+    except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError, NavStatusError, ViesUnavailable) as error:
         parser.error(str(error))
     with server:
         server.plugins = plugins
@@ -1882,6 +1914,7 @@ def main():
         server.mnotify_test = mnotify
         server.mnotify_test_send_enabled = args.mnotify_test_send
         server.vies = vies
+        server.vies_archives = vies_archives
         server.provider_statuses = provider_statuses
         print(f"GovAPI Hub · http://127.0.0.1:{server.server_port}", flush=True)
         try:

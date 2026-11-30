@@ -27,3 +27,7 @@ The same Commission service supports 27 EU member states and Northern Ireland. S
 The Commission's `check-status` resource listed 28 issuer codes. A hosted TEST run through Core exercised all 28 profiles, alternating the Commission's valid and invalid examples. All 28 replies matched the requested issuer and example. The test service simulates these outcomes centrally. A live national-register result for a particular customer still requires an eligible operator with a genuine transaction.
 
 The public VIES website offers a free manual lookup. Cone's MIT-licensed PHP SDK publishes a working client for the Commission's REST interface. VIES API is a separate commercial provider with published plans. These confirm an existing free service, reusable public client code and a commercial alternative. The Commission publishes its service contracts. Public source for the deployed VIES backend was not verified. [Free government lookup](https://ec.europa.eu/taxation_customs/vies/) · [Open-source PHP client](https://github.com/conedevelopment/vies-php) · [Commercial plans](https://viesapi.eu/offer/)
+
+## Keep a dated local observation
+
+Bell can record a single manual VIES check for one organization. Reopen the result offline in Core or select the VIES source in MCP. [Bell guide and private key setup](VIES_BELL.md)

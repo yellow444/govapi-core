@@ -111,10 +111,16 @@ def create_server(port):
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
                            country: Literal["ae", "al", "at", "au", "az", "bb", "bd", "bf", "bg", "bh", "bj", "bo", "bs", "bt", "bw", "by", "ca", "cd", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "et", "fi", "fr", "gb", "ls", "gd", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "ir", "is", "it",
-                                            "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm"] = "de") -> dict[str, Any]:
-        """Read a connected Bell archive by country and optional local alias."""
+                                            "jo", "jp", "ke", "kg", "kh", "kr", "kw", "la", "lc", "li", "lk", "lr", "lv", "ma", "md", "me", "mh", "mk", "mn", "mo", "mu", "mv", "my", "na", "ne", "ng", "nl", "no", "np", "nz", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "sb", "sc", "se", "sg", "si", "sk", "sn", "sz", "tl", "tn", "to", "tr", "tt", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc", "vn", "vu", "ws", "xk", "za", "zm", "be", "lt", "lu", "mt"] = "de",
+                           source: Literal["country", "vies"] = "country") -> dict[str, Any]:
+        """Read a local Bell archive. For a manual VIES observation, specify source="vies" and the counterparty alias."""
         if not 1 <= limit <= 25:
             raise ToolError("Choose a notification limit from 1 to 25.")
+        if source == "vies":
+            if reference is None or not LOCAL_REFERENCE.fullmatch(reference):
+                raise ToolError("A VIES archive needs one configured counterparty alias.")
+            return get_local(port, "/api/bell-archive?" + urlencode(
+                {"country": country, "reference": reference, "limit": limit, "source": "vies"}))
         if country != "de":
             params = {"country": country, "limit": limit}
             if reference is not None:
