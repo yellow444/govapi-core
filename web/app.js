@@ -278,6 +278,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
+    if (data.processing_date) providerResult.textContent += " · City processing date " + data.processing_date;
     if (data.latest_response_date) providerResult.textContent += " · Latest agency response (Taipei) " + data.latest_response_date;
     if (data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
     if (data.publication_date) {

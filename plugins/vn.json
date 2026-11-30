@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "vn",
+  "country": "Viet Nam",
+  "platform": "City of Huế · Hue-S field reports",
+  "summary": "Read a published municipal field report and the handling date shown with the city's result.",
+  "status_adapter": "hue-field-report",
+  "bell": true,
+  "fields": {"report": "Fictional municipal report label"},
+  "steps": [
+    {"title": "Choose a published field report", "detail": "Find a report on the city portal and map its decimal identifier to a local alias.", "source": "Huế public field-report portal", "url": "https://tuongtac.hue.gov.vn/"},
+    {"title": "Read the city milestone", "detail": "See whether the city has received the report, declined intake or published its handling result. Bell can record the first local observation.", "source": "GovAPI Huế guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/vn/README.md"}
+  ]
+}

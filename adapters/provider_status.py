@@ -76,6 +76,7 @@ COUNTRY_ADAPTERS = {
     "ie": "pleanala-public-case",
     "gy": "epa-public-exemption",
     "tw": "join-national-proposal",
+    "vn": "hue-field-report",
     "jm": "gojep-contract-award",
     "mv": "tat-public-appeal",
     "lk": "rti-published-order",
@@ -392,6 +393,10 @@ def bind_provider(country, references):
         from adapters.philippines_gppb import PhilippinePublicRecord, SubmissionStatusError
 
         return PhilippinePublicRecord(), SubmissionStatusError, "Philippine public record"
+    if country == "vn":
+        from adapters.vietnam_hue import HueFieldReport, SubmissionStatusError
+
+        return HueFieldReport(), SubmissionStatusError, "Huế public field report"
     if country == "tw":
         from adapters.taiwan_join import TaiwanJoin, SubmissionStatusError
 
@@ -539,7 +544,9 @@ class ProviderStatuses:
             output["award_date"] = result["award_date"]
         if country == "tw" and "latest_response_date" in result:
             output["latest_response_date"] = result["latest_response_date"]
-        if country in ("ch", "gy", "hk", "th", "tw"):
+        if country == "vn" and "processing_date" in result:
+            output["processing_date"] = result["processing_date"]
+        if country in ("ch", "gy", "hk", "th", "tw", "vn"):
             output["source"] = result["source"]
         if country == "ch":
             output["kind"] = result.get("kind", "Federal Assembly petition")
