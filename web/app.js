@@ -421,6 +421,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "mh" && data.report_as_of) {
       providerResult.textContent += " · Existence date " + data.existence_date + " · Report as of " + data.report_as_of;
     }
+    if (profile.id === "bf" && data.approval_date) providerResult.textContent += " · DGI approval dated " + data.approval_date;
     if (profile.id === "gd") {
       const event = data.registration_expired_on ? " · Registration expired " + data.registration_expired_on : " · Cancellation effective " + data.cancellation_effective_on;
       providerResult.textContent += event + " · Notice dated " + data.notice_dated_on;

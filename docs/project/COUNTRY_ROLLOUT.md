@@ -1,9 +1,10 @@
 # Country rollout
 
-Updated November 30, 2026. The global index lists jurisdictions and official sources. This page tracks implemented operations, local receipt imports, provider TEST evidence and access requirements. [Global index](../countries/GLOBAL_INDEX.md)
+Updated December 1, 2026. The global index lists jurisdictions and official sources. This page tracks implemented operations, local receipt imports, provider TEST evidence and access requirements. [Global index](../countries/GLOBAL_INDEX.md)
 
 | Stage | Country and route | What the route exposes | Access needed |
 |---|---|---|---|
+| Public software approval · matched application | Burkina Faso · DGI enterprise billing software | Core matches the certified software row and attestation to one application. Bell records the first observation of its approval date. | The DGI register is public. Invoice verification needs the customer’s own existing receipt. [Guide](../countries/bf/README.md) |
 | Fiscal receipt signature and offline file inquiry | Lesotho · RSL Lekuka | Core reproduced the printed receipt hash. An independent signed specimen produced one Bell observation. Four file-processing states were exercised with mutual TLS in local replay. | The government TEST signing certificate is public. One original acknowledgement or file lookup needs an enrolled operator. [Guide](../countries/ls/LEKUKA.md) |
 | Live published mining decisions | Gabon · Journal Officiel | Two separate permits matched a signed grant and annulment. The grant also records when its beneficiary dated the application. | Anyone can read the original Gazette articles. Receipt of the decision by the holder and DGI taxpayer access are separate checks. [Guide](../countries/ga/README.md) |
 | Public insurance notices · live originals | Grenada · GARFIN insurance broker registration | Two dated notices yielded separate registration expiry and requested cancellation outcomes. Core and MCP read the relevant event and signed dates. Bell archives the first local observation. | Public without a login. The broker can separately check private correspondence. [Guide](../countries/gd/README.md) |

@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "bf",
+  "country": "Burkina Faso",
+  "platform": "DGI · billing software approval",
+  "summary": "Check the DGI decision for an application to approve one version of a billing system.",
+  "status_adapter": "dgi-sfe-approval",
+  "bell": true,
+  "fields": {"description": "Example billing software application"},
+  "steps": [
+    {"title": "Open the public software register", "detail": "Find the software version and holder, then open its attestation. Keep the application and attestation details in a local configuration.", "source": "DGI software register", "url": "https://dgi.bf/verification/verification-logiciels-homologues"},
+    {"title": "Check the approval date", "detail": "Core matches the public entry and its decision. Bell can retain the first time your organization observed it.", "source": "Burkina Faso guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/bf/README.md"}
+  ]
+}
