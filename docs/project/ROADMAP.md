@@ -21,7 +21,9 @@ The Germany pilot submitted synthetic applications and correlated their FIT-Conn
 
 [Country rollout and access conditions](COUNTRY_ROLLOUT.md)
 
-Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.22.0 has 114 profiles, status readers in 95 countries and read-only MCP access to Bell archives in 80 countries. The operations matrix and operator queue cover 238 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+Germany and Poland completed a synthetic filing, status read and matching Bell event in provider TEST. Version 0.23.0 has 119 profiles, status readers in 100 countries and read-only MCP access to Bell archives in 85 countries. The operations matrix and operator queue cover 240 services in 198 jurisdictions. [Operations](../countries/OPERATIONS.md) · [Deferred checks](HUMAN_TEST_QUEUE.md)
+
+Benin supports a two-step synthetic sale in DGI TEST. Lao PDR and Macao expose public product registrations and procurement decisions. Samoa and Vanuatu share a TaxCore vendor sandbox for recovering a retained fiscal receipt. [Benin](../countries/bj/README.md) · [Lao PDR](../countries/la/README.md) · [Macao](../countries/mo/README.md) · [Samoa](../countries/ws/README.md) · [Vanuatu](../countries/vu/README.md)
 
 The Greek and Portuguese invoice senders and the Philippine certification inquiry have local contract evidence. The UAE ECAS reader matched two live public certificates. Version 0.21.0 covered 113 profiles, 94 countries with status readers, 77 with Bell archive access and 236 services. [Greece](../countries/gr/README.md) · [Portugal](../countries/pt/README.md) · [Philippines](../countries/ph/EIS_CERTIFICATION.md) · [United Arab Emirates](../countries/ae/README.md)
 

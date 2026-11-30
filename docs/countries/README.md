@@ -6,6 +6,11 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Lao PDR](la/README.md) | LAOREG public registrations | Read a matched licence owner’s printed authorization and expiry dates | [Core and Bell](../../plugins/la.json) |
+| [Macao](mo/README.md) | DSAL written consultation awards | Read the decision date from the original award to one company | [Core and Bell](../../plugins/mo.json) |
+| [Benin](bj/README.md) | DGI e-MCeF TEST | Create, inspect and separately confirm a synthetic sale | [Core and Bell](../../plugins/bj.json) |
+| [Samoa](ws/README.md) | TIMS developer workflow | Recover one retained signed invoice in the shared vendor sandbox | [Core and Bell](../../plugins/ws.json) |
+| [Vanuatu](vu/README.md) | VSMS developer workflow | Recover one retained signed invoice in the shared vendor sandbox | [Core and Bell](../../plugins/vu.json) |
 | [Ghana](gh/README.md) | GHANEPS contract award | Match the named supplier and tender against the approval in the original notice | [Core and Bell](../../plugins/gh.json) |
 | [Mongolia](mn/README.md) | D-Petition | Read a petition’s public signature-threshold milestone. [eBarimt](mn/EBARIMT.md) is a separate issuer access study. | [Core and Bell](../../plugins/mn.json) |
 | [United Arab Emirates](ae/README.md) | MoIAT ECAS | Read the printed issue and expiry dates of one certificate matched to its holder and product type | [Core and Bell](../../plugins/ae.json) |

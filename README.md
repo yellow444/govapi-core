@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [238 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [240 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 ## Quick start
 
@@ -14,7 +14,9 @@ python .\serve.py --all-plugins
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
-The catalog contains 114 country profiles. Core reads provider or case status in 95 countries. The read-only MCP can query Bell archives for 80 countries.
+The catalog contains 119 country profiles. Core reads provider or case status in 100 countries. The read-only MCP can query Bell archives for 85 countries.
+
+Benin supports a two-step synthetic sale in DGI TEST. Lao PDR and Macao expose public product registrations and procurement decisions. Samoa and Vanuatu share a TaxCore vendor sandbox for recovering a retained fiscal receipt. [Benin](docs/countries/bj/README.md) · [Lao PDR](docs/countries/la/README.md) · [Macao](docs/countries/mo/README.md) · [Samoa](docs/countries/ws/README.md) · [Vanuatu](docs/countries/vu/README.md)
 
 Greece and Portugal support operator-confirmed invoice submissions in their development or preproduction environments. A Philippine taxpayer can query its own prior EIS certification invoice. In the UAE, anyone can look up a MoIAT ECAS certificate and read its issue and expiry dates. [Greece](docs/countries/gr/README.md) · [Portugal](docs/countries/pt/README.md) · [Philippines](docs/countries/ph/EIS_CERTIFICATION.md) · [United Arab Emirates](docs/countries/ae/README.md)
 
