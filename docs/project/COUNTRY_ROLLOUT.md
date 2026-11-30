@@ -4,6 +4,7 @@ Updated November 30, 2026. The global index lists jurisdictions and official sou
 
 | Stage | Country and route | What the route exposes | Access needed |
 |---|---|---|---|
+| Retained procurement appeal decision | Senegal · ARCOP CRD | One original matched the bidder and incoming letter. Core exposes receipt on 27 March and an inadmissibility ruling on 1 April 2026. Bell records first observation. | A reader can save the public PDF. The parties can separately check delivery of the official notice. [Guide](../countries/sn/README.md#read-the-decision-in-core-and-bell) |
 | Named participant in a public directory | The Gambia · GRA clearing agents | Two company entries matched code and name on the public directory. Bell records its first observation. | Public lookup. Credentials and a bond apply separately to a licensed broker. [Directory](../countries/gm/README.md) · [Customs and sandbox access](../countries/gm/CUSTOMS.md) |
 | Historical licensing decision | Timor-Leste · BCTL | The Governing Board granted a Level C bank licence. Core reads the publication date and Bell records first observation. | Public press release. The bank retains its own licence and delivery evidence. [Guide](../countries/tl/README.md) |
 | Official buyer-side TEST read | Poland · KSeF | One synthetic FA(3) returned byte-for-byte in the buyer context. The issuer UPO, provider dates and Bell observation are separate records. | Independent fictional TEST credentials for seller and buyer. [Buyer guide](../countries/pl/KSEF_BUYER.md) |
