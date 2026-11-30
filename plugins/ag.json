@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "ag",
+  "country": "Antigua and Barbuda",
+  "platform": "Customs and Excise · ASYCUDA World cargo degroupage",
+  "summary": "Match a master bill and its house bills against one source manifest on this device.",
+  "bell": false,
+  "fields": {
+    "manifest": "Fictional manifest label"
+  },
+  "steps": [
+    {
+      "title": "Choose the manifest and degroupage files",
+      "detail": "Use a synthetic Awmds manifest and one Awbolds file for its master bill. Customs requires the manifest to be stored or registered before actual degroupage.",
+      "source": "Antigua and Barbuda Customs · cargo XML description",
+      "url": "https://customs.gov.ag/docs/manifest/XML%20manifest%20structure%20-%20ANTIGUA.pdf"
+    },
+    {
+      "title": "Check the relationship on this device",
+      "detail": "Compare the customs office, voyage, departure date, master reference and distinct house bills. An authorized operator checks the actual state in ASYCUDA.",
+      "source": "Guide and synthetic file pair",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ag/README.md"
+    }
+  ]
+}

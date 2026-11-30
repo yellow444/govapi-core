@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic extract containing only the fields used by the local relationship check. -->
+<Awbolds>
+  <Master_bol>
+    <Customs_office_code>DEMO</Customs_office_code>
+    <Voyage_number>EXAMPLE-VOYAGE</Voyage_number>
+    <Date_of_departure>2099-06-01</Date_of_departure>
+    <Reference_number>EXAMPLE-MASTER</Reference_number>
+  </Master_bol>
+  <Bol_segment>
+    <Bol_id>
+      <Bol_reference>EXAMPLE-HOUSE-A</Bol_reference>
+      <Line_number>1</Line_number>
+      <Bol_nature>23</Bol_nature>
+      <Bol_type_code>HBL</Bol_type_code>
+      <Master_bol_ref_number>EXAMPLE-MASTER</Master_bol_ref_number>
+    </Bol_id>
+  </Bol_segment>
+  <Bol_segment>
+    <Bol_id>
+      <Bol_reference>EXAMPLE-HOUSE-B</Bol_reference>
+      <Line_number>2</Line_number>
+      <Bol_nature>23</Bol_nature>
+      <Bol_type_code>HBL</Bol_type_code>
+    </Bol_id>
+  </Bol_segment>
+</Awbolds>

@@ -107,6 +107,8 @@ ASSETS = {
     "/style.css": ("style.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
     "/bz-manifest.js": ("bz-manifest.js", "text/javascript"),
+    "/manifest-xml.js": ("manifest-xml.js", "text/javascript"),
+    "/ag-degroupage.js": ("ag-degroupage.js", "text/javascript"),
 }
 
 

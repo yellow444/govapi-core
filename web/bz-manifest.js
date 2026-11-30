@@ -3,25 +3,7 @@
 (() => {
   const input = document.getElementById("bz-manifest-file");
   const result = document.getElementById("bz-manifest-result");
-  const limit = 1024 * 1024;
-
-  function children(node, tag) {
-    return Array.from(node.children).filter(child => child.tagName === tag && !child.namespaceURI);
-  }
-
-  function one(node, tag) {
-    const matches = children(node, tag);
-    if (matches.length !== 1) throw new Error("Expected one " + tag + " field or segment.");
-    return matches[0];
-  }
-
-  function field(node, tag, format) {
-    const element = one(node, tag);
-    const value = element.textContent.trim();
-    if (element.children.length || !format.test(value))
-      throw new Error("Check the format of " + tag + ".");
-    return value;
-  }
+  const {children, one, field, calendarDay, read} = globalThis.govapiManifestXml;
 
   function integer(node, tag) {
     return BigInt(field(node, tag, /^[0-9]{1,18}$/));
@@ -35,10 +17,7 @@
     return BigInt(whole + fraction.padEnd(18, "0"));
   }
 
-  function check(xml) {
-    if (/<!DOCTYPE/i.test(xml)) throw new Error("Choose an XML file without a document type.");
-    const doc = new DOMParser().parseFromString(xml, "application/xml");
-    if (doc.getElementsByTagName("parsererror").length) throw new Error("Choose well-formed XML.");
+  function check(doc) {
     const root = doc.documentElement;
     const summary = one(root, "General_segment");
     const bills = children(root, "Bol_segment");
@@ -49,10 +28,7 @@
     const id = one(summary, "General_segment_id");
     field(id, "Customs_office_code", /^[A-Za-z0-9]{1,5}$/);
     field(id, "Voyage_number", /^[\x20-\x7e]{1,17}$/);
-    const day = field(id, "Date_of_departure", /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
-    const parsed = new Date(day + "T00:00:00Z");
-    if (!Number.isFinite(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== day)
-      throw new Error("Check the departure calendar date.");
+    calendarDay(id, "Date_of_departure");
 
     const totals = one(summary, "Totals_segment");
     if (integer(totals, "Total_number_of_bols") !== BigInt(bills.length))
@@ -87,9 +63,7 @@
     if (!file) return;
     let message;
     try {
-      if (file.size > limit) throw new Error("Choose a file no larger than 1 MiB.");
-      const xml = new TextDecoder("utf-8", {fatal: true}).decode(await file.arrayBuffer());
-      const count = check(xml);
+      const count = check(await read(file));
       message = "Local preflight passed for " + count + (count === 1 ? " bill" : " bills") +
                 ". The checked identifiers and totals agree. Customs registration remains unverified.";
     } catch (error) {

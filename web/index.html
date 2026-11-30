@@ -6,7 +6,9 @@
   <title>GovAPI Hub</title>
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
+  <script src="/manifest-xml.js" defer></script>
   <script src="/bz-manifest.js" defer></script>
+  <script src="/ag-degroupage.js" defer></script>
 </head>
 <body>
   <div class="shell">
@@ -50,6 +52,18 @@
               <button type="submit" class="primary">Check identifiers and totals</button>
             </form>
             <p id="bz-manifest-result" role="status"></p>
+          </section>
+          <section id="ag-degroupage-panel" class="card" aria-labelledby="ag-degroupage-heading" hidden>
+            <h2 id="ag-degroupage-heading">Match house bills to a manifest</h2>
+            <p>Choose the original manifest and one degroupage file. Both files stay in this browser.</p>
+            <form id="ag-degroupage-form">
+              <label for="ag-manifest-file">Source manifest XML (Awmds, up to 1 MiB)</label>
+              <input type="file" id="ag-manifest-file" accept=".xml,application/xml,text/xml" required>
+              <label for="ag-degroupage-file">Degroupage XML (Awbolds, up to 1 MiB)</label>
+              <input type="file" id="ag-degroupage-file" accept=".xml,application/xml,text/xml" required>
+              <button type="submit" class="primary">Match master and house bills</button>
+            </form>
+            <p id="ag-degroupage-result" role="status"></p>
           </section>
           <section id="fit-connect" class="card" aria-labelledby="fit-heading" hidden>
             <h2 id="fit-heading">FIT-Connect TEST application</h2>
