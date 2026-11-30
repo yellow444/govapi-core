@@ -23,6 +23,12 @@ Moldova (`md`) declares `status_adapter: "mnotify-test"`. A separate runtime cap
 
 Use [the bundled examples](plugins/) as a starting point. Copy an example, give it a new ID and appropriate guide text, and load it in a clean start with `--plugin path\to\country.json`. Check that the country appears and the demo form shows the declared fields. Keep credentials and account data outside the manifest. A manifest provides reference content and demo inputs. Official adapters and permissions are separate.
 
+## Record checks that need a person
+
+When a step requires a personal account, a device held by a taxpayer, an original receipt, or visual acceptance by an operator, add it to the deferred human test queue and continue with the other operations. Record the service and environment, who is eligible, what they need to open, the steps to follow and what result would confirm the match. A role is enough until someone volunteers. Keep the actual identifiers and receipt with the operator. [Deferred human test queue](docs/project/HUMAN_TEST_QUEUE.md)
+
+Record automated evidence in the country guide. State whether it used a live provider, a retained official original, or a synthetic example. A future operator can then see which step still needs their account or judgment. The queue checker compares the indexed services and deferred checks with `python docs/project/check_human_test_queue.py`. [Country rollout](docs/project/COUNTRY_ROLLOUT.md)
+
 ## Local HTTP endpoints
 
 | Endpoint | Result |
