@@ -2,6 +2,8 @@
 
 Sources verified November 25, 2026.
 
+This country profile also supports one historical supplier award from the Public Procurement Department. Core reads the award and compiled release dates, and Bell records the local first observation. [Procurement guide](PROCUREMENT_AWARD.md)
+
 ## Portal and interfaces
 
 | System system | What's up | Access and source |
@@ -11,7 +13,7 @@ Sources verified November 25, 2026.
 
 ## GovAPI Core use case
 
-Select a service with a local participant, get a contract description and test procedure, name of the role, supplier and consumer, schema version and response format, start with a local template and let the user check one structured result. GovAPI Hub plug-in is not available yet.
+Select a service with a local participant, get a contract description and test procedure, name of the role, supplier and consumer, schema version and response format, start with a local template and let the user check one structured result. A Tunduk adapter for an authorized participant remains a separate project.
 
 ## Bell use case
 

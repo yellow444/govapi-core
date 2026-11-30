@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "kg",
+  "country": "Kyrgyzstan",
+  "platform": "Public Procurement Department · historical OCDS archive",
+  "summary": "Read the date and supplier of an active award linked to one valid bid in an operator-saved release from the 2022 procurement archive.",
+  "status_adapter": "ppa-archived-bid-award",
+  "bell": true,
+  "fields": {
+    "application": "Example bid"
+  },
+  "steps": [
+    {
+      "title": "Select the archived procurement",
+      "detail": "In a retained compiled release, match its tender and award, the linked bid and that bid’s one corporate tenderer.",
+      "source": "Open Contracting Partnership archive",
+      "url": "https://data.open-contracting.org/en/publication/29"
+    },
+    {
+      "title": "Compare the three dates",
+      "detail": "Core reads the award date and compiled release date. Bell records when your installation first read the match.",
+      "source": "Kyrgyz procurement guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/kg/PROCUREMENT_AWARD.md"
+    }
+  ]
+}
