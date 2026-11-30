@@ -31,6 +31,8 @@ Record automated evidence in the country guide. State whether it used a live pro
 
 ## Local HTTP endpoints
 
+Romania's opt-in sender appears when the RO manifest and `--anaf-test-dir` are loaded. In the normal Core interface `anaf_test_enabled` enables the local confirmation button. Its same-origin `POST /api/anaf-test/upload` accepts `{"confirm":"upload-one-anaf-test-invoice"}` and reserves one attempt in the external journal. A bot can read `/api/provider-status?country=ro&reference=my-anaf-test` and the connected Bell archive. The boolean `receipt_matched` reports whether the authorized download returned the exact uploaded XML. [RO e-Factura guide](docs/countries/ro/README.md)
+
 | Endpoint | Result |
 |---|---|
 | `GET /api/plugins` | JSON array of connected manifests. Core adds a Boolean `test_enabled` indicating runtime availability and `test_api_version` for the enabled Germany TEST adapter. With no plugins configured, the array is empty. |
