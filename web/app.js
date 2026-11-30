@@ -412,6 +412,9 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
     if (profile.id === "az" && data.licence_issue_date) providerResult.textContent += " · Licence issue date " + data.licence_issue_date;
     if (profile.id === "az" && data.licence_revocation_date) providerResult.textContent += " · Licence revocation date " + data.licence_revocation_date;
+    if (profile.id === "mh" && data.report_as_of) {
+      providerResult.textContent += " · Existence date " + data.existence_date + " · Report as of " + data.report_as_of;
+    }
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
