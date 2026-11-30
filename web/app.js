@@ -471,6 +471,9 @@ providerForm.addEventListener("submit", async event => {
       const event = data.registration_expired_on ? " · Registration expired " + data.registration_expired_on : " · Cancellation effective " + data.cancellation_effective_on;
       providerResult.textContent += event + " · Notice dated " + data.notice_dated_on;
     }
+    if (profile.id === "ad") {
+      providerResult.textContent += " · " + data.published_history.map(entry => entry.report_year + ": " + entry.status).join(" · ");
+    }
     if (profile.id === "sn") providerResult.textContent += " · Appeal received " + data.filing_received_on + " · Decision dated " + data.decision_date;
     if (profile.id === "mz" && data.register_edition) providerResult.textContent += " · Category " + data.licence_category + " · Register edition " + data.register_edition;
     if (profile.id === "tl" && data.notice_published_on) providerResult.textContent += " · BCTL announcement published " + data.notice_published_on;

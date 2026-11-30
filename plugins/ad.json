@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "ad",
+  "country": "Andorra",
+  "platform": "Raonador del Ciutadà · Ombudsman",
+  "summary": "Follow a complaint by its assigned dossier number in the Ombudsman's 2022 and 2023 reports.",
+  "status_adapter": "raonador-complaint-report",
+  "bell": true,
+  "fields": {"description": "Complaint filed with the Ombudsman"},
+  "steps": [
+    {"title": "Choose the published reports",
+     "detail": "Save the original editions outside Core and map the number on your complaint to a local alias.",
+     "source": "Ombudsman reports", "url": "https://www.raonadordelciutada.ad/es/documentos/"},
+    {"title": "Read the result for each year",
+     "detail": "Check the alias to see whether the office listed the complaint as pending or resolved in favour of either party.",
+     "source": "Andorra guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ad/OMBUDSMAN.md"}
+  ]
+}

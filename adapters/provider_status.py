@@ -42,6 +42,7 @@ COUNTRY_ADAPTERS = {
     "bf": "dgi-sfe-approval",
     "et": "mor-receipt-book-order",
     "gd": "garfin-broker-registration-notice",
+    "ad": "raonador-complaint-report",
     "sn": "arcop-crd-inadmissible-appeal",
     "tl": "bctl-definitive-bank-licence",
     "mz": "intic-cloud-provider-register",
@@ -626,6 +627,12 @@ def bind_provider(country, references, config_dir=None):
         for reference in references.values():
             selector(reference.strip())
         return BrokerRegistrationNotice(), PublicReadError, "GARFIN insurance broker registration notice"
+    if country == "ad":
+        from adapters.andorra_ombudsman import ComplaintReports, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return ComplaintReports(setting("GOVAPI_AD_REPORT_DIR")), PublicReadError, "Ombudsman complaint report"
     if country == "sn":
         from adapters.senegal_procurement_appeal import SenegalProcurementAppeal
 
@@ -805,7 +812,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"ad": 155, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -1081,6 +1088,11 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "ad":
+                from adapters.andorra_ombudsman import binding as complaint_binding
+
+                return {"country": country, "environment": "prod", "binding": complaint_binding(reference),
+                        "code": status_code(result["state"]), "published_history": result["published_history"]}
             if country == "sn":
                 from adapters.senegal_procurement_appeal import binding as appeal_binding
 
@@ -1226,6 +1238,8 @@ class ProviderStatuses:
         if country == "gd":
             output.update((key, result[key]) for key in ("registration_expired_on", "cancellation_effective_on", "notice_dated_on", "source", "source_url", "retrieval")
                           if key in result)
+        if country == "ad":
+            output.update((key, result[key]) for key in ("report_year", "published_history", "source", "source_url", "retrieval"))
         if country == "sn":
             output.update((key, result[key]) for key in ("source", "filing_received_on", "decision_date", "retrieval"))
         if country in ("sz", "tl"):
