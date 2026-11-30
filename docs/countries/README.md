@@ -90,3 +90,5 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 For a new entry, record the official contract, eligible operator role and permitted operations. Document public source, free service access and authorization to read records separately. [Country guide template](TEMPLATE.md)
 
 [Public procurement sources and access checks in Africa and Asia](PUBLIC_PROCUREMENT_SOURCES.md)
+
+[Applicant services and developer sandboxes in six Pacific countries](PACIFIC_APPLICANT_SERVICES.md)
