@@ -4,12 +4,14 @@ Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific
 
 In Core, open **Find a government service** and choose a jurisdiction to see its entries and public alternatives. A read-only bot can read the same references from `govapi://catalog/countries/{code}` using a three-letter jurisdiction code. For example, Cuba’s civil registry publishes separate forms for requesting a birth certificate and tracking an existing request. [Cuba guide](cu/README.md) · [MCP setup](../../MCP.md)
 
-Core includes 143 country profiles. Of these, 122 offer a status reader when configured and 107 support reading a Bell archive through MCP. The [queue for the other 55 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
+Core includes 145 country profiles. Of these, 124 offer a status reader when configured and 109 support reading a Bell archive through MCP. The [queue for the other 53 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
 
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Cambodia](kh/CDC_QIP.md) | CDC investment registration certificate | Core reads the public specimen’s saved Verify.gov.kh verdict. An authorized holder can test matching an issued form locally. | [Core and Bell](../../plugins/kh.json) |
+| [Senegal](sn/README.md) | ARCOP procurement appeal | Read a saved ruling that declares the appeal inadmissible and separates the filing and decision dates. | [Core and Bell](../../plugins/sn.json) |
 | [Tunisia](tn/README.md) | TTN El Fatoora retained SFTP response | Match a TEST issuer’s signed file with the returned reference and generation date. | [Core and Bell](../../plugins/tn.json) |
 | [Marshall Islands](mh/README.md) | Corporate Registry Non-Resident Entity Report | Read Active, the existence date and the as-of GMT timestamp for an exact corporation in a saved report. | [Core and Bell](../../plugins/mh.json) |
 | [Seychelles](sc/README.md) | FSA securities dealer licence surrender | Read the dealer surrender’s effective date and the regulator’s publication date. | [Core and Bell](../../plugins/sc.json) |
