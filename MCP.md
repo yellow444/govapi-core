@@ -20,6 +20,8 @@ For `al` and `me`, the operation returns the registration acknowledgement and pr
 
 For China, `get_provider_status` returns the review completion and publication dates from a selected weekly SAMR clearance list. For Nigeria, it returns the approval date for a selected active Greenbook registration. For Bahrain, select a supplier and bid variant from a published tender opening report. Bell records when the organization first observed each selected public result. [China](docs/countries/cn/README.md) · [Nigeria](docs/countries/ng/README.md) · [Bahrain](docs/countries/bh/README.md)
 
+For Kosovo, read the supplier and award date in a selected annual PPRC procurement archive. For Bhutan, read the Department of Surface Transport’s acceptance of a supplier’s bid and the date of the Ministry letter. For Saint Vincent and the Grenadines, read a domestic insurer’s class and the licence term published by the FSA. Configure an alias for each record on your machine. Bell preserves the first local observation for that alias. [Kosovo](docs/countries/xk/README.md) · [Bhutan](docs/countries/bt/MOIT_ACCEPTANCE.md) · [Saint Vincent and the Grenadines](docs/countries/vc/README.md)
+
 For Niger, use the local alias to read a retained SECeF MCF sale-close exchange and its separately captured printed receipt. Core and Bell preserve the operator-declared environment, the device-local issue time and the first UTC observation. [Niger](docs/countries/ne/README.md)
 
 For Rwanda, read a retained normal sale from an operator-declared Test VSDC by its local alias. The receipt shows the device's local time. Bell records its own first observation in UTC. [Rwanda](docs/countries/rw/README.md)
@@ -79,7 +81,7 @@ For the Philippines, use `get_provider_status(country="ph", alias="my-opinion")`
 
 Use `get_provider_status` for a published Israeli plan or a Jamaican contract award. After a Bell import, `list_notifications` also reads an Israeli stage observation or a South African award observation. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
-For a reproducible installation, clone Core with `git clone --branch v0.24.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.24.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
+For a reproducible installation, clone Core with `git clone --branch v0.25.0 https://github.com/yellow444/govapi-core.git`. Use the matching `v0.25.0` tag in Bell when connecting an archive. The MCP handshake reports the bridge version.
 
 For an Irish planning appeal, `get_provider_status(country="ie", alias="my-appeal")` returns the Commission's published decision. The `decision_date` field is its signed calendar date. A bot can also use `list_notifications` to ask whether a specific supplier appears on a dated award imported from the Dominican Republic (`do`), Uruguay (`uy`) or Zambia (`zm`). The organization's local mapping selects the exact award and supplier. [Irish planning decisions](docs/countries/ie/PLANNING_APPEALS.md) · [Dominican Republic](docs/countries/do/README.md) · [Uruguay](docs/countries/uy/README.md) · [Zambia](docs/countries/zm/README.md)
 
@@ -99,7 +101,7 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
    ```sh
-   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.24.0/govapi_mcp-0.24.0-py3-none-any.whl
+   python -m pip install https://github.com/yellow444/govapi-core/releases/download/v0.25.0/govapi_mcp-0.25.0-py3-none-any.whl
    ```
 
 3. Configure the MCP client to start that executable. Use the absolute path on the bot host and Core's local port. For clients that use a JSON server configuration:
