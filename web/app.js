@@ -389,6 +389,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (profile.id === "kr") providerResult.textContent += " · Document date " + data.document_date;
+    if (profile.id === "la" && data.authorization_date) providerResult.textContent += " · Authorization date " + data.authorization_date + " · Expiry date " + data.expiry_date;
     if (data.certificate_issued_date) providerResult.textContent += " · Certificate issued " + data.certificate_issued_date + " · Certificate expiry " + data.certificate_expiry_date;
     if (["ws", "vu"].includes(profile.id) && data.sdc_time) {
       providerResult.textContent += " · " + data.source + " · SDC time " + data.sdc_time;

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "la",
+  "country": "Laos",
+  "platform": "Food and Drug Department · LAOREG",
+  "summary": "Read the published authorization and expiry dates of one imported product registration matched to its licence owner.",
+  "status_adapter": "fdd-laoreg-registered-product",
+  "bell": true,
+  "fields": {
+    "application": "Example registered product"
+  },
+  "steps": [
+    {
+      "title": "Select the registered product",
+      "detail": "In the public dashboard, match the registration number, product name and licence owner.",
+      "source": "FDD Registered Products Dashboard",
+      "url": "https://laoreg.online/dash/index.php"
+    },
+    {
+      "title": "Read the authorization dates",
+      "detail": "Open the product information card to see the dates printed by FDD. Bell can record each distinct pair of dates for your local alias.",
+      "source": "Country guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/la/README.md"
+    },
+    {
+      "title": "File as the authorized applicant",
+      "detail": "The licence holder uses the separate applicant portal for filing and renewal.",
+      "source": "FDD applicant portal",
+      "url": "https://laoreg.online/user/"
+    }
+  ]
+}

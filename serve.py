@@ -23,6 +23,7 @@ from adapters.japan_egov import notice_binding
 from adapters.korea_kipris import document_binding as korean_binding
 from adapters.china_samr import clearance_binding
 from adapters.ghana_award import award_binding
+from adapters.lao_laoreg import registration_binding as lao_registration_binding
 from adapters.uae_ecas import certificate_binding
 from adapters.morocco_onssa import permit_binding
 from adapters.mongolia_petition import petition_binding
@@ -37,7 +38,7 @@ from adapters.serbia_sef_pilot import ALIAS as SEF_ALIAS, PILOT as SEF_PILOT, Se
 from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, ProviderStatuses, bind_provider
 from adapters.bangladesh_award import award_binding as bppa_binding
 from adapters.philippines_eis import STATES as EIS_STATES, binding as eis_binding
-from public_case_watch import BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
+from public_case_watch import LAOREG_LISTED, laoreg_dates, BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
@@ -631,6 +632,9 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, "status": EIS_STATES[value], "observed_at": item["received_at"]})
                 elif source == "cy-notify":
                     notifications.append({"alias": alias, "status": CY_ACCEPTED, "observed_at": item["received_at"]})
+                elif source == "laoreg":
+                    notifications.append({"alias": alias, "status": LAOREG_LISTED, **laoreg_dates(value),
+                                          "observed_at": item["received_at"]})
                 elif source == "bppa":
                     notifications.append({"alias": alias, "status": BANGLADESH_AWARD, **bppa_dates(value),
                                           "observed_at": item["received_at"]})
@@ -703,7 +707,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -728,6 +732,7 @@ class BellExport:
         self.case_sources["bo"] = (bo_provider[3], bo_provider[0].binding) if bo_provider else (None, None)
         self.case_sources["pe"] = (pe_provider[3], pe_provider[0].binding) if pe_provider else (None, None)
         self.case_sources["cn"] = (cn_provider[3] if cn_provider else None, clearance_binding)
+        self.case_sources["la"] = (la_provider[3] if la_provider else None, lao_registration_binding)
         self.case_sources["ae"] = (ae_provider[3] if ae_provider else None, certificate_binding)
         self.case_sources["ma"] = (ma_provider[3] if ma_provider else None, permit_binding)
         self.case_sources["gh"] = (gh_provider[3] if gh_provider else None, award_binding)
@@ -755,6 +760,10 @@ class BellExport:
             allowed_envs = ("prod", "demo")
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one Korean patent document observation.")
+        elif country == "la":
+            allowed_envs = ("prod",)
+            if not feed.get("items"):
+                raise ValueError("Expected a public LAOREG product observation.")
         elif country in ("ae", "bd", "bh", "cn", "gh", "ma", "mn", "ng"):
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
@@ -808,6 +817,8 @@ class BellExport:
                 raise ValueError("Load the original myDATA journal and its matched invoice.")
             if country == "ro" and (references is None or len(feed["items"]) > 1):
                 raise ValueError("Load the ANAF journal for the selected TEST receipt.")
+            if country == "la" and references is None:
+                raise ValueError("Load the original LAOREG product and licence owner mapping.")
             if country == "ae" and references is None:
                 raise ValueError("Load the matching ECAS certificate, organization and product type for this archive.")
             if country == "ma" and references is None:
@@ -929,6 +940,13 @@ class BellExport:
                 if not match or match[2] not in states:
                     raise ValueError("Invalid Notify observation.")
                 subject = f"Notify delivery · {match[1]} · {match[2]}"
+            elif country == "la":
+                prefix, alias, dates = item["id"].split(":")
+                laoreg_dates(dates)
+                subject = f"{alias} · {LAOREG_LISTED}"
+                if prefix != "laoreg" or alias != pair[0] or subject != item.get("subject") or item["id"] in seen_ids:
+                    raise ValueError("The reported LAOREG dates do not match the selected registration.")
+                seen_ids.add(item["id"])
             elif country == "bd":
                 prefix, alias, dates = item["id"].split(":")
                 bppa_dates(dates)
@@ -1205,7 +1223,7 @@ def main():
                                  bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot, feap_pilot=feap_pilot, mydata_pilot=mydata_pilot,
                                  gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
-                                 ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
+                                 la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
                                  taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
             country = archive.country
             if country in feeds or country in bell_exports or not plugins.get(country, {}).get("bell"):

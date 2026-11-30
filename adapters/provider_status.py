@@ -23,6 +23,7 @@ from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, stat
 
 COUNTRY_ADAPTERS = {
     "cy": "cy-notify-test",
+    "la": "fdd-laoreg-registered-product",
     "ae": "moiat-ecas-certificate",
     "ma": "onssa-plant-food-approval",
     "gh": "ghaneps-contract-award",
@@ -484,6 +485,10 @@ def bind_provider(country, references):
         from adapters.monaco_planning import MonacoPlanningRuling, SubmissionStatusError
 
         return MonacoPlanningRuling(), SubmissionStatusError, "Legimonaco building permit court ruling"
+    if country == "la":
+        from adapters.lao_laoreg import LaoRegisteredProduct
+
+        return LaoRegisteredProduct(), PublicReadError, "FDD product registration"
     if country == "ae":
         from adapters.uae_ecas import EmiratesConformity
 
@@ -593,7 +598,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"ae": 1102, "pe": 146, "ma": 1600, "bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bd": 1300, "gh": 5000, "rw": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -743,7 +748,7 @@ class ProviderStatuses:
         if watch:
             if country == "ph" and "retrieved_on" in result:
                 raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
-            bound_reference = reference if country in ("ae", "mk") else reference.lower()
+            bound_reference = reference if country in ("ae", "la", "mk") else reference.lower()
             if country == "ch":
                 bound_reference = reference.split("|", 1)[0]
             elif country == "mv":
@@ -764,6 +769,9 @@ class ProviderStatuses:
                 number, path = document_reference(reference)
                 bound_reference = f"{number}|{path}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
+            if country == "la":
+                return {"country": country, "environment": "prod", "code": status_code(result["state"]), "binding": binding,
+                        "authorization_date": result["authorization_date"], "expiry_date": result["expiry_date"]}
             if country == "cn":
                 from adapters.china_samr import clearance_binding
 
@@ -817,6 +825,8 @@ class ProviderStatuses:
                           source=result["source"], retrieval=result["retrieval"])
         if country == "bd" and "kind" in result:
             output["kind"] = result["kind"]
+        if country == "la":
+            output.update(source=result["source"], authorization_date=result["authorization_date"], expiry_date=result["expiry_date"])
         if country == "ae":
             output.update(source=result["source"], certificate_issued_date=result["certificate_issued_date"],
                           certificate_expiry_date=result["certificate_expiry_date"])
