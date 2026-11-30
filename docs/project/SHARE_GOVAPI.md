@@ -34,6 +34,13 @@ NSW DA tracker, development application, GHANEPS, public procurement, contract a
 
 ## For bot developers
 
+**For teams integrating Poland's KSeF API**
+
+- **YouTube title** — Can the buyer retrieve the invoice? A KSeF API test in Poland
+- **TikTok caption** — Your invoice went through. Can the buyer get the same file? We sent one fictional invoice in Poland’s KSeF TEST, signed in as the buyer and compared the two XML files byte for byte. #KSeF #EInvoicing
+- **X or LinkedIn** — In Poland’s KSeF TEST we sent one invoice as a seller, then retrieved it with the buyer’s own credentials. The XML matched byte for byte. Bell keeps the time your team first verifies the file. Try the buyer walkthrough with your own test accounts. https://github.com/yellow444/govapi-core/blob/main/docs/countries/pl/KSEF_BUYER.md
+- **Reddit or a developer group** — How does your integration confirm what the buyer can see after a KSeF submission? We queried buyer metadata with Subject2 and compared the downloaded FA(3) with the seller’s original bytes. Our read-only MCP exposes the result. The seller keeps its UPO separately. [Reproduce the steps](../countries/pl/KSEF_BUYER.md)
+
 > Which government records can your bot read? Install GovAPI’s local, read-only MCP server, ask which countries are available, then try a live Estonian citizens’ initiative. With a Bell archive connected, your bot can also tell you when your organization first saw a change. [MCP setup and first query](../../MCP.md)
 
 For X or a developer video, use **local MCP server** in the title and **#MCP** in the caption. In the general introduction, the title and tags describe the three records shown on screen.
@@ -91,3 +98,5 @@ Checked on 30 November 2026. Google Trends scores are relative to the other term
 From 23 October through 21 November 2026, Yandex Wordstat showed **6,691** searches containing “mcp server”, including **90** for the narrower “local mcp server” row. The broad totals were **258** for “public procurement” and **264** for “certificate of conformity”, across all regions and devices. These phrases can occur in longer searches. Hashtags are editorial suggestions. Search counts and Trends scores do not measure post views or sign-ups. [Yandex Wordstat · MCP server](https://wordstat.yandex.ru/?region=all&view=table&words=mcp%20server) · [Public procurement](https://wordstat.yandex.ru/?region=all&view=table&words=public%20procurement) · [Certificate of conformity](https://wordstat.yandex.ru/?region=all&view=table&words=certificate%20of%20conformity)
 
 In the same period Wordstat showed **1,216** searches for words in “company register”, including **113** in its “registered company number” row. The broad results also included searches about forming a company and unrelated services. For the supplier walkthrough we use “entity number”, the field buyers actually see in the Marshall Islands registry. [Yandex Wordstat · company register](https://wordstat.yandex.ru/?region=all&view=table&words=company%20register)
+
+In Polish Web Search over the past 12 months the technical comparison on 30 November 2026 averaged **18** for “KSeF API”, **9** for “KSeF test” and **0** for “KSeF sandbox”. This comparison has its own scale. In Wordstat across all regions from 23 October to 21 November there were **94** searches containing KSeF, including **27** in the “ksef logowanie” row. That row concerns sign-in. The developer title uses “KSeF API” and tells readers exactly what their buyer can verify. [Google Trends · Poland](https://trends.google.ru/trends/explore?date=today%2012-m&geo=PL&q=KSeF%20API,KSeF%20test,KSeF%20sandbox&hl=en) · [Yandex Wordstat](https://wordstat.yandex.ru/?region=all&view=table&words=KSeF)
