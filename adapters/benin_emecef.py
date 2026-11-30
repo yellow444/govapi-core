@@ -5,11 +5,10 @@ from datetime import datetime
 from hashlib import sha256
 from http.client import HTTPException, HTTPSConnection
 import json
-from pathlib import Path
 import re
-import secrets
-import sqlite3
 
+from adapters.fiscal_test_sale import (CONFIRMED, CONFIRM_UNKNOWN, CREATED, CREATE_UNKNOWN, EMPTY, PENDING,
+                                      UNVERIFIED, SingleTestSale)
 from adapters.submission_status import SubmissionStatusError
 
 
@@ -20,13 +19,6 @@ PILOT = "@emecef-test-sale"
 KIND = "e-MECeF TEST sale"
 JOURNAL = "DGI e-MECeF TEST · local invoice journal"
 LIVE = "DGI e-MECeF TEST · pending requests and invoice details"
-EMPTY = "Not submitted"
-CREATE_UNKNOWN = "Create attempt reserved; outcome unconfirmed"
-CREATED = "Create response received"
-PENDING = "Selected synthetic sale pending confirmation"
-UNVERIFIED = "Selected sale could not be verified as pending"
-CONFIRM_UNKNOWN = "Confirmation attempt reserved; outcome unconfirmed"
-CONFIRMED = "DGI confirmation security elements received"
 AMOUNT = 100
 ITEM = "GovAPI synthetic TEST item"
 OPERATOR = "GovAPI TEST"
@@ -79,7 +71,10 @@ def matched_receipt(reply, device, uid):
         return False
 
 
-class EmecefTest:
+class EmecefTest(SingleTestSale):
+    filename = "emecef-test.sqlite3"
+    pilot, kind, journal_source, live_source = PILOT, KIND, JOURNAL, LIVE
+
     def __init__(self, directory, issuer, device, token):
         if not re.fullmatch(r"[0-9]{13}", issuer) or not re.fullmatch(r"[A-Za-z0-9-]{3,32}", device):
             raise ValueError("Set the approved TEST issuer IFU and device NIM.")
@@ -87,22 +82,7 @@ class EmecefTest:
             raise ValueError("Use the local DGI TEST bearer token.")
         self.issuer, self.device, self.token = issuer, device, token
         self.scope = sha256(f"{HOST}|{BASE}|{issuer}|{device}|{ITEM}|{AMOUNT}|FV|A".encode()).hexdigest()
-        root = Path(directory).expanduser().resolve()
-        self.db = root / "emecef-test.sqlite3"
-        if (not root.is_dir() or any((p / ".git").exists() for p in (root, *root.parents))
-                or self.db != self.db.resolve() or self.db.exists() and not self.db.is_file()):
-            raise ValueError("Use a private e-MECeF journal directory outside Git.")
-        with closing(sqlite3.connect(self.db)) as db, db:
-            db.execute("CREATE TABLE IF NOT EXISTS sale (slot INTEGER PRIMARY KEY CHECK(slot=1), scope TEXT NOT NULL, "
-                       "marker TEXT NOT NULL, stage TEXT NOT NULL, uid TEXT, receipt TEXT)")
-            self.row(db)
-
-    def row(self, db):
-        db.row_factory = sqlite3.Row
-        row = db.execute("SELECT * FROM sale WHERE slot=1").fetchone()
-        if row and row["scope"] != self.scope:
-            raise ValueError("This journal belongs to a different issuer, device or synthetic sale.")
-        return row
+        self.open_journal(directory)
 
     def account(self):
         if not self.token:
@@ -116,30 +96,11 @@ class EmecefTest:
         return {"ifu": self.issuer, "type": "FV", "operator": {"name": OPERATOR},
                 "items": [{"code": marker, "name": ITEM, "price": AMOUNT, "quantity": 1, "taxGroup": "A"}]}
 
-    def draft(self):
-        with closing(sqlite3.connect(self.db)) as db:
-            row = self.row(db)
-            if row:
-                return {"state": row["stage"]}
-            self.account()
-            marker = "GA" + secrets.token_hex(10)
-            with db:
-                db.execute("BEGIN IMMEDIATE")
-                row = self.row(db)
-                if row:
-                    return {"state": row["stage"]}
-                db.execute("INSERT INTO sale(slot,scope,marker,stage) VALUES(1,?,?,?)", (self.scope, marker, CREATE_UNKNOWN))
-            try:
-                response = exchange(self.token, "POST", BASE, self.payload(marker))
-            except SubmissionStatusError:
-                return {"state": CREATE_UNKNOWN}
-            uid = response.get("uid")
-            if (not isinstance(uid, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}", uid)
-                    or type(response.get("total")) not in (int, float) or response["total"] != AMOUNT):
-                return {"state": CREATE_UNKNOWN}
-            with db:
-                db.execute("UPDATE sale SET stage=?, uid=? WHERE slot=1", (CREATED, uid))
-            return {"state": CREATED}
+    def submit(self, marker):
+        response = exchange(self.token, "POST", BASE, self.payload(marker))
+        if type(response.get("total")) in (int, float) and response["total"] == AMOUNT:
+            return response.get("uid")
+        return None
 
     def pending(self, row):
         pending = self.account()
@@ -165,45 +126,8 @@ class EmecefTest:
                 and item.get("taxSpecific") in (None, 0) and item.get("originalPrice") in (None, 0, AMOUNT)
                 and not item.get("priceModification"))
 
-    def confirm(self):
-        with closing(sqlite3.connect(self.db)) as db:
-            row = self.row(db)
-            if not row:
-                raise ValueError("Create and check the synthetic sale first.")
-            if row["stage"] != CREATED:
-                return {"state": row["stage"]}
-            if not self.pending(row):
-                raise ValueError("The UID, issuer, device and synthetic sale must match before confirmation.")
-            with db:
-                claimed = db.execute("UPDATE sale SET stage=? WHERE slot=1 AND scope=? AND uid=? AND stage=?",
-                                     (CONFIRM_UNKNOWN, self.scope, row["uid"], CREATED)).rowcount
-            if not claimed:
-                return {"state": self.row(db)["stage"]}
-            try:
-                reply = exchange(self.token, "PUT", BASE + "/" + row["uid"] + "/confirm")
-            except SubmissionStatusError:
-                return {"state": CONFIRM_UNKNOWN}
-            names = ("nim", "codeMECeFDGI", "qrCode", "counters", "dateTime")
-            if not matched_receipt(reply, self.device, row["uid"]):
-                return {"state": CONFIRM_UNKNOWN}
-            with db:
-                db.execute("UPDATE sale SET stage=?, receipt=? WHERE slot=1",
-                           (CONFIRMED, json.dumps({field: reply[field] for field in names})))
-            return {"state": CONFIRMED}
-
-    def status(self, reference):
-        if reference != PILOT:
-            raise ValueError("Select the local synthetic e-MECeF sale.")
-        with closing(sqlite3.connect(self.db)) as db:
-            row = self.row(db)
-        state, source = (row["stage"] if row else EMPTY), JOURNAL
-        if state == CREATED and self.token:
-            state, source = (PENDING if self.pending(row) else UNVERIFIED), LIVE
-        return {"state": state, "kind": KIND, "source": source, "environment": "test", "events": []}
-
-    def archive_binding(self):
-        with closing(sqlite3.connect(self.db)) as db:
-            row = self.row(db)
-        if not row or row["stage"] != CONFIRMED or not row["receipt"]:
-            raise ValueError("The e-MECeF journal has no matched confirmation security elements.")
-        return sha256(f"{self.scope}|{row['marker']}|{row['uid']}|{row['receipt']}".encode()).hexdigest()
+    def finalize(self, uid):
+        reply = exchange(self.token, "PUT", f"{BASE}/{uid}/confirm")
+        if matched_receipt(reply, self.device, uid):
+            return {field: reply[field] for field in ("nim", "codeMECeFDGI", "qrCode", "counters", "dateTime")}
+        return None

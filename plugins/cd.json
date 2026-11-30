@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "cd",
+  "country": "Democratic Republic of the Congo",
+  "platform": "DGI RDC · e-DEF TEST",
+  "summary": "Create a synthetic sale, follow its pending request and confirm it separately to receive the DGI security elements.",
+  "status_adapter": "edef-test-sale",
+  "bell": true,
+  "fields": {
+    "sale": "Example sale description"
+  },
+  "steps": [
+    {
+      "title": "Prepare developer TEST access",
+      "detail": "Use approved TEST issuer, device and enterprise invoicing software identifiers plus a local bearer token.",
+      "source": "DGI developer registration",
+      "url": "https://developper.dgirdc.cd/edef/esfe/registration"
+    },
+    {
+      "title": "Create and check a synthetic sale",
+      "detail": "Create the fixed 100 CDF synthetic sale. Read the selected pending UID, invoice details and totals.",
+      "source": "DGI RDC e-DEF 2.0 OpenAPI",
+      "url": "https://developper.dgirdc.cd/edef/swagger/index.html"
+    },
+    {
+      "title": "Confirm the sale",
+      "detail": "Confirm separately. Bell records the first time your organization observes the returned fiscal security elements.",
+      "source": "DGI RDC confirmation contract",
+      "url": "https://developper.dgirdc.cd/edef/swagger/v1/swagger.json"
+    }
+  ]
+}
