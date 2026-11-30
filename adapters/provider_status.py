@@ -294,8 +294,14 @@ def bind_provider(country, references):
         from adapters.fiji_taxcore import TaxCoreSandbox, SubmissionStatusError
 
         prefix = "GOVAPI_" + country.upper() + "_STATUS_"
+
+        def credential(name):
+            if country == "fj":
+                return setting(prefix + name)
+            return os.environ.get(prefix + name, "").strip()
+
         client = TaxCoreSandbox(
-            setting(prefix + "ORIGIN"), setting(prefix + "PAC"), setting(prefix + "CERT_FILE"), setting(prefix + "KEY_FILE"),
+            credential("ORIGIN"), credential("PAC"), credential("CERT_FILE"), credential("KEY_FILE"),
             os.environ.get(prefix + "KEY_PASSWORD"), os.environ.get(prefix + "CA_FILE"),
             country=country, issuer=setting(prefix + "ISSUER") if country != "fj" else None,
         )

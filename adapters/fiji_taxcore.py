@@ -40,25 +40,37 @@ class TaxCoreSandbox:
             raise ValueError("Choose a supported V-SDC sandbox profile.")
         self.country = country
         self.host = HOST if country == "fj" else SHARED_HOST
-        if origin.lower().rstrip("/") != f"https://{self.host}" or not re.fullmatch(r"[!-~]+", pac):
-            raise ValueError("Use the selected V-SDC sandbox origin from the certificate and its PAC.")
+        self.live_origin = bool(origin)
+        if (self.live_origin or country == "fj") and origin.lower().rstrip("/") != f"https://{self.host}":
+            raise ValueError("Use the selected V-SDC sandbox origin from the certificate.")
         self.issuer = issuer
         if country != "fj" and (not isinstance(issuer, str) or not re.fullmatch(r"[A-Za-z0-9-]{1,40}", issuer)):
             raise ValueError("Use the test taxpayer identifier printed on the original sandbox receipt.")
+        self.pac = pac
+        if (pac and not re.fullmatch(r"[!-~]+", pac)) or (country == "fj" and not pac):
+            raise ValueError("Use the PAC for the selected V-SDC sandbox.")
+        # Shared receipt archives can outlive the device key. Only live GET needs TLS credentials.
+        self.tls_files = (certificate, key, password, ca_file)
+        self.context = self.load_context() if country == "fj" else None
+
+    def load_context(self):
+        certificate, key, password, ca_file = self.tls_files
+        if not certificate or not key:
+            raise ValueError("Configure the V-SDC sandbox POS certificate and key for live reading.")
         checkout = Path(__file__).resolve().parents[1]
         files = [Path(path).resolve() for path in (certificate, key, *([ca_file] if ca_file else []))]
         if any(path.is_relative_to(checkout) or not path.is_file() for path in files):
             raise ValueError("Keep sandbox certificate, key and trust files outside the checkout.")
-        if country != "fj" and any((parent / ".git").exists() for path in files for parent in path.parents):
+        if self.country != "fj" and any((parent / ".git").exists() for path in files for parent in path.parents):
             raise ValueError("Keep the shared sandbox credentials outside Git.")
         try:
-            self.context = ssl.create_default_context()
+            context = ssl.create_default_context()
             if ca_file:
-                self.context.load_verify_locations(cafile=str(files[2]))
-            self.context.load_cert_chain(files[0], files[1], password=lambda: password or "")
+                context.load_verify_locations(cafile=str(files[2]))
+            context.load_cert_chain(files[0], files[1], password=lambda: password or "")
         except (OSError, ValueError):
             raise ValueError("Could not load the V-SDC sandbox certificate or trust files.") from None
-        self.pac = pac
+        return context
 
     def status(self, reference):
         request, separator, invoice = reference.rpartition("|")
@@ -66,6 +78,13 @@ class TaxCoreSandbox:
                 or request in (".", "..") or any(char in request for char in "/\\?#")
                 or not re.fullmatch(r"[A-Z0-9]{8}-[A-Z0-9]{8}-[0-9]+", invoice)):
             raise ValueError("Use the original request ID and the expected SDC invoice number.")
+        if self.context is None:
+            if not self.live_origin or not self.pac:
+                raise SubmissionStatusError("Configure the sandbox origin, PAC and POS credentials for a live receipt.")
+            try:
+                self.context = self.load_context()
+            except (ValueError, OSError):
+                raise SubmissionStatusError("The sandbox POS credentials for a live read are unavailable.") from None
         path = "/api/v3/invoices/" + quote(request, safe="")
         try:
             with closing(HTTPSConnection(self.host, context=self.context, timeout=15)) as connection:
