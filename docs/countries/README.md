@@ -6,6 +6,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Bosnia and Herzegovina](ba/README.md) | e-Nabavke award notices | Read the public notice's publication date by notice number or ID | [Public read](../../plugins/ba.json) · [Four Balkan registers](BALKAN_PROCUREMENT.md) |
 | [Russia](ru/README.md) | EPGU and ESIA | Read one authorized TEST order's status through the public local EPGU gateway | [Read-only](../../plugins/ru.json) |
 | [Kazakhstan](kz/README.md) | eGov, Smart Bridge and eLicense | Pilot for one structured response | [Demo](../../plugins/kz.json) |
 | [Germany](de/README.md) | FIT-Connect Submission API and event log | Submit, read transport status and correlate a Bell event in TEST | [TEST adapter](../../plugins/de.json) |

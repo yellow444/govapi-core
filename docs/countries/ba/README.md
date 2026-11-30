@@ -1,0 +1,12 @@
+# Bosnia and Herzegovina · procurement award notices
+
+The Public Procurement Agency publishes award notices through e-Nabavke. Core reads the publication date of one matched notice. The result is available to the public without credentials. The Agency exposes procurement decisions and signed-contract data through separate resources. [Agency announcement](https://www.javnenabavke.gov.ba/hr-ba/news/378/novi-javni-dio-portala-e-nabave-i-otvoreni-podaci-u-javnim-nabavama) · [OpenAPI specification](https://open.ejn.gov.ba/docs/index.html)
+
+1. From the Core checkout, run `python serve.py --plugin plugins/ba.json` and open the printed local URL. Choose **Bosnia and Herzegovina**, select **public-example** and click **Check status**. This selects a published notice by descending record ID. The example can change over time.
+2. For a fixed notice, copy the published award notice number from e-Nabavke, including hyphens and the year suffix. You can also use the numeric `Id` of the award notice from the Agency's API. A numeric procurement procedure ID belongs to another resource. [Agency portal](https://next.ejn.gov.ba/en) · [OpenAPI](https://open.ejn.gov.ba/docs/index.html)
+3. Create an external JSON file with `{"ba":{"my-award-notice":"<published-award-notice-number>"}}`. Replace the placeholder and run `python serve.py --plugin plugins/ba.json --status-config "<absolute-path-to-file>"`. Select the alias in Core. It checks one exact identifier and reads `Announced` as the publication date in UTC.
+4. Point the local MCP reader at the same Core port and call `get_provider_status(country="ba", alias="my-award-notice")`. The response contains the publication state and date. Bell has no event adapter for this resource. [Connect the MCP reader](../../../MCP.md)
+
+On November 30, 2026, a check against the Agency matched the same public award notice by number and numeric ID. The browser and the installed MCP reader both returned the November 30 publication date. The lookup rejected an unknown ID.
+
+Kodnas already offers a free public search and analysis service. Its public terms describe its noncommercial model. The Agency describes the API as open data for further processing. The reviewed specification did not name a dataset-specific licence. [Kodnas](https://nabavke.kodnas.ba/uslovi) · [Agency contract](https://open.ejn.gov.ba/docs/v1/swagger.json) · [Regional comparison](../BALKAN_PROCUREMENT.md)

@@ -258,6 +258,7 @@ providerForm.addEventListener("submit", async event => {
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
     if (data.notification_date) providerResult.textContent += " · Decision notified " + data.notification_date;
+    if (data.publication_date) providerResult.textContent += " · Published (UTC) " + data.publication_date;
     if (data.source) providerResult.textContent += " · " + data.source;
     if (data.retrieved_on) providerResult.textContent += " · Retrieved " + data.retrieved_on;
     providerEvents.replaceChildren(...data.events.map(e => node("li", e.type + " · " + e.timestamp)));

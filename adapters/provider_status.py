@@ -13,6 +13,7 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "ba": "ejn-award-notice",
     "be": "brussels-openpermits-planning",
     "ch": "curia-vista-petition",
     "il": "xplan-planning-stage",
@@ -84,6 +85,10 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "ba":
+        from adapters.bosnia_award import BosnianAwardNotice
+
+        return BosnianAwardNotice(), PublicReadError, "e-Nabavke award notice"
     if country == "be":
         from adapters.brussels_permits import BrusselsPlanningPermit, SubmissionStatusError
 
@@ -351,7 +356,7 @@ def bind_provider(country, references):
 class ProviderStatuses:
     def __init__(self, path, plugins):
         self.providers = {}
-        for country in ("ee", "dk", "au", "nz", "lu", "lv", "ch", "il"):
+        for country in ("au", "ba", "ch", "dk", "ee", "il", "lu", "lv", "nz"):
             if plugins.get(country, {}).get("status_adapter") == COUNTRY_ADAPTERS[country]:
                 references = {EXAMPLE_ALIAS: EXAMPLE}
                 self.providers[country] = (*bind_provider(country, references), references)
@@ -411,6 +416,8 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "ba":
+            output["publication_date"] = result["publication_date"]
         if country in ("ch", "hk"):
             output["source"] = result["source"]
         if country == "ch":
