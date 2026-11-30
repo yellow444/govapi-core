@@ -407,6 +407,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "sb" && data.retrieval === "operator-saved") providerResult.textContent += " · Saved Company Haus result";
     if (["pg", "sb"].includes(profile.id) && data.registration_date) providerResult.textContent += " · Incorporation date " + data.registration_date;
     if (profile.id === "to" && data.ct_commencement_date) providerResult.textContent += " · CT commencement " + data.ct_commencement_date + " · Company classification in register of " + data.classification_register_as_of;
+    if (profile.id === "vc" && data.licence_period_start) providerResult.textContent += " · Licence period " + data.licence_period_start + " to " + data.licence_period_end;
     if (profile.id === "la" && data.authorization_date) providerResult.textContent += " · Authorization date " + data.authorization_date + " · Expiry date " + data.expiry_date;
     if (data.certificate_issued_date) providerResult.textContent += " · Certificate issued " + data.certificate_issued_date + " · Certificate expiry " + data.certificate_expiry_date;
     if (["ws", "vu"].includes(profile.id) && data.sdc_time) {

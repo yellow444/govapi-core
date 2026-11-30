@@ -30,6 +30,7 @@ COUNTRY_ADAPTERS = {
     "pg": "ipa-company-registration",
     "to": "revenue-company-consumption-tax",
     "sb": "company-haus-registration",
+    "vc": "fsa-domestic-insurance-licence",
     "la": "fdd-laoreg-registered-product",
     "ae": "moiat-ecas-certificate",
     "ma": "onssa-plant-food-approval",
@@ -524,6 +525,10 @@ def bind_provider(country, references):
         from adapters.tonga_consumption_tax import TongaConsumptionTax
 
         return TongaConsumptionTax(), PublicReadError, "Company consumption tax registration"
+    if country == "vc":
+        from adapters.vincent_insurers import VincentInsurance
+
+        return VincentInsurance(), PublicReadError, "Domestic insurance licence"
     if country == "la":
         from adapters.lao_laoreg import LaoRegisteredProduct
 
@@ -649,7 +654,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"vc": 260, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
@@ -839,6 +844,12 @@ class ProviderStatuses:
                         "binding": award_binding(reference), "award_date": result["award_date"]}
             if country == "sb":
                 binding = client.binding(reference)
+            if country == "vc":
+                from adapters.vincent_insurers import insurance_binding
+
+                return {"country": country, "environment": "prod", "code": status_code(result["state"]),
+                        "binding": insurance_binding(reference), "licence_period_start": result["licence_period_start"],
+                        "licence_period_end": result["licence_period_end"]}
             if country == "la":
                 return {"country": country, "environment": "prod", "code": status_code(result["state"]), "binding": binding,
                         "authorization_date": result["authorization_date"], "expiry_date": result["expiry_date"]}
@@ -904,6 +915,9 @@ class ProviderStatuses:
             output.update(source=result["source"], award_date=result["award_date"], retrieval="operator-saved")
         if country == "sb":
             output["retrieval"] = "operator-saved"
+        if country == "vc":
+            output.update(source=result["source"], licence_period_start=result["licence_period_start"],
+                          licence_period_end=result["licence_period_end"])
         if country == "la":
             output.update(source=result["source"], authorization_date=result["authorization_date"], expiry_date=result["expiry_date"])
         if country == "ae":

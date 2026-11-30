@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "vc",
+  "country": "Saint Vincent and the Grenadines",
+  "platform": "Financial Services Authority · Domestic insurance",
+  "summary": "Read one insurer's licence class and the annual period printed in the FSA's public notice.",
+  "status_adapter": "fsa-domestic-insurance-licence",
+  "bell": true,
+  "fields": {
+    "application": "Example insurance licence"
+  },
+  "steps": [
+    {
+      "title": "Select an insurer and class",
+      "detail": "Match the exact company name in the Motor & General or Long Term Insurance Companies table.",
+      "source": "Financial Services Authority",
+      "url": "https://fsasvg.com/licensed-insurance-and-pension-plans-2/"
+    },
+    {
+      "title": "Read the published licence period",
+      "detail": "Compare both dates with the announcement above the tables. Bell records the first time your organization observes each licence period.",
+      "source": "Country guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/vc/README.md"
+    }
+  ]
+}

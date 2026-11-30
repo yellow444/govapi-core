@@ -25,6 +25,7 @@ from adapters.china_samr import clearance_binding
 from adapters.bhutan_acceptance import binding as bhutan_acceptance_binding
 from adapters.macao_dsal import binding as macao_award_binding
 from adapters.ghana_award import award_binding
+from adapters.vincent_insurers import insurance_binding, selector as insurance_selector
 from adapters.lao_laoreg import registration_binding as lao_registration_binding
 from adapters.uae_ecas import certificate_binding
 from adapters.morocco_onssa import permit_binding
@@ -45,7 +46,7 @@ from adapters.provider_status import COUNTRY_ADAPTERS, ProviderStatusError, Prov
 from adapters.bangladesh_award import award_binding as bppa_binding
 from adapters.philippines_eis import STATES as EIS_STATES, binding as eis_binding
 from adapters.kosovo_procurement import binding as kosovo_award_binding
-from public_case_watch import KOSOVO_AWARD, LAOREG_LISTED, laoreg_dates, BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
+from public_case_watch import VC_INSURANCE, vc_period, KOSOVO_AWARD, LAOREG_LISTED, laoreg_dates, BANGLADESH_AWARD, bppa_dates, public_attribution, PUBLIC_STATES, fixed_alias
 from adapters.ksef_test_status import KsefTestStore
 from adapters.hmrc_vat import EVENT as VAT_EVENT, VatError, VatSandbox
 from adapters.norway_correspondence import ALIAS as NO_ALIAS, PILOT as NO_PILOT, PUBLISHED as NO_PUBLISHED, CorrespondencePilot
@@ -668,6 +669,9 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, "status": BJ_CONFIRMED, "observed_at": item["received_at"]})
                 elif source == "cy-notify":
                     notifications.append({"alias": alias, "status": CY_ACCEPTED, "observed_at": item["received_at"]})
+                elif source in ("vc-general", "vc-long-term"):
+                    notifications.append({"alias": alias, "status": VC_INSURANCE[source[3:]], **vc_period(value),
+                                          "observed_at": item["received_at"]})
                 elif source == "pprc-award":
                     notifications.append({"alias": alias, "status": KOSOVO_AWARD, "award_date": value,
                                           "observed_at": item["received_at"]})
@@ -748,7 +752,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, bt_provider=None, xk_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -768,6 +772,7 @@ class BellExport:
         for code in ("pg", "sb"):
             provider = (company_providers or {}).get(code)
             self.case_sources[code] = (provider[3], provider[0].binding) if provider else (None, None)
+        self.case_sources["vc"] = (vc_provider[3] if vc_provider else None, insurance_binding)
         self.case_sources["to"] = (to_provider[3] if to_provider else None, ct_binding)
         for code in ("ws", "vu"):
             provider = (taxcore_providers or {}).get(code)
@@ -821,6 +826,10 @@ class BellExport:
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected a single CT register observation.")
+        elif country == "vc":
+            allowed_envs = ("prod",)
+            if not feed.get("items"):
+                raise ValueError("Expected an observed FSA licence period.")
         elif country == "la":
             allowed_envs = ("prod",)
             if not feed.get("items"):
@@ -890,6 +899,8 @@ class BellExport:
                 raise ValueError("Load the matching company number and legal name for this archive.")
             if country == "to" and references is None:
                 raise ValueError("Load the CT company selection for this archive.")
+            if country == "vc" and references is None:
+                raise ValueError("Load the insurer and its selected licence class for this archive.")
             if country == "la" and references is None:
                 raise ValueError("Load the original LAOREG product and licence owner mapping.")
             if country == "ae" and references is None:
@@ -1026,6 +1037,14 @@ class BellExport:
                 if not match or match[2] not in states:
                     raise ValueError("Invalid Notify observation.")
                 subject = f"Notify delivery · {match[1]} · {match[2]}"
+            elif country == "vc":
+                prefix, alias, year = item["id"].split(":")
+                category, _ = insurance_selector(reference.strip())
+                vc_period(year)
+                subject = f"{alias} · {VC_INSURANCE[category]}"
+                if prefix != f"vc-{category}" or alias != pair[0] or subject != item.get("subject") or item["id"] in seen_ids:
+                    raise ValueError("The archived insurance class or period does not match the selected insurer.")
+                seen_ids.add(item["id"])
             elif country == "xk":
                 prefix, alias, day = item["id"].split(":")
                 subject = f"{alias} · {KOSOVO_AWARD}"
@@ -1344,7 +1363,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"),
+                                 xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})
             country = archive.country
