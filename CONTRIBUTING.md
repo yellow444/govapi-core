@@ -2,6 +2,8 @@
 
 You can contribute a correction, country guide or adapter through a GitHub pull request. A person, team or authorized coding agent can open a pull request from a fork. Maintainers review the change before merging it. Contributions are submitted under [Apache-2.0](LICENSE). The person or organization submitting the change must have the right to contribute it.
 
+Write guides, interface text and release notes in English. When a portal labels an action in another language, quote the label a user will see and explain what it does in English.
+
 ## Pick a first change
 
 - **Correct a guide.** Pick a service in the [operations index](docs/countries/OPERATIONS.md). Link the provider's official instructions and say which caller can submit, read a status or receive a notification. A link to a free client and its source or published license is useful too.
