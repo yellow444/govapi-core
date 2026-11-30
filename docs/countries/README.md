@@ -2,12 +2,15 @@
 
 Use the [198-jurisdiction operations matrix](OPERATIONS.md) to find the specific service, submission channel, available status, notifications and access conditions for each jurisdiction.
 
-Core 0.28 includes 135 country profiles. The [queue for the other 63 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
+Core 0.29 includes 138 country profiles. Of these, 117 offer a status reader when configured and 102 support reading a Bell archive through MCP. The [queue for the other 60 jurisdictions](REMAINING_COUNTRY_PROFILES.md) identifies a service, evidence and next action for each. Checks that require a person are tracked in the [operator queue](../project/HUMAN_TEST_QUEUE.md).
 
 The directory covers 193 UN member states and five additional GTMI jurisdictions. Use the global index for service discovery and the rollout table to see which operations have code or provider TEST evidence. [Global index](GLOBAL_INDEX.md) · [Free services and public code for 58 countries](PUBLIC_CLIENTS.md) · [Free services and public code for 140 more](FREE_ACCESS.md) · [Country rollout](../project/COUNTRY_ROLLOUT.md)
 
 | Country | Integration | Priority for the project | Plugin |
 |---|---|---|---|
+| [Azerbaijan](az/README.md) | Central Bank payment institution licences | Read the issue or revocation date for one institution and licence. | [Core and Bell](../../plugins/az.json) |
+| [Saint Lucia](lc/README.md) | FSRA insurance companies register | Match the dated judicial-management annotation to one insurer and class. | [Core and Bell](../../plugins/lc.json) |
+| [Eswatini](sz/README.md) | ENPF procurement intentions on ESPPRA | Read the named tenderer’s designation and the printed date of first publication. | [Core and Bell](../../plugins/sz.json) |
 | [Liechtenstein](li/README.md) | FMA quarterly changes to trust-company licences | Read a full or restricted grant or a returned licence and its date from a saved report. | [Core and Bell](../../plugins/li.json) |
 | [Papua New Guinea](pg/README.md) | IPA Business Entity Search | Read the legal registration status and date from the public company row. | [Profile](../../plugins/pg.json) |
 | [Solomon Islands](sb/README.md) | Company Haus companies register | Read the status and incorporation date from one saved public result. | [Profile](../../plugins/sb.json) |
