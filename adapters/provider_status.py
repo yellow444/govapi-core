@@ -9,7 +9,7 @@ from adapters.notify_status import NotifyStatus, NotifyStatusError
 from adapters.public_cases import CanterburyResourceConsent, DanishResolution, EstonianInitiative, EXAMPLE, EXAMPLE_ALIAS, NswDevelopmentApplication
 from adapters.submission_status import SubmissionStatusError as PublicReadError
 from govapi_mcp.contracts import LOCAL_REFERENCE
-from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
+from public_case_watch import MALDIVES_APPEALS, PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
@@ -483,6 +483,14 @@ class ProviderStatuses:
             bound_reference = reference if country == "mk" else reference.lower()
             if country == "ch":
                 bound_reference = reference.split("|", 1)[0]
+            elif country == "mv":
+                register, _, appeal = reference.rpartition(":")
+                register = register or "completed"
+                if MALDIVES_APPEALS.get(register) != result["state"]:
+                    raise ProviderStatusError("The observed appeal must belong to the configured Tribunal register.")
+                bound_reference = f"{register}:{appeal}"
+            elif country == "lk":
+                bound_reference = f"{reference}|{result['decision_date']}"
             binding = hashlib.sha256(f"{country}|{bound_reference}".encode()).hexdigest()
             if country == "ua":
                 return {"country": country, "environment": "prod", "kind": kind,

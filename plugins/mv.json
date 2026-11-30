@@ -5,7 +5,7 @@
   "platform": "Tax Appeal Tribunal · public appeal registers",
   "summary": "Check whether a named appeal appears in the selected Tribunal list, including a published decision document in Completed.",
   "status_adapter": "tat-public-appeal",
-  "bell": false,
+  "bell": true,
   "fields": {"appeal": "Example tax appeal"},
   "steps": [
     {"title": "Choose a Tribunal register", "detail": "Use the exact appeal number from the Tribunal's Completed, Ongoing or Returned list.", "source": "Tax Appeal Tribunal", "url": "https://www.tat.gov.mv/en/tribunal/"},

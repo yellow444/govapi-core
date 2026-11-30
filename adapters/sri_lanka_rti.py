@@ -9,6 +9,7 @@ from urllib.parse import quote, unquote, urljoin, urlsplit
 
 from adapters.public_register_http import fetch_official_document, system_curl
 from adapters.submission_status import SubmissionStatusError
+from public_case_watch import SRI_LANKA_RTI_ORDER
 
 
 HOST = "www.rticommission.lk"
@@ -81,7 +82,7 @@ def _result(text, number):
         decision_date = datetime.strptime(dates[0], "%d.%m.%Y").date().isoformat()
     except ValueError:
         raise SubmissionStatusError("The Commission order contains an invalid decision date.") from None
-    return {"state": "RTI Commission order published", "decision_date": decision_date, "events": []}
+    return {"state": SRI_LANKA_RTI_ORDER, "decision_date": decision_date, "events": []}
 
 
 def _download(path, media_type, limit):

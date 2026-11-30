@@ -2,7 +2,7 @@
   "schema": 1, "id": "lk", "country": "Sri Lanka",
   "platform": "Right to Information Commission · appeal orders",
   "summary": "Find the decision date printed on a published English-language appeal order.",
-  "status_adapter": "rti-published-order", "bell": false,
+  "status_adapter": "rti-published-order", "bell": true,
   "fields": {"appeal": "Example information appeal"},
   "steps": [
     {"title": "Find the appeal order", "detail": "Open the Commission case page and copy the numeric article ID and the RTI case number from the heading.", "source": "Orders and decisions", "url": "https://www.rticommission.lk/web/index.php?option=com_content&view=article&id=6&Itemid=109&lang=en"},

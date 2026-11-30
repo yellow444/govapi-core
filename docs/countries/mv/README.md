@@ -17,3 +17,15 @@ The public lists can overlap. On 30 November 2026 three exact numbers appeared i
 The Tribunal's free lists and original documents already serve people manually checking a case. The reviewed service and rules did not establish a public release of its backend or a dataset-specific open licence for judgment republication. Apache-2.0 covers GovAPI's reader. [Tribunal registers](https://www.tat.gov.mv/en/status/completed-en/) · [GovAPI licence](../../../LICENSE)
 
 For environmental approvals through OneGov and the Environmental Regulatory Authority, see the [regional evidence and access table](../SOUTH_ASIA_CASES.md).
+
+## Observe a named register with Bell
+
+A taxpayer or adviser can record when an organization first saw its appeal in a particular public list. Configure one fixed alias per list, for example `my-completed` for `completed:<appeal number>` and `my-ongoing` for `ongoing:<appeal number>`. Start Core as above, and keep the database and export outside Git.
+
+1. In the Bell checkout run `python bell.py --public-case mv --reference my-completed --organization local-team --environment prod --db "<local/mv.db>" --output "<local/mv.json>"`.
+2. To observe the Ongoing list independently, repeat that command with `--reference my-ongoing` and the same database and export. Use a separate alias for Returned when needed.
+3. Restart Core with the same plugin and mapping, adding `--bell-feed "<local/mv.json>"`. Open **Maldives → Notifications** or call `list_notifications(country="mv", reference="my-completed")`. For the completed alias expect **Decision document listed in Completed register**. A second lookup of the same list retains its first local observation time.
+
+Each item identifies the list observed. Two lists can contain the same appeal simultaneously. Bell keeps the observations separate and makes no claim about a transition or a notice sent by the Tribunal. A bare appeal number and `completed:` with the same number identify the same watch. Switching an existing alias to another list or appeal is rejected. A missing entry produces no new notification.
+
+On 30 November 2026 a separate MCP client read both list observations for one appeal present in Completed and Ongoing, plus a Returned observation for another appeal. Repeating the Completed import kept the archive at three items.

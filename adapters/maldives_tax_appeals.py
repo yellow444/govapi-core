@@ -10,15 +10,13 @@ import zlib
 
 from adapters.public_register_http import fetch_official_html, system_curl
 from adapters.submission_status import SubmissionStatusError
+from public_case_watch import MALDIVES_APPEALS as STATES
 
 
 HOST = "www.tat.gov.mv"
 LIMIT = 512 * 1024
 REFERENCE = re.compile(r"(?:(completed|ongoing|returned):)?(TAT-CA-[A-Z]/[0-9]{4}/[0-9]{3})")
 HEADERS = ["Number", "Claimant", "Respondent", "Date"]
-STATES = {"completed": "Decision document listed in Completed register",
-          "ongoing": "Appeal listed in Ongoing register",
-          "returned": "Appeal listed in Returned register"}
 
 
 class _Appeals(HTMLParser):
