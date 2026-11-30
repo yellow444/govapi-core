@@ -93,7 +93,7 @@ def create_server(port):
         read_only_hint=True, destructive_hint=False, idempotent_hint=True, open_world_hint=False,
     ))
     def list_notifications(limit: int = 10, reference: str | None = None,
-                           country: Literal["al", "at", "au", "bb", "bd", "bg", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
+                           country: Literal["ae", "al", "at", "au", "bb", "bd", "bg", "bh", "bo", "bw", "ca", "cg", "ch", "ci", "cn", "cy", "cz", "de", "dk", "do", "ee", "es", "fi", "fr", "gb", "gh", "gr", "gy", "hn", "hr", "hu", "id", "ie", "il", "in", "is", "it",
                                             "jo", "jp", "ke", "kr", "lk", "lv", "ma", "md", "me", "mk", "mn", "mu", "mv", "my", "na", "ng", "nl", "no", "np", "nz", "pa", "pe", "ph", "pk", "pl", "pt", "ro", "rs", "rw", "se", "sg", "si", "sk", "tr", "tt", "tw", "tz", "ua", "ug", "uy", "vn", "za", "zm"] = "de") -> dict[str, Any]:
         """Read a connected Bell archive by country and optional local alias."""
         if not 1 <= limit <= 25:
@@ -126,7 +126,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout=150 if country == "hn" else 20)
+        status = get_local(port, "/api/provider-status?" + query, timeout={"hn": 150, "ae": 60}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "rw":
             output.update((key, status[key]) for key in ("source", "environment", "environment_source", "receipt_issued_local"))
@@ -163,6 +163,9 @@ def create_server(port):
         if country == "bd" and "notification_date" in status:
             output.update(notification_date=status["notification_date"], contract_signing_date=status["contract_signing_date"],
                           source=status["source"], retrieval=status["retrieval"])
+        if country == "ae":
+            output.update(source=status["source"], certificate_issued_date=status["certificate_issued_date"],
+                          certificate_expiry_date=status["certificate_expiry_date"])
         if country == "ma":
             output.update(source=status["source"], approval_issued_date=status["approval_issued_date"], register_as_of=status["register_as_of"])
         if country == "ng":

@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "ae",
+  "country": "United Arab Emirates",
+  "platform": "MoIAT · ECAS product conformity certificates",
+  "summary": "Read an issued ECAS certificate for the selected organization and product type in the Ministry’s public register.",
+  "status_adapter": "moiat-ecas-certificate",
+  "bell": true,
+  "fields": {
+    "application": "Example conformity certificate"
+  },
+  "steps": [
+    {
+      "title": "Find the certificate",
+      "detail": "Select ECAS and search by certificate number. Copy the exact organization and product type into the private alias.",
+      "source": "MoIAT Product Conformity Data",
+      "url": "https://moiat.gov.ae/en/open-data/product-conformity-data"
+    },
+    {
+      "title": "Check the published dates",
+      "detail": "Read the certificate issue and expiry dates. The registered business can compare them with its original certificate.",
+      "source": "Ministry conformity service",
+      "url": "https://moiat.gov.ae/en/services/issue-conformity-certificates-for-regulated-products"
+    },
+    {
+      "title": "Observe the certificate",
+      "detail": "Bell records when your organization first sees the exact listing.",
+      "source": "Ministry open data policy",
+      "url": "https://moiat.gov.ae/en/open-data/open-data-policy"
+    }
+  ]
+}
