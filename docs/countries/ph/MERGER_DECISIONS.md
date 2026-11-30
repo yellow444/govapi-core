@@ -8,3 +8,5 @@ The Philippine Competition Commission publishes decisions on notified mergers an
 4. **Commission decision published** means the index contains that dated decision. `decision_date` is the date printed in the decision title. The result omits party names, numbers and attachments. To determine whether a transaction was cleared, prohibited or approved with conditions, read the decision itself. The reader declines missing, ambiguous or paginated results.
 
 On 30 November 2026 the Commission returned a single matching row for a privately configured public merger case. Its decision was dated 11 June 2026. The read required no account, and a search for a nonexistent case returned no matching row.
+
+[Other Philippine agency decisions and applicant access](AGENCY_ACCESS.md)

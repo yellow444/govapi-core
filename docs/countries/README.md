@@ -96,4 +96,4 @@ For a new entry, record the official contract, eligible operator role and permit
 
 [Public procurement sources and access checks in Africa and Asia](PUBLIC_PROCUREMENT_SOURCES.md)
 
-[Applicant services and developer sandboxes in six Pacific countries](PACIFIC_APPLICANT_SERVICES.md)
+[Applicant services and developer sandboxes in eight Pacific countries](PACIFIC_APPLICANT_SERVICES.md)

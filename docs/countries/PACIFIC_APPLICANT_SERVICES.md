@@ -1,4 +1,4 @@
-# Filing and retrieving your own records in six Pacific countries
+# Filing and retrieving your own records in eight Pacific countries
 
 Reviewed 30 November 2026. Samoa has the clearest free developer pilot for a bot. Fiji has a separate fiscal sandbox and an existing GovAPI reader. Tonga, Fiji and Solomon Islands already provide applicant-facing tracking or correspondence. Their help pages describe real user workflows, but the material reviewed here did not establish a public machine interface for those inboxes.
 
@@ -33,6 +33,14 @@ The applicant creates a free Company Haus account, enters business and owner inf
 ## Palau · Traveler's entry form and emailed QR receipt
 
 An actual departing traveler completes the official entry form within 72 hours before departure, saves the email copy and presents the generated QR code at arrival. The QR code confirms the form submission. Immigration has separate rules for pre-clearance and entry decisions. We opened the public form without submitting it. A free TEST, applicant-status history, public API and an independently stated form charge were not established in the cited material. [Entry form and receipt FAQ](https://palautravel.pw/) · [Bureau of Customs and Border Protection](https://bcbp.pw/?page_id=165)
+
+## Papua New Guinea · Registration and a public entity status
+
+A client account can submit a business name or company registration for the Registrar's review. The Registrar can request more information by email and sends the certificate by email on approval. Changes to an existing entity require filing authority. An authorized account can inspect the entity's full record free of charge. Anyone can use the free basic entity search to see its registration number, date and current status. The public search concerns registered entities. Forms pending review belong in the applicant workflow, and filing or detailed search fees may apply. A public applicant API or TEST environment was not identified. [IPA registry guide](https://www.ipa.gov.pg/public/howto.aspx) · [Authority and free searches](https://www.ipa.gov.pg/public/howto.aspx?cn=SearchBusinessEntities&ctk=CompanyHowTo) · [Business registration](https://ipa.gov.pg/public/howto.aspx?cn=RegisterBusinessName&ctk=CompanyHowTo)
+
+## Marshall Islands · Verify an issued vessel certificate
+
+After the Maritime Administrator receives the required application, documents and fees, the vessel can receive its registry certificate and trading documents. An issued electronic certificate carries a unique tracking number. The maritime notice explains how a recipient or inspector can verify the applicable document using the registry's verification service. This establishes a check on a certificate already held. The notice separately identifies document types that require contacting the registry. It does not provide an applicant-facing endpoint for a pending vessel registration. The operator also offers a real-time corporate entity search. International Registries, Inc. supports the Republic's maritime and corporate registries. The reviewed material did not establish a free transaction sandbox or public implementation source. [Maritime certificate process](https://www.register-iri.com/maritime/vessel-registration/certificates/) · [Maritime Administrator verification notice](https://www.register-iri.com/wp-content/uploads/MN-1-109-1.pdf) · [Corporate entity search](https://www.register-iri.com/corporate/business-entities/entity-search/) · [Operator's role](https://www.register-iri.com/about-iri/)
 
 ## Existing public implementations
 
