@@ -128,7 +128,9 @@ def create_server(port):
             output["decision_date"] = status["decision_date"]
         if country == "be" and "notification_date" in status:
             output["notification_date"] = status["notification_date"]
-        if country in ("ch", "hk"):
+        if country == "th":
+            output["award_date"] = status["award_date"]
+        if country in ("ch", "hk", "th"):
             output["source"] = status["source"]
         if country == "ch":
             output["retrieved_on"] = status["retrieved_on"]

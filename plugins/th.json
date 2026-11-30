@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "th",
+  "country": "Thailand",
+  "platform": "Bangkok Metropolitan Administration · published award dates",
+  "summary": "Read one dated municipal award entry from a locally downloaded OCP Data Registry snapshot.",
+  "status_adapter": "bangkok-ocds-award",
+  "bell": false,
+  "fields": {"award": "Fictional award label for the local demo"},
+  "steps": [
+    {"title": "Download the compiled releases", "detail": "Obtain the Bangkok JSON Lines gzip archive in the OCP Data Registry. Keep the file outside Core.", "source": "OCP Data Registry", "url": "https://data.open-contracting.org/en/publication/158"},
+    {"title": "Read a dated award entry", "detail": "Configure the process and award IDs under one local alias and select Check status. The result gives the recorded award date in Bangkok time.", "source": "Bangkok Metropolitan Administration", "url": "https://opencontract.bangkok.go.th/ocds.html"}
+  ]
+}

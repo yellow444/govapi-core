@@ -13,6 +13,7 @@ from public_case_watch import PUBLIC_LABELS, fixed_alias, status_code
 
 
 COUNTRY_ADAPTERS = {
+    "th": "bangkok-ocds-award",
     "bn": "judiciary-court-of-appeal",
     "ba": "ejn-award-notice",
     "be": "brussels-openpermits-planning",
@@ -88,6 +89,10 @@ def setting(name):
 
 
 def bind_provider(country, references):
+    if country == "th":
+        from adapters.bangkok_awards import BangkokAward
+
+        return BangkokAward(setting("GOVAPI_TH_BMA_ARCHIVE")), PublicReadError, "Bangkok municipal procurement award entry"
     if country == "bn":
         from adapters.brunei_judgments import BruneiAppealJudgment
 
@@ -435,7 +440,9 @@ class ProviderStatuses:
             output["kind"] = result["kind"]
         if country == "ba":
             output["publication_date"] = result["publication_date"]
-        if country in ("ch", "hk"):
+        if country == "th":
+            output["award_date"] = result["award_date"]
+        if country in ("ch", "hk", "th"):
             output["source"] = result["source"]
         if country == "ch":
             output["retrieved_on"] = result["retrieved_on"]
