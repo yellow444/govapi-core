@@ -125,3 +125,5 @@ A result can mean a delivery receipt, fiscal certification, transport document s
 | [Kosovo (KSV)](https://www.atk-ks.org/njoftim-per-tatimpagues-publikohet-versioni-i-ri-i-sistemit-elektronik-edi/) | Discovery | The tax authority describes EDI for taxpayers. Obtain a current operation-level specification and the rules for external accounting systems. |
 | [Macao SAR, China (MAC)](https://www.ab.gov.mo/notifications/notification-servicesNew) | Discovery | A citizen-facing notification channel exists. Identify a documented system-to-system read or delivery callback and the operator who may receive it. |
 | [West Bank and Gaza (WBG)](https://eportal.gov.ps/newportal/) | Discovery | The public portal describes user services. Locate a published machine interface and a service owner willing to authorize TEST. |
+
+Regional service research covers [four Balkan jurisdictions](BALKAN_PROCUREMENT.md), [the Caribbean and Honduras](CARIBBEAN_AND_HONDURAS.md), [African and Asian procurement sources](PUBLIC_PROCUREMENT_SOURCES.md) and [six Pacific applicant services](PACIFIC_APPLICANT_SERVICES.md). [TEST filing access and next steps](../project/TEST_SUBMISSION_ACCESS.md)

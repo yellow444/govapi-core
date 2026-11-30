@@ -65,7 +65,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | GUY | [Guyana](https://www.gra.gov.gy/wp-content/uploads/2021/01/CARGO-MANIFEST-USER-GUIDE-GUYANA-Revised-Feb-28-2020.pdf) | File workflow | Unconfirmed | Unconfirmed |
 | HTI | [Haiti](https://www.agd.gouv.ht/) | Discovery | Unconfirmed | Unconfirmed |
 | HND | [Honduras · HonduCompras](https://oncae.gob.hn/datos-abiertos/) | Annual procurement data, including JSON | [Open-source OCDS Kit](https://github.com/open-contracting/ocdskit) processes OCDS data. Source for HonduCompras was not confirmed. | Free public data portal; see [publisher policy](https://oncae.gob.hn/wp-content/uploads/2025/01/Politica_de_publicacion_EDCA_ONCAE.pdf). |
-| JAM | [Jamaica](https://jca.gov.jm/wp-content/uploads/2022/12/Procedure-Applying-for-Access-to-ASYCUDA.x80874.pdf) | Discovery | Unconfirmed | Unconfirmed |
+| JAM | [Jamaica](https://jca.gov.jm/wp-content/uploads/2022/12/Procedure-Applying-for-Access-to-ASYCUDA.x80874.pdf) | Public procurement | Free GoJEP search and JAMP tracker. Public source unconfirmed. [Comparison](CARIBBEAN_AND_HONDURAS.md) | Customs or tax integration has separate access requirements. |
 | NIC | [Nicaragua](https://web.vucen.gob.ni/que-es-vucen/) | Discovery | Unconfirmed | Unconfirmed |
 | PAN | [Panama](https://dgi.mef.gob.pa/_7facturaelectronica/ftPAC) | Contract | [Independent HKA Go SDK, MIT](https://github.com/angelnereira/HKA-SDK). | DGI provides a [free invoice issuer](https://dgi.mef.gob.pa/_7FacturaElectronica/f-Gratuito) for eligible small operators, with a web UI and spreadsheet exports. |
 | KNA | [Saint Kitts and Nevis](https://skncustoms.com/Asycuda%20Manuals/Cargo%20Manifest%20Carrier%20Users%27%20Manual.pdf) | File workflow | Unconfirmed | Unconfirmed |
@@ -134,7 +134,7 @@ The [implementation queue](IMPLEMENTATION_QUEUE.md) describes the operation, eli
 | SYC | [Seychelles](https://eservice.egov.sc/egateway/homepage.aspx) | Discovery | Unconfirmed | Unconfirmed |
 | SLE | [Sierra Leone](https://ims.nra.gov.sl/TaxpayerRegistration) | Discovery | Unconfirmed | Unconfirmed |
 | SOM | [Somalia](https://mof.gov.so/sites/default/files/Publications/Standard%20Operating%20Procedures%20on%20the%20Process%20of%20Customs%20Declarations%20Through%20SOMCAS_0.pdf) | Discovery | Unconfirmed | Unconfirmed |
-| ZAF | [South Africa](https://www.sars.gov.za/wp-content/uploads/SARS_External-BRS_2022_IT3s_v4.0.0T-9.pdf) | Access first | Unconfirmed | Unconfirmed |
+| ZAF | [South Africa](https://www.sars.gov.za/wp-content/uploads/SARS_External-BRS_2022_IT3s_v4.0.0T-9.pdf) | Public procurement | Free Treasury monthly downloads and documented API. Public implementation unconfirmed. [Licences](PUBLIC_PROCUREMENT_SOURCES.md) | Customs or tax integration has separate access requirements. |
 | SSD | [South Sudan](https://etax.nra.gov.ss/) | Discovery | Unconfirmed | Unconfirmed |
 | SDN | [Sudan](https://web.customs.gov.sd/index/) | Discovery | Unconfirmed | Unconfirmed |
 | STP | [Sao Tome and Principe](https://guce.gov.st/) | Discovery | Unconfirmed | Unconfirmed |
