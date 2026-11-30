@@ -535,7 +535,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if (not isinstance(references, dict) or not references or
                     any(not LOCAL_REFERENCE.fullmatch(alias) or not isinstance(value, str)
                         or not 1 <= len(value.strip()) <= max_length or alias == value.strip().lower()
