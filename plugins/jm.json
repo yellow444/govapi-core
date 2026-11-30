@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "jm",
+  "country": "Jamaica",
+  "platform": "GoJEP contract award notices",
+  "summary": "Read the contract award date on a selected public procurement notice.",
+  "status_adapter": "gojep-contract-award",
+  "bell": false,
+  "fields": {"award": "Example award label"},
+  "steps": [
+    {"title": "Open a contract award notice", "detail": "Find a tender and open its Notice PDF. Copy the notice resource ID from that link and the Tender Reference Number from the notice.", "source": "GoJEP Contract Award Notices", "url": "https://www.gojep.gov.jm/epps/viewCaNotices.do"},
+    {"title": "Read the award date", "detail": "Map both values to a local alias and use Check status to read the date labelled Contract award date.", "source": "Jamaica setup guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/jm/README.md"}
+  ]
+}

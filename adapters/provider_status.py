@@ -69,6 +69,7 @@ COUNTRY_ADAPTERS = {
     "mw": "malawi-eis-record-lookup",
     "md": "mnotify-test",
     "ie": "pleanala-public-case",
+    "jm": "gojep-contract-award",
     "hk": "tpb-quarterly-decision",
     "us": "uscis-sandbox",
 }
@@ -346,6 +347,10 @@ def bind_provider(country, references):
         from adapters.hong_kong_planning import HongKongPlanningDecision, SubmissionStatusError
 
         return HongKongPlanningDecision(), SubmissionStatusError, "Town Planning Board decision in the selected quarter"
+    if country == "jm":
+        from adapters.jamaica_gojep import JamaicaContractAward, SubmissionStatusError
+
+        return JamaicaContractAward(), SubmissionStatusError, "GoJEP published contract award"
     if country == "ie":
         from adapters.ireland_planning import IrelandPlanningCaseReader, SubmissionStatusError
 
@@ -422,7 +427,7 @@ class ProviderStatuses:
             output["source"] = result["source"]
         if country == "ch":
             output["retrieved_on"] = result["retrieved_on"]
-        if country in ("ie", "hk", "ch") and "decision_date" in result:
+        if country in ("ie", "hk", "ch", "jm") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]
