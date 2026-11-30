@@ -56,6 +56,7 @@ def read_cdr(status, issuer, summary):
         latin1 = re.match(br"""^<\?xml\s+[^?]*encoding\s*=\s*["']ISO-8859-1["']""", raw[:180], re.I)
         root = parse_xml(raw.decode("iso-8859-1") if latin1 else raw)
     if (root.tag != "{" + UBL + "ApplicationResponse-2}ApplicationResponse"
+            or len(root.findall("a:ReceiverParty", NS)) != 1
             or field(root, "a:ReceiverParty/a:PartyIdentification/c:ID") != issuer):
         raise ValueError("The CDR receiver must be the summary issuer.")
     documents = root.findall("a:DocumentResponse", NS)
@@ -63,7 +64,8 @@ def read_cdr(status, issuer, summary):
         raise ValueError("Expected one summary response.")
     document = documents[0]
     identities = {summary, stem, stem + ".xml", stem + ".XML"}
-    if (field(document, "a:Response/c:ReferenceID") not in identities
+    if (len(document.findall("a:Response", NS)) != 1 or len(document.findall("a:DocumentReference", NS)) != 1
+            or field(document, "a:Response/c:ReferenceID") not in identities
             or field(document, "a:DocumentReference/c:ID") not in identities):
         raise ValueError("The CDR identifies a different summary.")
     outcome = field(document, "a:Response/c:ResponseCode")

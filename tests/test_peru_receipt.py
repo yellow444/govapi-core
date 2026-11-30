@@ -65,6 +65,7 @@ class SunatReceiptTests(unittest.TestCase):
         for raw in (response("0"), response("0", receipt(), member="another.xml"), response("0", receipt(), extra=True),
                     response("0", receipt(issuer="8" * 11)), response("0", receipt(summary="RC-20990102-2")),
                     response("0", receipt(second_ref="RC-20990102-3")), response("0", receipt(day="2099-02-30")),
+                    response("0", receipt().replace(b"<c:ResponseCode>", b"</a:Response><a:Response><c:ResponseCode>")),
                     response("0", b"<unrelated/>")):
             with self.subTest():
                 result = self.result(raw)
