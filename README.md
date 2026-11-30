@@ -1,6 +1,6 @@
 # GovAPI Core
 
-GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [Service and access matrix for 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+GovAPI Core is a local interface for government services. Choose a country to read a supported status, view your organization's Bell archive or follow an official connection guide. Germany and Poland support human-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure one TEST mailbox for a synthetic notification. [219 services across 198 jurisdictions](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
 
 ## Quick start
 
@@ -13,6 +13,10 @@ python .\serve.py --all-plugins
 ```
 
 Open <http://127.0.0.1:8765>. For a first live read, choose **Australia**, **New Zealand**, **Estonia** or **Denmark**, leave **public-example** selected and click **Check status**. These reads need no account. Australia shows a New South Wales development application and New Zealand shows a Canterbury resource consent. Estonia returns the phase of a collective initiative. Denmark returns the Folketinget status of a resolution proposal in Danish. [Australia](docs/countries/au/README.md) · [New Zealand](docs/countries/nz/README.md) · [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
+
+The country catalog contains 100 profiles. Core has status readers for 81 countries, and the read-only MCP can query Bell archives for 58 countries. In Namibia, an undertaking can follow an actual merger investigation or a documented unconditional approval. In Botswana, an undertaking can check a saved CCA decision offline. The Botswana reader has been exercised with a synthetic PDF. [Namibia](docs/countries/na/README.md) · [Botswana](docs/countries/bw/README.md)
+
+Norwegian service owners can confirm one TT02 correspondence in Core and follow its publication. Serbian DEMO issuers can confirm one synthetic sales invoice, match its returned UBL and read changes for a selected day. Both routes passed local contract replays. Independent runs with authorized provider accounts are deferred. [Norway](docs/countries/no/README.md) · [Serbia](docs/countries/rs/README.md)
 
 In Barbados, applicants can read a formal planning application's public status and receipt time. Three other integrations use developer or applicant credentials. The UK pilot submits a synthetic VAT return and checks all nine boxes. Japan reads a verification filing and its selected notice. Italy creates one standard sandbox message and reads its sending state. These three routes have been exercised against provider contract fixtures. [Barbados](docs/countries/bb/README.md) · [UK VAT](docs/countries/gb/HMRC_VAT.md) · [Japan](docs/countries/jp/README.md) · [Italy](docs/countries/it/README.md)
 
@@ -94,7 +98,7 @@ Choose an existing record that your organization is authorized to read. The prov
 | `gb.json` | `GOVAPI_GB_STATUS_KEY` | Queryable GOV.UK Notify notification UUID on the configured service |
 | `ca.json` | `GOVAPI_CA_STATUS_KEY` | Queryable GC Notify notification UUID on the configured service |
 | `cz.json` | `GOVAPI_CZ_STATUS_USERNAME`, `GOVAPI_CZ_STATUS_PASSWORD` | Previously sent synthetic ISDS TEST message ID |
-| `no.json` | `GOVAPI_NO_STATUS_TOKEN` | Altinn Dialogporten TEST dialog UUID accessible to the service owner |
+| `no.json` | [Altinn service-owner access](docs/countries/no/README.md) | Authorized Dialogporten dialog, or one synthetic TT02 correspondence for a designated recipient |
 | `pl.json` | `GOVAPI_PL_STATUS_MAILBOX`, `GOVAPI_PL_STATUS_TOKEN` | Dispatch task from the organization's Polish e-Doręczenia INT mailbox |
 | `my.json` | `GOVAPI_MY_STATUS_TOKEN` | Existing sandbox MyInvois e-invoice batch belonging to the submitting ERP |
 | `it.json` | `GOVAPI_IT_STATUS_KEY` | Existing App IO message and permitted test recipient in the operator's restricted service |
@@ -130,7 +134,9 @@ Choose an existing record that your organization is authorized to read. The prov
 | `mx.json` | [Original QR expression](docs/countries/mx/README.md) | An existing CFDI 3.3 or 4.0 invoice held by the operator |
 | `bi.json` | [OBR TEST token](docs/countries/bi/README.md) | Full printed identifier of a previously reported invoice from the taxpayer's billing system |
 | `mw.json` | [Saved MRA response](docs/countries/mw/README.md) | Invoice number from the organization's separate billing record |
-| `rs.json` | [SEF DEMO access](docs/countries/rs/README.md) | Existing sales invoice belonging to the authorized organization |
+| `rs.json` | [SEF DEMO access](docs/countries/rs/README.md) | Existing outgoing invoice, or one confirmed synthetic filing for a controlled recipient and its dated changes |
+| `na.json` | [Public NaCC registers](docs/countries/na/README.md) | One exact merger case and its published receipt and decision dates |
+| `bw.json` | [Saved CCA decision](docs/countries/bw/README.md) | One original text-readable PDF and a private, independently known transaction |
 
 Create a file outside the checkout mapping each enabled country and neutral local alias to its provider reference. Keep keys in the Core process environment. This example uses placeholders:
 

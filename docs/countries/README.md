@@ -48,7 +48,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Latvia](lv/README.md) | BIS public construction case list | Follow a published case stage and archive its first observation | [Core and Bell](../../plugins/lv.json) |
 | [Moldova](md/README.md) | MNotify | Send one fixed synthetic TEST Email and read its canonical status | [Core TEST + read-only](../../plugins/md.json) |
 | [Ukraine](ua/README.md) | Prozorro | Read a formal procurement complaint and archive its published milestones | [Core and Bell](../../plugins/ua.json) |
-| [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Authorized TEST service-owner dialog status | [Read-only](../../plugins/no.json) |
+| [Norway](no/README.md) | Altinn Dialogporten and Correspondence | Read an authorized dialog or confirm one TT02 correspondence and archive its publication time | [Core and Bell](../../plugins/no.json) |
 | [Poland](pl/README.md) | e-Doręczenia UA API and [KSeF TEST](pl/KSEF_TEST.md) | Read a dispatch task in INT or send a synthetic FA(3) and match its UPO in KSeF TEST | [Core and Bell](../../plugins/pl.json) |
 | [Pakistan](pk/README.md) | FBR Digital Invoicing | Match an authorized sandbox invoice-number response to the saved request | [Bell receipt](../../plugins/pk.json) |
 | [Burundi](bi/README.md) | OBR EBMS TEST | Find a previously reported invoice and read its cancellation flag when provided | [Read-only adapter](../../plugins/bi.json) |
@@ -106,7 +106,9 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Luxembourg](lu/README.md) | Chamber of Deputies petition dataset | Read a published petition's phase with the edition date | [Public snapshot](../../plugins/lu.json) |
 | [Switzerland](ch/README.md) | Federal Assembly petitions and City of Zürich | Read a petition's parliamentary status or follow a [Zürich infrastructure report](ch/ZURICH_REPORTS.md) in Core and Bell | [Public status](../../plugins/ch.json) |
 | [Greece](gr/README.md) | AADE myDATA DEV | Confirm that one transmitted invoice with the specified MARK is present | [Read-only adapter](../../plugins/gr.json) |
-| [Serbia](rs/README.md) | SEF DEMO | Read the status of one sales invoice issued by the operator | [Read-only adapter](../../plugins/rs.json) |
+| [Serbia](rs/README.md) | SEF DEMO | Confirm a synthetic sale, read its matched invoice and archive changes for a selected day | [Core and Bell](../../plugins/rs.json) |
+| [Namibia](na/README.md) | NaCC merger registers | Read a case under investigation or an explicit unconditional approval and observe it in Bell | [Live public read](../../plugins/na.json) |
+| [Botswana](bw/README.md) | CCA merger decisions | Check unconditional approval and date in a saved original, and archive the local observation | [Offline PDF reader](../../plugins/bw.json) |
 
 For a new entry, record the official contract, eligible operator role and permitted operations. Document public source, free service access and authorization to read records separately. [Country guide template](TEMPLATE.md)
 
