@@ -122,6 +122,8 @@ def create_server(port):
         query = urlencode({"country": country, "reference": alias})
         status = get_local(port, "/api/provider-status?" + query)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "ph" and "retrieved_on" in status:
+            output.update(source=status["source"], retrieved_on=status["retrieved_on"])
         if country == "ba":
             output["publication_date"] = status["publication_date"]
         if country in ("ie", "hk", "ch", "jm", "bn", "ph") and "decision_date" in status:

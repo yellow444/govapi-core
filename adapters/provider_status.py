@@ -427,6 +427,8 @@ class ProviderStatuses:
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
         if watch:
+            if country == "ph" and "retrieved_on" in result:
+                raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
             binding = hashlib.sha256(f"{country}|{reference.lower()}".encode()).hexdigest()
             if country == "ua":
                 return {"country": country, "environment": "prod", "kind": kind,
@@ -438,6 +440,8 @@ class ProviderStatuses:
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
         if country == "ph":
             output["kind"] = result["kind"]
+            if "retrieved_on" in result:
+                output.update(source=result["source"], retrieved_on=result["retrieved_on"])
         if country == "ba":
             output["publication_date"] = result["publication_date"]
         if country == "th":
