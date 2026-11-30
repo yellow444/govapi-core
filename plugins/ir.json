@@ -3,11 +3,17 @@
   "id": "ir",
   "country": "Iran",
   "platform": "National Tax Administration · Taxpayer System v2",
-  "summary": "Read an invoice processing result from a saved inquiry. The published example matches a submission acknowledgement to a processing failure.",
+  "summary": "Read an invoice processing result from a saved inquiry or use your own issuer certificate for a production lookup. The live connection has been exercised with a local replay.",
   "status_adapter": "taxpayer-v2-invoice-inquiry",
   "bell": true,
   "fields": {"description": "Local invoice alias"},
   "steps": [
+    {
+      "title": "Look up your own invoice",
+      "detail": "An enrolled issuer can use its local certificate, invoice UID and assigned reference for a read-only inquiry.",
+      "source": "Authenticated invoice lookup",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ir/LIVE_INQUIRY.md"
+    },
     {
       "title": "Select the saved inquiry",
       "detail": "Keep the original response, optional submission acknowledgement and issuer references locally. Choose the published specimen or the environment in which your authorized system obtained the response.",
