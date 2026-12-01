@@ -74,7 +74,11 @@ class ServiceDirectoryTest(unittest.TestCase):
             "TGO": ("SNCJ individual criminal-record extract (B3 or CJE)", "tgo-sncj-individual-criminal-record"),
             "MWI": ("MRA EIS electronic invoices", "mwi-mra-eis-electronic-invoices"),
             "BGD": ("BPPA contract award publication", "bgd-bppa-contract-award-publication"),
+            "DNK": ("Folketinget resolution proposals", "dnk-folketinget-resolution-proposals"),
+            "EST": ("Rahvaalgatus collective initiatives", "est-rahvaalgatus-collective-initiatives"),
+            "FIN": ("Helsinki resident feedback", "fin-helsinki-resident-feedback"),
         }
+        self.assertEqual(len(load_operation_evidence()), 11)
         for code, (name, service_id) in expected.items():
             with self.subTest(code=code):
                 service = next(row for row in directory[code]["services"] if row["name"] == name)
@@ -125,6 +129,26 @@ class ServiceDirectoryTest(unittest.TestCase):
         kiribati = next(s for s in directory["KIR"]["services"] if s["name"] == expected["KIR"][0])
         self.assertEqual(kiribati["operations"]["status"][1]["kind"], "public_read")
         self.assertIn("no paired invitation", kiribati["operations"]["status"][1]["environment"])
+        denmark = next(s for s in directory["DNK"]["services"] if s["name"] == expected["DNK"][0])
+        estonia = next(s for s in directory["EST"]["services"] if s["name"] == expected["EST"][0])
+        finland = next(s for s in directory["FIN"]["services"] if s["name"] == expected["FIN"][0])
+        for service in (denmark, estonia, finland):
+            self.assertEqual(service["operations"]["status"][0]["kind"], "public_read")
+            self.assertEqual(service["operations"]["provider_event"], [])
+            self.assertEqual(service["operations"]["addressed_notice"], [])
+            self.assertEqual(service["operations"]["receipt"], [])
+            self.assertEqual(service["operations"]["local_observation"], [])
+        self.assertIn("HTTP 200", denmark["operations"]["status"][0]["environment"])
+        self.assertIn("HTTP 200", estonia["operations"]["status"][0]["environment"])
+        self.assertIn("HTTP 200", finland["operations"]["status"][0]["environment"])
+        self.assertIn("Fremsat", denmark["operations"]["status"][0]["environment"])
+        self.assertIn("Concluded", estonia["operations"]["status"][0]["environment"])
+        self.assertIn("READY", finland["operations"]["status"][0]["environment"])
+        self.assertEqual([service["operations"]["status"][0]["observed_at"] for service in (denmark, estonia, finland)],
+                         ["2026-12-01"] * 3)
+        self.assertEqual(denmark["operations"]["submission"], [])
+        self.assertEqual(estonia["operations"]["submission"], [])
+        self.assertEqual(finland["operations"]["submission"][0]["kind"], "source_only")
         self.assertNotIn("service_id", next(s for s in directory["CZE"]["services"]))
 
     def test_evidence_loader_rejects_duplicate_or_orphan_mapping_and_unknown_operation(self):
