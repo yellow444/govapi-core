@@ -36,7 +36,7 @@ A separate [Core company reader](sb/README.md) checks the legal status and incor
 
 ## Palau · Traveler's entry form and emailed QR receipt
 
-An actual departing traveler completes the official entry form within 72 hours before departure, saves the email copy and presents the generated QR code at arrival. The QR code confirms the form submission. Immigration has separate rules for pre-clearance and entry decisions. We opened the public form without submitting it. A free TEST, applicant-status history, public API and an independently stated form charge were not established in the cited material. [Entry form and receipt FAQ](https://palautravel.pw/) · [Bureau of Customs and Border Protection](https://bcbp.pw/?page_id=165)
+An actual departing traveler submits the official entry form no earlier than 72 hours before departure and saves the emailed copy. The official page says to present the generated QR code at airline check-in and again upon arrival. The QR/email receipt acknowledges submission only; it does not report a later pre-clearance or entry decision. We opened the public form without submitting it. A free TEST, applicant-status history, public API and an independently stated form charge were not established in the cited material. [Entry form and receipt FAQ](https://palautravel.pw/) · [Bureau of Customs and Border Protection](https://bcbp.pw/?page_id=165)
 
 ## Papua New Guinea · Registration and a public entity status
 
