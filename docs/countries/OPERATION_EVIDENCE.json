@@ -757,6 +757,21 @@
           {"operation": "local_observation", "kind": "local_fixture", "environment": "Bell v0.44.0 receipt_snapshot.py matched an invented HAR and synthetic invoice fields; first local import added one observation, repeat added none, and reopening returned one observation. No DGI traffic occurred. This verifies local correlation and archival only, not a provider status, event, fiscal receipt, or delivery.", "ref": "docs/countries/ci/README.md#synthetic-offline-fixture-check", "observed_at": "2026-12-01", "independent_ref": null}
         ]
       }
+    },
+    {
+      "jurisdiction": "CYP",
+      "service_name": "Digital Services Factory CY Notify",
+      "service_id": "cyp-dsf-cy-notify",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "local_fixture", "environment": "Core v0.46.0 test_cyprus_notify.py uses mocked HTTPS responses and invented values; it classifies a 200 JSON response with MessageId and X-RequestID as accepted submission only. No gateway request occurred. This does not establish mailbox delivery, recipient receipt, or provider TEST evidence.", "ref": "tests/test_cyprus_notify.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
