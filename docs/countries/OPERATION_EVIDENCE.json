@@ -621,6 +621,29 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "ROU",
+      "service_name": "ANAF RO e-Factura",
+      "service_id": "rou-anaf-efactura-test",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "source_only", "environment": "ANAF TEST upload requires an authorized taxpayer OAuth client; no provider request in this run", "ref": "docs/countries/ro/README.md#upload-one-invoice-in-test", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "submission", "kind": "local_fixture", "environment": "Core unit test mocks one POST for a synthetic UBL invoice; concurrent calls produce one simulated request and no ANAF traffic", "ref": "tests/test_anaf_pilot.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "ANAF documents separate Upload, Stare Mesaj processing status and Descărcare routes; no provider read in this run", "ref": "https://static.anaf.ro/static/10/Anaf/Informatii_R/Servicii_web/url_eFactura.html", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Core unit test uses mocked processing and download replies; a synthetic original matches, an altered original does not; no ANAF traffic", "ref": "tests/test_anaf_pilot.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [
+          {"operation": "receipt", "kind": "source_only", "environment": "The documented index_incarcare is an upload transport acknowledgement, not processing acceptance, a signed fiscal receipt or buyer delivery; no provider receipt observed", "ref": "docs/countries/ro/README.md#upload-one-invoice-in-test", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "local_observation": [
+          {"operation": "local_observation", "kind": "local_fixture", "environment": "Bell v0.44.0 mock test records one local observation only after the returned original matches; pending adds none, repeat is idempotent, changed binding is rejected; not a provider event or buyer receipt", "ref": "https://github.com/yellow444/govapi-bell/blob/v0.44.0/tests/test_anaf_receipt.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ]
+      }
     }
   ]
 }

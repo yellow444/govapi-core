@@ -89,6 +89,7 @@ class ServiceDirectoryTest(unittest.TestCase):
             "BRN": ("Judiciary / National Single Window", "brn-court-of-appeal-judgments"),
             "CHE": ("Federal Assembly petitions / FOCBS e-dec Import", "che-federal-assembly-petitions"),
             "THA": ("Bangkok municipal procurement / DGA GDX", "tha-bangkok-municipal-award-date"),
+            "ROU": ("ANAF RO e-Factura", "rou-anaf-efactura-test"),
             "UKR": ("Prozorro · formal tender or award complaint", "ukr-prozorro-formal-complaint"),
         }
         for code, (name, service_id) in expected.items():
@@ -187,6 +188,17 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(ukraine["operations"]["local_observation"], [])
         self.assertIn("no production complaint", ukraine["operations"]["status"][0]["environment"])
         self.assertIn("synthetic values only", ukraine["operations"]["provider_event"][1]["environment"])
+        romania = next(s for s in directory["ROU"]["services"] if s["name"] == expected["ROU"][0])
+        operations = romania["operations"]
+        self.assertEqual(romania["service_id"], expected["ROU"][1])
+        self.assertEqual([item["kind"] for item in operations["submission"]], ["source_only", "local_fixture"])
+        self.assertEqual([item["kind"] for item in operations["status"]], ["source_only", "local_fixture"])
+        self.assertIn("transport acknowledgement", operations["receipt"][0]["environment"])
+        self.assertIn("not processing acceptance", operations["receipt"][0]["environment"])
+        self.assertEqual([item["kind"] for item in operations["receipt"]], ["source_only"])
+        self.assertEqual(operations["provider_event"], [])
+        self.assertEqual(operations["addressed_notice"], [])
+        self.assertEqual([item["kind"] for item in operations["local_observation"]], ["local_fixture"])
         thailand = next(s for s in directory["THA"]["services"] if s["name"] == expected["THA"][0])
         self.assertEqual(thailand["service_id"], expected["THA"][1])
         self.assertEqual(thailand["operations"]["status"][0]["kind"], "public_read")
@@ -195,7 +207,7 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(thailand["operations"]["provider_event"], [])
         self.assertEqual(thailand["operations"]["addressed_notice"], [])
         self.assertEqual(thailand["operations"]["receipt"], [])
-        self.assertEqual(len(load_operation_evidence()), 24)
+        self.assertEqual(len(load_operation_evidence()), 25)
         altinn = next(s for s in directory["NOR"]["services"] if s["name"] == expected["NOR"][0])
         suomi = next(s for s in directory["FIN"]["services"] if s["name"] == "Suomi.fi Messages")
         bulgaria = next(s for s in directory["BGR"]["services"] if s["name"] == expected["BGR"][0])
