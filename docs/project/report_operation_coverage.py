@@ -242,10 +242,13 @@ def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     directory = service_directory()
-    if (args.country or args.field) and not args.show_gaps:
+    country_was_supplied = args.country is not None
+    if (country_was_supplied or args.field) and not args.show_gaps:
         parser.error("--country and --field require --show-gaps")
-    country = args.country.upper() if args.country else None
-    if country and country not in directory:
+    country = args.country.strip().upper() if country_was_supplied else None
+    if country_was_supplied and not country:
+        parser.error("--country must be a non-empty ISO3 catalog code")
+    if country is not None and country not in directory:
         parser.error(f"unknown catalog jurisdiction: {args.country}")
     print(render(directory, load_operation_evidence(), show_queue=args.show_queue, show_gaps=args.show_gaps,
                  gap_country=country, gap_field=args.field), end="")
