@@ -742,6 +742,21 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "CIV",
+      "service_name": "DGI FNE sales invoices",
+      "service_id": "civ-dgi-fne-sales-invoices",
+      "operations": {
+        "submission": [],
+        "status": [],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": [
+          {"operation": "local_observation", "kind": "local_fixture", "environment": "Bell v0.44.0 receipt_snapshot.py matched an invented HAR and synthetic invoice fields; first local import added one observation, repeat added none, and reopening returned one observation. No DGI traffic occurred. This verifies local correlation and archival only, not a provider status, event, fiscal receipt, or delivery.", "ref": "docs/countries/ci/README.md#synthetic-offline-fixture-check", "observed_at": "2026-12-01", "independent_ref": null}
+        ]
+      }
     }
   ]
 }

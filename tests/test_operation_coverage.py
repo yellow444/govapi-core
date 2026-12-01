@@ -71,6 +71,17 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(ug["receipt"], [])
         self.assertEqual(ug["local_observation"], [])
 
+    def test_ivorian_synthetic_fne_archive_is_only_a_local_observation(self):
+        ci = self.evidence[("CIV", "DGI FNE sales invoices")]["operations"]
+        self.assertEqual([item["kind"] for item in ci["local_observation"]], ["local_fixture"])
+        self.assertEqual(ci["local_observation"][0]["observed_at"], "2026-12-01")
+        self.assertIn("No DGI traffic occurred", ci["local_observation"][0]["environment"])
+        self.assertEqual(ci["submission"], [])
+        self.assertEqual(ci["status"], [])
+        self.assertEqual(ci["provider_event"], [])
+        self.assertEqual(ci["addressed_notice"], [])
+        self.assertEqual(ci["receipt"], [])
+
     def test_indonesia_public_status_and_hmrc_sandbox_fixture_stay_separate(self):
         idn = self.evidence[("IDN", "Central Java LaporGub public complaints")]["operations"]
         self.assertEqual([item["kind"] for item in idn["status"]], ["public_read"])
