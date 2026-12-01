@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "docs" / "project"))
 
-from docs.project.report_operation_coverage import human_queue_rows, render, summarize  # noqa: E402
+from docs.project.report_operation_coverage import documentation_gap_rows, human_queue_rows, render, summarize  # noqa: E402
 from service_directory import load_operation_evidence, service_directory  # noqa: E402
 
 
@@ -113,6 +113,52 @@ class OperationCoverageTests(unittest.TestCase):
         nic_service["deferred_check"]["instructions"] = "TBD"
         self.assertNotIn("NIC", {row["code"] for row in human_queue_rows(directory)})
         self.assertNotIn("Nicaragua (NIC)", render(directory, self.evidence, show_queue=True))
+
+    def test_legacy_gap_markers_keep_unknown_and_different_purpose_distinct(self):
+        directory = {
+            "ZZZ": {
+                "country": "Fixtureland",
+                "services": [
+                    {
+                        "name": "Exact markers",
+                        "submission": "",
+                        "status": "?",
+                        "notification": "—",
+                        "deferred_check": {"role_and_access": "Applicant", "instructions": "Check the filed case."},
+                        "sources": [],
+                    },
+                    {
+                        "name": "Policy prose is not a marker",
+                        "submission": "Policy consultation only",
+                        "status": "Published applicant status",
+                        "notification": "Bell records first observation",
+                        "deferred_check": {},
+                        "sources": [],
+                    },
+                ],
+            },
+        }
+        rows = documentation_gap_rows(directory)
+        self.assertEqual([(row["field"], row["state"]) for row in rows], [
+            ("notification", "different_purpose"),
+            ("status", "unconfirmed"),
+            ("submission", "unconfirmed"),
+        ])
+        report = render(directory, {}, show_gaps=True)
+        self.assertIn("**Fixtureland (ZZZ) - Exact markers: unconfirmed.**", report)
+        self.assertIn("**Fixtureland (ZZZ) - Exact markers: different purpose.**", report)
+        self.assertNotIn("Policy prose is not a marker", report)
+        self.assertIn("| notification or receipt | 0 | 1 |", report)
+        self.assertLess(report.index("### submission"), report.index("### status"))
+        self.assertLess(report.index("### status"), report.index("### notification or receipt"))
+        self.assertIn("does not establish addressed notice, delivery or recipient opening", report)
+
+    def test_bahrain_documented_status_is_not_reported_as_a_gap(self):
+        gaps = documentation_gap_rows(self.directory)
+        bahrain_status_gaps = [
+            row for row in gaps if row["code"] == "BHR" and row["field"] == "status"
+        ]
+        self.assertEqual(bahrain_status_gaps, [])
 
 
 if __name__ == "__main__":

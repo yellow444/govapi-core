@@ -27,6 +27,40 @@ GENERIC_QUEUE_TEXT = {
     "unknown", "unknown unconfirmed", "unconfirmed", "tbd", "tbc",
     "to be determined", "not known", "not applicable", "na", "n a", "none",
 }
+CATALOG_GAP_FIELDS = ("submission", "status", "notification")
+CATALOG_FIELD_LABELS = {
+    "submission": "submission",
+    "status": "status",
+    "notification": "notification or receipt",
+}
+
+
+def documentation_gap_rows(directory):
+    """List only exact legacy catalog markers for unknown or out-of-scope fields."""
+    rows = []
+    for code, country in directory.items():
+        for service in country["services"]:
+            for field in CATALOG_GAP_FIELDS:
+                value = service.get(field, "")
+                marker = " ".join(value.split()) if isinstance(value, str) else ""
+                if marker in {"", "?"}:
+                    state = "unconfirmed"
+                elif marker == "—":
+                    state = "different_purpose"
+                else:
+                    continue
+                deferred = service.get("deferred_check", {})
+                rows.append({
+                    "code": code,
+                    "country": country["country"],
+                    "service": service["name"],
+                    "field": field,
+                    "state": state,
+                    "role": deferred.get("role_and_access", ""),
+                    "task": deferred.get("instructions", ""),
+                    "sources": service.get("sources", []),
+                })
+    return sorted(rows, key=lambda row: (row["code"], row["service"], row["field"]))
 
 
 def _record_key(item):
@@ -104,9 +138,10 @@ def summarize(directory, operation_evidence):
     return summary
 
 
-def render(directory, operation_evidence, show_queue=False):
+def render(directory, operation_evidence, show_queue=False, show_gaps=False):
     summary = summarize(directory, operation_evidence)
     queue_rows = human_queue_rows(directory)
+    gap_rows = documentation_gap_rows(directory)
     columns = ["Operation", "Services with evidence", "Unique evidence records", "Unclassified service-operation pairs"]
     columns.extend(f"{kind} services / records" for kind in KIND_ORDER)
     lines = [
@@ -139,23 +174,57 @@ def render(directory, operation_evidence, show_queue=False):
         "",
         f"Human queue rows with role and non-generic task text recorded: **{len(queue_rows)} / {summary['service_count']}**.",
         "Blank or generic placeholder fields are excluded. Use `--show-queue` to print the complete sorted role/task rows; this report does not imply completion.",
+        "",
+        "Legacy catalog gap markers (exact values; documentation labels, not observed evidence):",
+        "",
+        "| Catalog field | Unconfirmed (`?` or blank) | Different purpose (`—`) |",
+        "| --- | ---: | ---: |",
     ])
+    for field in CATALOG_GAP_FIELDS:
+        lines.append(
+            f"| {CATALOG_FIELD_LABELS[field]} | "
+            f"{sum(row['field'] == field and row['state'] == 'unconfirmed' for row in gap_rows)} | "
+            f"{sum(row['field'] == field and row['state'] == 'different_purpose' for row in gap_rows)} |"
+        )
+    lines.append("The catalog's notification or receipt column does not establish addressed notice, delivery or recipient opening. Use `--show-gaps` for exact marked rows and their recorded operator step.")
     if show_queue:
         lines.extend(["", "## Human queue details", ""])
         for row in queue_rows:
             role = row["role"].replace("—", "-").replace("–", "-").replace(" · ", ": ")
             task = row["task"].replace("—", "-").replace("–", "-")
             lines.append(f"- **{row['country']} ({row['code']}) - {row['service']}.** {role}: {task}")
+    if show_gaps:
+        lines.extend(["", "## Legacy catalog gap markers", ""])
+        lines.append("The notification or receipt group retains the legacy column's mixed meaning; none of these markers proves a recipient notice or delivery.")
+        for field in CATALOG_GAP_FIELDS:
+            field_rows = [row for row in gap_rows if row["field"] == field]
+            lines.extend(["", f"### {CATALOG_FIELD_LABELS[field]}", ""])
+            if not field_rows:
+                lines.append("No exact gap marker is recorded.")
+                continue
+            for row in field_rows:
+                label = "unconfirmed" if row["state"] == "unconfirmed" else "different purpose"
+                recorded_step = row["task"].strip() or "No operator task is recorded."
+                role = row["role"].strip()
+                if role:
+                    recorded_step = f"{role}: {recorded_step}"
+                source_links = " ".join(f"[{source['label']}]({source['url']})" for source in row["sources"])
+                source_suffix = f" {source_links}" if source_links else ""
+                lines.append(
+                    f"- **{row['country']} ({row['code']}) - {row['service']}: {label}.** "
+                    f"{recorded_step}{source_suffix}"
+                )
     return "\n".join(lines) + "\n"
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Report typed operation evidence from the local Core catalogue.")
     parser.add_argument("--show-queue", action="store_true", help="print all complete, non-generic human-queue role/task rows")
+    parser.add_argument("--show-gaps", action="store_true", help="list exact legacy catalog ?/blank and em-dash markers with the recorded operator step")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print(render(service_directory(), load_operation_evidence(), show_queue=args.show_queue), end="")
+    print(render(service_directory(), load_operation_evidence(), show_queue=args.show_queue, show_gaps=args.show_gaps), end="")
 
 
 if __name__ == "__main__":
