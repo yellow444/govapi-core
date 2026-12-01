@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "services": [
+    {
+      "jurisdiction": "DEU",
+      "service_name": "FIT-Connect",
+      "service_id": "deu-fit-connect",
+      "operations": {
+        "submission": [
+          {
+            "kind": "provider_test",
+            "environment": "FIT-Connect TEST, Submission API v3",
+            "ref": "docs/countries/de/TEST_PILOT.md",
+            "observed_at": "2026-11-28",
+            "independent_ref": null,
+            "operation": "submission"
+          }
+        ],
+        "status": [
+          {
+            "kind": "provider_test",
+            "environment": "FIT-Connect TEST, Submission API v3",
+            "ref": "docs/countries/de/TEST_PILOT.md",
+            "observed_at": "2026-11-28",
+            "independent_ref": null,
+            "operation": "status"
+          }
+        ],
+        "provider_event": [
+          {
+            "kind": "provider_test",
+            "environment": "FIT-Connect TEST, sender event log",
+            "ref": "docs/countries/de/TEST_PILOT.md",
+            "observed_at": "2026-11-28",
+            "independent_ref": null,
+            "operation": "provider_event"
+          }
+        ],
+        "addressed_notice": [],
+        "receipt": [
+          {
+            "kind": "provider_test",
+            "environment": "FIT-Connect TEST, Submission API v3",
+            "ref": "docs/countries/de/TEST_PILOT.md",
+            "observed_at": "2026-11-28",
+            "independent_ref": null,
+            "operation": "receipt"
+          }
+        ],
+        "local_observation": [
+          {
+            "kind": "provider_test",
+            "environment": "Local Bell archive sourced from FIT-Connect TEST",
+            "ref": "docs/countries/de/TEST_PILOT.md",
+            "observed_at": "2026-11-28",
+            "independent_ref": null,
+            "operation": "local_observation"
+          }
+        ]
+      }
+    },
+    {
+      "jurisdiction": "POL",
+      "service_name": "KSeF FA(3) invoice",
+      "service_id": "pol-ksef-fa3-invoice",
+      "operations": {
+        "submission": [
+          {
+            "kind": "provider_test",
+            "environment": "Poland Ministry KSeF TEST",
+            "ref": "docs/countries/pl/KSEF_TEST.md#recorded-synthetic-happy-path",
+            "observed_at": "2026-11-29",
+            "independent_ref": null,
+            "operation": "submission"
+          }
+        ],
+        "status": [
+          {
+            "kind": "provider_test",
+            "environment": "Poland Ministry KSeF TEST",
+            "ref": "docs/countries/pl/KSEF_TEST.md#recorded-synthetic-happy-path",
+            "observed_at": "2026-11-29",
+            "independent_ref": null,
+            "operation": "status"
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [
+          {
+            "kind": "provider_test",
+            "environment": "Poland Ministry KSeF TEST",
+            "ref": "docs/countries/pl/KSEF_TEST.md#recorded-synthetic-happy-path",
+            "observed_at": "2026-11-29",
+            "independent_ref": null,
+            "operation": "receipt"
+          }
+        ],
+        "local_observation": [
+          {
+            "kind": "provider_test",
+            "environment": "Local Bell archive sourced from KSeF TEST",
+            "ref": "docs/countries/pl/KSEF_BUYER.md#evidence-and-meaning",
+            "observed_at": "2026-11-30",
+            "independent_ref": null,
+            "operation": "local_observation"
+          }
+        ]
+      }
+    },
+    {
+      "jurisdiction": "LBN",
+      "service_name": "PPA tender lot and contract signature",
+      "service_id": "lbn-ppa-tender-award-signature",
+      "operations": {
+        "submission": [
+          {
+            "kind": "source_only",
+            "environment": "Tender-specific filing channel not tested",
+            "ref": "docs/countries/lb/README.md#filing-delivery-and-free-alternatives",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "submission"
+          }
+        ],
+        "status": [
+          {
+            "kind": "public_read",
+            "environment": "Official PPA public award and contract archive; saved-page reader",
+            "ref": "docs/countries/lb/README.md",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "status"
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": [
+          {
+            "kind": "local_fixture",
+            "environment": "Local Bell archive / fixture; no provider TEST",
+            "ref": "docs/countries/lb/README.md",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "local_observation"
+          }
+        ]
+      }
+    },
+    {
+      "jurisdiction": "KIR",
+      "service_name": "CPU medium-value procurement award",
+      "service_id": "kir-cpu-medium-value-procurement-award",
+      "operations": {
+        "submission": [
+          {
+            "kind": "source_only",
+            "environment": "TenderLink supplier portal; no bid submitted",
+            "ref": "docs/countries/ki/README.md#submit-a-supplier-response-and-check-delivery",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "submission"
+          }
+        ],
+        "status": [
+          {
+            "kind": "public_read",
+            "environment": "CPU public tender and 2024 award pages",
+            "ref": "docs/countries/ki/README.md#read-a-matched-invitation-and-award",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "status"
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [
+          {
+            "kind": "source_only",
+            "environment": "Awarding-body written decision described in the procurement manual; delivery not checked",
+            "ref": "docs/countries/ki/README.md#submit-a-supplier-response-and-check-delivery",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "addressed_notice"
+          }
+        ],
+        "receipt": [
+          {
+            "kind": "source_only",
+            "environment": "TenderLink documented receipt email; no operator receipt checked",
+            "ref": "docs/countries/ki/README.md#submit-a-supplier-response-and-check-delivery",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "receipt"
+          }
+        ],
+        "local_observation": [
+          {
+            "kind": "local_fixture",
+            "environment": "Local Bell archive / fixture; no provider TEST",
+            "ref": "docs/countries/ki/README.md#read-a-matched-invitation-and-award",
+            "observed_at": null,
+            "independent_ref": null,
+            "operation": "local_observation"
+          }
+        ]
+      }
+    }
+  ]
+}

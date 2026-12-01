@@ -1,7 +1,11 @@
+import copy
+import json
+from pathlib import Path
+import tempfile
 import unittest
 from urllib.parse import urlsplit
 
-from service_directory import country_list, service_directory, source_links
+from service_directory import OPERATIONS, country_list, load_operation_evidence, service_directory, source_links
 
 
 class ServiceDirectoryTest(unittest.TestCase):
@@ -57,3 +61,70 @@ class ServiceDirectoryTest(unittest.TestCase):
     def test_relative_guides_preserve_fragments_and_unsafe_schemes_are_omitted(self):
         links = source_links("[Guide](cu/README.md#access) · [Other](javascript:evil) · [Private](https://secret@example.org)")
         self.assertEqual(links, [{"label": "Guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/cu/README.md#access"}])
+
+    def test_typed_operation_evidence_is_additive_and_uses_explicit_service_mapping(self):
+        directory = service_directory()
+        self.assertEqual(sum(len(country["services"]) for country in directory.values()), 435)
+        expected = {
+            "DEU": ("FIT-Connect", "deu-fit-connect"),
+            "POL": ("KSeF FA(3) invoice", "pol-ksef-fa3-invoice"),
+            "LBN": ("PPA tender lot and contract signature", "lbn-ppa-tender-award-signature"),
+            "KIR": ("CPU medium-value procurement award", "kir-cpu-medium-value-procurement-award"),
+        }
+        for code, (name, service_id) in expected.items():
+            with self.subTest(code=code):
+                service = next(row for row in directory[code]["services"] if row["name"] == name)
+                self.assertEqual(service["service_id"], service_id)
+                self.assertEqual(set(service["operations"]), set(OPERATIONS))
+                self.assertTrue(service["deferred_check"]["role_and_access"])
+                self.assertTrue(service["deferred_check"]["instructions"])
+                self.assertTrue(all(isinstance(items, list) for items in service["operations"].values()))
+                self.assertTrue({"name", "submission", "status", "notification", "access", "sources", "deferred_check"}.issubset(service))
+        germany = next(s for s in directory["DEU"]["services"] if s["name"] == "FIT-Connect")
+        self.assertEqual(germany["operations"]["submission"][0]["kind"], "provider_test")
+        poland = next(s for s in directory["POL"]["services"] if s["name"] == "KSeF FA(3) invoice")
+        self.assertEqual(poland["operations"]["receipt"][0]["kind"], "provider_test")
+        lebanon = next(s for s in directory["LBN"]["services"] if s["name"] == expected["LBN"][0])
+        kiribati = next(s for s in directory["KIR"]["services"] if s["name"] == expected["KIR"][0])
+        for service in (lebanon, kiribati):
+            self.assertEqual(service["operations"]["local_observation"][0]["kind"], "local_fixture")
+            self.assertTrue(all(item["kind"] != "provider_test" for items in service["operations"].values() for item in items))
+        self.assertEqual(lebanon["operations"]["receipt"], [])
+        self.assertEqual(lebanon["operations"]["addressed_notice"], [])
+        self.assertNotIn("service_id", next(s for s in directory["CZE"]["services"]))
+
+    def test_evidence_loader_rejects_duplicate_or_orphan_mapping_and_unknown_operation(self):
+        base = json.loads(Path(__file__).resolve().parents[1].joinpath("docs/countries/OPERATION_EVIDENCE.json").read_text(encoding="utf-8"))
+        cases = []
+        duplicate = copy.deepcopy(base)
+        duplicate["services"].append(copy.deepcopy(duplicate["services"][0]))
+        cases.append((duplicate, "Duplicate operation-evidence mapping"))
+        orphan = copy.deepcopy(base)
+        orphan["services"][0]["jurisdiction"] = "ZZZ"
+        cases.append((orphan, "no current operations row"))
+        unknown = copy.deepcopy(base)
+        unknown["services"][0]["operations"]["unexpected"] = []
+        cases.append((unknown, "explicitly cover"))
+        for payload, message in cases:
+            with self.subTest(message=message):
+                with tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "evidence.json"
+                    path.write_text(json.dumps(payload), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, message):
+                        load_operation_evidence(path)
+
+    def test_local_fixture_cannot_be_promoted_to_a_provider_receipt_or_notice(self):
+        source = Path(__file__).resolve().parents[1] / "docs/countries/OPERATION_EVIDENCE.json"
+        for operation in ("receipt", "addressed_notice"):
+            for expected_error, update_operation in (("does not match its list", False), (f"cannot establish {operation}", True)):
+                payload = json.loads(source.read_text(encoding="utf-8"))
+                kiribati = next(row for row in payload["services"] if row["jurisdiction"] == "KIR")
+                item = copy.deepcopy(kiribati["operations"]["local_observation"][0])
+                if update_operation:
+                    item["operation"] = operation
+                kiribati["operations"][operation] = [item]
+                with self.subTest(operation=operation, update_operation=update_operation), tempfile.TemporaryDirectory() as directory:
+                    path = Path(directory) / "evidence.json"
+                    path.write_text(json.dumps(payload), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, expected_error):
+                        load_operation_evidence(path)

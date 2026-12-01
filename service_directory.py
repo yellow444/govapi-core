@@ -1,5 +1,7 @@
 """Read the bundled public operations matrix. No operator configuration is used."""
 from functools import lru_cache
+from datetime import date, datetime
+import json
 from pathlib import Path
 import re
 from urllib.parse import urljoin, urlsplit
@@ -7,9 +9,12 @@ from urllib.parse import urljoin, urlsplit
 from madrid_regions import REGIONS, regional_directory
 
 CATALOG = Path(__file__).resolve().parent / "docs/countries"
+OPERATION_EVIDENCE = CATALOG / "OPERATION_EVIDENCE.json"
 SOURCE_BASE = "https://github.com/yellow444/govapi-core/blob/main/docs/countries/"
 COUNTRY = re.compile(r"(.+) \(([A-Z]{3})\)")
 LINK = re.compile(r"\[([^\]]+)\]\(([^\s()]+(?:\([^()]*\)[^\s()]*)*)\)")
+OPERATIONS = ("submission", "status", "provider_event", "addressed_notice", "receipt", "local_observation")
+EVIDENCE_KINDS = {"source_only", "local_fixture", "offline", "operator_saved", "public_read", "provider_test", "human_deferred"}
 
 
 def table_rows(filename):
@@ -41,10 +46,77 @@ def evidence_text(text):
     return plain(text)
 
 
+def load_operation_evidence(path=OPERATION_EVIDENCE):
+    """Load and validate the additive, explicitly mapped operation evidence."""
+    payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1 or not isinstance(payload.get("services"), list):
+        raise ValueError("Unsupported operation-evidence schema")
+    mapped = {}
+    service_ids = set()
+    for record in payload["services"]:
+        if not isinstance(record, dict):
+            raise ValueError("Operation-evidence service must be an object")
+        code, name, service_id = record.get("jurisdiction"), record.get("service_name"), record.get("service_id")
+        if not isinstance(code, str) or not re.fullmatch(r"[A-Z]{3}", code) or not isinstance(name, str) or not name:
+            raise ValueError(f"Invalid operation-evidence mapping {(code, name)}")
+        key = (code, name)
+        if key in mapped:
+            raise ValueError(f"Duplicate operation-evidence mapping {key}")
+        if not isinstance(service_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", service_id) or service_id in service_ids:
+            raise ValueError(f"Invalid or duplicate service_id for {key}")
+        service_ids.add(service_id)
+        operations = record.get("operations")
+        if not isinstance(operations, dict) or set(operations) != set(OPERATIONS):
+            raise ValueError(f"Operation list must explicitly cover {OPERATIONS} for {key}")
+        for operation, items in operations.items():
+            if not isinstance(items, list):
+                raise ValueError(f"Evidence for {operation} must be a list for {key}")
+            for item in items:
+                if not isinstance(item, dict) or set(item) != {"operation", "kind", "environment", "ref", "observed_at", "independent_ref"}:
+                    raise ValueError(f"Invalid evidence item for {key} / {operation}")
+                if item["operation"] != operation:
+                    raise ValueError(f"Evidence operation does not match its list for {key} / {operation}")
+                if not isinstance(item["kind"], str) or item["kind"] not in EVIDENCE_KINDS or not isinstance(item["environment"], str) or not item["environment"]:
+                    raise ValueError(f"Invalid evidence kind or environment for {key} / {operation}")
+                if not isinstance(item["ref"], str) or not item["ref"]:
+                    raise ValueError(f"Evidence reference is required for {key} / {operation}")
+                independent_ref = item["independent_ref"]
+                if independent_ref is not None and (not isinstance(independent_ref, str) or not independent_ref):
+                    raise ValueError(f"independent_ref must be a non-empty reference or null for {key} / {operation}")
+                for reference in (item["ref"], item["independent_ref"]):
+                    if reference is None or reference.startswith(("https://", "http://")):
+                        continue
+                    target = Path(__file__).resolve().parent / reference.split("#", 1)[0]
+                    if not target.is_file():
+                        raise ValueError(f"Evidence reference does not exist for {key} / {operation}: {reference}")
+                observed_at = item["observed_at"]
+                if observed_at is not None:
+                    if not isinstance(observed_at, str):
+                        raise ValueError(f"observed_at must be an ISO date/time or null for {key} / {operation}")
+                    try:
+                        date.fromisoformat(observed_at) if len(observed_at) == 10 else datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+                    except ValueError as exc:
+                        raise ValueError(f"Invalid observed_at for {key} / {operation}") from exc
+                if operation in {"addressed_notice", "receipt"} and item["kind"] in {"local_fixture", "offline"}:
+                    raise ValueError(f"Local processing evidence cannot establish {operation} for {key}")
+        mapped[key] = {"service_id": service_id, "operations": operations}
+    current_services = set()
+    for row in table_rows("OPERATIONS.md"):
+        match = COUNTRY.fullmatch(row[0])
+        if match:
+            current_services.add((match[2], row[1]))
+    orphaned = set(mapped) - current_services
+    if orphaned:
+        raise ValueError(f"Operation-evidence mapping has no current operations row: {sorted(orphaned)}")
+    return mapped
+
+
 @lru_cache(maxsize=1)
 def service_directory():
     countries = {}
     checks = {}
+    operation_evidence = load_operation_evidence()
+    used_evidence_keys = set()
     queue_base = urljoin(SOURCE_BASE, "../project/HUMAN_TEST_QUEUE.md")
     for row in table_rows("../project/HUMAN_TEST_QUEUE.md"):
         match = COUNTRY.fullmatch(row[0])
@@ -65,7 +137,7 @@ def service_directory():
         role, task, check_sources = checks.pop((code, name))
         sources = source_links(references)
         service_urls = {link["url"] for link in sources}
-        entry["services"].append({
+        service = {
             "name": name, "submission": plain(submission), "status": plain(status),
             "notification": plain(notification), "access": plain(access), "sources": sources,
             "deferred_check": {
@@ -73,9 +145,17 @@ def service_directory():
                 "instructions": evidence_text(task),
                 "additional_sources": [link for link in check_sources if link["url"] not in service_urls],
             },
-        })
+        }
+        evidence_key = (code, name)
+        if evidence_key in operation_evidence:
+            service.update(operation_evidence[evidence_key])
+            used_evidence_keys.add(evidence_key)
+        entry["services"].append(service)
     if checks:
         raise ValueError("The operator queue contains services missing from the operations matrix")
+    orphaned = set(operation_evidence) - used_evidence_keys
+    if orphaned:
+        raise ValueError(f"Operation-evidence mapping has no current operations row: {sorted(orphaned)}")
     for row in table_rows("FREE_ACCESS.md"):
         if row[0] in countries:
             code, reference, route, software, access = row
