@@ -196,12 +196,12 @@ def bind_provider(country, references, config_dir=None):
                     return fsa.status(reference)
                 return notify.status(reference)
 
-        kinds = []
-        if notify_aliases:
-            kinds.append("GOV.UK Notify delivery")
-        if fsa_aliases:
-            kinds.append("FSA public hygiene rating")
-        kind = " / ".join(kinds)
+        if notify_aliases and not fsa_aliases:
+            kind = "delivery"
+        elif notify_aliases:
+            kind = "delivery / FSA public hygiene rating"
+        else:
+            kind = "FSA public hygiene rating"
         return GbStatus(), (FsaRatingError, NotifyStatusError), kind
     if country == "sg":
         from adapters.singapore_gebiz import GebizReadError, SingaporeGebiz
@@ -1334,6 +1334,8 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "gb" and not reference.startswith("fhrs:"):
+            output["kind"] = "delivery"
         if country == "sg":
             output.update((key, result[key]) for key in (
                 "tender_no", "record_count", "results", "source", "source_url", "licence_url",

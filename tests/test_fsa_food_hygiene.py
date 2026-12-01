@@ -139,13 +139,38 @@ class FsaFoodHygieneTests(unittest.TestCase):
                 patch("adapters.provider_status.setting", return_value="synthetic-test-key"):
             client, errors, kind = bind_provider("gb", {"rating": REFERENCE, "message": "00000000-0000-4000-8000-000000000001"})
         self.assertIn(fsa.FsaRatingError, errors)
-        self.assertIn("GOV.UK Notify delivery", kind)
+        self.assertIn("delivery", kind)
         notify_class.assert_called_once_with("gb", "synthetic-test-key")
         with patch.object(fsa.FsaFoodHygiene, "status", return_value={"scheme": "FHIS"}) as fsa_status:
             self.assertEqual(client.status(REFERENCE), {"scheme": "FHIS"})
             fsa_status.assert_called_once_with(REFERENCE)
         notify.status.return_value = {"state": "delivered", "events": []}
         self.assertEqual(client.status("00000000-0000-4000-8000-000000000001")["state"], "delivered")
+
+    def test_notify_status_kind_stays_delivery_in_notify_only_and_mixed_configs(self):
+        notification_id = "00000000-0000-4000-8000-000000000001"
+        notify = Mock()
+        notify.status.return_value = {"state": "delivered", "events": []}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "status.json"
+            plugins = {"gb": {"status_adapter": "notify-status"}}
+            for references in (
+                {"message": notification_id},
+                {"message": notification_id, "rating": REFERENCE},
+            ):
+                path.write_text(json.dumps({"gb": references}), encoding="utf-8")
+                with patch.dict(os.environ, {}, clear=True), \
+                        patch("adapters.provider_status.setting", return_value="synthetic-test-key"), \
+                        patch("adapters.provider_status.NotifyStatus", return_value=notify):
+                    providers = ProviderStatuses(path, plugins)
+                result = providers.status("gb", "message")
+                self.assertEqual(result["kind"], "delivery")
+                self.assertEqual(result["state"], "delivered")
+                self.assertEqual(result["events"], [])
+                if "rating" not in references:
+                    self.assertEqual(providers.list("gb")["kind"], "delivery")
+                else:
+                    self.assertIn("FSA public hygiene rating", providers.list("gb")["kind"])
 
     def test_invalid_fsa_reference_is_rejected_when_loading_config(self):
         with tempfile.TemporaryDirectory() as directory:
