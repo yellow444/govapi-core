@@ -600,7 +600,8 @@
         "submission": [],
         "status": [
           {"operation": "status", "kind": "source_only", "environment": "Official FSA v2 documentation describes an unauthenticated exact-establishment lookup and distinct FHRS/FHIS rating vocabularies; no FSA record was queried for this implementation.", "ref": "https://api.ratings.food.gov.uk/Help/Api/GET-Establishments-id", "observed_at": "2026-12-02", "independent_ref": null},
-          {"operation": "status", "kind": "local_fixture", "environment": "Synthetic FSA response tests cover the exact-ID projection, FHRS/FHIS vocabularies, MCP allowlist and loopback UI; no FSA record was queried.", "ref": "tests/test_fsa_food_hygiene.py", "observed_at": "2026-12-02", "independent_ref": null}
+          {"operation": "status", "kind": "local_fixture", "environment": "Synthetic FSA response tests cover the exact-ID projection, FHRS/FHIS vocabularies, MCP allowlist and loopback UI; no FSA record was queried.", "ref": "tests/test_fsa_food_hygiene.py", "observed_at": "2026-12-02", "independent_ref": null},
+          {"operation": "status", "kind": "public_read", "environment": "One exact-ID public FHRS record matched through Core MCP stdio. The source rating date was kept separate from UTC read time; NewRatingPending was false. No individual notice or recipient receipt was observed; no Bell observation or provider TEST.", "ref": "docs/countries/gb/README.md#read-a-public-food-hygiene-rating", "observed_at": "2026-12-01T21:26:43Z", "independent_ref": null}
         ],
         "provider_event": [],
         "addressed_notice": [],

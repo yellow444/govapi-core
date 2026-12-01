@@ -70,6 +70,17 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertIn("Public reader or company representative", prh["access"])
         self.assertIn("Trade Register and Business ID status codes", prh["deferred_check"]["instructions"])
 
+    def test_fsa_public_read_is_separate_from_fixtures_and_has_no_notice_claim(self):
+        gb = service_directory()["GBR"]["services"]
+        fsa = next(service for service in gb if service["name"] == "Food Standards Agency food hygiene ratings (FHRS/FHIS)")
+        status = fsa["operations"]["status"]
+        self.assertEqual([item["kind"] for item in status], ["source_only", "local_fixture", "public_read"])
+        self.assertEqual(status[-1]["observed_at"], "2026-12-01T21:26:43Z")
+        self.assertIn("NewRatingPending was false", status[-1]["environment"])
+        self.assertIn("No individual notice", status[-1]["environment"])
+        for operation in ("submission", "provider_event", "addressed_notice", "receipt", "local_observation"):
+            self.assertEqual(fsa["operations"][operation], [])
+
     def test_rwanda_synthetic_vsdc_match_is_status_only_and_receipt_format_is_source_only(self):
         service = next(row for row in service_directory()["RWA"]["services"]
                        if row["name"] == "RRA EBM normal-sale VSDC receipt")
