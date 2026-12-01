@@ -1,6 +1,7 @@
 import copy
 from contextlib import redirect_stderr
 from io import StringIO
+import json
 import sys
 from pathlib import Path
 import unittest
@@ -35,6 +36,16 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertTrue(all(item["kind"] != "public_read" for item in status["addressed_notice"]))
         self.assertTrue(all("register" not in item["environment"].lower() for item in status["addressed_notice"]))
 
+    def test_peru_sunat_cdr_mock_remains_local_status_evidence(self):
+        peru = self.evidence[("PER", "SUNAT electronic billing, daily summary")]["operations"]
+        self.assertEqual([item["kind"] for item in peru["status"]], ["local_fixture"])
+        self.assertIn("not provider receipt evidence", peru["status"][0]["environment"])
+        self.assertEqual(peru["submission"], [])
+        self.assertEqual(peru["provider_event"], [])
+        self.assertEqual(peru["addressed_notice"], [])
+        self.assertEqual(peru["receipt"], [])
+        self.assertEqual(peru["local_observation"], [])
+
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         public_status_services = []
@@ -49,9 +60,20 @@ class OperationCoverageTests(unittest.TestCase):
         status = summary["operations"]["status"]
         self.assertEqual(len(public_status_services), 15)
         self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
-        self.assertEqual(len(status["evidence_pairs"]), 31)
+        sidecar_path = ROOT / "docs" / "countries" / "OPERATION_EVIDENCE.json"
+        sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        expected_status_pairs = {
+            (row["jurisdiction"], row["service_name"])
+            for row in sidecar["services"] if row["operations"]["status"]
+        }
+        self.assertEqual(status["evidence_pairs"], expected_status_pairs)
         self.assertEqual(len(status["kind_services"]["public_read"]), 17)
-        self.assertEqual(status["unclassified_pairs"], 404)
+        catalog_pairs = {
+            (code, service["name"])
+            for code, country in self.directory.items()
+            for service in country["services"]
+        }
+        self.assertEqual(status["unclassified_pairs"], len(catalog_pairs - expected_status_pairs))
 
     def test_slovak_fixture_and_ugandan_public_read_keep_event_and_notice_boundaries(self):
         sk = self.evidence[("SVK", "ÚPVS eDesk delivery notice")]["operations"]
