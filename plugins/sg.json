@@ -3,11 +3,13 @@
   "id": "sg",
   "country": "Singapore",
   "platform": "Vendors@Gov · InvoiceNow",
+  "status_adapter": "gebiz-awarded-tender",
   "summary": "Read a saved government buyer's response to one commercial invoice from your organization's InvoiceNow access point.",
   "bell": true,
   "fields": {"invoice": "Sample invoice description"},
   "steps": [
     {"title": "Obtain an invoice response", "detail": "Enable Invoice Response in the supplier's InvoiceNow solution. For an AGD test invoice use the dedicated testing instructions.", "source": "Accountant-General's Department", "url": "https://www.vendors.gov.sg/doc/Guide-E-invoice_Submission_via_InvoiceNow_Technical.pdf"},
-    {"title": "Read the invoice outcome", "detail": "Match buyer, supplier, invoice number and date in Bell and connect the redacted export to Core.", "source": "Singapore operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sg/README.md"}
+    {"title": "Read the invoice outcome", "detail": "Match buyer, supplier, invoice number and date in Bell and connect the redacted export to Core.", "source": "Singapore operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sg/README.md"},
+    {"title": "Optional public procurement result", "detail": "Configure an exact GeBIZ tender number under a local alias to read its published result rows. This public dataset read is separate from InvoiceNow and has no Bell history.", "source": "Government Procurement via GeBIZ dataset", "url": "https://data.gov.sg/datasets/d_acde1106003906a75c3fa052592f2fcb/view"}
   ]
 }
