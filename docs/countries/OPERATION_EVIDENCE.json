@@ -735,7 +735,7 @@
       "operations": {
         "submission": [],
         "status": [
-          {"operation": "status", "kind": "public_read", "environment": "The guide records Core and a separate MCP client matching two official Tribunal decisions, their published outcomes, and signed dates on 2026-11-30. These are published decision facts, not filing status, a provider event, service, or recipient notice. No new query was made in this review.", "ref": "docs/countries/ug/README.md#machine-evidence", "observed_at": "2026-11-30", "independent_ref": null}
+          {"operation": "status", "kind": "public_read", "environment": "The guide records two official Tribunal decision reads and their published dates on 2026-11-30. It specifies that Core HTTP and a separate MCP stdio client verified the outcome and signed date for the 21 April 2026 decision only. These are published decision facts, not filing status, a provider event, service, or recipient notice. No new query was made in this review.", "ref": "docs/countries/ug/README.md#machine-evidence", "observed_at": "2026-11-30", "independent_ref": null}
         ],
         "provider_event": [],
         "addressed_notice": [],

@@ -65,6 +65,7 @@ class OperationCoverageTests(unittest.TestCase):
         ug = self.evidence[("UGA", "PPDA Appeals Tribunal procurement decisions")]["operations"]
         self.assertEqual([item["kind"] for item in ug["status"]], ["public_read"])
         self.assertEqual(ug["status"][0]["observed_at"], "2026-11-30")
+        self.assertIn("for the 21 April 2026 decision only", ug["status"][0]["environment"])
         self.assertEqual(ug["provider_event"], [])
         self.assertEqual(ug["addressed_notice"], [])
         self.assertEqual(ug["receipt"], [])
