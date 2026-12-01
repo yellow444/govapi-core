@@ -38,7 +38,7 @@ class OperationCoverageTests(unittest.TestCase):
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         public_status_services = []
-        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX", "BRN", "CHE", "THA", "IDN"):
+        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX", "BRN", "CHE", "THA", "IDN", "TZA"):
             for service in self.directory[code]["services"]:
                 mapped = self.evidence.get((code, service["name"]))
                 if mapped and any(item["kind"] == "public_read" for item in mapped["operations"]["status"]):
@@ -47,11 +47,11 @@ class OperationCoverageTests(unittest.TestCase):
                     self.assertEqual(mapped["operations"]["addressed_notice"], [])
                     self.assertEqual(mapped["operations"]["receipt"], [])
         status = summary["operations"]["status"]
-        self.assertEqual(len(public_status_services), 13)
+        self.assertEqual(len(public_status_services), 14)
         self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
-        self.assertEqual(len(status["evidence_pairs"]), 27)
-        self.assertEqual(len(status["kind_services"]["public_read"]), 15)
-        self.assertEqual(status["unclassified_pairs"], 408)
+        self.assertEqual(len(status["evidence_pairs"]), 29)
+        self.assertEqual(len(status["kind_services"]["public_read"]), 16)
+        self.assertEqual(status["unclassified_pairs"], 406)
 
     def test_indonesia_public_status_and_hmrc_sandbox_fixture_stay_separate(self):
         idn = self.evidence[("IDN", "Central Java LaporGub public complaints")]["operations"]
@@ -70,6 +70,24 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(gbr["addressed_notice"], [])
         self.assertEqual(gbr["receipt"], [])
         self.assertEqual(gbr["local_observation"], [])
+
+    def test_tanzania_and_vietnam_status_rows_do_not_imply_receipt_or_notice(self):
+        tza = self.evidence[("TZA", "PPAA procurement appeals")]["operations"]
+        self.assertEqual({item["kind"] for item in tza["status"]}, {"public_read", "local_fixture"})
+        self.assertEqual(tza["status"][0]["observed_at"], "2026-11-30")
+        self.assertEqual(tza["provider_event"], [])
+        self.assertEqual(tza["addressed_notice"], [])
+        self.assertEqual(tza["receipt"], [])
+        self.assertEqual(tza["local_observation"], [])
+
+        vnm = self.evidence[("VNM", "Huế Hue-S municipal field reports")]["operations"]
+        self.assertEqual({item["kind"] for item in vnm["status"]}, {"source_only", "local_fixture"})
+        self.assertIsNone(vnm["status"][0]["observed_at"])
+        self.assertIn("public publication scope only", vnm["status"][0]["environment"])
+        self.assertEqual(vnm["provider_event"], [])
+        self.assertEqual(vnm["addressed_notice"], [])
+        self.assertEqual(vnm["receipt"], [])
+        self.assertEqual(vnm["local_observation"], [])
 
     def test_romanian_upload_ack_and_bell_local_observation_are_distinct(self):
         key = ("ROU", "ANAF RO e-Factura")
