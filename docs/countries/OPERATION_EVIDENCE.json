@@ -819,6 +819,24 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "JPN",
+      "service_name": "e-Gov verification applications and notices",
+      "service_id": "jpn-egov-verification-applications-notices",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.46.0 test_japan_egov.py mocks the verification API response with fixture values; it checks one case's documented processing stage and rejects mismatched application references. No e-Gov request or real filing was involved.", "ref": "tests/test_japan_egov.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [
+          {"operation": "provider_event", "kind": "source_only", "environment": "The official field contract defines a selected application notice-list entry with notice_sub_id, issue_date (YYYY-MM-DD HH:MM:SS), notice_data_type and title. This is notice-issuance metadata, not applicant delivery, opening or receipt.", "ref": "https://developer.e-gov.go.jp/sites/default/files/filebrowser/e-gov/doc/specification/specification/gaiburenkei_denshishinsei_api_df.pdf#page=6", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "provider_event", "kind": "local_fixture", "environment": "Core v0.46.0 test_japan_egov.py uses a mocked case response to correlate a selected notice-list entry and its issue date to the same application. No provider request or actual notice was observed; the fixture does not establish delivery or receipt.", "ref": "tests/test_japan_egov.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
