@@ -105,6 +105,10 @@ def read_result_rows(payload, tender_no):
     result_dataset_id = result.get("resource_id")
     if result_dataset_id != DATASET_ID:
         raise GebizReadError("The dataset response belongs to a different catalogue entry.")
+    advertised_limit = result.get("limit", RESULT_LIMIT)
+    if type(advertised_limit) is not int or advertised_limit < 1:
+        raise GebizReadError("The GeBIZ dataset search returned an invalid page limit.")
+    effective_limit = min(RESULT_LIMIT, advertised_limit)
     records = result.get("records")
     if not isinstance(records, list) or any(not isinstance(row, dict) for row in records):
         raise GebizReadError("The GeBIZ dataset search returned an invalid row list.")
@@ -115,8 +119,8 @@ def read_result_rows(payload, tender_no):
         raise GebizReadError("The GeBIZ dataset search returned an invalid total row count.")
     if total is not None and total > len(records):
         raise GebizReadError("More matching GeBIZ rows exist than were returned; no partial result was shown.")
-    if total is None and len(records) >= RESULT_LIMIT:
-        raise GebizReadError("The GeBIZ result reached the 100-row limit without a total count; no partial result was shown.")
+    if total is None and len(records) >= effective_limit:
+        raise GebizReadError("The GeBIZ result reached its page limit without a total count; no partial result was shown.")
 
     rows = []
     for row in records:
@@ -136,8 +140,11 @@ def result_summary(rows):
         return "No matching row in this dataset"
     row_word = "row" if len(rows) == 1 else "rows"
     labels = sorted({row["tender_detail_status"] for row in rows if row["tender_detail_status"]})
-    if len(labels) == 1:
+    missing = sum(not row["tender_detail_status"] for row in rows)
+    if len(labels) == 1 and not missing:
         return labels[0]
+    if labels and missing:
+        return f"{len(rows)} matching {row_word}; source result labels incomplete ({missing} missing)"
     if labels:
         return f"{len(rows)} matching rows with {len(labels)} source result labels"
     return f"{len(rows)} matching {row_word}; source result label unavailable"

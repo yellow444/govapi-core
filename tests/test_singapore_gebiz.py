@@ -10,10 +10,12 @@ from adapters.provider_status import ProviderStatuses, bind_provider
 TENDER = "ACR000ETT21000001"
 
 
-def response(rows, total=None, resource_id=gebiz.DATASET_ID):
+def response(rows, total=None, resource_id=gebiz.DATASET_ID, limit=None):
     result = {"resource_id": resource_id, "records": rows}
     if total is not None:
         result["total"] = total
+    if limit is not None:
+        result["limit"] = limit
     return {"success": True, "result": result}
 
 
@@ -49,6 +51,9 @@ class SingaporeGebizTests(unittest.TestCase):
                          "No matching row in this dataset")
         matched = gebiz.read_result_rows(response([row(status="")], total=1), TENDER)
         self.assertEqual(gebiz.result_summary(matched), "1 matching row; source result label unavailable")
+        mixed = gebiz.read_result_rows(response([row(), row(status="")], total=2), TENDER)
+        self.assertEqual(gebiz.result_summary(mixed),
+                         "2 matching rows; source result labels incomplete (1 missing)")
 
     def test_rejects_mismatched_tender_and_dataset(self):
         with self.assertRaises(gebiz.GebizReadError):
@@ -61,9 +66,15 @@ class SingaporeGebizTests(unittest.TestCase):
     def test_completeness_and_hard_result_limit(self):
         self.assertEqual(len(gebiz.read_result_rows(response([row() for _ in range(99)], total=99), TENDER)), 99)
         self.assertEqual(len(gebiz.read_result_rows(response([row() for _ in range(100)], total=100), TENDER)), 100)
+        self.assertEqual(len(gebiz.read_result_rows(response([row() for _ in range(19)], limit=20), TENDER)), 19)
         for count, total in ((99, 100), (100, None), (100, 101), (101, 101), (101, 100)):
             with self.subTest(count=count, total=total), self.assertRaises(gebiz.GebizReadError):
                 gebiz.read_result_rows(response([row() for _ in range(count)], total=total), TENDER)
+        for limit in (0, -1, True):
+            with self.subTest(limit=limit), self.assertRaises(gebiz.GebizReadError):
+                gebiz.read_result_rows(response([row()], limit=limit), TENDER)
+        with self.assertRaises(gebiz.GebizReadError):
+            gebiz.read_result_rows(response([row() for _ in range(20)], limit=20), TENDER)
 
     def test_optional_metadata_does_not_make_valid_rows_unusable(self):
         query_payload = response([row()], total=1)
