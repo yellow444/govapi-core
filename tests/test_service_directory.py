@@ -102,7 +102,7 @@ class ServiceDirectoryTest(unittest.TestCase):
 
     def test_typed_operation_evidence_is_additive_and_uses_explicit_service_mapping(self):
         directory = service_directory()
-        self.assertEqual(sum(len(country["services"]) for country in directory.values()), 438)
+        self.assertEqual(sum(len(country["services"]) for country in directory.values()), 439)
         expected = {
             "DEU": ("FIT-Connect", "deu-fit-connect"),
             "POL": ("KSeF FA(3) invoice", "pol-ksef-fa3-invoice"),

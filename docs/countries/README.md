@@ -113,7 +113,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [France](fr/README.md) | Démarche Numérique | Authorized dossier status | [Read-only](../../plugins/fr.json) |
 | [United Kingdom](gb/README.md) | GOV.UK Notify and [HMRC VAT sandbox](gb/HMRC_VAT.md) | Track a Notify delivery or match a synthetic VAT filing and processing receipt | [Core and Bell](../../plugins/gb.json) |
 | [Canada](ca/README.md) | GC Notify | Authorized notification delivery status and Bell observations | [Read-only](../../plugins/ca.json) |
-| [United States](us/README.md) | USCIS Case Status | Authorized Sandbox receipt status | [Read-only](../../plugins/us.json) |
+| [United States](us/README.md) | USCIS Case Status, public FDA 510(k) decisions and Chicago 311 | Authorized Sandbox receipt status, exact FDA decision record and published municipal request | [Read-only](../../plugins/us.json) |
 | [Austria](at/README.md) | eZustellung / ERV | Verify a sender's archived ERV confirmation against its dispatch and signing certificate | [Bell event](../../plugins/at.json) |
 | [Sweden](se/README.md) | Mina meddelanden | Read one TEST distribution to an organization and archive its observed digital delivery result | [Core and Bell](../../plugins/se.json) |
 | [Spain](es/README.md) | FACe procurement invoices | Import one staging supplier status query and match the filing registry number | [Bell receipt](../../plugins/es.json) |

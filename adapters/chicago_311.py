@@ -5,7 +5,6 @@ from datetime import datetime
 from hashlib import sha256
 from http.client import HTTPException, HTTPSConnection
 import json
-from pathlib import Path
 import re
 from urllib.parse import urlencode
 
@@ -83,30 +82,3 @@ def project(raw, number, mode):
     source, url = PUBLIC_SOURCES["us"]
     return {"kind": KIND, "state": row["status"], "source": source, "source_url": url,
             "retrieval": mode, "events": [], **dates}
-
-
-class USRecords:
-    def __init__(self, uscis, config_dir, references):
-        self.uscis = uscis
-        self.directory = config_dir
-        for alias, value in references.items():
-            ref = value.strip()
-            if ref.startswith("chicago:"):
-                _, number = selector(ref)
-                if number.lower() in alias:
-                    raise ValueError("Keep the Chicago request number out of its public-facing alias.")
-
-    def status(self, reference):
-        if not reference.startswith("chicago:"):
-            return self.uscis.status(reference)
-        mode, number = selector(reference)
-        if mode == "live":
-            raw = live_row(number)
-        else:
-            path = Path(self.directory) / f"{number}.json"
-            try:
-                with path.open("rb") as stream:
-                    raw = stream.read(MAX_BYTES + 1)
-            except OSError:
-                raise ChicagoError("Place the selected Chicago JSON export beside the local configuration.") from None
-        return project(raw, number, mode)

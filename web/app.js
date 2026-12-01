@@ -591,6 +591,28 @@ providerForm.addEventListener("submit", async event => {
       providerEvents.lastElementChild.append(source, document.createTextNode(" · Licence: "), licence);
       return;
     }
+    if (profile.id === "us" && data.kind === "FDA 510(k) published decision") {
+      providerResult.textContent = data.decision_date
+        ? `${data.state} · Decision date ${data.decision_date} · FDA received date ${data.date_received} · ${data.dataset_freshness} · Core read at ${data.read_at}`
+        : `${data.state} · ${data.dataset_freshness} · Core read at ${data.read_at}`;
+      providerEvents.append(node("li", data.attribution));
+      const source = document.createElement("a");
+      source.href = "https://www.fda.gov/medical-devices/510k-clearances/search-releasable-510k-database";
+      source.rel = "noopener noreferrer";
+      source.textContent = "FDA 510(k) database";
+      const api = document.createElement("a");
+      api.href = "https://open.fda.gov/apis/device/510k/";
+      api.rel = "noopener noreferrer";
+      api.textContent = "openFDA API";
+      const licence = document.createElement("a");
+      licence.href = "https://open.fda.gov/terms/";
+      licence.rel = "noopener noreferrer";
+      licence.textContent = "openFDA terms";
+      providerEvents.append(node("li", "Source: "));
+      providerEvents.lastElementChild.append(source, document.createTextNode(" · API: "), api,
+        document.createTextNode(" · Data rights: "), licence);
+      return;
+    }
     providerResult.textContent = data.decision_date
       ? data.state + " · Decision date " + data.decision_date
       : data.state;
