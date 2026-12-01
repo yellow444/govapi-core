@@ -65,6 +65,7 @@ COUNTRY_ADAPTERS = {
     "bs": "cbob-supervised-institution",
     "xk": "pprc-archived-supplier-award",
     "mo": "dsal-written-award",
+    "ki": "cpu-procurement-award",
     "gh": "ghaneps-contract-award",
     "mn": "d-petition-support",
     "cn": "samr-retained-merger-clearance",
@@ -732,6 +733,12 @@ def bind_provider(country, references, config_dir=None):
         from adapters.macao_dsal import MacaoDsalAward
 
         return MacaoDsalAward(), PublicReadError, "DSAL written consultation award"
+    if country == "ki":
+        from adapters.kiribati_award import ProcurementAward, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return ProcurementAward(), PublicReadError, "CPU medium-value procurement award"
     if country == "gh":
         from adapters.ghana_award import GhanaAwardNotice
 
@@ -851,7 +858,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"lb": 700, "ad": 155, "dm": 535, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"ki": 660, "lb": 700, "ad": 155, "dm": 535, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if country == "sl":
                 max_length = 560
             if country in WIPO_CASES:
@@ -1113,7 +1120,7 @@ class ProviderStatuses:
         if watch:
             if country == "ph" and "retrieved_on" in result:
                 raise ProviderStatusError("Choose a live Philippine record for Bell. This result comes from a saved register.")
-            bound_reference = reference if country in ("ae", "bt", "gm", "kw", "la", "mk", "mo", "pg", "sb", "to") else reference.lower()
+            bound_reference = reference if country in ("ki", "ae", "bt", "gm", "kw", "la", "mk", "mo", "pg", "sb", "to") else reference.lower()
             if country == "ch":
                 bound_reference = reference.split("|", 1)[0]
             elif country == "mv":
@@ -1290,6 +1297,8 @@ class ProviderStatuses:
             output.update((key, result[key]) for key in ("source", "source_url", "environment", "retrieval"))
         if country == "dm":
             output.update((key, result[key]) for key in ("source", "source_url", "retrieval", "decision_date", "decision_date_printed") if key in result)
+        if country == "ki":
+            output.update((key, result[key]) for key in ("award_year", "approved_value_aud", "source", "source_url", "retrieval"))
         if country == "nr":
             output.update((key, result[key]) for key in ("source", "source_url", "retrieval", "decision_date", "publication_date"))
         if country == "ga":

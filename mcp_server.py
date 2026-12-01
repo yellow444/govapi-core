@@ -120,7 +120,7 @@ def create_server(port):
                                "bj", "bn", "bo", "br", "bs", "bt", "bw", "bx", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
                                "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "em", "es", "et",
                                "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie",
-                               "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "kp", "kr", "kw", "kz",
+                               "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "ki", "kp", "kr", "kw", "kz",
                                "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
                                "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
                                "np", "nz", "oa", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
@@ -198,6 +198,8 @@ def create_server(port):
             output.update((key, status[key]) for key in ("source", "source_url", "environment", "retrieval"))
         if country == "dm":
             output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "decision_date", "decision_date_printed") if key in status)
+        if country == "ki":
+            output.update((key, status[key]) for key in ("award_year", "approved_value_aud", "source", "source_url", "retrieval"))
         if country == "nr":
             output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "decision_date", "publication_date"))
         if country == "ga":
