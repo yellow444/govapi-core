@@ -138,10 +138,16 @@ def summarize(directory, operation_evidence):
     return summary
 
 
-def render(directory, operation_evidence, show_queue=False, show_gaps=False):
+def render(directory, operation_evidence, show_queue=False, show_gaps=False,
+           gap_country=None, gap_field=None):
     summary = summarize(directory, operation_evidence)
     queue_rows = human_queue_rows(directory)
     gap_rows = documentation_gap_rows(directory)
+    detail_rows = [
+        row for row in gap_rows
+        if (gap_country is None or row["code"] == gap_country)
+        and (gap_field is None or row["field"] == gap_field)
+    ]
     columns = ["Operation", "Services with evidence", "Unique evidence records", "Unclassified service-operation pairs"]
     columns.extend(f"{kind} services / records" for kind in KIND_ORDER)
     lines = [
@@ -195,12 +201,21 @@ def render(directory, operation_evidence, show_queue=False, show_gaps=False):
             lines.append(f"- **{row['country']} ({row['code']}) - {row['service']}.** {role}: {task}")
     if show_gaps:
         lines.extend(["", "## Legacy catalog gap markers", ""])
-        lines.append("The notification or receipt group retains the legacy column's mixed meaning; none of these markers proves a recipient notice or delivery.")
-        for field in CATALOG_GAP_FIELDS:
-            field_rows = [row for row in gap_rows if row["field"] == field]
+        filters = []
+        if gap_country:
+            country_name = directory[gap_country]["country"]
+            filters.append(f"country {country_name} ({gap_country})")
+        if gap_field:
+            filters.append(f"field {CATALOG_FIELD_LABELS[gap_field]}")
+        if filters:
+            lines.append(f"Detail filter: {', '.join(filters)}. Evidence and counts above remain catalogue-wide.")
+        lines.append("Only exact catalog markers are listed; an unlisted row is not evidence that an operation is available or unavailable. The notification or receipt group does not prove a recipient notice or delivery.")
+        fields = (gap_field,) if gap_field else CATALOG_GAP_FIELDS
+        for field in fields:
+            field_rows = [row for row in detail_rows if row["field"] == field]
             lines.extend(["", f"### {CATALOG_FIELD_LABELS[field]}", ""])
             if not field_rows:
-                lines.append("No exact gap marker is recorded.")
+                lines.append("No exact gap marker is recorded for this selection.")
                 continue
             for row in field_rows:
                 label = "unconfirmed" if row["state"] == "unconfirmed" else "different purpose"
@@ -221,10 +236,22 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Report typed operation evidence from the local Core catalogue.")
     parser.add_argument("--show-queue", action="store_true", help="print all complete, non-generic human-queue role/task rows")
     parser.add_argument("--show-gaps", action="store_true", help="list exact legacy catalog ?/blank and em-dash markers with the recorded operator step")
+    parser.add_argument("--country", metavar="ISO3", help="limit --show-gaps detail to one catalog jurisdiction")
+    parser.add_argument("--field", choices=CATALOG_GAP_FIELDS, help="limit --show-gaps detail to submission, status or notification (receipt may be included)")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    print(render(service_directory(), load_operation_evidence(), show_queue=args.show_queue, show_gaps=args.show_gaps), end="")
+    directory = service_directory()
+    country_was_supplied = args.country is not None
+    if (country_was_supplied or args.field) and not args.show_gaps:
+        parser.error("--country and --field require --show-gaps")
+    country = args.country.strip().upper() if country_was_supplied else None
+    if country_was_supplied and not country:
+        parser.error("--country must be a non-empty ISO3 catalog code")
+    if country is not None and country not in directory:
+        parser.error(f"unknown catalog jurisdiction: {args.country}")
+    print(render(directory, load_operation_evidence(), show_queue=args.show_queue, show_gaps=args.show_gaps,
+                 gap_country=country, gap_field=args.field), end="")
 
 
 if __name__ == "__main__":

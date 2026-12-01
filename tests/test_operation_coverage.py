@@ -1,4 +1,6 @@
 import copy
+from contextlib import redirect_stderr
+from io import StringIO
 import sys
 from pathlib import Path
 import unittest
@@ -8,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "docs" / "project"))
 
-from docs.project.report_operation_coverage import documentation_gap_rows, human_queue_rows, render, summarize  # noqa: E402
+from docs.project.report_operation_coverage import documentation_gap_rows, human_queue_rows, main, render, summarize  # noqa: E402
 from service_directory import load_operation_evidence, service_directory  # noqa: E402
 
 
@@ -159,6 +161,45 @@ class OperationCoverageTests(unittest.TestCase):
             row for row in gaps if row["code"] == "BHR" and row["field"] == "status"
         ]
         self.assertEqual(bahrain_status_gaps, [])
+
+    def test_gap_filters_only_limit_detailed_rows_not_global_metrics(self):
+        filtered = render(
+            self.directory, self.evidence, show_gaps=True,
+            gap_country="AFG", gap_field="notification",
+        )
+        detail = filtered.split("## Legacy catalog gap markers", 1)[1]
+        self.assertIn("435 services** across **198 jurisdictions", filtered)
+        self.assertIn("Detail filter: country Afghanistan (AFG), field notification or receipt.", detail)
+        self.assertIn("Afghanistan (AFG) - Interior Ministry passport / Afghan Post: unconfirmed", detail)
+        self.assertNotIn("Andorra", detail)
+        self.assertNotIn("### submission", detail)
+        self.assertEqual(detail.count("- **"), 1)
+        self.assertEqual(filtered, render(
+            self.directory, self.evidence, show_gaps=True,
+            gap_country="AFG", gap_field="notification",
+        ))
+
+        no_match = render(
+            self.directory, self.evidence, show_gaps=True,
+            gap_country="BHR", gap_field="status",
+        )
+        self.assertIn("Detail filter: country Bahrain (BHR), field status", no_match)
+        self.assertIn("No exact gap marker is recorded for this selection.", no_match)
+        self.assertIn("435 services** across **198 jurisdictions", no_match)
+
+    def test_empty_country_filter_is_rejected_instead_of_broadening(self):
+        cases = (
+            (["--country="], "--country and --field require --show-gaps"),
+            (["--show-gaps", "--country="], "--country must be a non-empty ISO3 catalog code"),
+            (["--show-gaps", "--country", " \t"], "--country must be a non-empty ISO3 catalog code"),
+        )
+        for arguments, expected_error in cases:
+            with self.subTest(arguments=arguments):
+                stderr = StringIO()
+                with redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
+                    main(arguments)
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn(expected_error, stderr.getvalue())
 
 
 if __name__ == "__main__":
