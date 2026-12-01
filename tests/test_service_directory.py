@@ -83,8 +83,10 @@ class ServiceDirectoryTest(unittest.TestCase):
             "ISR": ("XPLAN / Israel Invoices", "isr-xplan-stage"),
             "LVA": ("BIS construction cases / e-adrese", "lva-bis-construction-case"),
             "LUX": ("Chamber of Deputies public petitions", "lux-chamber-petition-edition"),
+            "NOR": ("Altinn Correspondence", "nor-altinn-correspondence-tt02"),
+            "BGR": ("Secure Electronic Delivery System", "bgr-ssev-institutional-messages"),
         }
-        self.assertEqual(len(load_operation_evidence()), 17)
+        self.assertEqual(len(load_operation_evidence()), 20)
         for code, (name, service_id) in expected.items():
             with self.subTest(code=code):
                 service = next(row for row in directory[code]["services"] if row["name"] == name)
@@ -155,6 +157,32 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(denmark["operations"]["submission"], [])
         self.assertEqual(estonia["operations"]["submission"], [])
         self.assertEqual(finland["operations"]["submission"][0]["kind"], "source_only")
+        self.assertEqual(len(load_operation_evidence()), 20)
+        altinn = next(s for s in directory["NOR"]["services"] if s["name"] == expected["NOR"][0])
+        suomi = next(s for s in directory["FIN"]["services"] if s["name"] == "Suomi.fi Messages")
+        bulgaria = next(s for s in directory["BGR"]["services"] if s["name"] == expected["BGR"][0])
+        self.assertEqual(altinn["service_id"], expected["NOR"][1])
+        self.assertEqual([item["kind"] for item in altinn["operations"]["addressed_notice"]], ["source_only"])
+        self.assertIn("notificationcreated confirms only", altinn["operations"]["addressed_notice"][0]["environment"])
+        self.assertIn("not a signed receipt", altinn["operations"]["receipt"][0]["environment"])
+        self.assertEqual([item["kind"] for item in altinn["operations"]["provider_event"]], ["source_only", "local_fixture"])
+        self.assertEqual(suomi["service_id"], "fin-suomi-fi-messages")
+        self.assertEqual([item["kind"] for item in suomi["operations"]["receipt"]], ["source_only"])
+        self.assertIn("only for verifiable service", suomi["operations"]["receipt"][0]["environment"])
+        self.assertEqual(suomi["operations"]["addressed_notice"], [])
+        self.assertEqual(bulgaria["service_id"], expected["BGR"][1])
+        self.assertEqual(bulgaria["operations"]["addressed_notice"], [])
+        self.assertEqual(bulgaria["operations"]["receipt"], [])
+        self.assertIn("recipient opened", bulgaria["operations"]["status"][0]["environment"])
+        self.assertEqual([item["kind"] for item in bulgaria["operations"]["status"]], ["source_only", "local_fixture"])
+        self.assertEqual([item["kind"] for item in bulgaria["operations"]["provider_event"]],
+                         ["source_only", "local_fixture"])
+        self.assertEqual(bulgaria["operations"]["local_observation"][0]["kind"], "local_fixture")
+        for service in (altinn, suomi, bulgaria):
+            self.assertTrue(all(item["observed_at"] == "2026-12-01"
+                                for items in service["operations"].values() for item in items))
+            self.assertFalse(any(item["kind"] == "provider_test"
+                                 for items in service["operations"].values() for item in items))
         self.assertNotIn("service_id", next(s for s in directory["CZE"]["services"]))
 
     def test_evidence_loader_rejects_duplicate_or_orphan_mapping_and_unknown_operation(self):
