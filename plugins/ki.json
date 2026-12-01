@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ki",
+  "country": "Kiribati",
+  "platform": "Central Procurement Unit",
+  "summary": "Check a published award for one procurement and a selected supplier.",
+  "status_adapter": "cpu-procurement-award",
+  "bell": true,
+  "fields": {
+    "description": "Example procurement award"
+  },
+  "steps": [
+    {
+      "title": "Find the invitation",
+      "detail": "Open the individual CPU notice and locate its procurement reference, procuring entity and title.",
+      "source": "CPU tender list",
+      "url": "https://procurement.gov.ki/tender-list"
+    },
+    {
+      "title": "Match the published award",
+      "detail": "Compare the entity and exact title in the medium-value register and select the named supplier.",
+      "source": "Award reader guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ki/README.md"
+    }
+  ]
+}
