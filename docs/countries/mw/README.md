@@ -7,3 +7,7 @@ The Malawi Revenue Authority documents `POST /api/v1/sales/get-invoice-by-number
 3. Set `GOVAPI_MW_STATUS_DIR` to the response directory and start Core with `python serve.py --plugin plugins/mw.json --status-config "<external mapping file>"`. Select **Malawi**, choose the alias and click **Check status**. A local bot uses `get_provider_status(country="mw", alias="my-invoice")`.
 
 Core reads the external file, requires success and an exact invoice-number match, and returns the normalized state. For a local trial, copy the [synthetic lookup response](fixtures/lookup-found.json) into the external directory and map the sample invoice number in that fixture. A provider TEST run requires an enrolled terminal, a confirmed TEST profile and the request-hash inputs specific to this operation.
+
+## Access, cost and reuse
+
+MRA's published EIS explainer says its computer, mobile and web POS options are free to taxpayers; taxpayers choosing another accounting system bear that system's acquisition cost. This does not establish a fee for an individual invoice lookup or a free anonymous lookup. The API requires a terminal activated after taxpayer acquisition, and subsequent endpoints require its bearer token. No public source licence for MRA's EIS backend was identified. The GovAPI reader in this repository is separate Apache-2.0 code ([licence](../../../LICENSE)). [MRA EIS explainer](https://www.mra.mw/assets/upload/downloads/UNDERSTANDING_ELECTRONIC_INVOICING_SYSTEM_%28EIS%29.pdf) · [MRA API authorization](https://eis-api.mra.mw/docs/authorization.htm)

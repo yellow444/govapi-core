@@ -72,6 +72,8 @@ class ServiceDirectoryTest(unittest.TestCase):
             "KIR": ("CPU medium-value procurement award", "kir-cpu-medium-value-procurement-award"),
             "NIC": ("VUCEN Export System · CNRCST regulated-product permit linked to an export case", "nic-vucen-cnrcst-permit"),
             "TGO": ("SNCJ individual criminal-record extract (B3 or CJE)", "tgo-sncj-individual-criminal-record"),
+            "MWI": ("MRA EIS electronic invoices", "mwi-mra-eis-electronic-invoices"),
+            "BGD": ("BPPA contract award publication", "bgd-bppa-contract-award-publication"),
         }
         for code, (name, service_id) in expected.items():
             with self.subTest(code=code):
@@ -108,6 +110,21 @@ class ServiceDirectoryTest(unittest.TestCase):
             self.assertEqual(service["operations"]["provider_event"], [])
             self.assertEqual(service["operations"]["receipt"], [])
             self.assertEqual(service["operations"]["local_observation"], [])
+        malawi = next(s for s in directory["MWI"]["services"] if s["name"] == expected["MWI"][0])
+        self.assertEqual([item["kind"] for item in malawi["operations"]["status"]], ["source_only", "local_fixture"])
+        self.assertIn("activated terminal", malawi["operations"]["status"][0]["environment"])
+        self.assertIn("Synthetic saved response only", malawi["operations"]["status"][1]["environment"])
+        self.assertEqual(malawi["operations"]["receipt"], [])
+        self.assertEqual(malawi["operations"]["addressed_notice"], [])
+        bangladesh = next(s for s in directory["BGD"]["services"] if s["name"] == expected["BGD"][0])
+        self.assertEqual(bangladesh["operations"]["status"][0]["kind"], "source_only")
+        self.assertIn("no direct HTTP", bangladesh["operations"]["status"][0]["environment"])
+        self.assertEqual(bangladesh["operations"]["addressed_notice"], [])
+        self.assertEqual(bangladesh["operations"]["receipt"], [])
+        self.assertIsNone(bangladesh["operations"]["local_observation"][0]["observed_at"])
+        kiribati = next(s for s in directory["KIR"]["services"] if s["name"] == expected["KIR"][0])
+        self.assertEqual(kiribati["operations"]["status"][1]["kind"], "public_read")
+        self.assertIn("no paired invitation", kiribati["operations"]["status"][1]["environment"])
         self.assertNotIn("service_id", next(s for s in directory["CZE"]["services"]))
 
     def test_evidence_loader_rejects_duplicate_or_orphan_mapping_and_unknown_operation(self):
