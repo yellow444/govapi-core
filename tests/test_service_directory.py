@@ -70,6 +70,8 @@ class ServiceDirectoryTest(unittest.TestCase):
             "POL": ("KSeF FA(3) invoice", "pol-ksef-fa3-invoice"),
             "LBN": ("PPA tender lot and contract signature", "lbn-ppa-tender-award-signature"),
             "KIR": ("CPU medium-value procurement award", "kir-cpu-medium-value-procurement-award"),
+            "NIC": ("VUCEN Export System · CNRCST regulated-product permit linked to an export case", "nic-vucen-cnrcst-permit"),
+            "TGO": ("SNCJ individual criminal-record extract (B3 or CJE)", "tgo-sncj-individual-criminal-record"),
         }
         for code, (name, service_id) in expected.items():
             with self.subTest(code=code):
@@ -97,6 +99,15 @@ class ServiceDirectoryTest(unittest.TestCase):
             self.assertTrue(all(item["kind"] != "provider_test" for items in service["operations"].values() for item in items))
         self.assertEqual(lebanon["operations"]["receipt"], [])
         self.assertEqual(lebanon["operations"]["addressed_notice"], [])
+        nicaragua = next(s for s in directory["NIC"]["services"] if s["name"] == expected["NIC"][0])
+        togo = next(s for s in directory["TGO"]["services"] if s["name"] == expected["TGO"][0])
+        for service in (nicaragua, togo):
+            configured = [item for items in service["operations"].values() for item in items]
+            self.assertTrue(configured)
+            self.assertTrue(all(item["kind"] == "source_only" and item["observed_at"] == "2026-12-01" for item in configured))
+            self.assertEqual(service["operations"]["provider_event"], [])
+            self.assertEqual(service["operations"]["receipt"], [])
+            self.assertEqual(service["operations"]["local_observation"], [])
         self.assertNotIn("service_id", next(s for s in directory["CZE"]["services"]))
 
     def test_evidence_loader_rejects_duplicate_or_orphan_mapping_and_unknown_operation(self):

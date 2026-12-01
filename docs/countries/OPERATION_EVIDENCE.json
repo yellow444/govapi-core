@@ -221,6 +221,86 @@
           }
         ]
       }
+    },
+    {
+      "jurisdiction": "NIC",
+      "service_name": "VUCEN Export System · CNRCST regulated-product permit linked to an export case",
+      "service_id": "nic-vucen-cnrcst-permit",
+      "operations": {
+        "submission": [
+          {
+            "operation": "submission",
+            "kind": "source_only",
+            "environment": "Official CNRCST/VUCEN procedure; no account, case or payment used",
+            "ref": "https://web.vucen.gob.ni/wp-content/uploads/2024/06/CUAL-ES-EL-PROCEDIMIENTO-PARA-GESTIONAR-PERMISO-DECOMISION-NACIONAL-DE-REGISTRO-Y-CONTROL-DE-SUSTANCIAS-TOXICAS-CNRCST.pdf",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "Official VUCEN exporter manual (cover October 2024); no live case read",
+            "ref": "https://web.vucen.gob.ni/wp-content/uploads/2025/02/Manual-del-Exportador-del-Sistema-Exportaciones-VUCEN.pdf#page=8",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [
+          {
+            "operation": "addressed_notice",
+            "kind": "source_only",
+            "environment": "Official VUCEN Avisos manual example; no message or inbox accessed",
+            "ref": "https://web.vucen.gob.ni/wp-content/uploads/2023/06/Manual_SistemaExportaciones.pdf#page=51",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "TGO",
+      "service_name": "SNCJ individual criminal-record extract (B3 or CJE)",
+      "service_id": "tgo-sncj-individual-criminal-record",
+      "operations": {
+        "submission": [
+          {
+            "operation": "submission",
+            "kind": "source_only",
+            "environment": "Official SNCJ procedure and fee page; no form submitted or payment made",
+            "ref": "https://service-public.gouv.tg/service/66ad0d1a77147a240f6d7547/justice/demande-d-extrait-de-casier-judiciaire",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "Official no-account tracker form; no case number or phone entered",
+            "ref": "https://service-public.gouv.tg/no-account/user/service/66ad0d1a77147a240f6d7547/request/search",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [
+          {
+            "operation": "addressed_notice",
+            "kind": "source_only",
+            "environment": "Official procedure describes account, SMS and email updates; no notice delivery checked",
+            "ref": "https://service-public.gouv.tg/service/66ad0d1a77147a240f6d7547/justice/demande-d-extrait-de-casier-judiciaire",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
