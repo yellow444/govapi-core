@@ -837,6 +837,21 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "BEL",
+      "service_name": "Brussels OpenPermits / MyPermit Urban",
+      "service_id": "bel-brussels-openpermits-mypermit-urban",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.46.0 test_brussels_permits.py uses synthetic HTML and a synthetic regional reference; it parses published case status and the publisher's calendar date labelled Décision (notification). The fixture rejects a wrong case path or reference, duplicate canonical links, unknown or inconsistent status, invalid or duplicate decision dates, and a non-PU route. No OpenPermits request occurred. That date does not establish personal notice or delivery.", "ref": "tests/test_brussels_permits.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }

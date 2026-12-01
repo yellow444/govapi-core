@@ -81,6 +81,17 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(japan["receipt"], [])
         self.assertEqual(japan["local_observation"], [])
 
+    def test_brussels_mock_date_is_not_personal_notice(self):
+        belgium = self.evidence[("BEL", "Brussels OpenPermits / MyPermit Urban")]["operations"]
+        self.assertEqual([item["kind"] for item in belgium["status"]], ["local_fixture"])
+        self.assertIn("synthetic HTML", belgium["status"][0]["environment"])
+        self.assertIn("does not establish personal notice or delivery", belgium["status"][0]["environment"])
+        self.assertEqual(belgium["submission"], [])
+        self.assertEqual(belgium["provider_event"], [])
+        self.assertEqual(belgium["addressed_notice"], [])
+        self.assertEqual(belgium["receipt"], [])
+        self.assertEqual(belgium["local_observation"], [])
+
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         sidecar_path = ROOT / "docs" / "countries" / "OPERATION_EVIDENCE.json"
