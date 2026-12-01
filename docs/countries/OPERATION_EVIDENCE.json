@@ -852,6 +852,28 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "SGP",
+      "service_name": "Ministry of Finance · Government Procurement via GeBIZ",
+      "service_id": "sgp-ministry-of-finance-government-procurement-via-gebiz",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "public_read",
+            "environment": "A local Core source checkout read the documented public sample through MCP stdio. One matching row returned source result label Awarded to Suppliers and the original award-date string 6/9/2021. Optional catalogue refresh time was unavailable; local read time was 2026-12-01T19:32:53+00:00. Source and licence attribution were present; events were empty. This is a public snapshot result only, not a provider TEST session, contract signature, performance, payment, supplier notification, delivery or receipt. No raw response retained.",
+            "ref": "docs/countries/sg/README.md",
+            "observed_at": "2026-12-01T19:32:53+00:00",
+            "independent_ref": "https://data.gov.sg/datasets/d_acde1106003906a75c3fa052592f2fcb/view"
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
