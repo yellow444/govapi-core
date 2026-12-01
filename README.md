@@ -147,7 +147,7 @@ Choose an existing record that your organization is authorized to read. The prov
 | --- | --- | --- |
 | `fr.json` | `GOVAPI_FR_STATUS_TOKEN` | Démarche Numérique dossier number in a procedure covered by a read-only token |
 | `us.json` | `GOVAPI_US_STATUS_CLIENT_ID`, `GOVAPI_US_STATUS_CLIENT_SECRET` | Documented USCIS Sandbox receipt number |
-| `gb.json` | `GOVAPI_GB_STATUS_KEY` | Queryable GOV.UK Notify notification UUID on the configured service |
+| `gb.json` | `GOVAPI_GB_STATUS_KEY` for Notify; none for the public FSA rating route | Queryable GOV.UK Notify notification UUID, or exact public FSA selector `fhrs:<numeric FHRSID>` |
 | `ca.json` | `GOVAPI_CA_STATUS_KEY` | Queryable GC Notify notification UUID on the configured service |
 | `cz.json` | `GOVAPI_CZ_STATUS_USERNAME`, `GOVAPI_CZ_STATUS_PASSWORD` | Previously sent synthetic ISDS TEST message ID |
 | `no.json` | [Altinn service-owner access](docs/countries/no/README.md) | Authorized Dialogporten dialog, or one synthetic TT02 correspondence for a designated recipient |
@@ -199,7 +199,7 @@ Create a file outside the checkout mapping each enabled country and neutral loca
 {
   "fr": {"pilot-dossier": "<authorized dossier number>"},
   "us": {"pilot-receipt": "<sandbox receipt number>"},
-  "gb": {"test-delivery": "<notification UUID>"},
+  "gb": {"test-delivery": "<notification UUID>", "public-rating": "fhrs:<numeric FHRSID>"},
   "ca": {"test-delivery": "<notification UUID>"},
   "cz": {"test-delivery": "<sent TEST message ID>"},
   "no": {"test-dialog": "<authorized dialog UUID>"}
@@ -208,7 +208,7 @@ Create a file outside the checkout mapping each enabled country and neutral loca
 
 Include only the countries for which you have authorized credentials and a test reference. Pass the corresponding plugin manifests and `--status-config <absolute-local-file>` to `serve.py`. In the selected country, choose the local alias and select **Check status**. Agents can use the same aliases with the [local MCP](MCP.md).
 
-Notify tracks delivery of a message. A dossier or USCIS case status belongs to its own provider workflow. [UK Notify API](https://www.notifications.service.gov.uk/using-notify/api-documentation) · [GC Notify testing](https://documentation.notification.canada.ca/en/testing.html) · [Country rollout](docs/project/COUNTRY_ROLLOUT.md)
+Notify tracks delivery of a message. The UK FSA alias reads a separate public hygiene rating snapshot. A dossier or USCIS case status belongs to its own provider workflow. [UK Notify API](https://www.notifications.service.gov.uk/using-notify/api-documentation) · [FSA rating guide](docs/countries/gb/README.md#read-a-public-food-hygiene-rating) · [GC Notify testing](https://documentation.notification.canada.ca/en/testing.html) · [Country rollout](docs/project/COUNTRY_ROLLOUT.md)
 
 ### Show Notify delivery in Bell
 

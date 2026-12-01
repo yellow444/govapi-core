@@ -532,6 +532,22 @@ providerForm.addEventListener("submit", async event => {
   try {
     const data = await api(providerEndpoint + "?" + query);
     if (active !== profile || providerReference.value !== query.get("reference")) return;
+    if (profile.id === "gb" && data.kind === "FSA public food hygiene rating") {
+      providerResult.textContent = `${data.scheme} · ${data.rating_value} · ${data.rating_date ? "FSA rating date " + data.rating_date + " · " : ""}Core read ${data.read_at}`;
+      if (data.new_rating_pending) providerEvents.append(node("li", "The FSA marks a new rating as pending publication; this does not confirm a message to the business."));
+      providerEvents.append(node("li", data.attribution));
+      const source = document.createElement("a");
+      source.href = "https://ratings.food.gov.uk/open-data";
+      source.rel = "noopener noreferrer";
+      source.textContent = "FSA rating data";
+      const licence = document.createElement("a");
+      licence.href = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/";
+      licence.rel = "noopener noreferrer";
+      licence.textContent = "Open Government Licence v3";
+      providerEvents.append(node("li", "Source: "));
+      providerEvents.lastElementChild.append(source, document.createTextNode(" · Licence: "), licence);
+      return;
+    }
     if (profile.id === "sg" && data.kind === "GeBIZ published tender result") {
       providerResult.textContent = `${data.state} · ${data.record_count} matching row${data.record_count === 1 ? "" : "s"} · Tender ${data.tender_no} · Dataset read ${data.read_at} · ${data.dataset_freshness}`;
       for (const result of data.results) {

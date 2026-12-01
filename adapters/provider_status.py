@@ -180,6 +180,29 @@ def setting(name):
 
 
 def bind_provider(country, references, config_dir=None):
+    if country == "gb":
+        from adapters.fsa_food_hygiene import FsaFoodHygiene, FsaRatingError, parse_reference
+
+        fsa_aliases = {alias: value for alias, value in references.items() if value.startswith("fhrs:")}
+        notify_aliases = {alias: value for alias, value in references.items() if not value.startswith("fhrs:")}
+        for value in fsa_aliases.values():
+            parse_reference(value)
+        fsa = FsaFoodHygiene() if fsa_aliases else None
+        notify = NotifyStatus(country, setting("GOVAPI_GB_STATUS_KEY")) if notify_aliases else None
+
+        class GbStatus:
+            def status(self, reference):
+                if reference.startswith("fhrs:"):
+                    return fsa.status(reference)
+                return notify.status(reference)
+
+        if notify_aliases and not fsa_aliases:
+            kind = "delivery"
+        elif notify_aliases:
+            kind = "delivery / FSA public hygiene rating"
+        else:
+            kind = "FSA public hygiene rating"
+        return GbStatus(), (FsaRatingError, NotifyStatusError), kind
     if country == "sg":
         from adapters.singapore_gebiz import GebizReadError, SingaporeGebiz
 
@@ -881,7 +904,7 @@ class ProviderStatuses:
             try:
                 client, errors, kind = bind_provider(country, references, path.parent)
             except ValueError as error:
-                if str(error).startswith(("Set GOVAPI_", "Set UPVS_ENV", "Install cryptography in the Core environment", "Use prh:")):
+                if str(error).startswith(("Set GOVAPI_", "Set UPVS_ENV", "Install cryptography in the Core environment", "Use prh:", "Use fhrs:")):
                     raise
                 raise ValueError(f"Invalid local provider credentials for {country}.") from None
             self.providers[country] = (client, errors, kind, references)
@@ -930,6 +953,8 @@ class ProviderStatuses:
             raise ProviderStatusError("Select the authorized KSeF TEST buyer invoice for Bell.")
         if watch and country == "bd" and not reference.startswith("bppa:"):
             raise ProviderStatusError("Select a public supplier award to record an observation.")
+        if country == "gb" and reference.startswith("fhrs:") and watch:
+            raise ProviderStatusError("FSA hygiene ratings are public snapshots and cannot be archived as applicant notifications.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
         if watch and ((country not in PUBLIC_LABELS and country not in ("bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pl", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
@@ -966,6 +991,8 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error as provider_error:
             if country == "sg":
+                raise ProviderStatusError(str(provider_error)) from None
+            if country == "gb" and reference.startswith("fhrs:"):
                 raise ProviderStatusError(str(provider_error)) from None
             if country == "fi" and reference.startswith("prh:"):
                 raise ProviderStatusError(str(provider_error)) from None
@@ -1307,6 +1334,8 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "gb" and not reference.startswith("fhrs:"):
+            output["kind"] = "delivery"
         if country == "sg":
             output.update((key, result[key]) for key in (
                 "tender_no", "record_count", "results", "source", "source_url", "licence_url",
@@ -1339,6 +1368,12 @@ class ProviderStatuses:
                     "registration_date", "end_date", "record_last_modified", "read_at", "source",
                     "source_url", "licence_url", "attribution", "environment",
                 ))
+        if country == "gb" and reference.startswith("fhrs:"):
+            output.update((key, result[key]) for key in (
+                "scheme", "rating_value", "rating_date", "new_rating_pending", "read_at",
+                "source", "source_url", "licence_url", "attribution", "environment",
+            ))
+            output["kind"] = result["kind"]
         if country == "mk":
             output.update(contract_date=result["contract_date"], bureau_dispatch_date=result["bureau_dispatch_date"],
                           source=result["source"])

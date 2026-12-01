@@ -19,3 +19,13 @@ The adapter and archive have been exercised with local synthetic responses. A pr
 ## Northern Ireland VAT registration for EU goods trade
 
 A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)
+
+## Read a public food hygiene rating
+
+The FSA publishes the latest rating for establishments in England, Wales and Northern Ireland (FHRS) and Scotland (FHIS). The rating reflects the inspection result; it is not an application status or proof that an inspection notice reached the business. The free v2 API accepts a numeric FHRSID and requires no registration. An ID is a current directory selector, not a durable identity guarantee if local authority records are merged or reused. [FSA API v2](https://api.ratings.food.gov.uk/Help/Api/GET-Establishments-id) · [FSA rating vocabulary](https://ratings.food.gov.uk/open-data-resources/documents/api-guidance.pdf#page=20) · [Open data and update notes](https://ratings.food.gov.uk/open-data)
+
+1. Put the exact published ID in a local alias as `fhrs:<numeric-id>` in the existing `gb` status configuration. This route does not need a Notify key. Keep IDs and business details in the local configuration.
+2. Select the United Kingdom alias and check the rating. Core shows the scheme, source rating, rating date when supplied, and its own read time. `NewRatingPending` means the FSA marks an unpublished update; it does not establish a specific notification, delivery or appeal outcome.
+3. Attribute the data to the Food Standards Agency and link the [FSA open data page](https://ratings.food.gov.uk/open-data) and [Open Government Licence v3](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Ratings can change; consult the FSA source for the current entry. The FSA logo and rating badge are not included.
+
+The Core adapter has synthetic response tests only; no FSA record was queried for this implementation.

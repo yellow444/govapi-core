@@ -178,6 +178,12 @@ def create_server(port):
         query = urlencode({"country": country, "reference": alias})
         status = get_local(port, "/api/provider-status?" + query, timeout={"dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "gb" and status["kind"] == "FSA public food hygiene rating":
+            output.update((key, status[key]) for key in (
+                "scheme", "rating_value", "rating_date", "new_rating_pending", "read_at",
+                "source", "source_url", "licence_url", "attribution", "environment",
+            ))
+            return output
         if country == "sg" and status["kind"] == "GeBIZ published tender result":
             output.update((key, status[key]) for key in (
                 "tender_no", "record_count", "results", "source", "source_url", "licence_url",

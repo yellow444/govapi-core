@@ -594,6 +594,22 @@
     },
     {
       "jurisdiction": "GBR",
+      "service_name": "Food Standards Agency food hygiene ratings (FHRS/FHIS)",
+      "service_id": "gbr-fsa-food-hygiene-ratings",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official FSA v2 documentation describes an unauthenticated exact-establishment lookup and distinct FHRS/FHIS rating vocabularies; no FSA record was queried for this implementation.", "ref": "https://api.ratings.food.gov.uk/Help/Api/GET-Establishments-id", "observed_at": "2026-12-02", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Synthetic FSA response tests cover the exact-ID projection, FHRS/FHIS vocabularies, MCP allowlist and loopback UI; no FSA record was queried.", "ref": "tests/test_fsa_food_hygiene.py", "observed_at": "2026-12-02", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "GBR",
       "service_name": "HMRC Making Tax Digital for VAT",
       "service_id": "gbr-hmrc-mtd-vat-sandbox",
       "operations": {

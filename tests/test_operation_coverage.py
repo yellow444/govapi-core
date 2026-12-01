@@ -23,7 +23,7 @@ class OperationCoverageTests(unittest.TestCase):
 
     def test_denominator_and_malawi_fixture_are_not_provider_test(self):
         summary = summarize(self.directory, self.evidence)
-        self.assertEqual((summary["service_count"], summary["jurisdiction_count"]), (437, 198))
+        self.assertEqual((summary["service_count"], summary["jurisdiction_count"]), (438, 198))
         mwi = self.evidence[("MWI", "MRA EIS electronic invoices")]["operations"]["status"]
         self.assertEqual({item["kind"] for item in mwi}, {"source_only", "local_fixture"})
         self.assertIn(("MWI", "MRA EIS electronic invoices"),
@@ -299,7 +299,7 @@ class OperationCoverageTests(unittest.TestCase):
         first = render(self.directory, self.evidence)
         second = render(self.directory, self.evidence)
         self.assertEqual(first, second)
-        self.assertIn("437 services** across **198 jurisdictions", first)
+        self.assertIn("438 services** across **198 jurisdictions", first)
         self.assertIn("An empty or omitted mapping is **unclassified**", first)
         self.assertIn("Human queue rows with role and non-generic task text recorded:", first)
         self.assertNotIn("Nicaragua", first)
@@ -373,7 +373,7 @@ class OperationCoverageTests(unittest.TestCase):
             gap_country="AFG", gap_field="notification",
         )
         detail = filtered.split("## Legacy catalog gap markers", 1)[1]
-        self.assertIn("437 services** across **198 jurisdictions", filtered)
+        self.assertIn("438 services** across **198 jurisdictions", filtered)
         self.assertIn("Detail filter: country Afghanistan (AFG), field notification or receipt.", detail)
         self.assertIn("Afghanistan (AFG) - Interior Ministry passport / Afghan Post: unconfirmed", detail)
         self.assertNotIn("Andorra", detail)
@@ -390,7 +390,7 @@ class OperationCoverageTests(unittest.TestCase):
         )
         self.assertIn("Detail filter: country Bahrain (BHR), field status", no_match)
         self.assertIn("No exact gap marker is recorded for this selection.", no_match)
-        self.assertIn("437 services** across **198 jurisdictions", no_match)
+        self.assertIn("438 services** across **198 jurisdictions", no_match)
 
     def test_empty_country_filter_is_rejected_instead_of_broadening(self):
         cases = (
