@@ -49,9 +49,25 @@ class OperationCoverageTests(unittest.TestCase):
         status = summary["operations"]["status"]
         self.assertEqual(len(public_status_services), 12)
         self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
-        self.assertEqual(len(status["evidence_pairs"]), 24)
+        self.assertEqual(len(status["evidence_pairs"]), 25)
         self.assertEqual(len(status["kind_services"]["public_read"]), 14)
-        self.assertEqual(status["unclassified_pairs"], 411)
+        self.assertEqual(status["unclassified_pairs"], 410)
+
+    def test_romanian_upload_ack_and_bell_local_observation_are_distinct(self):
+        key = ("ROU", "ANAF RO e-Factura")
+        operations = self.evidence[key]["operations"]
+        self.assertEqual([item["kind"] for item in operations["receipt"]], ["source_only"])
+        self.assertIn("index_incarcare", operations["receipt"][0]["environment"])
+        self.assertIn("not processing acceptance", operations["receipt"][0]["environment"])
+        self.assertEqual(operations["provider_event"], [])
+        self.assertEqual(operations["addressed_notice"], [])
+        self.assertEqual([item["kind"] for item in operations["local_observation"]], ["local_fixture"])
+        self.assertIn("local observation only", operations["local_observation"][0]["environment"])
+        self.assertIn("not a provider event", operations["local_observation"][0]["environment"])
+        summary = summarize(self.directory, self.evidence)["operations"]
+        self.assertIn(key, summary["receipt"]["evidence_pairs"])
+        self.assertIn(key, summary["local_observation"]["evidence_pairs"])
+        self.assertNotIn(key, summary["provider_event"]["evidence_pairs"])
 
     def test_bosnia_provider_publication_date_is_not_an_addressed_notice(self):
         operations = self.evidence[("BIH", "e-Nabavke public procurement")]["operations"]
