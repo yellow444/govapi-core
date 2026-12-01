@@ -608,6 +608,19 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "THA",
+      "service_name": "Bangkok municipal procurement / DGA GDX",
+      "service_id": "tha-bangkok-municipal-award-date",
+      "operations": {
+        "submission": [],
+        "status": [{"operation": "status", "kind": "public_read", "environment": "OCP Data Registry Bangkok archive (BMA data retrieved 2026-10-14); local adapter read of one dated award on 2026-12-01, not live status or recipient notice", "ref": "docs/countries/th/README.md", "observed_at": "2026-12-01", "independent_ref": null}],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }

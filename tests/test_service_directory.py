@@ -88,9 +88,9 @@ class ServiceDirectoryTest(unittest.TestCase):
             "BGR": ("Secure Electronic Delivery System", "bgr-ssev-institutional-messages"),
             "BRN": ("Judiciary / National Single Window", "brn-court-of-appeal-judgments"),
             "CHE": ("Federal Assembly petitions / FOCBS e-dec Import", "che-federal-assembly-petitions"),
+            "THA": ("Bangkok municipal procurement / DGA GDX", "tha-bangkok-municipal-award-date"),
             "UKR": ("Prozorro · formal tender or award complaint", "ukr-prozorro-formal-complaint"),
         }
-        self.assertEqual(len(load_operation_evidence()), 23)
         for code, (name, service_id) in expected.items():
             with self.subTest(code=code):
                 service = next(row for row in directory[code]["services"] if row["name"] == name)
@@ -187,7 +187,15 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(ukraine["operations"]["local_observation"], [])
         self.assertIn("no production complaint", ukraine["operations"]["status"][0]["environment"])
         self.assertIn("synthetic values only", ukraine["operations"]["provider_event"][1]["environment"])
-        self.assertEqual(len(load_operation_evidence()), 23)
+        thailand = next(s for s in directory["THA"]["services"] if s["name"] == expected["THA"][0])
+        self.assertEqual(thailand["service_id"], expected["THA"][1])
+        self.assertEqual(thailand["operations"]["status"][0]["kind"], "public_read")
+        self.assertIn("BMA data retrieved 2026-10-14", thailand["operations"]["status"][0]["environment"])
+        self.assertIn("not live status or recipient notice", thailand["operations"]["status"][0]["environment"])
+        self.assertEqual(thailand["operations"]["provider_event"], [])
+        self.assertEqual(thailand["operations"]["addressed_notice"], [])
+        self.assertEqual(thailand["operations"]["receipt"], [])
+        self.assertEqual(len(load_operation_evidence()), 24)
         altinn = next(s for s in directory["NOR"]["services"] if s["name"] == expected["NOR"][0])
         suomi = next(s for s in directory["FIN"]["services"] if s["name"] == "Suomi.fi Messages")
         bulgaria = next(s for s in directory["BGR"]["services"] if s["name"] == expected["BGR"][0])
