@@ -2,6 +2,8 @@
 
 Core checks whether KSeF supplies the exact invoice that a test seller submitted to a test buyer. Bell timestamps the first successful check for one organization. The seller can separately check the [issuer’s UPO](KSEF_TEST.md).
 
+This buyer lookup uses `get_provider_status(country="pl", alias="my-buyer")` with the buyer alias configured below. The separate `get_application_status(country="pl", reference=...)` tool reads the issuer’s Core KSeF TEST operation; its local operation reference does not select the buyer invoice.
+
 ## Prepare one controlled invoice
 
 1. Use Poland’s public integration environment. Choose two fresh fictional NIPs and separate test certificates that you control. The Ministry accepts self-signed certificates in TEST and recommends randomly selected test subjects. This is a shared test system. Keep both credential sets private and use fictional invoices. The official MIT-licensed C# SDK includes a buyer metadata example. [Environment rules](https://github.com/CIRFMF/ksef-api/blob/main/srodowiska.md) · [Test certificates](https://github.com/CIRFMF/ksef-api/blob/main/auth/testowe-certyfikaty-i-podpisy-xades.md) · [Buyer example](https://github.com/CIRFMF/ksef-client-csharp/blob/dcea0984ac71f6971a6a583f39116d64c8cdff7c/KSeF.Client.Tests.Core/E2E/Invoice/InvoiceE2ETests.cs#L195-L307) · [SDK license](https://github.com/CIRFMF/ksef-client-csharp/blob/dcea0984ac71f6971a6a583f39116d64c8cdff7c/LICENCE.txt)
