@@ -70,6 +70,17 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(lie["receipt"], [])
         self.assertEqual(lie["local_observation"], [])
 
+    def test_japan_mocked_notice_list_is_not_delivery_or_receipt(self):
+        japan = self.evidence[("JPN", "e-Gov verification applications and notices")]["operations"]
+        self.assertEqual([item["kind"] for item in japan["status"]], ["local_fixture"])
+        self.assertEqual([item["kind"] for item in japan["provider_event"]], ["source_only", "local_fixture"])
+        self.assertIn("notice-issuance metadata", japan["provider_event"][0]["environment"])
+        self.assertIn("does not establish delivery or receipt", japan["provider_event"][1]["environment"])
+        self.assertEqual(japan["submission"], [])
+        self.assertEqual(japan["addressed_notice"], [])
+        self.assertEqual(japan["receipt"], [])
+        self.assertEqual(japan["local_observation"], [])
+
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         sidecar_path = ROOT / "docs" / "countries" / "OPERATION_EVIDENCE.json"
