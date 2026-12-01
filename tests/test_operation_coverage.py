@@ -116,6 +116,23 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(belgium["receipt"], [])
         self.assertEqual(belgium["local_observation"], [])
 
+    def test_barbados_public_status_and_fixture_do_not_claim_receipt_or_notice(self):
+        barbados = self.evidence[("BRB", "Formal planning applications")]["operations"]
+        self.assertEqual({item["kind"] for item in barbados["status"]}, {"public_read", "local_fixture"})
+        public = next(item for item in barbados["status"] if item["kind"] == "public_read")
+        fixture = next(item for item in barbados["status"] if item["kind"] == "local_fixture")
+        self.assertIsNone(public["observed_at"])
+        self.assertIn("guide does not state when", public["environment"])
+        self.assertIn("dateReceived", public["environment"])
+        self.assertEqual(fixture["observed_at"], "2026-12-01")
+        self.assertIn("No provider request occurred", fixture["environment"])
+        self.assertIn("application-received time", fixture["environment"])
+        self.assertEqual(barbados["submission"], [])
+        self.assertEqual(barbados["provider_event"], [])
+        self.assertEqual(barbados["addressed_notice"], [])
+        self.assertEqual(barbados["receipt"], [])
+        self.assertEqual(barbados["local_observation"], [])
+
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         sidecar_path = ROOT / "docs" / "countries" / "OPERATION_EVIDENCE.json"
