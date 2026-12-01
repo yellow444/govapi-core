@@ -49,7 +49,16 @@ class ServiceDirectoryEvidenceBrowserTests(unittest.TestCase):
                 else:
                     route.abort()
 
+            def bind_togo_notice_step(route):
+                response = route.fetch()
+                payload = response.json()
+                service = next(item for item in payload["services"]
+                               if item["name"] == "SNCJ individual criminal-record extract (B3 or CJE)")
+                service["deferred_check"]["operations"] = ["addressed_notice"]
+                route.fulfill(response=response, json=payload)
+
             page.route("**/*", allow_loopback_only)
+            page.route("**/api/service-directory/TGO", bind_togo_notice_step)
             page.goto(base_url)
             page.locator("#service-directory summary").click()
             select = page.locator("#directory-country")
@@ -83,6 +92,34 @@ class ServiceDirectoryEvidenceBrowserTests(unittest.TestCase):
             self.assertNotIn("Provider TEST", evidence.inner_text())
 
             page.set_viewport_size({"width": 390, "height": 844})
+            self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
+
+            select.select_option("TGO")
+            expect(cards).to_contain_text("SNCJ individual criminal-record extract (B3 or CJE)")
+            togo_service = cards.locator("section").filter(
+                has=page.get_by_role("heading", name="SNCJ individual criminal-record extract (B3 or CJE)"))
+            evidence = togo_service.locator("details").filter(has_text="Typed operation evidence")
+            evidence.locator("summary").click()
+            notice = evidence.locator("dl").locator("dd").nth(3)
+            expect(notice).to_contain_text("Operator next step:")
+            expect(notice).to_contain_text("Match a correction or ready notice to delivery")
+            tracker_source = evidence.get_by_role("link", name="Tracker and migration")
+            expect(tracker_source).to_have_attribute(
+                "href", "https://service-public.gouv.tg/no-account/user/service/66ad0d1a77147a240f6d7547/request/search")
+            expect(togo_service).not_to_contain_text("Deferred operator check")
+            self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
+
+            select.select_option("NIC")
+            expect(cards).to_contain_text("VUCEN Export System · CNRCST regulated-product permit linked to an export case")
+            nicaragua_service = cards.locator("section").filter(
+                has=page.get_by_role("heading", name="VUCEN Export System · CNRCST regulated-product permit linked to an export case"))
+            nicaragua_evidence = nicaragua_service.locator("details").filter(has_text="Typed operation evidence")
+            nicaragua_evidence.locator("summary").click()
+            nicaragua_notice = nicaragua_evidence.locator("dl").locator("dd").nth(3)
+            expect(nicaragua_notice).to_contain_text("Source only")
+            expect(nicaragua_notice).to_contain_text("Operator next step:")
+            expect(nicaragua_notice).to_contain_text("registered mailbox and Avisos history for the approval notice")
+            expect(nicaragua_service).not_to_contain_text("Deferred operator check")
             self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
 
             select.select_option("NGA")
