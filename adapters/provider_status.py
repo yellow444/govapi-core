@@ -134,6 +134,7 @@ COUNTRY_ADAPTERS = {
     "pl": "edoreczenia-int-task",
     "it": "app-io-message",
     "fi": "suomi-qa-events",
+    "sg": "gebiz-awarded-tender",
     "my": "myinvois-sandbox",
     "mw": "malawi-eis-record-lookup",
     "md": "mnotify-test",
@@ -179,6 +180,10 @@ def setting(name):
 
 
 def bind_provider(country, references, config_dir=None):
+    if country == "sg":
+        from adapters.singapore_gebiz import GebizReadError, SingaporeGebiz
+
+        return SingaporeGebiz(), GebizReadError, "GeBIZ published tender result"
     if country == "bo":
         from adapters.bolivia_siat import MassBatch
 
@@ -954,7 +959,9 @@ class ProviderStatuses:
             result = client.status(reference, alias) if country == "mw" else client.status(reference)
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
-        except error:
+        except error as provider_error:
+            if country == "sg":
+                raise ProviderStatusError(str(provider_error)) from None
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
         if country == "sl":
             if watch:
@@ -1293,6 +1300,11 @@ class ProviderStatuses:
                 raise ProviderStatusError("The public register returned an unfamiliar status.")
             return {"country": country, "environment": "prod", "code": status_code(state), "binding": binding}
         output = {"kind": kind, "state": result["state"], "events": result["events"]}
+        if country == "sg":
+            output.update((key, result[key]) for key in (
+                "tender_no", "record_count", "results", "source", "source_url", "licence_url",
+                "dataset_updated_at", "dataset_freshness", "read_at", "attribution", "retrieval", "environment",
+            ))
         if country == "et":
             output.update((key, result[key]) for key in ("source", "source_url", "environment", "retrieval"))
         if country == "dm":

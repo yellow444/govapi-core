@@ -1,0 +1,113 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from adapters import singapore_gebiz as gebiz
+from adapters.provider_status import ProviderStatuses, bind_provider
+
+
+TENDER = "ACR000ETT21000001"
+
+
+def response(rows, total=None, resource_id=gebiz.DATASET_ID):
+    result = {"resource_id": resource_id, "records": rows}
+    if total is not None:
+        result["total"] = total
+    return {"success": True, "result": result}
+
+
+def row(status="Awarded to Suppliers", agency="Example agency", award_date="2025-01-02", **extra):
+    return {"tender_no": TENDER, "agency": agency, "award_date": award_date,
+            "tender_detail_status": status, **extra}
+
+
+class SingaporeGebizTests(unittest.TestCase):
+    def test_exact_query_and_whitelisted_fields(self):
+        path = gebiz.search_path(TENDER)
+        self.assertIn("resource_id=" + gebiz.DATASET_ID, path)
+        self.assertIn("fields=tender_no%2Cagency%2Caward_date%2Ctender_detail_status", path)
+        self.assertIn("limit=100", path)
+        self.assertIn("tender_no", path)
+        with self.assertRaises(ValueError):
+            gebiz.search_path(" " + TENDER)
+
+    def test_all_rows_for_tender_are_retained_without_supplier_fields(self):
+        payload = response([
+            row("Awarded by Items", "Agency B", "2025-01-03", supplier_name="Private name"),
+            row("Awarded to Suppliers", "Agency A", "2025-01-02", supplier_name="Private name"),
+        ], total=2)
+        rows = gebiz.read_result_rows(payload, TENDER)
+        self.assertEqual([item["agency"] for item in rows], ["Agency A", "Agency B"])
+        self.assertEqual({item["tender_detail_status"] for item in rows},
+                         {"Awarded by Items", "Awarded to Suppliers"})
+        self.assertNotIn("supplier_name", rows[0])
+        self.assertEqual(gebiz.result_summary(rows), "2 matching rows with 2 source result labels")
+
+    def test_empty_match_and_missing_source_label_are_distinct(self):
+        self.assertEqual(gebiz.result_summary(gebiz.read_result_rows(response([], total=0), TENDER)),
+                         "No matching row in this dataset")
+        matched = gebiz.read_result_rows(response([row(status="")], total=1), TENDER)
+        self.assertEqual(gebiz.result_summary(matched), "1 matching row; source result label unavailable")
+
+    def test_rejects_mismatched_tender_and_dataset(self):
+        with self.assertRaises(gebiz.GebizReadError):
+            gebiz.read_result_rows(response([row() | {"tender_no": "OTHER"}], total=1), TENDER)
+        with self.assertRaises(gebiz.GebizReadError):
+            gebiz.read_result_rows(response([row()], total=1, resource_id="other"), TENDER)
+        with self.assertRaises(gebiz.GebizReadError):
+            gebiz.read_result_rows(response([row()], total=1, resource_id=None), TENDER)
+
+    def test_completeness_and_hard_result_limit(self):
+        self.assertEqual(len(gebiz.read_result_rows(response([row() for _ in range(99)], total=99), TENDER)), 99)
+        self.assertEqual(len(gebiz.read_result_rows(response([row() for _ in range(100)], total=100), TENDER)), 100)
+        for count, total in ((99, 100), (100, None), (100, 101), (101, 101), (101, 100)):
+            with self.subTest(count=count, total=total), self.assertRaises(gebiz.GebizReadError):
+                gebiz.read_result_rows(response([row() for _ in range(count)], total=total), TENDER)
+
+    def test_optional_metadata_does_not_make_valid_rows_unusable(self):
+        query_payload = response([row()], total=1)
+        with patch.object(gebiz, "_read_json", side_effect=[query_payload, gebiz.GebizReadError("metadata unavailable")]):
+            result = gebiz.SingaporeGebiz().status(TENDER)
+        self.assertEqual(result["record_count"], 1)
+        self.assertIsNone(result["dataset_updated_at"])
+        self.assertEqual(result["dataset_freshness"], "Dataset refresh time unavailable")
+        self.assertEqual(result["events"], [])
+        self.assertIn(gebiz.DATASET_URL, result["attribution"])
+        self.assertIn(gebiz.LICENSE_URL, result["attribution"])
+
+    def test_metadata_timestamp_is_separate_and_rejects_wrong_dataset(self):
+        self.assertEqual(gebiz.dataset_updated_at({"code": 1, "data": {
+            "datasetId": gebiz.DATASET_ID, "lastUpdatedAt": "2026-04-26T00:00:00Z"}}),
+            "2026-04-26T00:00:00Z")
+        with self.assertRaises(gebiz.GebizReadError):
+            gebiz.dataset_updated_at({"code": 1, "data": {
+                "datasetId": "other", "lastUpdatedAt": "2026-04-26T00:00:00Z"}})
+        self.assertIsNone(gebiz.dataset_updated_at({"code": 1, "data": {
+            "datasetId": gebiz.DATASET_ID, "lastUpdatedAt": "bad"}}))
+        with self.assertRaises(gebiz.GebizReadError):
+            gebiz.dataset_updated_at({"code": 1, "data": {"lastUpdatedAt": "2026-04-26T00:00:00Z"}})
+
+    def test_provider_binding_is_read_only_without_bell_watch(self):
+        provider, error, kind = bind_provider("sg", {"tender": TENDER})
+        self.assertEqual(kind, gebiz.KIND)
+        self.assertIs(error, gebiz.GebizReadError)
+        self.assertIsInstance(provider, gebiz.SingaporeGebiz)
+
+    def test_configured_alias_exposes_fields_and_cannot_create_bell_observation(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "status.json"
+            path.write_text('{"sg":{"my-tender":"' + TENDER + '"}}', encoding="utf-8")
+            providers = ProviderStatuses(path, {"sg": {"status_adapter": "gebiz-awarded-tender"}})
+            with patch.object(gebiz, "_read_json", side_effect=[response([row()], total=1), gebiz.GebizReadError("offline")]):
+                result = providers.status("sg", "my-tender")
+            self.assertEqual(result["kind"], gebiz.KIND)
+            self.assertEqual(result["tender_no"], TENDER)
+            self.assertEqual(result["results"][0]["tender_detail_status"], "Awarded to Suppliers")
+            self.assertNotIn("supplier_name", result["results"][0])
+            with self.assertRaises(KeyError):
+                providers.status("sg", "my-tender", watch=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

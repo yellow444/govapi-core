@@ -532,6 +532,24 @@ providerForm.addEventListener("submit", async event => {
   try {
     const data = await api(providerEndpoint + "?" + query);
     if (active !== profile || providerReference.value !== query.get("reference")) return;
+    if (profile.id === "sg" && data.kind === "GeBIZ published tender result") {
+      providerResult.textContent = `${data.state} · ${data.record_count} matching row${data.record_count === 1 ? "" : "s"} · Tender ${data.tender_no} · Dataset read ${data.read_at} · ${data.dataset_freshness}`;
+      for (const result of data.results) {
+        providerEvents.append(node("li", [result.agency, result.award_date && `Award date ${result.award_date}`, result.tender_detail_status].filter(Boolean).join(" · ") || "Matching row has no displayed result fields"));
+      }
+      providerEvents.append(node("li", data.attribution));
+      const source = document.createElement("a");
+      source.href = "https://data.gov.sg/datasets/d_acde1106003906a75c3fa052592f2fcb/view";
+      source.rel = "noopener noreferrer";
+      source.textContent = "Official GeBIZ dataset";
+      const licence = document.createElement("a");
+      licence.href = "https://developers.data.gov.sg/open-data-licence";
+      licence.rel = "noopener noreferrer";
+      licence.textContent = "Singapore Open Data Licence";
+      providerEvents.append(node("li", "Source: "));
+      providerEvents.lastElementChild.append(source, document.createTextNode(" · Licence: "), licence);
+      return;
+    }
     providerResult.textContent = data.decision_date
       ? data.state + " · Decision date " + data.decision_date
       : data.state;

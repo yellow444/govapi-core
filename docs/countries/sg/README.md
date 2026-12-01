@@ -37,3 +37,25 @@ A supplier registered to receive Invoice Response documents on InvoiceNow can re
 | PD | `invoice-paid` | The government buyer reports payment. |
 
 The public Peppol specification supplies the message format. Connectivity and access-point pricing depend on the supplier's chosen solution. The operator can use Vendors@Gov or their existing InvoiceNow software directly. [AGD vendor portal](https://www.vendors.gov.sg/) · [Singapore Invoice Response profile](https://www.peppolguide.sg/additional-edocs/profiles/63-invoiceresponse/)
+
+## Read a public GeBIZ tender result
+
+The Ministry of Finance publishes the **Government Procurement via GeBIZ** dataset on data.gov.sg. This read is independent of InvoiceNow: it returns public procurement rows, not an invoice response or applicant case status. The dataset includes a tender number, agency, award date, source result label, supplier name and award amount. Core requests only the tender number, agency, award date and source result label; it does not request supplier names, descriptions or amounts. [Dataset](https://data.gov.sg/datasets/d_acde1106003906a75c3fa052592f2fcb/view) · [documented search/filter API](https://guide.data.gov.sg/developer-guide/dataset-apis/search-and-filter-within-dataset)
+
+1. Put the exact `tender_no` from a public GeBIZ result in a local status configuration outside the checkout. Use a neutral alias. No credentials are required by this reader.
+
+   ```json
+   {"sg":{"my-tender":"<exact tender_no>"}}
+   ```
+
+2. Start Core with the Singapore manifest and this file. To keep an existing InvoiceNow feed, retain its `--bell-feed` option too.
+
+   ```sh
+   python serve.py --plugin plugins/sg.json --status-config "/absolute/private/status.json"
+   ```
+
+3. In the Core interface choose **Singapore → GeBIZ published tender result**, then select `my-tender` and choose **Check status**. An MCP client can call `get_provider_status(country="sg", alias="my-tender")`.
+
+Core returns every matching row up to the documented bounded result limit and preserves the exact result labels. It rejects a mismatched tender number and incomplete results; it never classifies an unknown source label. A tender may have several supplier or item rows, so one tender number does not mean one award row. The displayed `Award Date` is the dataset's award date, separate from the local read time and the dataset's catalog refresh time. A missing row means “No matching row in this dataset,” not that an award is absent elsewhere. These public rows do not establish notice publication date, contract signature, performance, payment or delivery to a supplier. No Bell observation or event history is created.
+
+The dataset is made available under the [Singapore Open Data Licence](https://developers.data.gov.sg/open-data-licence), which requires source and licence attribution and does not grant rights over personal data. Core displays that attribution with the source record. A supplier-specific match should be checked against the supplier's own organization records; the adapter does not return supplier names.
