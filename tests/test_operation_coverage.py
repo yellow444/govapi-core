@@ -47,9 +47,9 @@ class OperationCoverageTests(unittest.TestCase):
         status = summary["operations"]["status"]
         self.assertEqual(len(public_status_services), 11)
         self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
-        self.assertEqual(len(status["evidence_pairs"]), 22)
+        self.assertEqual(len(status["evidence_pairs"]), 23)
         self.assertEqual(len(status["kind_services"]["public_read"]), 13)
-        self.assertEqual(status["unclassified_pairs"], 413)
+        self.assertEqual(status["unclassified_pairs"], 412)
 
     def test_bosnia_provider_publication_date_is_not_an_addressed_notice(self):
         operations = self.evidence[("BIH", "e-Nabavke public procurement")]["operations"]

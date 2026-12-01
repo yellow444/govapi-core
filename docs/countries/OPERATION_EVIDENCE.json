@@ -589,6 +589,25 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "UKR",
+      "service_name": "Prozorro · formal tender or award complaint",
+      "service_id": "ukr-prozorro-formal-complaint",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official guide describes an anonymous GET for an operator-selected published tender or award complaint; no production complaint was selected or read in this review.", "ref": "docs/countries/ua/README.md", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Local mocked test validates complaint status parsing with invented references and fields from the published API contract; no provider traffic.", "ref": "tests/test_ukraine_prozorro.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [
+          {"operation": "provider_event", "kind": "source_only", "environment": "Official complaint schema defines dateSubmitted, dateDecision and dateCanceled milestones; no production provider event was observed.", "ref": "https://prozorro-api-docs.readthedocs.io/en/master/standard/complaint.html", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "provider_event", "kind": "local_fixture", "environment": "Mocked local test maps the three documented complaint milestone fields to UTC event labels; synthetic values only, no provider traffic.", "ref": "tests/test_ukraine_prozorro.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
