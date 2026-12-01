@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import MagicMock, call, patch
 
 from adapters import singapore_gebiz as gebiz
 from adapters.provider_status import ProviderStatuses, bind_provider
@@ -78,14 +78,30 @@ class SingaporeGebizTests(unittest.TestCase):
 
     def test_optional_metadata_does_not_make_valid_rows_unusable(self):
         query_payload = response([row()], total=1)
-        with patch.object(gebiz, "_read_json", side_effect=[query_payload, gebiz.GebizReadError("metadata unavailable")]):
+        with patch.object(gebiz, "_read_json", side_effect=[query_payload, gebiz.GebizReadError("metadata unavailable")]) as read_json:
             result = gebiz.SingaporeGebiz().status(TENDER)
+        self.assertEqual(read_json.call_args_list, [
+            call("data.gov.sg", gebiz.search_path(TENDER), connect_timeout=3, read_timeout=7),
+            call("api-production.data.gov.sg", f"/v2/public/api/datasets/{gebiz.DATASET_ID}/metadata",
+                 connect_timeout=2, read_timeout=2),
+        ])
         self.assertEqual(result["record_count"], 1)
         self.assertIsNone(result["dataset_updated_at"])
         self.assertEqual(result["dataset_freshness"], "Dataset refresh time unavailable")
         self.assertEqual(result["events"], [])
         self.assertIn(gebiz.DATASET_URL, result["attribution"])
         self.assertIn(gebiz.LICENSE_URL, result["attribution"])
+
+    def test_http_timeout_is_reduced_before_response_read(self):
+        connection = MagicMock()
+        response_context = MagicMock()
+        response_context.__enter__.return_value.status = 200
+        response_context.__enter__.return_value.read.return_value = b"{}"
+        connection.getresponse.return_value = response_context
+        with patch.object(gebiz, "HTTPSConnection", return_value=connection) as https:
+            self.assertEqual(gebiz._read_json("data.gov.sg", "/path", connect_timeout=3, read_timeout=7), {})
+        https.assert_called_once_with("data.gov.sg", timeout=3)
+        connection.sock.settimeout.assert_called_once_with(7)
 
     def test_metadata_timestamp_is_separate_and_rejects_wrong_dataset(self):
         self.assertEqual(gebiz.dataset_updated_at({"code": 1, "data": {

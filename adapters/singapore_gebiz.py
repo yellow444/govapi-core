@@ -21,10 +21,12 @@ class GebizReadError(Exception):
     """The public dataset did not return a complete, matching tender result."""
 
 
-def _read_json(host, path):
+def _read_json(host, path, *, connect_timeout, read_timeout):
     try:
-        with closing(HTTPSConnection(host, timeout=15)) as connection:
+        with closing(HTTPSConnection(host, timeout=connect_timeout)) as connection:
             connection.request("GET", path, headers={"Accept": "application/json", "User-Agent": "GovAPI-Core/0.1"})
+            if connection.sock is not None:
+                connection.sock.settimeout(read_timeout)
             with connection.getresponse() as response:
                 if response.status != 200:
                     raise GebizReadError(f"data.gov.sg returned HTTP {response.status}.")
@@ -80,7 +82,8 @@ def dataset_updated_at(payload):
 
 def _optional_dataset_metadata():
     try:
-        return _read_json("api-production.data.gov.sg", f"/v2/public/api/datasets/{DATASET_ID}/metadata")
+        return _read_json("api-production.data.gov.sg", f"/v2/public/api/datasets/{DATASET_ID}/metadata",
+                          connect_timeout=2, read_timeout=2)
     except GebizReadError:
         return None
 
@@ -153,7 +156,7 @@ def result_summary(rows):
 class SingaporeGebiz:
     def status(self, tender_no):
         tender_no = validate_tender_number(tender_no)
-        payload = _read_json("data.gov.sg", search_path(tender_no))
+        payload = _read_json("data.gov.sg", search_path(tender_no), connect_timeout=3, read_timeout=7)
         rows = read_result_rows(payload, tender_no)
 
         updated_at = None
