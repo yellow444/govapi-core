@@ -787,6 +787,22 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "SMR",
+      "service_name": "UPTE land acquisition / TRIB invoices",
+      "service_id": "smr-upte-land-acquisition-trib-invoices",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "The guide records an anonymous Core read of the official UPTE land-acquisition listing on 2026-11-30. Two listed State Congress resolutions were matched against scanned first pages; Core returned the separate publication dates. This establishes publication only, not legal effect, ownership transfer, compensation, or personal service. No identifiers retained.", "ref": "docs/countries/sm/README.md", "observed_at": "2026-11-30", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.46.0 test_san_marino_land.py uses invented HTML to distinguish publication date from resolution date and rejects mismatched or ambiguous entries. No UPTE request occurred in this test.", "ref": "tests/test_san_marino_land.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
