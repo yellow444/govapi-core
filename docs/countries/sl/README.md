@@ -1,6 +1,6 @@
 # Sierra Leone · Check a signed public contract
 
-A supplier, procuring entity or citizen can confirm when a selected contract was signed. The National Public Procurement Authority publishes award summaries under section 26 of the Public Procurement Act, 2016 and directs requests for the underlying contract to the relevant entity. Core reads the public HTML tables. Two distinct published entries established the link between the procurement number, procuring entity, winning supplier and signature date. [NPPA awards register](https://nppa.gov.sl/contract-awards/)
+A supplier, procuring entity or citizen can confirm when a selected contract was signed. The National Public Procurement Authority publishes award summaries under section 26 of the Public Procurement Act, 2016 and directs requests for the underlying contract to the relevant entity. Core reads the public HTML tables and reuses the same page in memory for up to one minute when several aliases are checked. Two distinct published entries established the link between the procurement number, procuring entity, winning supplier and signature date. [NPPA awards register](https://nppa.gov.sl/contract-awards/)
 
 ## Read one contract
 

@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
-from adapters.sierra_leone_contracts import binding, read_contract, selector
+from adapters.sierra_leone_contracts import NppaContract, binding, read_contract, selector
 from adapters.submission_status import SubmissionStatusError
 from public_case_watch import SL_SIGNED, SL_SOURCE, SL_URL
 from serve import BellExport
@@ -19,6 +20,19 @@ def register(rows, title="SIGNED CONTRACTS  2021"):
 
 
 class PublishedContracts(TestCase):
+    def test_one_register_read_is_shared_then_expires(self):
+        client = NppaContract()
+        with patch.object(client, "_fetch", side_effect=[register(ROW), SubmissionStatusError("unavailable")]) as fetch:
+            with patch("adapters.sierra_leone_contracts.monotonic", return_value=100):
+                self.assertEqual(client.status(REF)["contract_signed_on"], "2021-05-12")
+                with self.assertRaises(SubmissionStatusError):
+                    client.status(REF.replace("Example Supplier", "Another supplier"))
+            fetch.assert_called_once()
+            with patch("adapters.sierra_leone_contracts.monotonic", return_value=161):
+                with self.assertRaises(SubmissionStatusError):
+                    client.status(REF)
+            self.assertEqual(fetch.call_count, 2)
+
     def test_archive_reopens_and_an_edited_date_breaks_the_binding(self):
         source = (None, None, None, {"my-award": REF})
         item = {"id":"nppa-contract:my-award:2021-05-12","subject":f"my-award · {SL_SIGNED}",

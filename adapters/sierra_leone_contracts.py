@@ -2,6 +2,8 @@
 from hashlib import sha256
 from http.client import HTTPException, HTTPSConnection
 import re
+from threading import Lock
+from time import monotonic
 
 from adapters.public_decision_pdf import signed_date
 from adapters.submission_status import SubmissionStatusError
@@ -70,8 +72,13 @@ def read_contract(raw, reference):
 
 
 class NppaContract:
-    def status(self, reference):
-        selector(reference)
+    def __init__(self):
+        self._lock = Lock()
+        self._page = None
+        self._expires = 0
+
+    @staticmethod
+    def _fetch():
         conn = HTTPSConnection("nppa.gov.sl", timeout=15)
         try:
             conn.request("GET", "/contract-awards/", headers={"Accept": "text/html", "User-Agent": "GovAPI-Core/1"})
@@ -79,9 +86,21 @@ class NppaContract:
                 if response.status != 200 or response.headers.get_content_type() != "text/html":
                     raise SubmissionStatusError("The published NPPA register is unavailable.")
                 raw = response.read(MAX_PAGE + 1)
+                if not raw or len(raw) > MAX_PAGE:
+                    raise SubmissionStatusError(MISSING)
+                return raw
         except (OSError, HTTPException):
             raise SubmissionStatusError("Could not reach NPPA's signed-contract tables.") from None
         finally:
             conn.close()
+
+    def status(self, reference):
+        selector(reference)
+        # All published awards use the same national page, including across local aliases.
+        with self._lock:
+            if self._page is None or monotonic() >= self._expires:
+                self._page = self._fetch()
+                self._expires = monotonic() + 60
+            raw = self._page
         return {"state": SL_SIGNED, "contract_signed_on": read_contract(raw, reference), "source": SL_SOURCE,
                 "source_url": SL_URL, "retrieval": "live", "environment": "prod", "events": []}
