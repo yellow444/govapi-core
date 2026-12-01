@@ -38,7 +38,7 @@ class OperationCoverageTests(unittest.TestCase):
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         public_status_services = []
-        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX", "BRN", "CHE", "THA", "IDN", "TZA"):
+        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX", "BRN", "CHE", "THA", "IDN", "TZA", "UGA"):
             for service in self.directory[code]["services"]:
                 mapped = self.evidence.get((code, service["name"]))
                 if mapped and any(item["kind"] == "public_read" for item in mapped["operations"]["status"]):
@@ -47,11 +47,29 @@ class OperationCoverageTests(unittest.TestCase):
                     self.assertEqual(mapped["operations"]["addressed_notice"], [])
                     self.assertEqual(mapped["operations"]["receipt"], [])
         status = summary["operations"]["status"]
-        self.assertEqual(len(public_status_services), 14)
+        self.assertEqual(len(public_status_services), 15)
         self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
-        self.assertEqual(len(status["evidence_pairs"]), 29)
-        self.assertEqual(len(status["kind_services"]["public_read"]), 16)
-        self.assertEqual(status["unclassified_pairs"], 406)
+        self.assertEqual(len(status["evidence_pairs"]), 31)
+        self.assertEqual(len(status["kind_services"]["public_read"]), 17)
+        self.assertEqual(status["unclassified_pairs"], 404)
+
+    def test_slovak_fixture_and_ugandan_public_read_keep_event_and_notice_boundaries(self):
+        sk = self.evidence[("SVK", "ÚPVS eDesk delivery notice")]["operations"]
+        self.assertEqual([item["kind"] for item in sk["status"]], ["local_fixture"])
+        self.assertEqual([item["kind"] for item in sk["provider_event"]], ["local_fixture"])
+        self.assertIn("no provider event", sk["provider_event"][0]["environment"])
+        self.assertEqual(sk["addressed_notice"], [])
+        self.assertEqual(sk["receipt"], [])
+        self.assertEqual(sk["local_observation"], [])
+
+        ug = self.evidence[("UGA", "PPDA Appeals Tribunal procurement decisions")]["operations"]
+        self.assertEqual([item["kind"] for item in ug["status"]], ["public_read"])
+        self.assertEqual(ug["status"][0]["observed_at"], "2026-11-30")
+        self.assertIn("for the 21 April 2026 decision only", ug["status"][0]["environment"])
+        self.assertEqual(ug["provider_event"], [])
+        self.assertEqual(ug["addressed_notice"], [])
+        self.assertEqual(ug["receipt"], [])
+        self.assertEqual(ug["local_observation"], [])
 
     def test_indonesia_public_status_and_hmrc_sandbox_fixture_stay_separate(self):
         idn = self.evidence[("IDN", "Central Java LaporGub public complaints")]["operations"]
