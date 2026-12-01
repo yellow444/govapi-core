@@ -145,6 +145,18 @@ Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedi
 
 The MCP subprocess calls Core over loopback. Core keeps provider credentials, IDs and raw receipts on the operator's machine. The Germany tools return short Core references, labels and timestamps. The provider tool returns the country, status type, status and available milestones.
 
+### Catalog-only connection check
+
+Before a provider read, confirm the installed bridge can reach the Core port without a provider account or credential. A Core directory-only run is enough:
+
+```sh
+python serve.py --port 8765
+```
+
+In the MCP client's resource browser, or with `resources/read`, read `govapi://catalog/countries` and then `govapi://catalog/countries/NIC`. The first resource lists three-letter country codes; the second shows Nicaragua's services and operation evidence. For the CNRCST service, `source_only` means the official material documents that operation; it is not a live provider check. Then read `govapi://local/capabilities` to confirm which country tools and public examples this Core has configured. This smoke uses only the local Core port and makes no provider request.
+
+For a real status read, configure the provider and its local alias in Core. Send only the documented local alias or reference in the MCP tool input; keep provider credentials and provider identifiers in Core's local configuration. In Poland, the KSeF issuer TEST operation is `get_application_status(country="pl", reference="<local-operation-alias>")`; the buyer's invoice read is `get_provider_status(country="pl", alias="<buyer-alias>")`. These are separate Core-local aliases. [KSeF issuer TEST guide](docs/countries/pl/KSEF_TEST.md#run-the-pilot) · [KSeF buyer guide](docs/countries/pl/KSEF_BUYER.md)
+
 To use `get_provider_status`, [configure an authorized provider in Core](README.md#read-authorized-provider-status). Allow-list this tool in the MCP host if it only exposes selected tools. Provider references are resolved in Core from operator-defined aliases.
 
 For example, ask the agent to read the status of the authorized French dossier with the local alias `pilot-dossier`. That alias is configured by the operator.

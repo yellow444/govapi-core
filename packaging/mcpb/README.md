@@ -4,7 +4,7 @@ The bundle runs the read-only bridge on the machine hosting your MCP client. It 
 
 1. Start Core on the same machine. From your Core checkout, run `python serve.py --all-plugins`. The default port is 8765. To use an existing Bell export, also pass `--bell-feed` and its local path. [Core and Bell setup](../../MCP.md)
 2. Download `govapi-mcp-0.45.0.mcpb` from the v0.45.0 release and open it in a host that supports the MCPB v0.4 `uv` runtime. Accept the default **Local Core port** or enter the port you chose for Core. On first launch, uv installs the locked Python dependencies. For hosts configured with a stdio command, the wheel installation remains available. [Releases](https://github.com/yellow444/govapi-core/releases) · [Python wheel instructions](../../MCP.md)
-3. Ask the client to call `get_provider_status(country="dk", alias="public-example")`. Core reads a published Danish parliamentary proposal. With a Bell export connected, call `list_notifications` for the country and local alias you configured. The operator's local Core configuration controls which records are available.
+3. Before a provider read, run the [catalog-only connection check](../../MCP.md#catalog-only-connection-check). It confirms the bridge can read the country summary, country details and configured Core capabilities without provider credentials or a provider request. For a separate no-account live example, call `get_provider_status(country="dk", alias="public-example")` to read a published Danish parliamentary proposal. With a Bell export connected, call `list_notifications` for the country and local alias you configured. The operator's local Core configuration controls which records are available.
 
 ## Build and validate a release
 
