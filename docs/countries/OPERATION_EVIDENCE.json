@@ -341,6 +341,81 @@
           {"operation": "local_observation", "kind": "public_read", "environment": "Local Bell archive of two official BPPA award cards; repeat import deduplicated; observation date not recorded", "ref": "docs/countries/bd/BPPA_AWARDS.md", "observed_at": null, "independent_ref": null}
         ]
       }
+    },
+    {
+      "jurisdiction": "DNK",
+      "service_name": "Folketinget resolution proposals",
+      "service_id": "dnk-folketinget-resolution-proposals",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "public_read",
+            "environment": "Anonymous official OData `public-example` query for a Beslutningsforslag; HTTP 200; returned state Fremsat; case ID not retained",
+            "ref": "https://oda.ft.dk/api/Sag",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "EST",
+      "service_name": "Rahvaalgatus collective initiatives",
+      "service_id": "est-rahvaalgatus-collective-initiatives",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "public_read",
+            "environment": "Anonymous Rahvaalgatus `public-example` query limited to one parliamentary initiative; HTTP 200; phase Concluded; initiative ID not retained",
+            "ref": "https://rahvaalgatus.ee/initiatives?for=parliament&limit=1",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "FIN",
+      "service_name": "Helsinki resident feedback",
+      "service_id": "fin-helsinki-resident-feedback",
+      "operations": {
+        "submission": [
+          {
+            "operation": "submission",
+            "kind": "source_only",
+            "environment": "Official Open311 contract documents POST submission and an API key; no submission performed",
+            "ref": "https://www.hel.fi/static/avoindata/kanslia/Open311_API_description_011025.pdf#page=6",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "public_read",
+            "environment": "Anonymous seven-day Open311 collection (HTTP 200, 113 published rows) then detail GET for one returned public row (HTTP 200): READY; city updated 2026-12-01T10:57:52Z; ID and raw fields not retained",
+            "ref": "https://www.hel.fi/static/avoindata/kanslia/Open311_API_description_011025.pdf#page=8",
+            "observed_at": "2026-12-01",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
