@@ -1,6 +1,6 @@
 # Finland · FI
 
-Core supports the City of Helsinki's public feedback service and the Suomi.fi Messages organization QA service. For a city feedback request, see [Track published Helsinki feedback](HELSINKI_FEEDBACK.md).
+Core reads public Finnish Trade Register company status, published Helsinki feedback status and Suomi.fi Messages organization QA events. See [PRH company status](PRH_COMPANY_STATUS.md) or [Track published Helsinki feedback](HELSINKI_FEEDBACK.md).
 
 ## Portal and interfaces
 

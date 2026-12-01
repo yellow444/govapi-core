@@ -59,13 +59,23 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertIn("https://developer.api-non-prod.cait.gov.kw/index.php/get-started",
                       [link["url"] for link in kuwait["deferred_check"]["additional_sources"]])
 
+    def test_prh_catalog_row_is_separate_and_unclassified_until_observed(self):
+        finland = service_directory()["FIN"]["services"]
+        prh = next(service for service in finland if service["name"] == "PRH Trade Register company status")
+        self.assertIn("documented exact Business ID lookup", prh["status"])
+        self.assertIn("live company record not yet verified", prh["status"])
+        self.assertNotIn("operations", prh)
+        self.assertIn("company status does not establish a filing receipt or delivery", prh["notification"])
+        self.assertIn("Public reader or company representative", prh["access"])
+        self.assertIn("Trade Register and Business ID status codes", prh["deferred_check"]["instructions"])
+
     def test_relative_guides_preserve_fragments_and_unsafe_schemes_are_omitted(self):
         links = source_links("[Guide](cu/README.md#access) · [Other](javascript:evil) · [Private](https://secret@example.org)")
         self.assertEqual(links, [{"label": "Guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/cu/README.md#access"}])
 
     def test_typed_operation_evidence_is_additive_and_uses_explicit_service_mapping(self):
         directory = service_directory()
-        self.assertEqual(sum(len(country["services"]) for country in directory.values()), 436)
+        self.assertEqual(sum(len(country["services"]) for country in directory.values()), 437)
         expected = {
             "DEU": ("FIT-Connect", "deu-fit-connect"),
             "POL": ("KSeF FA(3) invoice", "pol-ksef-fa3-invoice"),
