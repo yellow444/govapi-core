@@ -105,7 +105,7 @@ class PrhCompanyStatusTests(unittest.TestCase):
     def test_accepts_more_than_sixteen_schema_valid_company_situations(self):
         row = company_record()
         row["companySituations"] = [
-            {"type": "SANE", "registrationDate": "2025-03-04", "endDate": None}
+            {"type": "SANE", "registrationDate": "2025-03-04", "endDate": None, "source": "fixture"}
             for _ in range(17)
         ]
         result = published_company(response_body(row), BUSINESS_ID, READ_AT)

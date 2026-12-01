@@ -59,12 +59,13 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertIn("https://developer.api-non-prod.cait.gov.kw/index.php/get-started",
                       [link["url"] for link in kuwait["deferred_check"]["additional_sources"]])
 
-    def test_prh_catalog_row_is_separate_and_unclassified_until_observed(self):
+    def test_prh_catalog_row_has_only_the_observed_public_status_evidence(self):
         finland = service_directory()["FIN"]["services"]
         prh = next(service for service in finland if service["name"] == "PRH Trade Register company status")
-        self.assertIn("documented exact Business ID lookup", prh["status"])
-        self.assertIn("live company record not yet verified", prh["status"])
-        self.assertNotIn("operations", prh)
+        self.assertIn("one exact corporate record matched", prh["status"])
+        self.assertEqual([item["kind"] for item in prh["operations"]["status"]], ["public_read"])
+        for operation in ("submission", "provider_event", "addressed_notice", "receipt", "local_observation"):
+            self.assertEqual(prh["operations"][operation], [])
         self.assertIn("company status does not establish a filing receipt or delivery", prh["notification"])
         self.assertIn("Public reader or company representative", prh["access"])
         self.assertIn("Trade Register and Business ID status codes", prh["deferred_check"]["instructions"])
