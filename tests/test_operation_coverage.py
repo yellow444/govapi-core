@@ -56,7 +56,8 @@ class OperationCoverageTests(unittest.TestCase):
     def test_indonesia_public_status_and_hmrc_sandbox_fixture_stay_separate(self):
         idn = self.evidence[("IDN", "Central Java LaporGub public complaints")]["operations"]
         self.assertEqual([item["kind"] for item in idn["status"]], ["public_read"])
-        self.assertIn("2026-11-30", idn["status"][0]["environment"])
+        self.assertIsNone(idn["status"][0]["observed_at"])
+        self.assertIn("guide does not date those reads", idn["status"][0]["environment"])
         self.assertEqual(idn["provider_event"], [])
         self.assertEqual(idn["addressed_notice"], [])
         self.assertEqual(idn["receipt"], [])

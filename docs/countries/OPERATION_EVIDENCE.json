@@ -8,7 +8,7 @@
       "operations": {
         "submission": [],
         "status": [
-          {"operation": "status", "kind": "public_read", "environment": "Two public provincial complaint detail pages were read through the documented Core interface and read-only MCP on 2026-11-30; returned badges were Verifikasi and Selesai. Historical reads; no fresh provider request in this review. These are portal status values, not private notices or delivery timestamps.", "ref": "docs/countries/id/README.md", "observed_at": "2026-11-30", "independent_ref": null}
+          {"operation": "status", "kind": "public_read", "environment": "The guide records two public provincial complaint detail reads through Core’s interface and read-only MCP; returned badges were Verifikasi and Selesai. The guide does not date those reads, and no fresh provider request was made in this review. These are portal status values, not private notices or delivery timestamps.", "ref": "docs/countries/id/README.md", "observed_at": null, "independent_ref": null}
         ],
         "provider_event": [],
         "addressed_notice": [],
