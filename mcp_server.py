@@ -190,6 +190,12 @@ def create_server(port):
                 "dataset_updated_at", "dataset_freshness", "read_at", "attribution", "retrieval", "environment",
             ))
             return output
+        if country == "us" and status["kind"] == "FDA 510(k) published decision":
+            output.update((key, status[key]) for key in (
+                "decision_code", "decision_date", "date_received", "dataset_updated_at", "dataset_freshness",
+                "read_at", "source", "source_url", "api_url", "licence_url", "attribution", "environment",
+            ))
+            return output
         if status["kind"] == "WIPO Madrid designation":
             output.update((key, status[key]) for key in ("actions", "extract_date", "source", "source_url", "retrieval", "environment"))
             return output

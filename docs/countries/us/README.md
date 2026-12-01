@@ -1,4 +1,4 @@
-# United States · USCIS and Chicago 311
+# United States · USCIS, FDA and Chicago 311
 
 Core can retrieve the current status of one configured staging receipt from the USCIS Case Status Sandbox. The UI and MCP tool display the English status title under the operator's local reference. The status response contains no receipt number, descriptions or message content.
 
@@ -15,3 +15,7 @@ A federal commenter can follow the difference between GSA’s submission acknowl
 ## Chicago municipal service requests
 
 Track an existing Chicago 311 request with Core, read a saved city row, or observe published status changes for one organization in Bell. [Chicago 311 guide](CHICAGO_311.md)
+
+## FDA public decision records
+
+Read one published 510(k) decision from an exact K-number. The dataset is refreshed monthly; it does not expose active case progress or letter delivery. [FDA 510(k) guide](FDA_510K.md)

@@ -491,17 +491,32 @@ def bind_provider(country, references, config_dir=None):
         return DemarchesNumeriques(setting("GOVAPI_FR_STATUS_TOKEN")), DemarchesNumeriquesError, "application"
     if country == "us":
         from adapters.uscis import UscisError, UscisSandbox
+        from adapters.chicago_311 import ChicagoError, KIND
+        from adapters.fda_510k import Fda510k, Fda510kError, KIND as FDA_KIND, parse_reference
+        from adapters.us_records import USRecords
 
-        from adapters.chicago_311 import ChicagoError, KIND, USRecords
-
-        modes = {ref.strip().startswith("chicago:") for ref in references.values()}
+        has_chicago = any(ref.strip().startswith("chicago:") for ref in references.values())
+        fda_references = [ref.strip() for ref in references.values() if ref.strip().startswith("fda510k:")]
+        for ref in fda_references:
+            parse_reference(ref)
+        has_fda = bool(fda_references)
+        has_uscis = any(not ref.strip().startswith(("chicago:", "fda510k:")) for ref in references.values())
         uscis = None
-        if False in modes:
+        if has_uscis:
             uscis = UscisSandbox(setting("GOVAPI_US_STATUS_CLIENT_ID"), setting("GOVAPI_US_STATUS_CLIENT_SECRET"))
-        if True not in modes:
+        fda = Fda510k() if has_fda else None
+        if not has_chicago and not has_fda:
             return uscis, UscisError, "sandbox case"
-        reader = USRecords(uscis, config_dir, references)
-        return reader, (UscisError, ChicagoError), "US records" if uscis else KIND
+        reader = USRecords(uscis, config_dir, references, fda)
+        if uscis:
+            kind = "US records"
+        elif has_chicago and has_fda:
+            kind = "US public records"
+        elif has_fda:
+            kind = FDA_KIND
+        else:
+            kind = KIND
+        return reader, (UscisError, ChicagoError, Fda510kError), kind
     if country == "cz":
         from adapters.isds_status import IsdsStatusError, IsdsTestStatus
 
@@ -1014,6 +1029,8 @@ class ProviderStatuses:
                 return observation
             return {"kind": kind, **result}
         if country == "us":
+            if reference.startswith("fda510k:"):
+                return {"kind": "FDA 510(k) published decision", **result}
             if not reference.startswith("chicago:"):
                 return {"kind": "sandbox case", **result}
             if watch:

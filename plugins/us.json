@@ -2,8 +2,8 @@
   "schema": 1,
   "id": "us",
   "country": "United States",
-  "platform": "USCIS Case Status Sandbox and Chicago 311",
-  "summary": "Track a USCIS sandbox receipt or a public City of Chicago 311 request. Bell records locally observed Chicago statuses.",
+  "platform": "USCIS Case Status Sandbox, FDA 510(k) decisions and Chicago 311",
+  "summary": "Track a USCIS sandbox receipt, read one published FDA 510(k) decision, or check a public City of Chicago 311 request. Bell records locally observed Chicago statuses.",
   "bell": true,
   "status_adapter": "uscis-sandbox",
   "fields": {
@@ -27,6 +27,12 @@
       "detail": "Map a Chicago service request number to a local alias. Read its city status from the data portal or a saved JSON row.",
       "source": "City of Chicago · 311 Service Requests",
       "url": "https://data.cityofchicago.org/Service-Requests/311-Service-Requests/v6vf-nfxy"
+    },
+    {
+      "title": "Read a published FDA 510(k) decision",
+      "detail": "Map a local alias to an exact FDA K-number. The public dataset is updated monthly and does not provide active case progress or decision-letter delivery.",
+      "source": "FDA 510(k) Clearances",
+      "url": "https://open.fda.gov/apis/device/510k/"
     }
   ]
 }
