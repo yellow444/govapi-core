@@ -153,7 +153,7 @@ class OperationCoverageTests(unittest.TestCase):
             if (mapped := self.evidence.get((code, service["name"])))
             and any(item["kind"] == "public_read" for item in mapped["operations"]["status"])
         }
-        self.assertEqual(len(previously_checked_pairs), 15)
+        self.assertEqual(len(previously_checked_pairs), 16)
         for pair in previously_checked_pairs:
             mapped = self.evidence[pair]["operations"]
             self.assertEqual(mapped["addressed_notice"], [])

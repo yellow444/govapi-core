@@ -890,6 +890,28 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "FIN",
+      "service_name": "PRH Trade Register company status",
+      "service_id": "fin-prh-trade-register-company-status",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "public_read",
+            "environment": "One exact corporate record match was read through Core's source MCP stdio interface. Source attribution and CC BY 4.0 were present. The source record's lastModified timezone is unspecified; the Core observation time is UTC. No identifier, name, address or raw provider row was retained. This is a public status read only, not filing, notice, delivery or receipt evidence.",
+            "ref": "docs/countries/fi/PRH_COMPANY_STATUS.md#verification",
+            "observed_at": "2026-12-01T20:33:34.321051Z",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }

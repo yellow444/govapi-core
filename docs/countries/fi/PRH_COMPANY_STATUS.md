@@ -20,4 +20,8 @@ The API schema labels `tradeRegisterStatus` as the company's Finnish Trade Regis
 
 Core verifies one exact Business ID match and returns only the Trade Register status code, Business ID status code, company-situation codes and dates, registration/end dates, source record modification time, and Core read time. Names, addresses, website, contact details, and raw provider rows are not returned. A missing record, multiple matches and service/response failures are reported separately. Core does not interpret codes as an approval, read the separate registered-notifications API, or establish that a filing was received, processed or delivered.
 
-PRH requires source attribution and licenses the data under CC BY 4.0. Core identifies the Finnish Patent and Registration Office (PRH) and links to the source and license. No PRH company record has been verified through a provider call in this release candidate. A local fixture test is not provider acceptance evidence. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+PRH requires source attribution and licenses the data under CC BY 4.0. Core identifies the Finnish Patent and Registration Office (PRH) and links to the source and license. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Verification
+
+On 2026-12-01 at 20:33:34.321051 UTC, one exact corporate record match was read through Core's source MCP stdio interface. Source attribution and the CC BY 4.0 license were present. The source record's `lastModified` timezone is unspecified; this UTC timestamp is the Core observation time. No identifier, name, address or raw provider row was retained. This observation covers one public status read only; it does not verify a filing, notice, delivery, receipt, provider TEST flow or Bell behavior.
