@@ -61,6 +61,7 @@ output { display: block; overflow-wrap: anywhere; margin-top: 15px; padding: 8px
 .operation-evidence-list { margin: 0; padding-left: 18px; }
 .operation-evidence-list li { margin-bottom: 5px; overflow-wrap: anywhere; }
 .operation-evidence-kind { display: inline-block; margin-right: 5px; padding: 1px 6px; border-radius: 4px; background: #eaf2f6; color: #233f53; font-size: .87rem; font-weight: 650; }
+.operation-evidence-next-step { margin: 8px 0 0; overflow-wrap: anywhere; }
 .bell-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .bell-title h2 { margin: 0; }
 #messages { margin: 0; padding: 0; list-style: none; }

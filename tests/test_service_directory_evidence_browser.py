@@ -49,7 +49,16 @@ class ServiceDirectoryEvidenceBrowserTests(unittest.TestCase):
                 else:
                     route.abort()
 
+            def bind_togo_notice_step(route):
+                response = route.fetch()
+                payload = response.json()
+                service = next(item for item in payload["services"]
+                               if item["name"] == "SNCJ individual criminal-record extract (B3 or CJE)")
+                service["deferred_check"]["operations"] = ["addressed_notice"]
+                route.fulfill(response=response, json=payload)
+
             page.route("**/*", allow_loopback_only)
+            page.route("**/api/service-directory/TGO", bind_togo_notice_step)
             page.goto(base_url)
             page.locator("#service-directory summary").click()
             select = page.locator("#directory-country")
@@ -83,6 +92,18 @@ class ServiceDirectoryEvidenceBrowserTests(unittest.TestCase):
             self.assertNotIn("Provider TEST", evidence.inner_text())
 
             page.set_viewport_size({"width": 390, "height": 844})
+            self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
+
+            select.select_option("TGO")
+            expect(cards).to_contain_text("SNCJ individual criminal-record extract (B3 or CJE)")
+            togo_service = cards.locator("section").filter(
+                has=page.get_by_role("heading", name="SNCJ individual criminal-record extract (B3 or CJE)"))
+            evidence = togo_service.locator("details").filter(has_text="Typed operation evidence")
+            evidence.locator("summary").click()
+            notice = evidence.locator("dl").locator("dd").nth(3)
+            expect(notice).to_contain_text("Operator next step:")
+            expect(notice).to_contain_text("Match a correction or ready notice to delivery")
+            expect(togo_service).not_to_contain_text("Deferred operator check")
             self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
 
             select.select_option("NGA")

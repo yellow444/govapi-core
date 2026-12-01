@@ -5,7 +5,8 @@ import tempfile
 import unittest
 from urllib.parse import urlsplit
 
-from service_directory import OPERATIONS, country_list, load_operation_evidence, service_directory, source_links
+from service_directory import (OPERATIONS, bind_deferred_check_operations, country_list,
+                               load_operation_evidence, service_directory, source_links)
 
 
 class ServiceDirectoryTest(unittest.TestCase):
@@ -204,6 +205,40 @@ class ServiceDirectoryTest(unittest.TestCase):
                     path.write_text(json.dumps(payload), encoding="utf-8")
                     with self.assertRaisesRegex(ValueError, message):
                         load_operation_evidence(path)
+
+    def test_deferred_check_binding_is_optional_explicit_and_preserves_existing_task(self):
+        source = Path(__file__).resolve().parents[1] / "docs/countries/OPERATION_EVIDENCE.json"
+        payload = json.loads(source.read_text(encoding="utf-8"))
+        togo = next(row for row in payload["services"] if row["jurisdiction"] == "TGO")
+        original_operations = copy.deepcopy(togo["operations"])
+        togo["deferred_check_operations"] = ["addressed_notice"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "evidence.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            mapped = load_operation_evidence(path)[("TGO", togo["service_name"])]
+        self.assertEqual(mapped["deferred_check_operations"], ["addressed_notice"])
+        self.assertEqual(mapped["operations"], original_operations)
+
+        check = service_directory()["TGO"]["services"]
+        check = next(row["deferred_check"] for row in check if row["name"] == togo["service_name"])
+        bound = bind_deferred_check_operations(check, mapped["deferred_check_operations"])
+        self.assertEqual(bound["operations"], ["addressed_notice"])
+        self.assertEqual(bound["role_and_access"], check["role_and_access"])
+        self.assertEqual(bound["instructions"], check["instructions"])
+        self.assertNotIn("operations", check)
+        self.assertIs(bind_deferred_check_operations(check, []), check)
+
+    def test_deferred_check_binding_rejects_unknown_duplicate_and_malformed_keys(self):
+        source = Path(__file__).resolve().parents[1] / "docs/countries/OPERATION_EVIDENCE.json"
+        cases = (["unknown_operation"], ["status", "status"], "status", [None])
+        for binding in cases:
+            payload = json.loads(source.read_text(encoding="utf-8"))
+            payload["services"][0]["deferred_check_operations"] = binding
+            with self.subTest(binding=binding), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "evidence.json"
+                path.write_text(json.dumps(payload), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Invalid deferred-check operation keys"):
+                    load_operation_evidence(path)
 
     def test_local_fixture_cannot_be_promoted_to_a_provider_receipt_or_notice(self):
         source = Path(__file__).resolve().parents[1] / "docs/countries/OPERATION_EVIDENCE.json"

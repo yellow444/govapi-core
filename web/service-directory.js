@@ -16,15 +16,30 @@ const serviceDirectoryEvidence = (() => {
     provider_test: "Provider TEST",
     human_deferred: "Human deferred",
   });
+  const unusableCheckText = new Set(["", "unknown", "tbd", "tbc", "to be determined", "not known", "not applicable", "n/a", "none"]);
 
-  function rows(service) {
+  function usableCheckText(value) {
+    return typeof value === "string" && !unusableCheckText.has(value.trim().toLowerCase());
+  }
+
+  function model(service) {
     if (!service || !service.operations || typeof service.operations !== "object") return null;
-    return operations.map(([key, label]) => {
+    const check = service.deferred_check;
+    const operationKeys = check && check.operations;
+    const bindingValid = Array.isArray(operationKeys) && operationKeys.length > 0 &&
+      operationKeys.every(key => operations.some(([known]) => known === key)) &&
+      new Set(operationKeys).size === operationKeys.length &&
+      usableCheckText(check.role_and_access) && usableCheckText(check.instructions);
+    const rows = operations.map(([key, label]) => {
       const evidence = Array.isArray(service.operations[key]) ? service.operations[key] : [];
       return {
         key,
         label,
         state: evidence.length ? "recorded" : "unknown",
+        nextStep: bindingValid && operationKeys.includes(key) ? {
+          roleAndAccess: check.role_and_access,
+          instructions: check.instructions,
+        } : null,
         evidence: evidence.map(item => ({
           kindLabel: kinds[item.kind] || "Unknown evidence kind",
           environment: typeof item.environment === "string" ? item.environment : "",
@@ -32,9 +47,10 @@ const serviceDirectoryEvidence = (() => {
         })),
       };
     });
+    return {operations: rows, deferredCheckBound: bindingValid};
   }
 
-  return Object.freeze({rows});
+  return Object.freeze({model});
 })();
 
 if (typeof window !== "undefined") window.serviceDirectoryEvidence = serviceDirectoryEvidence;
@@ -99,8 +115,8 @@ if (typeof module !== "undefined" && module.exports) module.exports = serviceDir
         }
         section.append(fields);
         addSources(section, service.sources);
-        const evidenceRows = serviceDirectoryEvidence.rows(service);
-        if (!evidenceRows) {
+        const evidenceModel = serviceDirectoryEvidence.model(service);
+        if (!evidenceModel) {
           const unknownEvidence = node("p", "Typed operation evidence is unclassified; no explicit service mapping is recorded.");
           unknownEvidence.className = "operation-evidence-unknown";
           section.append(unknownEvidence);
@@ -108,7 +124,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = serviceDir
           const evidenceDetails = node("details", "");
           evidenceDetails.append(node("summary", "Typed operation evidence"));
           const evidenceFields = node("dl", "");
-          for (const operation of evidenceRows) {
+          for (const operation of evidenceModel.operations) {
             evidenceFields.append(node("dt", operation.label));
             const value = node("dd", "");
             if (operation.state === "unknown") {
@@ -127,13 +143,21 @@ if (typeof module !== "undefined" && module.exports) module.exports = serviceDir
               }
               value.append(items);
             }
+            if (operation.nextStep) {
+              const nextStep = node("p", "");
+              nextStep.className = "operation-evidence-next-step";
+              nextStep.append(node("strong", "Operator next step: "),
+                document.createTextNode(operation.nextStep.roleAndAccess + ". "),
+                document.createTextNode(operation.nextStep.instructions));
+              value.append(nextStep);
+            }
             evidenceFields.append(value);
           }
           evidenceDetails.append(evidenceFields);
           section.append(evidenceDetails);
         }
         const check = service.deferred_check;
-        if (check) {
+        if (check && !(evidenceModel && evidenceModel.deferredCheckBound)) {
           const details = node("details", "");
           const instructions = node("dl", "");
           instructions.append(node("dt", "Eligible operator and access"), node("dd", check.role_and_access),

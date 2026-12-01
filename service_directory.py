@@ -46,6 +46,13 @@ def evidence_text(text):
     return plain(text)
 
 
+def bind_deferred_check_operations(deferred_check, operation_keys):
+    """Associate an existing queue check with explicitly selected operations."""
+    if not operation_keys:
+        return deferred_check
+    return {**deferred_check, "operations": list(operation_keys)}
+
+
 def load_operation_evidence(path=OPERATION_EVIDENCE):
     """Load and validate the additive, explicitly mapped operation evidence."""
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -65,6 +72,12 @@ def load_operation_evidence(path=OPERATION_EVIDENCE):
         if not isinstance(service_id, str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", service_id) or service_id in service_ids:
             raise ValueError(f"Invalid or duplicate service_id for {key}")
         service_ids.add(service_id)
+        deferred_check_operations = record.get("deferred_check_operations", [])
+        if (not isinstance(deferred_check_operations, list)
+                or any(not isinstance(operation, str) or operation not in OPERATIONS
+                       for operation in deferred_check_operations)
+                or len(deferred_check_operations) != len(set(deferred_check_operations))):
+            raise ValueError(f"Invalid deferred-check operation keys for {key}")
         operations = record.get("operations")
         if not isinstance(operations, dict) or set(operations) != set(OPERATIONS):
             raise ValueError(f"Operation list must explicitly cover {OPERATIONS} for {key}")
@@ -100,6 +113,8 @@ def load_operation_evidence(path=OPERATION_EVIDENCE):
                 if operation in {"addressed_notice", "receipt"} and item["kind"] in {"local_fixture", "offline"}:
                     raise ValueError(f"Local processing evidence cannot establish {operation} for {key}")
         mapped[key] = {"service_id": service_id, "operations": operations}
+        if deferred_check_operations:
+            mapped[key]["deferred_check_operations"] = deferred_check_operations
     current_services = set()
     for row in table_rows("OPERATIONS.md"):
         match = COUNTRY.fullmatch(row[0])
@@ -148,7 +163,14 @@ def service_directory():
         }
         evidence_key = (code, name)
         if evidence_key in operation_evidence:
-            service.update(operation_evidence[evidence_key])
+            mapped_evidence = operation_evidence[evidence_key]
+            service.update({
+                "service_id": mapped_evidence["service_id"],
+                "operations": mapped_evidence["operations"],
+            })
+            service["deferred_check"] = bind_deferred_check_operations(
+                service["deferred_check"], mapped_evidence.get("deferred_check_operations", [])
+            )
             used_evidence_keys.add(evidence_key)
         entry["services"].append(service)
     if checks:
