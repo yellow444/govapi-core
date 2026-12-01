@@ -70,6 +70,30 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(lie["receipt"], [])
         self.assertEqual(lie["local_observation"], [])
 
+    def test_singapore_gebiz_is_a_public_status_read_only(self):
+        service_key = ("SGP", "Ministry of Finance · Government Procurement via GeBIZ")
+        operations = self.evidence[service_key]["operations"]
+        self.assertEqual([item["kind"] for item in operations["status"]], ["public_read"])
+        read = operations["status"][0]
+        self.assertEqual(read["observed_at"], "2026-12-01T19:32:53+00:00")
+        self.assertIn("Awarded to Suppliers", read["environment"])
+        self.assertIn("6/9/2021", read["environment"])
+        self.assertIn("refresh time was unavailable", read["environment"])
+        self.assertIn("Source and licence attribution were present", read["environment"])
+        self.assertIn("events were empty", read["environment"])
+        self.assertIn("not a provider TEST session", read["environment"])
+        self.assertNotIn("ACR000ETT21000001", read["environment"])
+        self.assertEqual(read["independent_ref"],
+                         "https://data.gov.sg/datasets/d_acde1106003906a75c3fa052592f2fcb/view")
+        self.assertEqual(operations["submission"], [])
+        self.assertEqual(operations["provider_event"], [])
+        self.assertEqual(operations["addressed_notice"], [])
+        self.assertEqual(operations["receipt"], [])
+        self.assertEqual(operations["local_observation"], [])
+        summary = summarize(self.directory, self.evidence)["operations"]["status"]
+        self.assertIn(service_key, summary["kind_services"]["public_read"])
+        self.assertNotIn(service_key, summary["kind_services"]["provider_test"])
+
     def test_japan_mocked_notice_list_is_not_delivery_or_receipt(self):
         japan = self.evidence[("JPN", "e-Gov verification applications and notices")]["operations"]
         self.assertEqual([item["kind"] for item in japan["status"]], ["local_fixture"])
