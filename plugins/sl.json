@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "sl",
+  "country": "Sierra Leone",
+  "platform": "NPPA · published signed contracts",
+  "summary": "Check the date NPPA published for one signed contract in its 2021 or first-quarter 2022 register.",
+  "status_adapter": "nppa-signed-contract",
+  "bell": true,
+  "fields": {
+    "description": "Example Sierra Leone signed contract"
+  },
+  "steps": [
+    {
+      "title": "Find the published contract",
+      "detail": "Select the edition, procurement reference, procuring entity and winning supplier from the same signed-contract table.",
+      "source": "NPPA contract awards",
+      "url": "https://nppa.gov.sl/contract-awards/"
+    },
+    {
+      "title": "Read the signature date",
+      "detail": "Configure a private alias. Check the signed date in Core and retain the first observation in Bell.",
+      "source": "Sierra Leone guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/sl/README.md"
+    }
+  ]
+}
