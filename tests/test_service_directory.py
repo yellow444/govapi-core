@@ -207,7 +207,19 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(thailand["operations"]["provider_event"], [])
         self.assertEqual(thailand["operations"]["addressed_notice"], [])
         self.assertEqual(thailand["operations"]["receipt"], [])
-        self.assertEqual(len(load_operation_evidence()), 25)
+        sidecar_path = Path(__file__).resolve().parents[1] / "docs/countries/OPERATION_EVIDENCE.json"
+        sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        sidecar_bindings = {
+            (row["jurisdiction"], row["service_name"], row["service_id"])
+            for row in sidecar["services"]
+        }
+        surfaced_bindings = {
+            (code, service["name"], service["service_id"])
+            for code, country in directory.items()
+            for service in country["services"]
+            if "operations" in service
+        }
+        self.assertEqual(surfaced_bindings, sidecar_bindings)
         altinn = next(s for s in directory["NOR"]["services"] if s["name"] == expected["NOR"][0])
         suomi = next(s for s in directory["FIN"]["services"] if s["name"] == "Suomi.fi Messages")
         bulgaria = next(s for s in directory["BGR"]["services"] if s["name"] == expected["BGR"][0])
