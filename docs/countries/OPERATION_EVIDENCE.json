@@ -772,6 +772,21 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "PER",
+      "service_name": "SUNAT electronic billing, daily summary",
+      "service_id": "per-sunat-electronic-billing-daily-summary",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.46.0 test_peru_receipt.py mocks HTTPS with invented values; it distinguishes ticket processing from a matched CDR outcome/date and returns Unconfirmed for missing or mismatched CDR data. No SUNAT traffic occurred. This is local status parsing, not provider receipt evidence.", "ref": "tests/test_peru_receipt.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
