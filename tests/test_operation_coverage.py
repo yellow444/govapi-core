@@ -32,6 +32,22 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertTrue(all(item["kind"] != "public_read" for item in status["addressed_notice"]))
         self.assertTrue(all("register" not in item["environment"].lower() for item in status["addressed_notice"]))
 
+    def test_main96_denmark_estonia_finland_status_reads_are_counted(self):
+        summary = summarize(self.directory, self.evidence)
+        new_status_services = []
+        for code in ("DNK", "EST", "FIN"):
+            for service in self.directory[code]["services"]:
+                mapped = self.evidence.get((code, service["name"]))
+                if mapped and mapped["operations"]["status"]:
+                    new_status_services.append((code, service["name"]))
+                    self.assertTrue(any(item["kind"] == "public_read" for item in mapped["operations"]["status"]))
+        status = summary["operations"]["status"]
+        self.assertEqual(len(new_status_services), 3)
+        self.assertTrue(set(new_status_services).issubset(status["evidence_pairs"]))
+        self.assertEqual(len(status["evidence_pairs"]), 11)
+        self.assertEqual(len(status["kind_services"]["public_read"]), 5)
+        self.assertEqual(status["unclassified_pairs"], 424)
+
     def test_duplicate_records_do_not_inflate_counts_and_omissions_are_unclassified(self):
         evidence = copy.deepcopy(self.evidence)
         mwi_key = ("MWI", "MRA EIS electronic invoices")
@@ -49,7 +65,8 @@ class OperationCoverageTests(unittest.TestCase):
         status = summary["operations"]["status"]
         self.assertEqual(status["kind_services"]["local_fixture"], {mwi_key, bgd_key})
         self.assertEqual(len(status["kind_records"]["local_fixture"]), 2)
-        self.assertEqual(status["unclassified_pairs"], 428)
+        baseline_unclassified = summarize(self.directory, self.evidence)["operations"]["status"]["unclassified_pairs"]
+        self.assertEqual(status["unclassified_pairs"], baseline_unclassified + 1)
 
     def test_queue_discovery_is_complete_dynamic_and_bounded_by_default(self):
         first = render(self.directory, self.evidence)
