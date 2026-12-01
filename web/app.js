@@ -572,6 +572,9 @@ providerForm.addEventListener("submit", async event => {
       const event = data.registration_expired_on ? " · Registration expired " + data.registration_expired_on : " · Cancellation effective " + data.cancellation_effective_on;
       providerResult.textContent += event + " · Notice dated " + data.notice_dated_on;
     }
+    if (profile.id === "lb") {
+      providerResult.textContent = data.published_history.map(entry => entry.date + " · " + entry.status).join(" / ");
+    }
     if (profile.id === "ad") {
       providerResult.textContent = data.published_history.map(entry => entry.report_year + ": " + entry.status).join(" · ");
     }
