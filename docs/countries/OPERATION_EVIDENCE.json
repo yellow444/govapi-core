@@ -77,9 +77,17 @@
         "status": [
           {
             "kind": "provider_test",
-            "environment": "Poland Ministry KSeF TEST",
-            "ref": "docs/countries/pl/KSEF_TEST.md#recorded-synthetic-happy-path",
+            "environment": "Poland Ministry KSeF TEST, seller invoice status",
+            "ref": "docs/countries/pl/KSEF_TEST.md#core-pilot-evidence",
             "observed_at": "2026-11-29",
+            "independent_ref": null,
+            "operation": "status"
+          },
+          {
+            "kind": "provider_test",
+            "environment": "Poland Ministry KSeF TEST, separately authenticated buyer acquisition/read",
+            "ref": "docs/countries/pl/KSEF_BUYER.md#evidence-and-meaning",
+            "observed_at": "2026-11-30",
             "independent_ref": null,
             "operation": "status"
           }
@@ -89,8 +97,8 @@
         "receipt": [
           {
             "kind": "provider_test",
-            "environment": "Poland Ministry KSeF TEST",
-            "ref": "docs/countries/pl/KSEF_TEST.md#recorded-synthetic-happy-path",
+            "environment": "Poland Ministry KSeF TEST, seller-issued UPO",
+            "ref": "docs/countries/pl/KSEF_TEST.md#core-pilot-evidence",
             "observed_at": "2026-11-29",
             "independent_ref": null,
             "operation": "receipt"
@@ -99,7 +107,15 @@
         "local_observation": [
           {
             "kind": "provider_test",
-            "environment": "Local Bell archive sourced from KSeF TEST",
+            "environment": "Local Bell archive of seller UPO match from KSeF TEST",
+            "ref": "docs/countries/pl/KSEF_TEST.md#core-pilot-evidence",
+            "observed_at": "2026-11-29",
+            "independent_ref": null,
+            "operation": "local_observation"
+          },
+          {
+            "kind": "provider_test",
+            "environment": "Local Bell archive of the separate buyer-side KSeF TEST read",
             "ref": "docs/countries/pl/KSEF_BUYER.md#evidence-and-meaning",
             "observed_at": "2026-11-30",
             "independent_ref": null,

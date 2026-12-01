@@ -84,6 +84,12 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(germany["operations"]["submission"][0]["kind"], "provider_test")
         poland = next(s for s in directory["POL"]["services"] if s["name"] == "KSeF FA(3) invoice")
         self.assertEqual(poland["operations"]["receipt"][0]["kind"], "provider_test")
+        self.assertEqual([item["observed_at"] for item in poland["operations"]["status"]], ["2026-11-29", "2026-11-30"])
+        self.assertEqual(poland["operations"]["status"][0]["ref"], "docs/countries/pl/KSEF_TEST.md#core-pilot-evidence")
+        self.assertEqual(poland["operations"]["status"][1]["ref"], "docs/countries/pl/KSEF_BUYER.md#evidence-and-meaning")
+        self.assertEqual(poland["operations"]["receipt"][0]["ref"], "docs/countries/pl/KSEF_TEST.md#core-pilot-evidence")
+        self.assertEqual([item["observed_at"] for item in poland["operations"]["local_observation"]], ["2026-11-29", "2026-11-30"])
+        self.assertEqual(poland["operations"]["provider_event"], [])
         lebanon = next(s for s in directory["LBN"]["services"] if s["name"] == expected["LBN"][0])
         kiribati = next(s for s in directory["KIR"]["services"] if s["name"] == expected["KIR"][0])
         for service in (lebanon, kiribati):
