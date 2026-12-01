@@ -32,21 +32,35 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertTrue(all(item["kind"] != "public_read" for item in status["addressed_notice"]))
         self.assertTrue(all("register" not in item["environment"].lower() for item in status["addressed_notice"]))
 
-    def test_main96_denmark_estonia_finland_status_reads_are_counted(self):
+    def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
-        new_status_services = []
-        for code in ("DNK", "EST", "FIN"):
+        public_status_services = []
+        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX"):
             for service in self.directory[code]["services"]:
                 mapped = self.evidence.get((code, service["name"]))
                 if mapped and mapped["operations"]["status"]:
-                    new_status_services.append((code, service["name"]))
+                    public_status_services.append((code, service["name"]))
                     self.assertTrue(any(item["kind"] == "public_read" for item in mapped["operations"]["status"]))
+                    self.assertEqual(mapped["operations"]["addressed_notice"], [])
+                    self.assertEqual(mapped["operations"]["receipt"], [])
         status = summary["operations"]["status"]
-        self.assertEqual(len(new_status_services), 3)
-        self.assertTrue(set(new_status_services).issubset(status["evidence_pairs"]))
-        self.assertEqual(len(status["evidence_pairs"]), 11)
-        self.assertEqual(len(status["kind_services"]["public_read"]), 5)
-        self.assertEqual(status["unclassified_pairs"], 424)
+        self.assertEqual(len(public_status_services), 9)
+        self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
+        self.assertEqual(len(status["evidence_pairs"]), 17)
+        self.assertEqual(len(status["kind_services"]["public_read"]), 11)
+        self.assertEqual(status["unclassified_pairs"], 418)
+
+    def test_bosnia_provider_publication_date_is_not_an_addressed_notice(self):
+        operations = self.evidence[("BIH", "e-Nabavke public procurement")]["operations"]
+        self.assertEqual(operations["status"][0]["kind"], "public_read")
+        self.assertEqual(operations["provider_event"][0]["kind"], "public_read")
+        self.assertIn("Announced publication date", operations["provider_event"][0]["environment"])
+        self.assertIn("no named recipient", operations["provider_event"][0]["environment"])
+        self.assertEqual(operations["addressed_notice"], [])
+        self.assertEqual(operations["receipt"], [])
+        events = summarize(self.directory, self.evidence)["operations"]["provider_event"]
+        self.assertEqual(len(events["evidence_pairs"]), 2)
+        self.assertEqual(len(events["kind_services"]["public_read"]), 1)
 
     def test_duplicate_records_do_not_inflate_counts_and_omissions_are_unclassified(self):
         evidence = copy.deepcopy(self.evidence)
