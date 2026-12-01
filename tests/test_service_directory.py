@@ -77,8 +77,14 @@ class ServiceDirectoryTest(unittest.TestCase):
             "DNK": ("Folketinget resolution proposals", "dnk-folketinget-resolution-proposals"),
             "EST": ("Rahvaalgatus collective initiatives", "est-rahvaalgatus-collective-initiatives"),
             "FIN": ("Helsinki resident feedback", "fin-helsinki-resident-feedback"),
+            "AUS": ("NSW Planning Portal development applications", "aus-nsw-planning-portal-da"),
+            "NZL": ("Environment Canterbury resource consents", "nzl-environment-canterbury-consents"),
+            "BIH": ("e-Nabavke public procurement", "bih-e-nabavke-award-notice"),
+            "ISR": ("XPLAN / Israel Invoices", "isr-xplan-stage"),
+            "LVA": ("BIS construction cases / e-adrese", "lva-bis-construction-case"),
+            "LUX": ("Chamber of Deputies public petitions", "lux-chamber-petition-edition"),
         }
-        self.assertEqual(len(load_operation_evidence()), 11)
+        self.assertEqual(len(load_operation_evidence()), 17)
         for code, (name, service_id) in expected.items():
             with self.subTest(code=code):
                 service = next(row for row in directory[code]["services"] if row["name"] == name)

@@ -416,6 +416,81 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "AUS",
+      "service_name": "NSW Planning Portal development applications",
+      "service_id": "aus-nsw-planning-portal-da",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "Anonymous NSW public ArcGIS `public-example` read; HTTP 200; published Development Application stage Determined (Approved); application number not retained", "ref": "https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/Planning/Planning_Portal_Application_Tracking/MapServer/0", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [], "addressed_notice": [], "receipt": [], "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "NZL",
+      "service_name": "Environment Canterbury resource consents",
+      "service_id": "nzl-environment-canterbury-consents",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "Anonymous Environment Canterbury ArcGIS `public-example` read; HTTP 200; published status Issued - Active; consent number not retained", "ref": "https://gis.ecan.govt.nz/arcgis/rest/services/Public/Resource_Consents_Active/MapServer/45", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [], "addressed_notice": [], "receipt": [], "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "BIH",
+      "service_name": "e-Nabavke public procurement",
+      "service_id": "bih-e-nabavke-award-notice",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "Anonymous e-Nabavke award-notice read; HTTP 200; record returned as Award notice published; identifiers not retained", "ref": "https://open.ejn.gov.ba/docs/index.html", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [
+          {"operation": "provider_event", "kind": "public_read", "environment": "The same official public record exposed provider Announced publication date 2026-12-01; no named recipient or addressed notice is established; identifiers not retained", "ref": "https://open.ejn.gov.ba/docs/index.html", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "addressed_notice": [], "receipt": [], "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "ISR",
+      "service_name": "XPLAN / Israel Invoices",
+      "service_id": "isr-xplan-stage",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "Anonymous XPLAN public ArcGIS `public-example` read; public layer stage Plan approved; plan number not retained", "ref": "https://ags.iplan.gov.il/arcgisiplan/rest/services/PlanningPublic/Xplan/MapServer/1", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [], "addressed_notice": [], "receipt": [], "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "LVA",
+      "service_name": "BIS construction cases / e-adrese",
+      "service_id": "lva-bis-construction-case",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "Anonymous official CKAN metadata and DataStore reads with the built-in example; published case stage Construction work; case number not retained", "ref": "https://data.gov.lv/dati/eng/dataset/bis_jlyakg7hgslonjnwyrwc6w", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [], "addressed_notice": [], "receipt": [], "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "LUX",
+      "service_name": "Chamber of Deputies public petitions",
+      "service_id": "lux-chamber-petition-edition",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "Anonymous Chamber dataset metadata and CSV read; historical public edition 2025-03-28 records Inadmissible; this is an edition snapshot, not current portal status; petition number and title not retained", "ref": "https://data.public.lu/en/datasets/liste-des-petitions/", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [], "addressed_notice": [], "receipt": [], "local_observation": []
+      }
     }
   ]
 }
