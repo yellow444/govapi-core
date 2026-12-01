@@ -26,6 +26,7 @@ from public_case_watch import WIPO_CASES, WIPO_LABELS, MALDIVES_APPEALS, PUBLIC_
 
 
 COUNTRY_ADAPTERS = {
+    "sl": "nppa-signed-contract",
     **{cc: f"wipo-{cc}-domain-case" for cc in WIPO_CASES},
     "bj": "emecef-test-sale",
     "cd": "edef-test-sale",
@@ -620,6 +621,12 @@ def bind_provider(country, references, config_dir=None):
         for reference in references.values():
             selector(reference.strip())
         return SoftwareApproval(), PublicReadError, "DGI billing software approval"
+    if country == "sl":
+        from adapters.sierra_leone_contracts import NppaContract, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return NppaContract(), PublicReadError, "NPPA published contract"
     if country in WIPO_CASES:
         from adapters.wipo_domain_case import WipoDomainCase, selector
 
@@ -838,6 +845,8 @@ class ProviderStatuses:
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
             max_length = {"ad": 155, "dm": 535, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            if country == "sl":
+                max_length = 560
             if country in WIPO_CASES:
                 max_length = 450
             if (not isinstance(references, dict) or not references or
@@ -933,6 +942,14 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "sl":
+            if watch:
+                from adapters.sierra_leone_contracts import binding
+
+                signed = result["contract_signed_on"]
+                return {"country": "sl", "environment": "prod", "binding": binding(reference, signed),
+                        "code": status_code(result["state"]), "contract_signed_on": signed}
+            return {"kind": kind, **result}
         if country in WIPO_CASES:
             if watch:
                 code = next(code for code, label in WIPO_LABELS.items() if label == result["state"])
