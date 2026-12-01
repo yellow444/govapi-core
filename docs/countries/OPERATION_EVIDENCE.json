@@ -874,6 +874,22 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "BRB",
+      "service_name": "Formal planning applications",
+      "service_id": "brb-formal-planning-applications",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "The guide records two public formal-application reads through Core UI, HTTP and stdio MCP; the results were Submitted and Permitted with each register's dateReceived timestamp. The guide does not state when the reads occurred. This is public-register status, not a permit decision date, personal notice, delivery or filing receipt.", "ref": "docs/countries/bb/README.md", "observed_at": null, "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.47.0 test_barbados_planning.py mocks the search with synthetic records; it accepts Submitted and Permitted and preserves dateReceived, and rejects mismatched, ambiguous, incomplete, non-formal, unknown-status and invalid-date results. No provider request occurred. The field is the register's application-received time, not personal notice or delivery.", "ref": "tests/test_barbados_planning.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
