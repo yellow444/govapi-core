@@ -570,7 +570,7 @@
       "service_id": "brn-court-of-appeal-judgments",
       "operations": {
         "submission": [],
-        "status": [{"operation": "status", "kind": "public_read", "environment": "Official Court of Appeal publication selected by the documented public-example adapter. The published judgment date was 2026-11-10; the adapter read the public page on 2026-12-01 and returns publication status/date only. No provider event or addressed notice is returned.", "ref": "docs/countries/bn/README.md", "observed_at": "2026-12-01", "independent_ref": null}],
+        "status": [{"operation": "status", "kind": "public_read", "environment": "Official Court of Appeal publication selected by the documented public-example adapter. The adapter returned “Judgment published” and decision date 2026-11-10. The page was read on 2026-12-01. No provider event or addressed notice is returned.", "ref": "docs/countries/bn/README.md", "observed_at": "2026-12-01", "independent_ref": null}],
         "provider_event": [],
         "addressed_notice": [],
         "receipt": [],
