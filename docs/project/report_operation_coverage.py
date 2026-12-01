@@ -1,7 +1,9 @@
 """Report typed operation evidence from the local Core catalogue, without network access."""
 
+import argparse
 import json
 from pathlib import Path
+import re
 import sys
 
 
@@ -21,14 +23,43 @@ KIND_ORDER = (
     "provider_test",
     "human_deferred",
 )
-KNOWN_HUMAN_STEPS = {
-    "MWI": "MRA EIS electronic invoices",
+GENERIC_QUEUE_TEXT = {
+    "unknown", "unknown unconfirmed", "unconfirmed", "tbd", "tbc",
+    "to be determined", "not known", "not applicable", "na", "n a", "none",
 }
 
 
 def _record_key(item):
-    """Return a stable identity so a repeated sidecar item does not increase totals."""
+    """Return stable evidence-item identity within one service."""
     return json.dumps(item, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+
+def _has_specific_text(value):
+    if not isinstance(value, str) or not value.strip():
+        return False
+    normalized = re.sub(r"[.,;:!?\-/]+", " ", value.casefold()).strip()
+    normalized = " ".join(normalized.split())
+    return normalized not in GENERIC_QUEUE_TEXT
+
+
+def human_queue_rows(directory):
+    """Return sorted queue entries with both role and task text recorded."""
+    rows = []
+    for code, country in directory.items():
+        for service in country["services"]:
+            deferred = service.get("deferred_check", {})
+            role = deferred.get("role_and_access", "")
+            task = deferred.get("instructions", "")
+            if not (_has_specific_text(role) and _has_specific_text(task)):
+                continue
+            rows.append({
+                "code": code,
+                "country": country["country"],
+                "service": service["name"],
+                "role": role.strip(),
+                "task": task.strip(),
+            })
+    return sorted(rows, key=lambda row: (row["code"], row["service"]))
 
 
 def summarize(directory, operation_evidence):
@@ -57,12 +88,13 @@ def summarize(directory, operation_evidence):
                 continue
             evidence_pairs.add(key)
             summary["services_with_evidence"].add(key)
+            service_id = mapped.get("service_id", service["name"])
             for record_id, item in unique_items.items():
                 kind = item["kind"]
                 if kind not in EVIDENCE_KINDS:
                     raise ValueError(f"Unknown evidence kind: {kind}")
                 by_kind_services[kind].add(key)
-                by_kind_records[kind].add(record_id)
+                by_kind_records[kind].add(((code, service_id), record_id))
         summary["operations"][operation] = {
             "evidence_pairs": evidence_pairs,
             "unclassified_pairs": len(services) - len(evidence_pairs),
@@ -72,8 +104,9 @@ def summarize(directory, operation_evidence):
     return summary
 
 
-def render(directory, operation_evidence):
+def render(directory, operation_evidence, show_queue=False):
     summary = summarize(directory, operation_evidence)
+    queue_rows = human_queue_rows(directory)
     columns = ["Operation", "Services with evidence", "Unique evidence records", "Unclassified service-operation pairs"]
     columns.extend(f"{kind} services / records" for kind in KIND_ORDER)
     lines = [
@@ -102,27 +135,27 @@ def render(directory, operation_evidence):
         )
         lines.append("| " + " | ".join(cells) + " |")
 
-    lines.extend(["", "## Known human-deferred steps", ""])
-    for code, service_name in KNOWN_HUMAN_STEPS.items():
-        country = directory.get(code)
-        if not country:
-            continue
-        for service in country["services"]:
-            if service["name"] != service_name:
-                continue
-            deferred = service["deferred_check"]
-            role = deferred["role_and_access"].replace("—", "-").replace("–", "-").replace(" · ", ": ")
-            instruction = deferred["instructions"].replace("—", "-").replace("–", "-")
-            lines.append(f"- **{country['country']} - {service_name}.** {role}: {instruction}")
     lines.extend([
         "",
-        "These operator checks come from the existing human test queue; the report does not imply they have been completed.",
+        f"Human queue rows with role and non-generic task text recorded: **{len(queue_rows)} / {summary['service_count']}**.",
+        "Blank or generic placeholder fields are excluded. Use `--show-queue` to print the complete sorted role/task rows; this report does not imply completion.",
     ])
+    if show_queue:
+        lines.extend(["", "## Human queue details", ""])
+        for row in queue_rows:
+            role = row["role"].replace("—", "-").replace("–", "-").replace(" · ", ": ")
+            task = row["task"].replace("—", "-").replace("–", "-")
+            lines.append(f"- **{row['country']} ({row['code']}) - {row['service']}.** {role}: {task}")
     return "\n".join(lines) + "\n"
 
 
-def main():
-    print(render(service_directory(), load_operation_evidence()), end="")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Report typed operation evidence from the local Core catalogue.")
+    parser.add_argument("--show-queue", action="store_true", help="print all complete, non-generic human-queue role/task rows")
+    args = parser.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    print(render(service_directory(), load_operation_evidence(), show_queue=args.show_queue), end="")
 
 
 if __name__ == "__main__":
