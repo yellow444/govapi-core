@@ -31,6 +31,7 @@ from adapters.china_samr import clearance_binding
 from adapters.bhutan_acceptance import binding as bhutan_acceptance_binding
 from adapters.macao_dsal import binding as macao_award_binding
 from adapters.ghana_award import award_binding
+from adapters.kiribati_award import binding as ki_binding
 from adapters.vincent_insurers import insurance_binding, selector as insurance_selector
 from adapters.lao_laoreg import registration_binding as lao_registration_binding
 from adapters.uae_ecas import certificate_binding
@@ -977,7 +978,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None, mdex=None, qa_provider=None, wipo_providers=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, ki_provider=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None, mdex=None, qa_provider=None, wipo_providers=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -1063,6 +1064,7 @@ class BellExport:
         self.case_sources["kg"] = (kg_provider[3] if kg_provider else None, kyrgyz_award_binding)
         self.case_sources["xk"] = (xk_provider[3] if xk_provider else None, kosovo_award_binding)
         self.case_sources["mo"] = (mo_provider[3] if mo_provider else None, macao_award_binding)
+        self.case_sources["ki"] = (ki_provider[3] if ki_provider else None, ki_binding)
         self.case_sources["gh"] = (gh_provider[3] if gh_provider else None, award_binding)
         self.case_sources["mn"] = (mn_provider[3] if mn_provider else None, petition_binding)
         self.case_sources["ng"] = (ng_provider[3] if ng_provider else None, registration_binding)
@@ -1153,10 +1155,12 @@ class BellExport:
             allowed_envs = BY_SPT_ENVIRONMENTS
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one Belarus taxpayer or receipt observation.")
-        elif country in ("gm", "kh", "sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh", "tl", "sn", "gd", "bf"):
+        elif country in ("gm", "kh", "sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "ki", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh", "tl", "sn", "gd", "bf"):
             allowed_envs = ("prod",)
             if len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
+            if country == "ki" and any(feed.get(k) != v for k, v in public_attribution(country, "prod").items()):
+                raise ValueError("Expected an attributed Kiribati CPU award observation.")
         elif eis_feed:
             allowed_envs = ("test",)
             if self.ph_references is None or len(feed.get("items", [])) > 1:
@@ -1282,6 +1286,8 @@ class BellExport:
                 raise ValueError("Load the matching Kosovo PPRC archive and supplier selector.")
             if country == "mo" and references is None:
                 raise ValueError("Load the DSAL award alias associated with this archive.")
+            if country == "ki" and references is None:
+                raise ValueError("Load the Kiribati invitation and supplier selection for this archive.")
             if country == "gh" and references is None:
                 raise ValueError("Load the Ghana award alias for the archived supplier and tender.")
             if country == "bd" and references is None:
@@ -1640,9 +1646,11 @@ class BellExport:
                     raise ValueError("The BPPA award observation does not match the selected contract.")
             elif public_feed:
                 match = re.fullmatch(r"watch:([a-z0-9_-]+):([a-z0-9-]+)", item["id"])
-                if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country] or country in ("ae", "cn", "bt", "gh", "ma", "mn", "mo", "ng") and match[1] != pair[0]:
+                if not match or not fixed_alias(match[1]) or match[2] not in PUBLIC_STATES[country] or country in ("ae", "cn", "bt", "ki", "gh", "ma", "mn", "mo", "ng") and match[1] != pair[0]:
                     raise ValueError("Invalid public status observation.")
                 subject = f"{match[1]} · {PUBLIC_STATES[country][match[2]]}"
+                if country == "ki" and (set(item) != {"id", "subject", "received_at"} or item["subject"] != subject):
+                    raise ValueError("The archived CPU award does not match the selected observation.")
                 if country == "ls":
                     try:
                         verified = self.ls_reader.status(reference.strip())
@@ -1995,7 +2003,7 @@ def main():
                                  nav_provider=provider_statuses.providers.get("hu"), ng_provider=provider_statuses.providers.get("ng"),
                                  cn_provider=provider_statuses.providers.get("cn"), rw_provider=provider_statuses.providers.get("rw"), tn_provider=provider_statuses.providers.get("tn"),
                                  bh_provider=provider_statuses.providers.get("bh"), anaf_pilot=anaf_pilot, ssev_pilot=ssev_pilot, feap_pilot=feap_pilot, mydata_pilot=mydata_pilot,
-                                 bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
+                                 bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), ki_provider=provider_statuses.providers.get("ki"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
                                  by_provider=provider_statuses.providers.get("by"), bf_provider=provider_statuses.providers.get("bf"), et_provider=provider_statuses.providers.get("et"), gd_provider=provider_statuses.providers.get("gd"), ad_provider=provider_statuses.providers.get("ad"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
