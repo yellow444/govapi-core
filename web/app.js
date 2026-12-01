@@ -550,6 +550,31 @@ providerForm.addEventListener("submit", async event => {
       providerEvents.lastElementChild.append(source, document.createTextNode(" · Licence: "), licence);
       return;
     }
+    if (profile.id === "fi" && data.kind === "PRH Finnish Trade Register company status") {
+      providerResult.textContent = `${data.state} · Trade Register status code ${data.trade_register_status_code}`;
+      if (data.business_id_status_code) providerResult.textContent += " · Business ID status code " + data.business_id_status_code;
+      if (data.registration_date) providerResult.textContent += " · Registered " + data.registration_date;
+      if (data.end_date) providerResult.textContent += " · End date " + data.end_date;
+      if (data.record_last_modified) providerResult.textContent += " · Source record last modified " + data.record_last_modified + " (timezone not specified)";
+      if (data.read_at) providerResult.textContent += " · Core read at " + data.read_at;
+      providerEvents.replaceChildren(...data.company_situations.map(item => node("li", [
+        "Company situation code " + item.code,
+        item.registered_on && "Registered " + item.registered_on,
+        item.ended_on && "Ended " + item.ended_on,
+      ].filter(Boolean).join(" · "))));
+      providerEvents.append(node("li", data.attribution));
+      const source = document.createElement("a");
+      source.href = "https://avoindata.prh.fi/en";
+      source.rel = "noopener noreferrer";
+      source.textContent = "PRH open data";
+      const licence = document.createElement("a");
+      licence.href = "https://creativecommons.org/licenses/by/4.0/";
+      licence.rel = "noopener noreferrer";
+      licence.textContent = "CC BY 4.0";
+      providerEvents.append(node("li", "Source: "));
+      providerEvents.lastElementChild.append(source, document.createTextNode(" · Licence: "), licence);
+      return;
+    }
     providerResult.textContent = data.decision_date
       ? data.state + " · Decision date " + data.decision_date
       : data.state;

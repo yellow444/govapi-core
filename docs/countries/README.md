@@ -74,7 +74,7 @@ The directory covers 193 UN member states and five additional GTMI jurisdictions
 | [Kyrgyzstan](kg/README.md) | Tunduk and X-Road | Request a test contract service from a local participant | — |
 | [Uzbekistan](uz/README.md) | NAPP crypto-exchange licences and MyGov | Read the reissue order date and the separate licence issue date for the selected exchange | [Core and Bell](../../plugins/uz.json) |
 | [Kuwait](kw/README.md) | CBK e-Money Services Providers register | Read one company’s Small or Large class | [Core and Bell](../../plugins/kw.json) |
-| [Finland](fi/README.md) | Helsinki Open311 and Suomi.fi Messages REST | Read published resident feedback status in Helsinki or matching outbound QA message events | [Read-only](../../plugins/fi.json) |
+| [Finland](fi/README.md) | PRH YTJ company status, Helsinki Open311 and Suomi.fi Messages REST | Read a public Trade Register status, published resident feedback status in Helsinki or matching outbound QA message events | [Read-only](../../plugins/fi.json) · [PRH company status](fi/PRH_COMPANY_STATUS.md) |
 | [Italy](it/README.md) | pagoPA App IO | Send one standard sandbox message and follow its sending state and creation time | [Core and Bell](../../plugins/it.json) |
 | [Japan](jp/README.md) | e-Gov Electronic Application API v2 | Read a verification filing and observe one selected notice | [Core and Bell](../../plugins/jp.json) |
 | [Monaco](mc/README.md) | Tribunal Suprême · planning | Read one court decision's date and publication state | [Reader](../../plugins/mc.json) |

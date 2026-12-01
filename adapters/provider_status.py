@@ -513,18 +513,23 @@ def bind_provider(country, references, config_dir=None):
         from adapters.message_status import SuomiMessagesQA, SubmissionStatusError
 
         from adapters.helsinki_feedback import FinlandRecords, KIND, REFERENCE
+        from adapters.prh_company_status import KIND as PRH_KIND, PrhCompanyStatus, parse_reference as parse_prh_reference
 
         values = [ref.strip() for ref in references.values()]
         public = [ref for ref in values if ref.startswith("helsinki:")]
+        prh_refs = [ref for ref in values if ref.startswith("prh:")]
         if any(not REFERENCE.fullmatch(ref) for ref in public):
             raise ValueError("Invalid Helsinki public feedback reference.")
-        qa_refs = [ref for ref in values if not ref.startswith("helsinki:")]
+        for ref in prh_refs:
+            parse_prh_reference(ref)
+        qa_refs = [ref for ref in values if not ref.startswith(("helsinki:", "prh:"))]
         qa = None
         if qa_refs:
             qa = SuomiMessagesQA(setting("GOVAPI_FI_STATUS_TOKEN"), setting("GOVAPI_FI_STATUS_SERVICE"), qa_refs)
-        if not public:
+        if not public and not prh_refs:
             return qa, SubmissionStatusError, "outbound message event"
-        return FinlandRecords(qa), SubmissionStatusError, "Finnish records" if qa_refs else KIND
+        kind = "Finnish records" if qa_refs or (public and prh_refs) else PRH_KIND if prh_refs else KIND
+        return FinlandRecords(qa, PrhCompanyStatus() if prh_refs else None), SubmissionStatusError, kind
     if country == "my":
         from adapters.submission_status import MyInvoisSandbox, SubmissionStatusError
 
@@ -876,7 +881,7 @@ class ProviderStatuses:
             try:
                 client, errors, kind = bind_provider(country, references, path.parent)
             except ValueError as error:
-                if str(error).startswith(("Set GOVAPI_", "Set UPVS_ENV", "Install cryptography in the Core environment")):
+                if str(error).startswith(("Set GOVAPI_", "Set UPVS_ENV", "Install cryptography in the Core environment", "Use prh:")):
                     raise
                 raise ValueError(f"Invalid local provider credentials for {country}.") from None
             self.providers[country] = (client, errors, kind, references)
@@ -961,6 +966,8 @@ class ProviderStatuses:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error as provider_error:
             if country == "sg":
+                raise ProviderStatusError(str(provider_error)) from None
+            if country == "fi" and reference.startswith("prh:"):
                 raise ProviderStatusError(str(provider_error)) from None
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
         if country == "sl":
@@ -1326,6 +1333,12 @@ class ProviderStatuses:
             if "updated_datetime" in result:
                 output.update(updated_datetime=result["updated_datetime"], source=result["source"],
                               source_url=result["source_url"], environment="prod")
+            if "trade_register_status_code" in result:
+                output.update((key, result[key]) for key in (
+                    "trade_register_status_code", "business_id_status_code", "company_situations",
+                    "registration_date", "end_date", "record_last_modified", "read_at", "source",
+                    "source_url", "licence_url", "attribution", "environment",
+                ))
         if country == "mk":
             output.update(contract_date=result["contract_date"], bureau_dispatch_date=result["bureau_dispatch_date"],
                           source=result["source"])

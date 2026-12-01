@@ -2,12 +2,18 @@
   "schema": 1,
   "id": "fi",
   "country": "Finland",
-  "platform": "Helsinki feedback and Suomi.fi Messages QA",
-  "summary": "Read public Helsinki feedback status or check outbound Suomi.fi QA events for your service.",
+  "platform": "PRH Finnish Trade Register, Helsinki feedback and Suomi.fi Messages QA",
+  "summary": "Read public Finnish company status, published Helsinki feedback status or outbound Suomi.fi QA events for your service.",
   "bell": true,
   "status_adapter": "suomi-qa-events",
   "fields": {"message": "Sample QA message label"},
   "steps": [
+    {
+      "title": "Read Finnish Trade Register company status",
+      "detail": "Map a local alias to prh:<Business ID>. Core requests one exact company record from PRH YTJ open data and returns allowlisted source status codes and dates. This does not read a filing receipt or prove delivery.",
+      "source": "PRH YTJ Open Data API",
+      "url": "https://avoindata.prh.fi/en/info/swagger-ui"
+    },
     {
       "title": "Track published feedback in Helsinki",
       "detail": "Map a local alias to helsinki:<public request ID>. Read the city processing status and latest update without a key.",

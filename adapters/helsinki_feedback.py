@@ -46,10 +46,15 @@ def published_feedback(raw, expected):
 
 
 class FinlandRecords:
-    def __init__(self, qa):
+    def __init__(self, qa, prh=None):
         self.qa = qa
+        self.prh = prh
 
     def status(self, reference):
+        if reference.startswith("prh:"):
+            if self.prh is None:
+                raise ValueError("Configure a PRH company status reference.")
+            return self.prh.status(reference)
         if not reference.startswith("helsinki:"):
             if self.qa is None:
                 raise ValueError("Configure a Suomi.fi QA sender to read its outbound events.")
