@@ -1,4 +1,47 @@
+const serviceDirectoryEvidence = (() => {
+  const operations = [
+    ["submission", "Submission"],
+    ["status", "Status"],
+    ["provider_event", "Provider event"],
+    ["addressed_notice", "Addressed notice"],
+    ["receipt", "Receipt"],
+    ["local_observation", "Local observation"],
+  ];
+  const kinds = Object.freeze({
+    source_only: "Source only",
+    local_fixture: "Local fixture",
+    offline: "Offline",
+    operator_saved: "Operator saved",
+    public_read: "Official public read",
+    provider_test: "Provider TEST",
+    human_deferred: "Human deferred",
+  });
+
+  function rows(service) {
+    if (!service || !service.operations || typeof service.operations !== "object") return null;
+    return operations.map(([key, label]) => {
+      const evidence = Array.isArray(service.operations[key]) ? service.operations[key] : [];
+      return {
+        key,
+        label,
+        state: evidence.length ? "recorded" : "unknown",
+        evidence: evidence.map(item => ({
+          kindLabel: kinds[item.kind] || "Unknown evidence kind",
+          environment: typeof item.environment === "string" ? item.environment : "",
+          observedAt: typeof item.observed_at === "string" ? item.observed_at : "",
+        })),
+      };
+    });
+  }
+
+  return Object.freeze({rows});
+})();
+
+if (typeof window !== "undefined") window.serviceDirectoryEvidence = serviceDirectoryEvidence;
+if (typeof module !== "undefined" && module.exports) module.exports = serviceDirectoryEvidence;
+
 (() => {
+  if (typeof document === "undefined") return;
   const directory = document.getElementById("service-directory");
   const country = document.getElementById("directory-country");
   const status = document.getElementById("directory-status");
@@ -56,6 +99,39 @@
         }
         section.append(fields);
         addSources(section, service.sources);
+        const evidenceRows = serviceDirectoryEvidence.rows(service);
+        if (!evidenceRows) {
+          const unknownEvidence = node("p", "Typed operation evidence is unclassified; no explicit service mapping is recorded.");
+          unknownEvidence.className = "operation-evidence-unknown";
+          section.append(unknownEvidence);
+        } else {
+          const evidenceDetails = node("details", "");
+          evidenceDetails.append(node("summary", "Typed operation evidence"));
+          const evidenceFields = node("dl", "");
+          for (const operation of evidenceRows) {
+            evidenceFields.append(node("dt", operation.label));
+            const value = node("dd", "");
+            if (operation.state === "unknown") {
+              value.textContent = "Unknown (no typed record)";
+            } else {
+              const items = node("ul", "");
+              items.className = "operation-evidence-list";
+              for (const item of operation.evidence) {
+                const entry = node("li", "");
+                const label = node("span", item.kindLabel);
+                label.className = "operation-evidence-kind";
+                entry.append(label);
+                if (item.environment) entry.append(document.createTextNode(" " + item.environment));
+                if (item.observedAt) entry.append(document.createTextNode(" (observed " + item.observedAt + ")"));
+                items.append(entry);
+              }
+              value.append(items);
+            }
+            evidenceFields.append(value);
+          }
+          evidenceDetails.append(evidenceFields);
+          section.append(evidenceDetails);
+        }
         const check = service.deferred_check;
         if (check) {
           const details = node("details", "");
