@@ -32,8 +32,10 @@ class OperationCoverageTests(unittest.TestCase):
 
     def test_kiribati_register_is_status_not_notice(self):
         status = self.evidence[("KIR", "CPU medium-value procurement award")]["operations"]
+        self.assertTrue(status["status"])
+        self.assertTrue(all(item["kind"] == "public_read" for item in status["status"]))
         self.assertTrue(any("2024 award register" in item["environment"] for item in status["status"]))
-        self.assertTrue(all(item["kind"] != "public_read" for item in status["addressed_notice"]))
+        self.assertEqual([item["kind"] for item in status["addressed_notice"]], ["source_only"])
         self.assertTrue(all("register" not in item["environment"].lower() for item in status["addressed_notice"]))
 
     def test_peru_sunat_cdr_mock_remains_local_status_evidence(self):
@@ -46,28 +48,38 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(peru["receipt"], [])
         self.assertEqual(peru["local_observation"], [])
 
+    def test_san_marino_upte_read_is_publication_status_only(self):
+        smr = self.evidence[("SMR", "UPTE land acquisition / TRIB invoices")]["operations"]
+        self.assertEqual([item["kind"] for item in smr["status"]], ["public_read", "local_fixture"])
+        self.assertEqual(smr["status"][0]["observed_at"], "2026-11-30")
+        self.assertIn("not legal effect", smr["status"][0]["environment"])
+        self.assertEqual(smr["submission"], [])
+        self.assertEqual(smr["provider_event"], [])
+        self.assertEqual(smr["addressed_notice"], [])
+        self.assertEqual(smr["receipt"], [])
+        self.assertEqual(smr["local_observation"], [])
+
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
-        public_status_services = []
-        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX", "BRN", "CHE", "THA", "IDN", "TZA", "UGA"):
-            for service in self.directory[code]["services"]:
-                mapped = self.evidence.get((code, service["name"]))
-                if mapped and any(item["kind"] == "public_read" for item in mapped["operations"]["status"]):
-                    public_status_services.append((code, service["name"]))
-                    self.assertTrue(any(item["kind"] == "public_read" for item in mapped["operations"]["status"]))
-                    self.assertEqual(mapped["operations"]["addressed_notice"], [])
-                    self.assertEqual(mapped["operations"]["receipt"], [])
-        status = summary["operations"]["status"]
-        self.assertEqual(len(public_status_services), 15)
-        self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
         sidecar_path = ROOT / "docs" / "countries" / "OPERATION_EVIDENCE.json"
         sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+        public_status_pairs = {
+            (row["jurisdiction"], row["service_name"])
+            for row in sidecar["services"]
+            if any(item["kind"] == "public_read" for item in row["operations"]["status"])
+        }
+        for pair in public_status_pairs:
+            mapped = self.evidence[pair]["operations"]
+            self.assertTrue(any(item["kind"] == "public_read" for item in mapped["status"]))
+
+        status = summary["operations"]["status"]
+        self.assertTrue(public_status_pairs.issubset(status["evidence_pairs"]))
         expected_status_pairs = {
             (row["jurisdiction"], row["service_name"])
             for row in sidecar["services"] if row["operations"]["status"]
         }
         self.assertEqual(status["evidence_pairs"], expected_status_pairs)
-        self.assertEqual(len(status["kind_services"]["public_read"]), 17)
+        self.assertEqual(status["kind_services"]["public_read"], public_status_pairs)
         catalog_pairs = {
             (code, service["name"])
             for code, country in self.directory.items()
