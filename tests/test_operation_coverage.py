@@ -59,6 +59,17 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(smr["receipt"], [])
         self.assertEqual(smr["local_observation"], [])
 
+    def test_liechtenstein_fma_report_read_keeps_edition_and_read_time_distinct(self):
+        lie = self.evidence[("LIE", "FMA quarterly trustee-company licence changes")]["operations"]
+        self.assertEqual([item["kind"] for item in lie["status"]], ["public_read", "local_fixture"])
+        self.assertIsNone(lie["status"][0]["observed_at"])
+        self.assertIn("edition date is not a read timestamp", lie["status"][0]["environment"])
+        self.assertEqual(lie["submission"], [])
+        self.assertEqual(lie["provider_event"], [])
+        self.assertEqual(lie["addressed_notice"], [])
+        self.assertEqual(lie["receipt"], [])
+        self.assertEqual(lie["local_observation"], [])
+
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         sidecar_path = ROOT / "docs" / "countries" / "OPERATION_EVIDENCE.json"
