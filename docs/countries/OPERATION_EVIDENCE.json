@@ -2,6 +2,21 @@
   "schema_version": 1,
   "services": [
     {
+      "jurisdiction": "IDN",
+      "service_name": "Central Java LaporGub public complaints",
+      "service_id": "idn-central-java-laporgub-public-complaints",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "The guide records two public provincial complaint detail reads through Core’s interface and read-only MCP; returned badges were Verifikasi and Selesai. The guide does not date those reads, and no fresh provider request was made in this review. These are portal status values, not private notices or delivery timestamps.", "ref": "docs/countries/id/README.md", "observed_at": null, "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
       "jurisdiction": "DEU",
       "service_name": "FIT-Connect",
       "service_id": "deu-fit-connect",
@@ -571,6 +586,25 @@
       "operations": {
         "submission": [],
         "status": [{"operation": "status", "kind": "public_read", "environment": "Official Court of Appeal publication selected by the documented public-example adapter. The adapter returned “Judgment published” and decision date 2026-11-10. The page was read on 2026-12-01. No provider event or addressed notice is returned.", "ref": "docs/countries/bn/README.md", "observed_at": "2026-12-01", "independent_ref": null}],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "GBR",
+      "service_name": "HMRC Making Tax Digital for VAT",
+      "service_id": "gbr-hmrc-mtd-vat-sandbox",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "source_only", "environment": "Official HMRC documentation requires a sandbox app and enrolled test organisation for a sandbox filing; no provider request or submission in this review.", "ref": "docs/countries/gb/HMRC_VAT.md#configure-a-sandbox-taxpayer", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "submission", "kind": "local_fixture", "environment": "Core v0.45.0 tests exercise a mocked sandbox POST using synthetic values; no HMRC provider request.", "ref": "tests/test_hmrc_vat.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official VAT API documents reading a filed return; the guide requires the same sandbox taxpayer path for readback. No provider lookup in this review.", "ref": "https://developer.service.hmrc.gov.uk/api-documentation/docs/api/service/vat-api/1.0", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.45.0 tests mock the same-period GET, check all nine values, and exercise mismatch handling; no HMRC provider request.", "ref": "tests/test_hmrc_vat.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
         "provider_event": [],
         "addressed_notice": [],
         "receipt": [],
