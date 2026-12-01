@@ -17,7 +17,9 @@ Core keeps its own continuation token and matching events in memory. A lookup th
 
 ## Free and open-source alternatives
 
-DVV publishes the QA OpenAPI and lists commercial and organizational integration options. A freely licensed sender client for the current REST contract has yet to be established here. [QA OpenAPI](https://api.messages-qa.suomi.fi/docs/messages-api.yaml) · [System provider options](https://kehittajille.suomi.fi/services/messages/deployment/standard-software-and-messages-deployment)
+DVV says deployment and sending electronic messages through Suomi.fi Messages are free for eligible client organizations. This does not make the whole integration cost-free: the organization pays to build and maintain its connection and any supplier software, and it pays for paper delivery through the printing, enveloping and distribution service. The official integration route is for public-sector organizations with a duty or right to use the service; private actors qualify only when performing a public task. This is a usable free electronic-message route for an eligible organization, not a free anonymous API or a free software client. [Eligibility and deployment](https://www.suomi.fi/services/deployment-of-suomi-fi-messages-in-an-organisation-digital-and-population-data-services-agency/5a6ab4a9-e6cb-4069-96c6-446cf0e0d538) · [Official cost breakdown, updated 11 September 2026](https://kehittajille.suomi.fi/services/messages/deployment) · [FAQ, updated 29 May 2026](https://kehittajille.suomi.fi/services/messages/frequently-asked-questions)
+
+The QA OpenAPI is available to read, but an open-source client license for the current REST API was not established in this review. A published API contract does not itself license a client implementation. [QA OpenAPI](https://api.messages-qa.suomi.fi/docs/messages-api.yaml) · [System provider options](https://kehittajille.suomi.fi/services/messages/deployment/standard-software-and-messages-deployment)
 
 ## Verification
 
