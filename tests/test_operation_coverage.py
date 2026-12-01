@@ -30,6 +30,21 @@ class OperationCoverageTests(unittest.TestCase):
                       summary["operations"]["status"]["kind_services"]["local_fixture"])
         self.assertNotIn(("MWI", "MRA EIS electronic invoices"), summary["operations"]["status"]["kind_services"]["provider_test"])
 
+    def test_hmrc_gateway_receipt_is_documented_not_observed(self):
+        operations = self.evidence[("GBR", "HMRC Making Tax Digital for VAT")]["operations"]
+        self.assertEqual([item["kind"] for item in operations["receipt"]], ["source_only"])
+        receipt = operations["receipt"][0]
+        self.assertIn("Receipt-ID and Receipt-Timestamp", receipt["environment"])
+        self.assertIn("do not prove a matched filing, payment, or delivery", receipt["environment"])
+        self.assertIn("No HMRC receipt was observed or retained", receipt["environment"])
+        self.assertEqual(receipt["independent_ref"],
+                         "https://github.com/hmrc/vat-api/blob/main/resources/public/api/conf/1.0/application.yaml")
+        self.assertEqual(operations["addressed_notice"], [])
+        receipt_summary = summarize(self.directory, self.evidence)["operations"]["receipt"]
+        service_key = ("GBR", "HMRC Making Tax Digital for VAT")
+        self.assertIn(service_key, receipt_summary["kind_services"]["source_only"])
+        self.assertNotIn(service_key, receipt_summary["kind_services"]["provider_test"])
+
     def test_kiribati_register_is_status_not_notice(self):
         status = self.evidence[("KIR", "CPU medium-value procurement award")]["operations"]
         self.assertTrue(status["status"])
@@ -221,7 +236,9 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual({item["kind"] for item in gbr["status"]}, {"source_only", "local_fixture"})
         self.assertEqual(gbr["provider_event"], [])
         self.assertEqual(gbr["addressed_notice"], [])
-        self.assertEqual(gbr["receipt"], [])
+        self.assertEqual([item["kind"] for item in gbr["receipt"]], ["source_only"])
+        self.assertIn("gateway submission response", gbr["receipt"][0]["environment"])
+        self.assertIn("do not prove a matched filing, payment, or delivery", gbr["receipt"][0]["environment"])
         self.assertEqual(gbr["local_observation"], [])
 
     def test_tanzania_and_vietnam_status_rows_do_not_imply_receipt_or_notice(self):

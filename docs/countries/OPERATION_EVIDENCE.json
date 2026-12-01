@@ -624,7 +624,9 @@
         ],
         "provider_event": [],
         "addressed_notice": [],
-        "receipt": [],
+        "receipt": [
+          {"operation": "receipt", "kind": "source_only", "environment": "The official submit-return contract defines a successful response with Receipt-ID and Receipt-Timestamp headers. These acknowledge the gateway submission response; they do not prove a matched filing, payment, or delivery to a taxpayer inbox. No HMRC receipt was observed or retained in this review.", "ref": "docs/countries/gb/HMRC_VAT.md#file-once-and-read-the-result", "observed_at": "2026-12-02", "independent_ref": "https://github.com/hmrc/vat-api/blob/main/resources/public/api/conf/1.0/application.yaml"}
+        ],
         "local_observation": []
       }
     },
