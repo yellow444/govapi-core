@@ -68,6 +68,22 @@ class OperationCoverageTests(unittest.TestCase):
             for row in sidecar["services"]
             if any(item["kind"] == "public_read" for item in row["operations"]["status"])
         }
+        previously_checked_countries = (
+            "DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX", "BRN",
+            "CHE", "THA", "IDN", "TZA", "UGA",
+        )
+        previously_checked_pairs = {
+            (code, service["name"])
+            for code in previously_checked_countries
+            for service in self.directory[code]["services"]
+            if (mapped := self.evidence.get((code, service["name"])))
+            and any(item["kind"] == "public_read" for item in mapped["operations"]["status"])
+        }
+        self.assertEqual(len(previously_checked_pairs), 15)
+        for pair in previously_checked_pairs:
+            mapped = self.evidence[pair]["operations"]
+            self.assertEqual(mapped["addressed_notice"], [])
+            self.assertEqual(mapped["receipt"], [])
         for pair in public_status_pairs:
             mapped = self.evidence[pair]["operations"]
             self.assertTrue(any(item["kind"] == "public_read" for item in mapped["status"]))
