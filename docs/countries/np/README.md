@@ -9,6 +9,8 @@ An organization that reports sales to Nepal's Inland Revenue Department can use 
 
 The contract documents sales and returns as separate write operations. This importer reads a saved **sale** exchange offline. It provides neither a current invoice status nor an IRD-signed receipt.
 
+For an existing sale, IRD's issuer instructions separately document an authenticated CBMS External Portal route: **Reports → Sales Register Sync** lists sales invoices delivered to CBMS by API. The procedure gives `Response Code: 200` for successful bill/return delivery. These are intake and sync-presence signals; they do not establish tax assessment, an IRD-signed receipt, or a recipient notice. The route requires the taxpayer's own login; do not make a new filing to verify it. [IRD issuer instructions](https://ird.gov.np/public/pdf/1773880257.pdf)
+
 ## Import one organization's sale
 
 1. From the sales ledger, record the three values exactly as submitted. From the billing profile used at the time, establish whether this sale used test or registered production credentials. Both profiles use the same URL. The response cannot attest the environment. If the profile is unknown, leave the exchange unimported.
