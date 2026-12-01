@@ -563,6 +563,32 @@
           {"operation": "local_observation", "kind": "local_fixture", "environment": "Unit tests mock a synthetic SSeV response with recipient profile match and DateReceived, plus Bell archive/import handling; no provider traffic", "ref": "tests/test_bg_ssev_pilot.py", "observed_at": "2026-12-01", "independent_ref": null}
         ]
       }
+    },
+    {
+      "jurisdiction": "BRN",
+      "service_name": "Judiciary / National Single Window",
+      "service_id": "brn-court-of-appeal-judgments",
+      "operations": {
+        "submission": [],
+        "status": [{"operation": "status", "kind": "public_read", "environment": "Official Court of Appeal publication selected by the documented public-example adapter. The published judgment date was 2026-11-10; the adapter read the public page on 2026-12-01 and returns publication status/date only. No provider event or addressed notice is returned.", "ref": "docs/countries/bn/README.md", "observed_at": "2026-12-01", "independent_ref": null}],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "CHE",
+      "service_name": "Federal Assembly petitions / FOCBS e-dec Import",
+      "service_id": "che-federal-assembly-petitions",
+      "operations": {
+        "submission": [],
+        "status": [{"operation": "status", "kind": "public_read", "environment": "Anonymous public-example read of the latest German-language Federal Assembly petition; observed status: assigned to the responsible committee. Retrieved on 2026-12-01. This is parliamentary register status, not submitter delivery or applicant status. No provider event or addressed notice is returned.", "ref": "docs/countries/ch/README.md", "observed_at": "2026-12-01", "independent_ref": null}],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }

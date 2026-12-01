@@ -36,7 +36,7 @@ class OperationCoverageTests(unittest.TestCase):
     def test_public_status_reads_are_counted_without_promoting_other_operations(self):
         summary = summarize(self.directory, self.evidence)
         public_status_services = []
-        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX"):
+        for code in ("DNK", "EST", "FIN", "AUS", "NZL", "BIH", "ISR", "LVA", "LUX", "BRN", "CHE"):
             for service in self.directory[code]["services"]:
                 mapped = self.evidence.get((code, service["name"]))
                 if mapped and any(item["kind"] == "public_read" for item in mapped["operations"]["status"]):
@@ -45,11 +45,11 @@ class OperationCoverageTests(unittest.TestCase):
                     self.assertEqual(mapped["operations"]["addressed_notice"], [])
                     self.assertEqual(mapped["operations"]["receipt"], [])
         status = summary["operations"]["status"]
-        self.assertEqual(len(public_status_services), 9)
+        self.assertEqual(len(public_status_services), 11)
         self.assertTrue(set(public_status_services).issubset(status["evidence_pairs"]))
-        self.assertEqual(len(status["evidence_pairs"]), 20)
-        self.assertEqual(len(status["kind_services"]["public_read"]), 11)
-        self.assertEqual(status["unclassified_pairs"], 415)
+        self.assertEqual(len(status["evidence_pairs"]), 22)
+        self.assertEqual(len(status["kind_services"]["public_read"]), 13)
+        self.assertEqual(status["unclassified_pairs"], 413)
 
     def test_bosnia_provider_publication_date_is_not_an_addressed_notice(self):
         operations = self.evidence[("BIH", "e-Nabavke public procurement")]["operations"]
