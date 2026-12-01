@@ -160,6 +160,31 @@ class OperationCoverageTests(unittest.TestCase):
         ]
         self.assertEqual(bahrain_status_gaps, [])
 
+    def test_gap_filters_only_limit_detailed_rows_not_global_metrics(self):
+        filtered = render(
+            self.directory, self.evidence, show_gaps=True,
+            gap_country="AFG", gap_field="notification",
+        )
+        detail = filtered.split("## Legacy catalog gap markers", 1)[1]
+        self.assertIn("435 services** across **198 jurisdictions", filtered)
+        self.assertIn("Detail filter: country Afghanistan (AFG), field notification or receipt.", detail)
+        self.assertIn("Afghanistan (AFG) - Interior Ministry passport / Afghan Post: unconfirmed", detail)
+        self.assertNotIn("Andorra", detail)
+        self.assertNotIn("### submission", detail)
+        self.assertEqual(detail.count("- **"), 1)
+        self.assertEqual(filtered, render(
+            self.directory, self.evidence, show_gaps=True,
+            gap_country="AFG", gap_field="notification",
+        ))
+
+        no_match = render(
+            self.directory, self.evidence, show_gaps=True,
+            gap_country="BHR", gap_field="status",
+        )
+        self.assertIn("Detail filter: country Bahrain (BHR), field status", no_match)
+        self.assertIn("No exact gap marker is recorded for this selection.", no_match)
+        self.assertIn("435 services** across **198 jurisdictions", no_match)
+
 
 if __name__ == "__main__":
     unittest.main()
