@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "lb",
+  "country": "Lebanon",
+  "platform": "Public Procurement Authority",
+  "summary": "Follow a supplier's lot from award publication to a dated contract signature on a saved official tender page.",
+  "status_adapter": "ppa-procurement-lot",
+  "bell": true,
+  "fields": {"description": "Example procurement lot"},
+  "steps": [
+    {
+      "title": "Open the public tender",
+      "detail": "Open Details from the award or signature list. Match the purchase code, the numbered lot and the awarded supplier.",
+      "source": "PPA contract signatures",
+      "url": "https://www.ppa.gov.lb/en/contracts"
+    },
+    {
+      "title": "Read both stages",
+      "detail": "Save a single-file copy of the page and select its local alias. Bell records when your organization first saw each published stage.",
+      "source": "Lebanon guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/lb/README.md"
+    }
+  ]
+}

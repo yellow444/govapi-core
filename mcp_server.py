@@ -121,7 +121,7 @@ def create_server(port):
                                "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "em", "es", "et",
                                "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie",
                                "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "ki", "kp", "kr", "kw", "kz",
-                               "la", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
+                               "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
                                "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
                                "np", "nz", "oa", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
                                "rw", "sb", "sc", "se", "sg", "si", "sk", "sl", "sm", "sn", "so", "st", "sy", "sz", "th", "tj",
@@ -268,6 +268,8 @@ def create_server(port):
         if country == "gd":
             output.update((key, status[key]) for key in ("registration_expired_on", "cancellation_effective_on", "notice_dated_on", "source", "source_url", "retrieval")
                           if key in status)
+        if country == "lb":
+            output.update((key, status[key]) for key in ("published_history", "source", "source_url", "retrieval", "environment"))
         if country == "ad":
             output.update((key, status[key]) for key in ("report_year", "published_history", "source", "source_url", "retrieval"))
         if country == "sn":
