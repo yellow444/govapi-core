@@ -154,6 +154,12 @@ if (typeof module !== "undefined" && module.exports) module.exports = serviceDir
             evidenceFields.append(value);
           }
           evidenceDetails.append(evidenceFields);
+          const operatorSources = service.deferred_check && service.deferred_check.additional_sources;
+          if (evidenceModel.deferredCheckBound && Array.isArray(operatorSources) && operatorSources.length) {
+            const sourceList = node("p", "Operator check sources: ");
+            addSources(sourceList, operatorSources);
+            evidenceDetails.append(sourceList);
+          }
           section.append(evidenceDetails);
         }
         const check = service.deferred_check;

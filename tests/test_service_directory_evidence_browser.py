@@ -103,6 +103,9 @@ class ServiceDirectoryEvidenceBrowserTests(unittest.TestCase):
             notice = evidence.locator("dl").locator("dd").nth(3)
             expect(notice).to_contain_text("Operator next step:")
             expect(notice).to_contain_text("Match a correction or ready notice to delivery")
+            tracker_source = evidence.get_by_role("link", name="Tracker and migration")
+            expect(tracker_source).to_have_attribute(
+                "href", "https://service-public.gouv.tg/no-account/user/service/66ad0d1a77147a240f6d7547/request/search")
             expect(togo_service).not_to_contain_text("Deferred operator check")
             self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
 
