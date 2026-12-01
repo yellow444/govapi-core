@@ -710,6 +710,38 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "SVK",
+      "service_name": "ÚPVS eDesk delivery notice",
+      "service_id": "svk-upvs-edesk-delivery-notice",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "local_fixture", "environment": "A mocked slovensko.sk gateway reply with a wholly synthetic notice ID and consignment UUID verifies the configured identity, delivery-notification type, and exact consignment match. No gateway/provider request or actual recipient delivery was observed.", "ref": "tests/test_slovak_edesk.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [
+          {"operation": "provider_event", "kind": "local_fixture", "environment": "The same local fixture verifies that the matched gateway received_at value is normalized to UTC as a delivery-notice event. This is parser behavior only; no provider event or recipient delivery was observed.", "ref": "tests/test_slovak_edesk.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "UGA",
+      "service_name": "PPDA Appeals Tribunal procurement decisions",
+      "service_id": "uga-ppda-appeals-tribunal-decisions",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "The guide records Core and a separate MCP client matching two official Tribunal decisions, their published outcomes, and signed dates on 2026-11-30. These are published decision facts, not filing status, a provider event, service, or recipient notice. No new query was made in this review.", "ref": "docs/countries/ug/README.md#machine-evidence", "observed_at": "2026-11-30", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
