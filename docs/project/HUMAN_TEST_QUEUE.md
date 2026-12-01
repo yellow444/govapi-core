@@ -73,7 +73,7 @@ These items supplement the country index. The linked research gives the admissio
 
 ## Coverage
 
-The queue covers **198 jurisdictions and 433 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
+The queue covers **198 jurisdictions and 434 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
 
 ## East Asia and the Pacific
 
