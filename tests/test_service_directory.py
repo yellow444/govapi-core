@@ -70,6 +70,21 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertIn("Public reader or company representative", prh["access"])
         self.assertIn("Trade Register and Business ID status codes", prh["deferred_check"]["instructions"])
 
+    def test_rwanda_synthetic_vsdc_match_is_status_only_and_receipt_format_is_source_only(self):
+        service = next(row for row in service_directory()["RWA"]["services"]
+                       if row["name"] == "RRA EBM normal-sale VSDC receipt")
+        operations = service["operations"]
+        self.assertEqual(service["service_id"], "rwa-rra-vsdc-normal-sale-receipt")
+        self.assertEqual([row["kind"] for row in operations["status"]], ["local_fixture"])
+        self.assertEqual(operations["status"][0]["ref"], "tests/test_rwanda_vsdc.py")
+        self.assertIn("synthetic Test-labelled", operations["status"][0]["environment"])
+        self.assertIn("No RRA request", operations["status"][0]["environment"])
+        self.assertEqual([row["kind"] for row in operations["receipt"]], ["source_only"])
+        self.assertIn("no authentic operator-held receipt", operations["receipt"][0]["environment"])
+        self.assertIn("no delivery or synchronization to RRA", operations["receipt"][0]["environment"])
+        for operation in ("submission", "provider_event", "addressed_notice", "local_observation"):
+            self.assertEqual(operations[operation], [])
+
     def test_relative_guides_preserve_fragments_and_unsafe_schemes_are_omitted(self):
         links = source_links("[Guide](cu/README.md#access) · [Other](javascript:evil) · [Private](https://secret@example.org)")
         self.assertEqual(links, [{"label": "Guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/cu/README.md#access"}])
