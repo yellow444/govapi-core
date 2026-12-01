@@ -1,5 +1,6 @@
 from importlib.util import find_spec
 import json
+from inspect import signature
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
@@ -28,6 +29,11 @@ def page(lots=("1",), winner="Example Supplier", contract_lot=None):
 
 @skipUnless(find_spec("bs4"), "Install beautifulsoup4 to run the PPA archive fixtures.")
 class LebanonProcurementTests(TestCase):
+    def test_bell_export_preserves_positional_provider_order(self):
+        parameters = list(signature(BellExport).parameters)
+        self.assertEqual(parameters[parameters.index("anaf_pilot") + 1], "ki_provider")
+        self.assertEqual(parameters[-3:], ["wipo_providers", "sl_provider", "lb_provider"])
+
     def test_published_award_and_date_signed(self):
         history = published_history(page(), "Example purchase", "1", "Example Supplier")
         self.assertEqual(history, [{"status": "Lot award published", "date": "2026-06-01"},
