@@ -491,6 +491,77 @@
         ],
         "provider_event": [], "addressed_notice": [], "receipt": [], "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "NOR",
+      "service_name": "Altinn Correspondence",
+      "service_id": "nor-altinn-correspondence-tt02",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "source_only", "environment": "Official TT02 correspondence guide documents one synthetic message to a controlled Tenor recipient; no provider message sent in this review", "ref": "https://docs.altinn.studio/en/correspondence/getting-started/developer-guides/serviceowner/", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official sender details expose Published history; this means available in recipient inbox, not fetched, read or confirmed; no provider status queried in this review", "ref": "https://docs.altinn.studio/en/correspondence/explanation/status-lifecycle/", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [
+          {"operation": "provider_event", "kind": "source_only", "environment": "Official event contract distinguishes correspondencepublished from recipient receiverread and receiverconfirmed; event subscription is documented, none observed here", "ref": "https://docs.altinn.studio/en/correspondence/getting-started/developer-guides/events/", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "provider_event", "kind": "local_fixture", "environment": "Local contract mock returns a Published history entry for one synthetic TT02 correspondence; no provider call or recipient action", "ref": "tests/test_norway_correspondence.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "addressed_notice": [
+          {"operation": "addressed_notice", "kind": "source_only", "environment": "Official contract defines correspondencenotificationdelivered as confirmation the initial notification was delivered to the recipient; notificationcreated confirms only that a notification order was created; no addressed notification observed", "ref": "https://docs.altinn.studio/en/correspondence/getting-started/developer-guides/events/", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "receipt": [
+          {"operation": "receipt", "kind": "source_only", "environment": "Official recipient receiverconfirmed event is explicit confirmation after fetched; it is not a signed receipt claim and no recipient confirmation was observed", "ref": "https://docs.altinn.studio/en/correspondence/explanation/status-lifecycle/post-published/", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "FIN",
+      "service_name": "Suomi.fi Messages",
+      "service_id": "fin-suomi-fi-messages",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "source_only", "environment": "Official QA instructions require organization onboarding and describe sending QA messages before checking event states; no test message sent in this review", "ref": "https://kehittajille.suomi.fi/services/messages/deployment/technical-deployment/testing-instructions", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official state table distinguishes Created (delivered to electronic mailbox), Read, and verifiable-service Receipt confirmed; no QA state was fetched in this review", "ref": "https://kehittajille.suomi.fi/services/messages/functionalities/monitoring-the-state-information-of-messages", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [
+          {"operation": "provider_event", "kind": "source_only", "environment": "Official QA event API requires an allowlisted IP and auth token; states are retrieved for an organization's sent messages using event recording keys, not arbitrary single-message lookup; no event read here", "ref": "https://api.messages-qa.suomi.fi/api-docs", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "provider_event", "kind": "local_fixture", "environment": "Local mocked QA page contains Receipt confirmed for a synthetic message and matches its configured service/message ID; no provider request", "ref": "tests/test_helsinki_feedback.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "addressed_notice": [],
+        "receipt": [
+          {"operation": "receipt", "kind": "source_only", "environment": "Official state table defines Receipt confirmed only for verifiable service as end user confirmed receipt and read; ordinary electronic Read is distinct; no recipient receipt event observed", "ref": "https://kehittajille.suomi.fi/services/messages/functionalities/monitoring-the-state-information-of-messages", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "local_observation": [
+          {"operation": "local_observation", "kind": "local_fixture", "environment": "Bell archive test imports the synthetic QA Receipt confirmed milestone and enforces separate environment/time semantics; no provider event or recipient receipt observed", "ref": "tests/test_helsinki_feedback.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ]
+      }
+    },
+    {
+      "jurisdiction": "BGR",
+      "service_name": "Secure Electronic Delivery System",
+      "service_id": "bgr-ssev-institutional-messages",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "source_only", "environment": "Official integration manual documents sending to a selected recipient; integration requires administrative registration and a client certificate; no message sent in this review", "ref": "https://unifiedmodel.egov.bg/wps/wcm/connect/unifiedmodel.egov.bg-1196/14d37c86-dc6e-45ad-8b79-5f778b0b5367/EDelivery%2Bintegration%2B-%2Buser%2Bmanual-v5.6.pdf?CVID=o04lL3-&MOD=AJPERES", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official GetSentMessageStatus response defines DateReceived as the time recipient opened the message; no provider lookup was performed", "ref": "https://unifiedmodel.egov.bg/wps/wcm/connect/unifiedmodel.egov.bg-1196/14d37c86-dc6e-45ad-8b79-5f778b0b5367/EDelivery%2Bintegration%2B-%2Buser%2Bmanual-v5.6.pdf?CVID=o04lL3-&MOD=AJPERES", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Local Core test parses a mocked GetSentMessageStatus reply, matches assigned ID and recipient profile, and parses DateReceived as opening time; no provider traffic", "ref": "tests/test_bg_ssev_pilot.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [
+          {"operation": "provider_event", "kind": "source_only", "environment": "Official manual documents GetSentMessageStatus and push event types Received/Delivered; DateReceived is recipient open time. Local WCF replay is not provider TEST evidence", "ref": "https://unifiedmodel.egov.bg/wps/wcm/connect/unifiedmodel.egov.bg-1196/14d37c86-dc6e-45ad-8b79-5f778b0b5367/EDelivery%2Bintegration%2B-%2Buser%2Bmanual-v5.6.pdf?CVID=o04lL3-&MOD=AJPERES", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "provider_event", "kind": "local_fixture", "environment": "Mocked SSeV response tests parse recipient opening time and reject invalid offset form; local WCF replay is synthetic, not provider TEST", "ref": "tests/test_bg_ssev_pilot.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": [
+          {"operation": "local_observation", "kind": "local_fixture", "environment": "Unit tests mock a synthetic SSeV response with recipient profile match and DateReceived, plus Bell archive/import handling; no provider traffic", "ref": "tests/test_bg_ssev_pilot.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ]
+      }
     }
   ]
 }
