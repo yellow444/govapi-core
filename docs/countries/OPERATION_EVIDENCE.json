@@ -97,7 +97,7 @@
         "receipt": [
           {
             "kind": "provider_test",
-            "environment": "Poland Ministry KSeF TEST, seller-issued UPO",
+            "environment": "Poland Ministry KSeF TEST, UPO retrieved by the seller",
             "ref": "docs/countries/pl/KSEF_TEST.md#core-pilot-evidence",
             "observed_at": "2026-11-29",
             "independent_ref": null,
