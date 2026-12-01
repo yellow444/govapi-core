@@ -1,0 +1,99 @@
+import copy
+import sys
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "docs" / "project"))
+
+from docs.project.report_operation_coverage import human_queue_rows, render, summarize  # noqa: E402
+from service_directory import load_operation_evidence, service_directory  # noqa: E402
+
+
+class OperationCoverageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = service_directory()
+        cls.evidence = load_operation_evidence()
+
+    def test_denominator_and_malawi_fixture_are_not_provider_test(self):
+        summary = summarize(self.directory, self.evidence)
+        self.assertEqual((summary["service_count"], summary["jurisdiction_count"]), (435, 198))
+        mwi = self.evidence[("MWI", "MRA EIS electronic invoices")]["operations"]["status"]
+        self.assertEqual({item["kind"] for item in mwi}, {"source_only", "local_fixture"})
+        self.assertEqual(summary["operations"]["status"]["kind_services"]["local_fixture"], {("MWI", "MRA EIS electronic invoices")})
+        self.assertNotIn(("MWI", "MRA EIS electronic invoices"), summary["operations"]["status"]["kind_services"]["provider_test"])
+
+    def test_kiribati_register_is_status_not_notice(self):
+        status = self.evidence[("KIR", "CPU medium-value procurement award")]["operations"]
+        self.assertTrue(any("2024 award register" in item["environment"] for item in status["status"]))
+        self.assertTrue(all(item["kind"] != "public_read" for item in status["addressed_notice"]))
+        self.assertTrue(all("register" not in item["environment"].lower() for item in status["addressed_notice"]))
+
+    def test_main96_denmark_estonia_finland_status_reads_are_counted(self):
+        summary = summarize(self.directory, self.evidence)
+        new_status_services = []
+        for code in ("DNK", "EST", "FIN"):
+            for service in self.directory[code]["services"]:
+                mapped = self.evidence.get((code, service["name"]))
+                if mapped and mapped["operations"]["status"]:
+                    new_status_services.append((code, service["name"]))
+                    self.assertTrue(any(item["kind"] == "public_read" for item in mapped["operations"]["status"]))
+        status = summary["operations"]["status"]
+        self.assertEqual(len(new_status_services), 3)
+        self.assertTrue(set(new_status_services).issubset(status["evidence_pairs"]))
+        self.assertEqual(len(status["evidence_pairs"]), 11)
+        self.assertEqual(len(status["kind_services"]["public_read"]), 5)
+        self.assertEqual(status["unclassified_pairs"], 424)
+
+    def test_duplicate_records_do_not_inflate_counts_and_omissions_are_unclassified(self):
+        evidence = copy.deepcopy(self.evidence)
+        mwi_key = ("MWI", "MRA EIS electronic invoices")
+        mwi_fixture = copy.deepcopy(evidence[mwi_key]["operations"]["status"][1])
+        evidence[mwi_key]["operations"]["status"].append(copy.deepcopy(mwi_fixture))
+        bgd_key = ("BGD", "BPPA contract award publication")
+        evidence[bgd_key]["operations"]["status"].append(mwi_fixture)
+        directory = copy.deepcopy(self.directory)
+        directory["ZZZ"] = {
+            "country": "Fixtureland",
+            "services": [{"name": "Unmapped fixture service", "deferred_check": {"role_and_access": "", "instructions": ""}}],
+            "alternatives": [],
+        }
+        summary = summarize(directory, evidence)
+        status = summary["operations"]["status"]
+        self.assertEqual(status["kind_services"]["local_fixture"], {mwi_key, bgd_key})
+        self.assertEqual(len(status["kind_records"]["local_fixture"]), 2)
+        baseline_unclassified = summarize(self.directory, self.evidence)["operations"]["status"]["unclassified_pairs"]
+        self.assertEqual(status["unclassified_pairs"], baseline_unclassified + 1)
+
+    def test_queue_discovery_is_complete_dynamic_and_bounded_by_default(self):
+        first = render(self.directory, self.evidence)
+        second = render(self.directory, self.evidence)
+        self.assertEqual(first, second)
+        self.assertIn("435 services** across **198 jurisdictions", first)
+        self.assertIn("An empty or omitted mapping is **unclassified**", first)
+        self.assertIn("Human queue rows with role and non-generic task text recorded:", first)
+        self.assertNotIn("Nicaragua", first)
+
+        rows = human_queue_rows(self.directory)
+        nicaragua = [row for row in rows if row["code"] == "NIC"]
+        self.assertEqual(len(nicaragua), 1)
+        detailed = render(self.directory, self.evidence, show_queue=True)
+        self.assertIn("Nicaragua (NIC)", detailed)
+        display_role = nicaragua[0]["role"].replace(" · ", ": ")
+        self.assertIn(display_role, detailed)
+        self.assertIn(nicaragua[0]["task"], detailed)
+
+    def test_generic_queue_placeholders_are_not_presented_as_complete(self):
+        directory = copy.deepcopy(self.directory)
+        nic_service = directory["NIC"]["services"][0]
+        nic_service["deferred_check"]["role_and_access"] = "Unknown"
+        nic_service["deferred_check"]["instructions"] = "TBD"
+        self.assertNotIn("NIC", {row["code"] for row in human_queue_rows(directory)})
+        self.assertNotIn("Nicaragua (NIC)", render(directory, self.evidence, show_queue=True))
+
+
+if __name__ == "__main__":
+    unittest.main()
