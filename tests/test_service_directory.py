@@ -86,8 +86,10 @@ class ServiceDirectoryTest(unittest.TestCase):
             "LUX": ("Chamber of Deputies public petitions", "lux-chamber-petition-edition"),
             "NOR": ("Altinn Correspondence", "nor-altinn-correspondence-tt02"),
             "BGR": ("Secure Electronic Delivery System", "bgr-ssev-institutional-messages"),
+            "BRN": ("Judiciary / National Single Window", "brn-court-of-appeal-judgments"),
+            "CHE": ("Federal Assembly petitions / FOCBS e-dec Import", "che-federal-assembly-petitions"),
         }
-        self.assertEqual(len(load_operation_evidence()), 20)
+        self.assertEqual(len(load_operation_evidence()), 22)
         for code, (name, service_id) in expected.items():
             with self.subTest(code=code):
                 service = next(row for row in directory[code]["services"] if row["name"] == name)
@@ -163,7 +165,18 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(denmark["operations"]["submission"], [])
         self.assertEqual(estonia["operations"]["submission"], [])
         self.assertEqual(finland["operations"]["submission"][0]["kind"], "source_only")
-        self.assertEqual(len(load_operation_evidence()), 20)
+        brunei = next(s for s in directory["BRN"]["services"] if s["name"] == expected["BRN"][0])
+        swiss = next(s for s in directory["CHE"]["services"] if s["name"] == expected["CHE"][0])
+        for service in (brunei, swiss):
+            self.assertEqual(service["operations"]["status"][0]["kind"], "public_read")
+            self.assertEqual(service["operations"]["status"][0]["observed_at"], "2026-12-01")
+            self.assertEqual(service["operations"]["provider_event"], [])
+            self.assertEqual(service["operations"]["addressed_notice"], [])
+            self.assertEqual(service["operations"]["receipt"], [])
+            self.assertEqual(service["operations"]["local_observation"], [])
+        self.assertIn("2026-11-10", brunei["operations"]["status"][0]["environment"])
+        self.assertIn("not submitter delivery", swiss["operations"]["status"][0]["environment"])
+        self.assertEqual(len(load_operation_evidence()), 22)
         altinn = next(s for s in directory["NOR"]["services"] if s["name"] == expected["NOR"][0])
         suomi = next(s for s in directory["FIN"]["services"] if s["name"] == "Suomi.fi Messages")
         bulgaria = next(s for s in directory["BGR"]["services"] if s["name"] == expected["BGR"][0])
