@@ -678,6 +678,38 @@
           {"operation": "local_observation", "kind": "local_fixture", "environment": "Bell v0.44.0 mock test records one local observation only after the returned original matches; pending adds none, repeat is idempotent, changed binding is rejected; not a provider event or buyer receipt", "ref": "https://github.com/yellow444/govapi-bell/blob/v0.44.0/tests/test_anaf_receipt.py", "observed_at": "2026-12-01", "independent_ref": null}
         ]
       }
+    },
+    {
+      "jurisdiction": "TZA",
+      "service_name": "PPAA procurement appeals",
+      "service_id": "tza-ppaa-appeal-public-register",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "public_read", "environment": "The guide records an automated public register and original-PDF match on 2026-11-30 in two official editions; no personal identifiers are retained here. This establishes listing and document match only, not the ruling or service to an appellant.", "ref": "docs/countries/tz/README.md#evidence", "observed_at": "2026-11-30", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.45.0 test uses synthetic register and PDF bytes to check edition, case, official link, and SHA-256 agreement; no PPAA request in this test.", "ref": "tests/test_tanzania_appeals.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "VNM",
+      "service_name": "Huế Hue-S municipal field reports",
+      "service_id": "vnm-hues-municipal-field-reports",
+      "operations": {
+        "submission": [],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "The city describes public handling results and follow-up interaction; this confirms the public publication scope only. No individual report or private reporter notice was fetched in this review.", "ref": "https://tuongtac.hue.gov.vn/gioi-thieu.html", "observed_at": null, "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Core v0.45.0 tests use synthetic HTML to parse the published milestones and use Ngày xử lý only for the handling result; no Hue-S request.", "ref": "tests/test_vietnam_hue.py", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
