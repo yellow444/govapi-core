@@ -21,4 +21,10 @@ The Direction Générale des Impôts (DGI) lets approved businesses certify sale
 
 DGI's guide publishes a plain-HTTP TEST address. Bell uses that address solely to identify a saved exchange and reads the QR URL as text. This workflow makes no network request and needs no API key. DGI communicates the production URL after validating the integration. Verification used synthetic local files. [DGI environment and API credentials](https://www.dgi.gouv.ci/assets/documents/FNE-procedureapi.pdf#page=7)
 
+## Verification
+
+### Synthetic offline fixture check
+
+On 1 December 2026, the released Bell v0.44.0 `receipt_snapshot.py` entrypoint matched an invented HAR to invented invoice fields. Bell's first local import added one observation, a repeat added none, and reopening the local archive returned that single observation. This exercised saved-response correlation and local archival only. The fixture generated no DGI traffic and establishes no provider status, provider event, fiscal receipt, or recipient delivery.
+
 **Existing software.** Neocode's PHP FNE client already offers a free MIT-licensed integration. DGI also provides its own portal and mobile invoicing workflow. The software license and DGI's charges for electronic stickers are separate. [Neocode source and MIT license](https://github.com/neocodesupport/fne-client) · [DGI invoicing options](https://www.fne.dgi.gouv.ci/facturation.php) · [DGI sticker and platform FAQ](https://www.fne.dgi.gouv.ci/faq.php)
