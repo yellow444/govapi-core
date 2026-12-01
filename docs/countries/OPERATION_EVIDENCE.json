@@ -187,6 +187,14 @@
             "observed_at": null,
             "independent_ref": null,
             "operation": "status"
+          },
+          {
+            "kind": "public_read",
+            "environment": "Official CPU 2024 award register; register row read only, no paired invitation or Core match",
+            "ref": "https://procurement.gov.ki/-189",
+            "observed_at": "2026-12-01",
+            "independent_ref": null,
+            "operation": "status"
           }
         ],
         "provider_event": [],
@@ -300,6 +308,38 @@
         ],
         "receipt": [],
         "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "MWI",
+      "service_name": "MRA EIS electronic invoices",
+      "service_id": "mwi-mra-eis-electronic-invoices",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "source_only", "environment": "Official MRA EIS API documents sales submission; no invoice submitted", "ref": "https://eis-api.mra.mw/swagger/v1/swagger.json", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official MRA EIS invoice lookup requires an activated terminal; no provider call", "ref": "https://eis-api.mra.mw/swagger/v1/swagger.json", "observed_at": "2026-12-01", "independent_ref": null},
+          {"operation": "status", "kind": "local_fixture", "environment": "Synthetic saved response only; no MRA request or real invoice", "ref": "docs/countries/mw/fixtures/lookup-found.json", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [], "addressed_notice": [], "receipt": [], "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "BGD",
+      "service_name": "BPPA contract award publication",
+      "service_id": "bgd-bppa-contract-award-publication",
+      "operations": {
+        "submission": [
+          {"operation": "submission", "kind": "source_only", "environment": "Registered tenderer workflow documented separately from public award lookup; no tender submitted", "ref": "https://www.bppa.gov.bd/e-gp.html", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "status": [
+          {"operation": "status", "kind": "source_only", "environment": "Official BPPA Contract Awards listing source; no direct HTTP or case page read in this run", "ref": "https://www.bppa.gov.bd/contract-award/contract-award-list.html", "observed_at": "2026-12-01", "independent_ref": null}
+        ],
+        "provider_event": [], "addressed_notice": [], "receipt": [],
+        "local_observation": [
+          {"operation": "local_observation", "kind": "public_read", "environment": "Local Bell archive of two official BPPA award cards; repeat import deduplicated; observation date not recorded", "ref": "docs/countries/bd/BPPA_AWARDS.md", "observed_at": null, "independent_ref": null}
+        ]
       }
     }
   ]
