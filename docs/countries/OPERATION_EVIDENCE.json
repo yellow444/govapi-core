@@ -234,6 +234,7 @@
       "jurisdiction": "NIC",
       "service_name": "VUCEN Export System · CNRCST regulated-product permit linked to an export case",
       "service_id": "nic-vucen-cnrcst-permit",
+      "deferred_check_operations": ["addressed_notice"],
       "operations": {
         "submission": [
           {

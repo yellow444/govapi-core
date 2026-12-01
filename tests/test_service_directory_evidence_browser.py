@@ -109,6 +109,19 @@ class ServiceDirectoryEvidenceBrowserTests(unittest.TestCase):
             expect(togo_service).not_to_contain_text("Deferred operator check")
             self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
 
+            select.select_option("NIC")
+            expect(cards).to_contain_text("VUCEN Export System · CNRCST regulated-product permit linked to an export case")
+            nicaragua_service = cards.locator("section").filter(
+                has=page.get_by_role("heading", name="VUCEN Export System · CNRCST regulated-product permit linked to an export case"))
+            nicaragua_evidence = nicaragua_service.locator("details").filter(has_text="Typed operation evidence")
+            nicaragua_evidence.locator("summary").click()
+            nicaragua_notice = nicaragua_evidence.locator("dl").locator("dd").nth(3)
+            expect(nicaragua_notice).to_contain_text("Source only")
+            expect(nicaragua_notice).to_contain_text("Operator next step:")
+            expect(nicaragua_notice).to_contain_text("registered mailbox and Avisos history for the approval notice")
+            expect(nicaragua_service).not_to_contain_text("Deferred operator check")
+            self.assertTrue(cards.evaluate("element => element.scrollWidth <= element.clientWidth"))
+
             select.select_option("NGA")
             expect(cards).to_contain_text("Typed operation evidence is unclassified; no explicit service mapping is recorded.")
             self.assertEqual(cards.get_by_text("Unknown (no typed record)").count(), 0)

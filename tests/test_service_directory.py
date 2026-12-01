@@ -116,6 +116,11 @@ class ServiceDirectoryTest(unittest.TestCase):
         self.assertEqual(lebanon["operations"]["addressed_notice"], [])
         nicaragua = next(s for s in directory["NIC"]["services"] if s["name"] == expected["NIC"][0])
         togo = next(s for s in directory["TGO"]["services"] if s["name"] == expected["TGO"][0])
+        self.assertEqual(nicaragua["deferred_check"]["operations"], ["addressed_notice"])
+        self.assertIn("registered mailbox and Avisos history for the approval notice",
+                      nicaragua["deferred_check"]["instructions"])
+        self.assertEqual(nicaragua["operations"]["addressed_notice"][0]["kind"], "source_only")
+        self.assertNotIn("operations", togo["deferred_check"])
         for service in (nicaragua, togo):
             configured = [item for items in service["operations"].values() for item in items]
             self.assertTrue(configured)
