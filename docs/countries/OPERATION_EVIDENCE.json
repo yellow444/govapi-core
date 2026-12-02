@@ -994,6 +994,28 @@
         "receipt": [],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "USA",
+      "service_name": "FDA 510(k) releasable decisions",
+      "service_id": "usa-fda-510k-releasable-decisions",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "FDA's official human search and downloadable-file documentation describes public releasable decision records, search fields, returned decision metadata, and monthly file replacement. No individual record was read in this review. One separate exact openFDA API request from the check environment returned HTTP 403; the adapter read zero body bytes, no response body was inspected, and no retry was made. This is publication documentation only, not active-review status, filing receipt, notice, delivery, or provider TEST evidence.",
+            "ref": "docs/countries/us/FDA_510K.md",
+            "observed_at": "2026-12-02",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
