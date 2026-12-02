@@ -962,6 +962,38 @@
         ],
         "local_observation": []
       }
+    },
+    {
+      "jurisdiction": "USA",
+      "service_name": "SEC EDGAR filer submission status",
+      "service_id": "usa-sec-edgar-filer-submission-status",
+      "deferred_check_operations": ["status", "addressed_notice"],
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "SEC sources document a filer-authenticated current-status read for an existing submission and define TEST/LIVE mode in the response schema. The API Overview shows GET /status/{Accession Number}, while the current API Toolkit shows GET /submission/{accessionNumber}/status; resolve this route discrepancy before any integration or operator request. No adapter, token, accession lookup, filing, or status read was used. The SEC Filing Website's TEST/suspended/live information-retention windows apply to its retrieval page; API-specific retention was not stated in the reviewed API sources.",
+            "ref": "docs/countries/us/EDGAR_FILING_STATUS.md#what-the-sources-establish",
+            "observed_at": null,
+            "independent_ref": "https://api.edgarfiling.sec.gov/edgar-api.pdf"
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [
+          {
+            "operation": "addressed_notice",
+            "kind": "source_only",
+            "environment": "SEC help documents acceptance/suspense email routing to the filer's valid Company Contact Information address, unless website-only notification is selected, and permits additional filing-specific recipients. This documents the route only: no message, delivery, recipient opening, or receipt was observed. The status API's final notification-file content is not proof of email delivery.",
+            "ref": "docs/countries/us/EDGAR_FILING_STATUS.md#keep-the-notification-routes-separate",
+            "observed_at": null,
+            "independent_ref": "https://www.sec.gov/submit-filings/filer-support-resources/how-do-i-guides/determine-status-my-filing"
+          }
+        ],
+        "receipt": [],
+        "local_observation": []
+      }
     }
   ]
 }
