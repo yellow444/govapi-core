@@ -1,5 +1,7 @@
 # GovAPI Core
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/yellow444-govapi-core-4dtqm8?v=ff57a1387ed2390dd10659138037a730)](https://m8ven.ai/mcp/yellow444-govapi-core-4dtqm8?s=readme)
+
 GovAPI helps people and businesses follow government applications and check official records at home and across borders. Choose a country in one local interface. You can check a record yourself or ask your bot to read the same result.
 
 [Download the 29-second English introduction (MP4)](https://github.com/yellow444/govapi-core/releases/download/v0.28.0/govapi-at-home-and-across-borders.mp4) · [English captions (SRT)](https://github.com/yellow444/govapi-core/releases/download/v0.28.0/govapi-at-home-and-across-borders.en.srt)
