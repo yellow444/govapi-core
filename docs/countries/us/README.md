@@ -10,7 +10,7 @@ The adapter uses two fixed Sandbox endpoints. `POST /oauth/accesstoken` obtains 
 
 ## Other federal filing services
 
-A federal commenter can follow the difference between GSA’s submission acknowledgement and agency publication. An FECfile+ tester can compare a processed test committee registration with the email that carries its ID. [Regulations.gov comments and FECfile+ test filing](COMMENTS_AND_FECFILE.md)
+A federal commenter can follow the difference between GSA’s submission acknowledgement and agency publication. An FECfile+ tester can compare a processed test committee registration with the email that carries its ID. [Regulations.gov comments and FECfile+ test filing](COMMENTS_AND_FECFILE.md). An EDGAR filer can consult the source-only status/API and notification guide; Core does not yet implement this API. [SEC EDGAR filer status](EDGAR_FILING_STATUS.md)
 
 ## Chicago municipal service requests
 

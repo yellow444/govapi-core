@@ -23,12 +23,33 @@ class OperationCoverageTests(unittest.TestCase):
 
     def test_denominator_and_malawi_fixture_are_not_provider_test(self):
         summary = summarize(self.directory, self.evidence)
-        self.assertEqual((summary["service_count"], summary["jurisdiction_count"]), (438, 198))
+        self.assertEqual((summary["service_count"], summary["jurisdiction_count"]), (439, 198))
         mwi = self.evidence[("MWI", "MRA EIS electronic invoices")]["operations"]["status"]
         self.assertEqual({item["kind"] for item in mwi}, {"source_only", "local_fixture"})
         self.assertIn(("MWI", "MRA EIS electronic invoices"),
                       summary["operations"]["status"]["kind_services"]["local_fixture"])
         self.assertNotIn(("MWI", "MRA EIS electronic invoices"), summary["operations"]["status"]["kind_services"]["provider_test"])
+
+    def test_sec_edgar_status_and_email_routes_are_source_only(self):
+        key = ("USA", "SEC EDGAR filer submission status")
+        operations = self.evidence[key]["operations"]
+        self.assertEqual([item["kind"] for item in operations["status"]], ["source_only"])
+        self.assertIsNone(operations["status"][0]["observed_at"])
+        self.assertIn("route discrepancy", operations["status"][0]["environment"])
+        self.assertIn("API-specific retention was not stated", operations["status"][0]["environment"])
+        self.assertEqual([item["kind"] for item in operations["addressed_notice"]], ["source_only"])
+        self.assertIsNone(operations["addressed_notice"][0]["observed_at"])
+        self.assertIn("no message, delivery", operations["addressed_notice"][0]["environment"])
+        self.assertEqual(operations["submission"], [])
+        self.assertEqual(operations["provider_event"], [])
+        self.assertEqual(operations["receipt"], [])
+        self.assertEqual(operations["local_observation"], [])
+        self.assertEqual(self.evidence[key]["service_id"], "usa-sec-edgar-filer-submission-status")
+        queued = next(row for row in human_queue_rows(self.directory)
+                      if row["code"] == "USA" and row["service"] == key[1])
+        self.assertTrue(queued["task"])
+        service = next(item for item in self.directory["USA"]["services"] if item["name"] == key[1])
+        self.assertEqual(service["deferred_check"]["operations"], ["status", "addressed_notice"])
 
     def test_hmrc_gateway_receipt_is_documented_not_observed(self):
         operations = self.evidence[("GBR", "HMRC Making Tax Digital for VAT")]["operations"]
@@ -316,7 +337,7 @@ class OperationCoverageTests(unittest.TestCase):
         first = render(self.directory, self.evidence)
         second = render(self.directory, self.evidence)
         self.assertEqual(first, second)
-        self.assertIn("438 services** across **198 jurisdictions", first)
+        self.assertIn("439 services** across **198 jurisdictions", first)
         self.assertIn("An empty or omitted mapping is **unclassified**", first)
         self.assertIn("Human queue rows with role and non-generic task text recorded:", first)
         self.assertNotIn("Nicaragua", first)
@@ -390,7 +411,7 @@ class OperationCoverageTests(unittest.TestCase):
             gap_country="AFG", gap_field="notification",
         )
         detail = filtered.split("## Legacy catalog gap markers", 1)[1]
-        self.assertIn("438 services** across **198 jurisdictions", filtered)
+        self.assertIn("439 services** across **198 jurisdictions", filtered)
         self.assertIn("Detail filter: country Afghanistan (AFG), field notification or receipt.", detail)
         self.assertIn("Afghanistan (AFG) - Interior Ministry passport / Afghan Post: unconfirmed", detail)
         self.assertNotIn("Andorra", detail)
@@ -407,7 +428,7 @@ class OperationCoverageTests(unittest.TestCase):
         )
         self.assertIn("Detail filter: country Bahrain (BHR), field status", no_match)
         self.assertIn("No exact gap marker is recorded for this selection.", no_match)
-        self.assertIn("438 services** across **198 jurisdictions", no_match)
+        self.assertIn("439 services** across **198 jurisdictions", no_match)
 
     def test_empty_country_filter_is_rejected_instead_of_broadening(self):
         cases = (
