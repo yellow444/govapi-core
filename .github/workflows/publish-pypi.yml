@@ -1,0 +1,35 @@
+name: Publish GovAPI MCP to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the verified v0.49.0 wheel to PyPI
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency: govapi-mcp-pypi
+
+jobs:
+  publish-wheel:
+    if: github.repository == 'yellow444/govapi-core' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Download and verify the released wheel
+        shell: bash
+        run: |
+          mkdir -p dist
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/yellow444/govapi-core/releases/download/v0.49.0/govapi_mcp-0.49.0-py3-none-any.whl \
+            --output dist/govapi_mcp-0.49.0-py3-none-any.whl
+          echo 'd1acbd03a8a779ceab49cc32f44bd52e4232e95013a5b50c5cfa295225a2eefd  dist/govapi_mcp-0.49.0-py3-none-any.whl' |
+            sha256sum --check
+
+      - name: Publish the verified wheel
+        if: inputs.publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
