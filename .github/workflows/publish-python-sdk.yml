@@ -1,0 +1,51 @@
+name: Build and publish GovAPI Python SDK
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload the checked SDK distributions to PyPI
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency: govapi-client-pypi
+
+jobs:
+  build:
+    if: github.repository == 'yellow444/govapi-core' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install build==1.4.0 twine==6.2.0
+          python -m build --outdir dist sdk/python
+          python -m twine check --strict dist/*
+          python -m pip install dist/govapi_client-*.whl
+          python -I -c 'from govapi_client import Client, Reference; Client().close()'
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: govapi-client-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: govapi-client-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

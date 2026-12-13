@@ -16,6 +16,13 @@ PHASES = {"edit": "Draft discussion", "sign": "Collecting signatures", "parliame
           "government": "With government", "done": "Concluded"}
 
 
+class PublicCaseError(SubmissionStatusError):
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status = status
+        self.code = code
+
+
 def public_json(host, path, accept="application/json", *, extra_headers=None):
     limit = 256 * 1024
     try:
@@ -23,13 +30,20 @@ def public_json(host, path, accept="application/json", *, extra_headers=None):
             connection.request("GET", path, headers={"Accept": accept, **(extra_headers or {})})
             with connection.getresponse() as response:
                 if response.status != 200:
-                    raise SubmissionStatusError("The public record is unavailable.")
+                    status, code = {
+                        401: (403, "access_denied"), 403: (403, "access_denied"),
+                        404: (404, "record_not_found"), 429: (429, "rate_limited"),
+                    }.get(response.status, (503, "upstream_unavailable") if response.status >= 500
+                          else (502, "upstream_invalid_response"))
+                    raise PublicCaseError(status, code, "The public record is unavailable.")
                 raw = response.read(limit + 1)
         if len(raw) > limit:
-            raise SubmissionStatusError("The public result exceeds the size limit.")
+            raise PublicCaseError(502, "upstream_invalid_response", "The public result exceeds the size limit.")
         return json.loads(raw)
-    except (HTTPException, OSError, ValueError):
-        raise SubmissionStatusError("The public service returned no readable record.") from None
+    except (HTTPException, OSError):
+        raise PublicCaseError(503, "upstream_unavailable", "The public service returned no readable record.") from None
+    except ValueError:
+        raise PublicCaseError(502, "upstream_invalid_response", "The public service returned no readable record.") from None
 
 
 def one_record(rows):
@@ -89,7 +103,12 @@ def arcgis_record(host, layer, fields, where, example_order=None):
     if (not isinstance(data, dict) or "error" in data
             or not example_order and data.get("exceededTransferLimit")):
         raise SubmissionStatusError("The public layer did not return a unique case.")
-    attributes = one_record(data.get("features")).get("attributes")
+    rows = data.get("features")
+    if rows == []:
+        raise PublicCaseError(404, "record_not_found", "Expected one public record.")
+    if isinstance(rows, list) and len(rows) > 1:
+        raise PublicCaseError(409, "ambiguous_match", "Expected one public record.")
+    attributes = one_record(rows).get("attributes")
     if not isinstance(attributes, dict):
         raise SubmissionStatusError("Missing case attributes in the public layer.")
     return attributes
@@ -120,6 +139,8 @@ class NswDevelopmentApplication:
                             "/arcgis/rest/services/Planning/Planning_Portal_Application_Tracking/MapServer/0",
                             fields, where, "LAST_UPDATED_DATE DESC,OBJECTID DESC" if example else None)
         number, state = row.get("PLANNING_PORTAL_APP_NUMBER"), row.get("STATUS")
+        if number and (example or number == reference) and row.get("APPLICATION_TYPE") == "Development Application" and state in (None, ""):
+            raise PublicCaseError(422, "status_unavailable", "The exact record has no status.")
         if (row.get("APPLICATION_TYPE") != "Development Application" or not isinstance(number, str)
                 or not re.fullmatch(r"PAN-[0-9]{1,16}", number) or not example and number != reference
                 or example and row.get("COUNCIL_NAME") != "Council of the City of Sydney"
@@ -153,6 +174,8 @@ class CanterburyResourceConsent:
                             fields, where, "ConsentNo DESC,OBJECTID DESC" if example else None)
         number, state = row.get("ConsentNo"), row.get("ConsentStatus")
         territory = row.get("GIS_TerritorialAuthority")
+        if number and (example or number == reference) and state in (None, ""):
+            raise PublicCaseError(422, "status_unavailable", "The exact record has no status.")
         if (not isinstance(number, str) or not re.fullmatch(r"CRC[0-9]{6}", number)
                 or not example and number != reference or not isinstance(state, str) or state not in self.states
                 or example and (not isinstance(territory, str) or "Christchurch" not in territory)):
