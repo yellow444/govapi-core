@@ -14,6 +14,8 @@ The index lists 436 service rows across 198 jurisdictions and records their cite
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
+The [Go and Python SDKs](sdk/README.md) provide typed access to Core’s local read-only API.
+
 ## Quick start
 
 Use Git and Python 3.11 or later. The demo uses the Python standard library. Run the commands from a directory where you want to keep the clone.

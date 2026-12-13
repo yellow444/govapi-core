@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+from sdk_api import Problem, ReadAPI
 from urllib.parse import parse_qs, urlsplit
 from service_directory import country_list, service_directory
 from madrid_regions import REGIONS, office_profile, regional_directory
@@ -259,9 +260,23 @@ class Handler(BaseHTTPRequestHandler):
         return True
 
     def do_GET(self):
+        url = urlsplit(self.path)
+        if re.match(r"/api/v[0-9]+(?:/|$)", url.path):
+            try:
+                port = self.server.server_port
+                if self.headers.get("Host") not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
+                    raise Problem(403, "access_denied")
+                result = self.server.read_api.read(self.server, url)
+            except Problem as error:
+                self.respond(error.status, json.dumps(error.document()).encode(), "application/problem+json")
+            except Exception:
+                failure = Problem(500, "internal_error")
+                self.respond(failure.status, json.dumps(failure.document()).encode(), "application/problem+json")
+            else:
+                self.json_response(HTTPStatus.OK, result)
+            return
         if not self.check_host():
             return
-        url = urlsplit(self.path)
         if url.path in ASSETS:
             name, content_type = ASSETS[url.path]
             self.respond(HTTPStatus.OK, (WEB / name).read_bytes(), content_type)
@@ -951,7 +966,9 @@ class Handler(BaseHTTPRequestHandler):
             self.json_response(HTTPStatus.OK, result)
 
     def log_request(self, code="-", size="-"):
-        if self.path.startswith("/api/fit-connect/"):
+        if re.match(r"/api/v[0-9]+(?:/|[?]|$)", self.path):
+            self.log_message("GovAPI SDK %s %s", self.command, code)
+        elif self.path.startswith("/api/fit-connect/"):
             self.log_message("FIT-Connect TEST %s %s", self.command, code)
         elif self.path.startswith(("/api/vies", "/api/provider-status", "/api/notify-archive", "/api/bell-archive",
                                    "/api/ksef-test/", "/api/hmrc-vat-test/")):
@@ -2082,6 +2099,7 @@ def main():
     except (OSError, TypeError, ValueError, KeyError, sqlite3.Error, FitConnectError, NavStatusError, ViesUnavailable) as error:
         parser.error(str(error))
     with server:
+        server.read_api = ReadAPI()
         server.plugins = plugins
         server.feeds = feeds
         server.bell_exports = bell_exports
