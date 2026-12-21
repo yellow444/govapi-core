@@ -14,6 +14,8 @@ Call `get_vat_registration(country="de", alias="test-valid")` for the Commission
 
 Desktop hosts that support MCPB v0.4 can install the local bridge from a tagged GitHub Release. [MCPB installation and release guide](packaging/mcpb/README.md)
 
+For an agent that supports skills, install the [read-only NSW planning skill](skills/govapi-nsw-planning-readonly/SKILL.md) to check a public development application's stage and published outcome. The skill uses your local GovAPI MCP connection.
+
 For a live first call, run Core with `--all-plugins`, connect the bridge and ask the bot to call `get_provider_status(country="ee", alias="public-example")`. This reads the phase of a published Estonian citizens' initiative. Choose `dk` to read a Danish resolution proposal instead. New South Wales development applications (`au`) and Canterbury resource consents (`nz`) offer the same no-credential sample. To follow the same record over time, save a fixed local alias using the country guide. [Estonia](docs/countries/ee/README.md) · [Denmark](docs/countries/dk/README.md)
 
 | Tool | Inputs and result |
