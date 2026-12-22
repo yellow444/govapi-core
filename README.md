@@ -10,11 +10,25 @@ GovAPI helps people and businesses follow government applications and check offi
 - **For local businesses.** A small supplier in Ghana can check whether a public buyer named it in an award notice and when the buyer approved the award. Bell keeps the first time the business saw that result. [Check a contract award](docs/countries/gh/README.md)
 - **For businesses working across borders.** Before placing an order with a supplier in the UAE, an overseas buyer can match the product type and certificate holder against the ministry's register and read the printed expiry date. The buyer and supplier can refer to the same official record. [Check a product certificate](docs/countries/ae/README.md)
 
-The index lists 436 service rows across 198 jurisdictions and records their cited routes, sources, eligible users and unknown or different-purpose markers. The [typed evidence and coverage report](docs/project/OPERATION_EVIDENCE.md) separately documents explicit evidence types and the limits of catalog markers. Germany and Poland also support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Find a service](docs/countries/OPERATIONS.md) · [Moldova setup](docs/countries/md/README.md)
+The [global directory](docs/countries/GLOBAL_INDEX.md) covers 198 jurisdictions. Use the [operations matrix](docs/countries/OPERATIONS.md) to find official APIs, web forms, eligible callers, status trackers and notification routes by service. MCP clients can start with `govapi://catalog/countries` and read `govapi://catalog/countries/{code}` for an individual jurisdiction. The [operation evidence report](docs/project/OPERATION_EVIDENCE.md) distinguishes documented interfaces from observed results and TEST runs.
+
+For a service with a web form, look for a separate status or notification source and check whether [GovAPI Bell](https://github.com/yellow444/govapi-bell) supports it. Bell records when it first sees a supported result. Delivery of an official notice requires separate evidence. Germany and Poland support operator-confirmed synthetic filings in TEST. In Moldova, an enrolled sender can configure a TEST mailbox. [Moldova setup](docs/countries/md/README.md)
 
 [Contribute a fix or country guide](CONTRIBUTING.md) · [Public task board](https://github.com/users/yellow444/projects/7) · [Roadmap and goals](docs/project/ROADMAP.md)
 
 The [Go and Python SDKs](sdk/README.md) provide typed access to Core’s local read-only API.
+
+## NSW development application status with MCP
+
+Use the [read-only NSW planning skill](skills/govapi-nsw-planning-readonly/SKILL.md) to check the published stage and any recorded decision for a public development application in New South Wales, Australia. The built-in City of Sydney example needs no NSW account. For a specific public application, map its Planning Portal number to a local alias first. The skill is available under Apache-2.0.
+
+From your agent's project directory, install the skill with the skills CLI.
+
+```bash
+npx skills add yellow444/govapi-core --skill govapi-nsw-planning-readonly
+```
+
+Select your skills-compatible client, such as Codex, then follow the [local Core and MCP setup](skills/govapi-nsw-planning-readonly/references/local-setup.md). The skill uses `get_provider_status` for a single lookup. Try asking your agent, “Check the public City of Sydney development application example with GovAPI MCP. Give me the published stage, any recorded decision, the UTC check time, and the official source.”
 
 ## Quick start
 
