@@ -2,6 +2,37 @@
   "schema_version": 1,
   "services": [
     {
+      "jurisdiction": "CAN",
+      "service_name": "GC Forms",
+      "service_id": "can-gc-forms",
+      "operations": {
+        "submission": [
+          {
+            "operation": "submission",
+            "kind": "source_only",
+            "environment": "Official GC Forms guidance documents response intake through a published departmental form. No form was submitted in this review.",
+            "ref": "https://articles.alpha.canada.ca/forms-formulaires/collaborating-in-gc-forms/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "status": [],
+        "provider_event": [
+          {
+            "operation": "provider_event",
+            "kind": "source_only",
+            "environment": "The authorized list of new submissions exposes the provider submission reference and createdAt timestamp for at most the 100 oldest entries still marked New. This documents intake metadata. Case status, applicant delivery and Bell's first local observation are separate. No authorized read was performed.",
+            "ref": "https://cds-snc.github.io/forms-api/making-requests/#retrieving-new-form-submissions",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
       "jurisdiction": "IDN",
       "service_name": "Central Java LaporGub public complaints",
       "service_id": "idn-central-java-laporgub-public-complaints",
