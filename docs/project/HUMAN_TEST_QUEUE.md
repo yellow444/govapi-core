@@ -75,7 +75,7 @@ These items supplement the country index. The linked research gives the admissio
 
 ## Coverage
 
-The queue covers **198 jurisdictions and 440 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
+The queue covers **198 jurisdictions and 441 indexed service rows**. Additional sandbox projects and shared workflows appear above. Run `python docs/project/check_human_test_queue.py` from a Core checkout to compare all jurisdiction/service pairs to the current index and check local guide links.
 
 ## East Asia and the Pacific
 
@@ -417,6 +417,7 @@ The queue covers **198 jurisdictions and 440 indexed service rows**. Additional 
 
 | Jurisdiction | Service and instructions | Eligible role and access | Deferred human check or access question |
 |---|---|---|---|
+| Canada (CAN) | GC Forms · [Guide](../countries/ca/README.md#gc-forms--departmental-form-intake) | **Account** · Authorized departmental integration for a form with API delivery enabled | If the department authorizes a provider check, compare an existing synthetic response in the form team's records with the reference and submission time in the read-only list of new submissions. Leave retrieval confirmation to the department's existing workflow. [API setup](https://cds-snc.github.io/forms-api/getting-started/) |
 | Canada (CAN) | GC Notify · [Guide](../countries/ca/README.md) | **Account** · Federal service team that owns the GC Notify key and message | Compare one permitted sent message's provider status with the team's record and the first local Bell delivery observation. |
 | Canada (CAN) | WIPO Madrid designation decisions · [Guide](../countries/MADRID_DESIGNATIONS.md) | **Public export / office TEST** · Holder or representative for a CA designation and a WIPO-authorized IP office integration lead for office TEST | Match the registration, designated office, publication and the actual decision. The holder checks correspondence and any correction. The office can test synthetic submission and its validation receipt with issued credentials. |
 | United States of America (USA) | USCIS Case Status · [Guide](../countries/us/README.md) | **TEST** · Approved USCIS Case Status developer with a staging receipt | Read that receipt in the authorized sandbox, compare the returned status to the provider's test scenario and note any unsupported notification. |
