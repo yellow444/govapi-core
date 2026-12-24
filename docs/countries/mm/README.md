@@ -1,0 +1,5 @@
+# Myanmar · import declaration and release in MACCS
+
+Myanmar Customs' Time Release Study describes the MACCS process. The port records unloading against the bill of lading (B/L), enabling a “Ready to Import Declaration” state. An importer or customs broker lodges an electronic declaration against the B/L. MACCS assigns green, yellow or red channels. In the described green route, the system sends a release-order notification when funds cover duties. Other channels involve customs examination. [Myanmar Customs 5th Time Release Study](https://customs.gov.mm/admin/storage/files/Report_5th%20TRS%20%5EEnglish%20Version.pdf#page=15)
+
+This is process documentation, not evidence that an external agent can read an individual declaration. An authorized importer or broker should confirm the B/L and declaration references, account access, displayed status history and notice contents on one existing case. Verify separately whether notices for non-green channels can be retrieved. Bell needs a permitted repeatable account read before implementation.
