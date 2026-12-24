@@ -48,3 +48,7 @@ To assess machine access, the exporter's authorized integration lead or VUCEN ad
 - [Free credential FAQ](https://web.vucen.gob.ni/wp-content/uploads/2025/04/Como-obtener-credenciales-para-realizar-tramites-en-linea.pdf)
 - [VUCEN's public QR-verification description](https://web.vucen.gob.ni/consulta-de-documentos-qr/)
 - [VUCEN notices, including the listed 2023 service-rate notice](https://web.vucen.gob.ni/avisos/)
+
+## Matching an authorization message
+
+The [VUCEN MINSA reviewer manual](https://web.vucen.gob.ni/wp-content/uploads/2022/04/MANUAL-MINSA-MODULO-EXPORTACIONES-ROL-REVISOR.pdf#page=7) illustrates an authorization message with a procedure number, requirement type, registration date and message timestamp. Its example concerns MINSA. For CNRCST, check whether the exporter's own notice contains the same fields before using them to correlate a message with an export case. For Bell, keep the parent case and individual requirement distinct and record the time the message was first observed separately from its sent time.

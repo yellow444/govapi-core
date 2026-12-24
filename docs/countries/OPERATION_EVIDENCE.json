@@ -2,6 +2,249 @@
   "schema_version": 1,
   "services": [
     {
+      "jurisdiction": "TCD",
+      "service_name": "DGDDI SYDONIAWorld",
+      "service_id": "tcd-dgddi-sydoniaworld",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "DGDDI describes declaration stages and broker actions. The case reference, broker lookup permissions and external interface remain unverified.",
+            "ref": "https://douanes.td/e-douane/suivi-des-declarations-tracking/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "CAF",
+      "service_name": "Customs electronic declarations",
+      "service_id": "caf-customs-electronic-declarations",
+      "operations": {
+        "submission": [
+          {
+            "operation": "submission",
+            "kind": "source_only",
+            "environment": "eDouanes supports submission and validation of DIC, DEC and DPIV.",
+            "ref": "https://finances.gouv.cf/projet/16/e-douanes",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "status": [],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "GIN",
+      "service_name": "GUCEG customs duty payments",
+      "service_id": "gin-guceg-customs-duty-payments",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "GUCEG lists unpaid, cancelled, pending confirmation and paid invoices.",
+            "ref": "https://guceg.gov.gn/trade-server/wp-content/uploads/2022/11/Procedure-de-paiement-en-ligne-des-droits-taxes-et-redevances.pdf#page=4",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [
+          {
+            "operation": "receipt",
+            "kind": "source_only",
+            "environment": "A paid invoice yields a PDF with transaction identifiers and amount. This documents payment only.",
+            "ref": "https://guceg.gov.gn/trade-server/wp-content/uploads/2022/11/Procedure-de-paiement-en-ligne-des-droits-taxes-et-redevances.pdf#page=4",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "GNB",
+      "service_name": "ASYCUDAWorld customs declarations",
+      "service_id": "gnb-asycudaworld-customs-declarations",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "The inspection report moves the declaration from Em Verificação to Liquidada.",
+            "ref": "https://alfandegas.mef.gw/manual-de-importacao/verificacao-fisica/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [
+          {
+            "operation": "addressed_notice",
+            "kind": "source_only",
+            "environment": "A clarification request alerts the declarant in the internal mailbox.",
+            "ref": "https://alfandegas.mef.gw/manual-de-importacao/verificacao-fisica/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "LBY",
+      "service_name": "Customs ASYCUDA declarations",
+      "service_id": "lby-customs-asycuda-declarations",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "The broker manual describes Document Status in the declaration library.",
+            "ref": "https://customs.gov.ly/services/asycuda-libya/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "MLI",
+      "service_name": "Customs electronic declarations",
+      "service_id": "mli-customs-electronic-declarations",
+      "operations": {
+        "submission": [
+          {
+            "operation": "submission",
+            "kind": "source_only",
+            "environment": "The validated declaration is registered and displayed on the declarant's terminal.",
+            "ref": "https://sgg-mali.ml/JO/2025/mali-jo-2025-07-2.pdf#page=38",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "status": [],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "MMR",
+      "service_name": "MACCS import/export declarations",
+      "service_id": "mmr-maccs-import-export-declarations",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "The study describes readiness after manifest synchronization and risk channel selection.",
+            "ref": "https://customs.gov.mm/admin/storage/files/Report_5th%20TRS%20%5EEnglish%20Version.pdf#page=15",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [
+          {
+            "operation": "addressed_notice",
+            "kind": "source_only",
+            "environment": "The green route includes a release-order notification when funds cover duties.",
+            "ref": "https://customs.gov.mm/admin/storage/files/Report_5th%20TRS%20%5EEnglish%20Version.pdf#page=15",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "KNA",
+      "service_name": "ASYCUDA carrier manifest",
+      "service_id": "kna-asycuda-carrier-manifest",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "The carrier SOP identifies manifest registration by number, date and time.",
+            "ref": "https://skncustoms.com/Asycuda%20Manuals/Cargo%20Management%20SOP.pdf#page=14",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
+      "jurisdiction": "SSD",
+      "service_name": "National Revenue Authority eTax",
+      "service_id": "ssd-national-revenue-authority-etax",
+      "operations": {
+        "submission": [
+          {
+            "operation": "submission",
+            "kind": "source_only",
+            "environment": "Online business TIN application after Ministry of Justice validation.",
+            "ref": "https://etax.nra.gov.ss/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "TIN issuance completes registration. Return status remains unverified.",
+            "ref": "https://etax.nra.gov.ss/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [
+          {
+            "operation": "addressed_notice",
+            "kind": "source_only",
+            "environment": "Registration completion notice via phone or email. This does not establish return acceptance.",
+            "ref": "https://etax.nra.gov.ss/",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
       "jurisdiction": "CAN",
       "service_name": "GC Forms",
       "service_id": "can-gc-forms",
