@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ss",
+  "country": "South Sudan",
+  "platform": "PPDAA",
+  "summary": "Read a public PPDAA contract award and track changes to its status, provider, amount and dates.",
+  "status_adapter": "ppdaa-contract",
+  "bell": true,
+  "fields": {
+    "description": "Example public procurement"
+  },
+  "steps": [
+    {
+      "title": "Verify the contract",
+      "detail": "Match the canonical contract URL and the full bid number.",
+      "source": "PPDAA",
+      "url": "https://tenderportal.ppdaa.gov.ss/484/contract_award/intention-award-procurement-furniture-and-fixtures-new-piu-office-building"
+    },
+    {
+      "title": "Track procurement details",
+      "detail": "Configure a local alias and repeat the Bell check to record changes.",
+      "source": "South Sudan guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ss/README.md"
+    }
+  ]
+}

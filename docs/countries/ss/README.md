@@ -30,4 +30,12 @@ Use the first successful read as the baseline. Revisit the same detail URL and v
 
 Keep the last valid snapshot if the request fails, the record disappears from the list, the identity changes or required fields are missing. Flag the failed check separately. A public change records what Bell observed. Delivery of a notice to a bidder requires separate evidence.
 
-The check covered public HTML only. Both reads agreed. A live transition, a provider API and a running connector remain unverified.
+### Local check
+
+Save this mapping in a private status configuration file. Use the full HTTPS detail URL followed by a vertical bar and the exact bid number.
+
+```json
+{"ss":{"my-contract":"https://tenderportal.ppdaa.gov.ss/484/contract_award/intention-award-procurement-furniture-and-fixtures-new-piu-office-building|SS-MWRI-556003-GO-RFB"}}
+```
+
+Start Core with `python serve.py --plugin plugins/ss.json --status-config /private/status.json` and request `/api/provider-status?country=ss&reference=my-contract`. Run the Bell public case check twice using the same alias and database. The first read records a baseline. Core displays previous and current values for each changed field when reading the Bell export. A live transition and private delivery remain unverified.
