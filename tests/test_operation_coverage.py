@@ -23,7 +23,7 @@ class OperationCoverageTests(unittest.TestCase):
 
     def test_denominator_and_malawi_fixture_are_not_provider_test(self):
         summary = summarize(self.directory, self.evidence)
-        self.assertEqual((summary["service_count"], summary["jurisdiction_count"]), (445, 198))
+        self.assertEqual((summary["service_count"], summary["jurisdiction_count"]), (446, 198))
         mwi = self.evidence[("MWI", "MRA EIS electronic invoices")]["operations"]["status"]
         self.assertEqual({item["kind"] for item in mwi}, {"source_only", "local_fixture"})
         self.assertIn(("MWI", "MRA EIS electronic invoices"),
@@ -337,25 +337,26 @@ class OperationCoverageTests(unittest.TestCase):
         first = render(self.directory, self.evidence)
         second = render(self.directory, self.evidence)
         self.assertEqual(first, second)
-        self.assertIn("445 services** across **198 jurisdictions", first)
+        self.assertIn("446 services** across **198 jurisdictions", first)
         self.assertIn("An empty or omitted mapping is **unclassified**", first)
         self.assertIn("Human queue rows with role and non-generic task text recorded:", first)
         self.assertNotIn("Nicaragua", first)
 
         rows = human_queue_rows(self.directory)
         nicaragua = [row for row in rows if row["code"] == "NIC"]
-        self.assertEqual(len(nicaragua), 1)
+        self.assertEqual(len(nicaragua), 2)
         detailed = render(self.directory, self.evidence, show_queue=True)
         self.assertIn("Nicaragua (NIC)", detailed)
+        for row in nicaragua:
+            self.assertIn(row["task"], detailed)
         display_role = nicaragua[0]["role"].replace(" · ", ": ")
         self.assertIn(display_role, detailed)
-        self.assertIn(nicaragua[0]["task"], detailed)
 
     def test_generic_queue_placeholders_are_not_presented_as_complete(self):
         directory = copy.deepcopy(self.directory)
-        nic_service = directory["NIC"]["services"][0]
-        nic_service["deferred_check"]["role_and_access"] = "Unknown"
-        nic_service["deferred_check"]["instructions"] = "TBD"
+        for nic_service in directory["NIC"]["services"]:
+            nic_service["deferred_check"]["role_and_access"] = "Unknown"
+            nic_service["deferred_check"]["instructions"] = "TBD"
         self.assertNotIn("NIC", {row["code"] for row in human_queue_rows(directory)})
         self.assertNotIn("Nicaragua (NIC)", render(directory, self.evidence, show_queue=True))
 
@@ -411,7 +412,7 @@ class OperationCoverageTests(unittest.TestCase):
             gap_country="AFG", gap_field="notification",
         )
         detail = filtered.split("## Legacy catalog gap markers", 1)[1]
-        self.assertIn("445 services** across **198 jurisdictions", filtered)
+        self.assertIn("446 services** across **198 jurisdictions", filtered)
         self.assertIn("Detail filter: country Afghanistan (AFG), field notification or receipt.", detail)
         self.assertIn("Afghanistan (AFG) - Interior Ministry passport / Afghan Post: unconfirmed", detail)
         self.assertNotIn("Andorra", detail)
@@ -428,7 +429,7 @@ class OperationCoverageTests(unittest.TestCase):
         )
         self.assertIn("Detail filter: country Bahrain (BHR), field status", no_match)
         self.assertIn("No exact gap marker is recorded for this selection.", no_match)
-        self.assertIn("445 services** across **198 jurisdictions", no_match)
+        self.assertIn("446 services** across **198 jurisdictions", no_match)
 
     def test_empty_country_filter_is_rejected_instead_of_broadening(self):
         cases = (
