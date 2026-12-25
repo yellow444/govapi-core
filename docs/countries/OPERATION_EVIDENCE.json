@@ -2,6 +2,28 @@
   "schema_version": 1,
   "services": [
     {
+      "jurisdiction": "CMR",
+      "service_name": "ARMP procurement publications",
+      "service_id": "cmr-armp-procurement-publications",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "public_read",
+            "environment": "Two public keyword searches for 010/MO/AONO/CIPM/2026 returned invitation 63946 and award notice 37244. The notice identifies the buyer, supplier and amount. No live change or private delivery was observed.",
+            "ref": "docs/countries/cm/README.md",
+            "observed_at": "2026-12-25",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
       "jurisdiction": "DJI",
       "service_name": "CNMP public procurement awards",
       "service_id": "dji-cnmp-public-procurement-awards",
