@@ -46,6 +46,7 @@ COUNTRY_ADAPTERS = {
     "bf": "dgi-sfe-approval",
     "et": "mor-receipt-book-order",
     "gd": "garfin-broker-registration-notice",
+    "ss": "ppdaa-contract",
     "gw": "dgcp-procurement",
     "ni": "la-gaceta-publication",
     "lb": "ppa-procurement-lot",
@@ -682,6 +683,12 @@ def bind_provider(country, references, config_dir=None):
         for reference in references.values():
             selector(reference.strip())
         return BrokerRegistrationNotice(), PublicReadError, "GARFIN insurance broker registration notice"
+    if country == "ss":
+        from adapters.south_sudan_contract import PPDAA, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return PPDAA(), PublicReadError, "PPDAA contract award"
     if country == "gw":
         from adapters.guinea_bissau_procurement import DGCP, selector
 
@@ -905,7 +912,7 @@ class ProviderStatuses:
             adapter = COUNTRY_ADAPTERS.get(country)
             if adapter is None or plugins.get(country, {}).get("status_adapter") != adapter:
                 raise ValueError("Load the corresponding supported status manifest before configuring a country.")
-            max_length = {"ki": 660, "lb": 700, "ad": 155, "dm": 535, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
+            max_length = {"ss": 410, "ki": 660, "lb": 700, "ad": 155, "dm": 535, "et": 360, "ls": 256, "bf": 400, "gd": 400, "ga": 250, "mz": 206, "by": 521, "sn": 340, "tl": 256, "tn": 180, "sc": 650, "mh": 360, "sz": 800, "az": 260, "lc": 300, "kw": 240, "gm": 231, "kh": 140, "ir": 390, "uz": 365, "li": 320, "kg": 650, "bs": 275, "vc": 260, "lr": 560, "xk": 850, "to": 259, "pg": 254, "sb": 320, "la": 1102, "ae": 1102, "pe": 146, "ma": 1600, "bt": 600, "mo": 1750, "bd": 1300, "gh": 5000, "rw": 194, "ne": 194, "cn": 2000, "bo": 512, "bw": 1600, "mk": 512, "mx": 512, "gy": 220, "hn": 2048, "ug": 2048}.get(country, 120)
             if country == "sl":
                 max_length = 560
             if country in WIPO_CASES:
@@ -971,7 +978,7 @@ class ProviderStatuses:
             raise ProviderStatusError("FSA hygiene ratings are public snapshots and cannot be archived as applicant notifications.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pl", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("ss", "bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pl", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if country == "cd" and (reference != CD_PILOT or alias != CD_ALIAS):
             raise KeyError("Use the private e-DEF TEST sale alias.")
@@ -1236,6 +1243,11 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "ss":
+                from adapters.south_sudan_contract import binding as contract_binding
+
+                return {"country": country, "environment": "prod", "binding": contract_binding(reference),
+                        "code": status_code(result["state"]), "observation": result["observation"]}
             if country == "gw":
                 from adapters.guinea_bissau_procurement import binding as procurement_binding
 
@@ -1426,6 +1438,9 @@ class ProviderStatuses:
         if country == "gd":
             output.update((key, result[key]) for key in ("registration_expired_on", "cancellation_effective_on", "notice_dated_on", "source", "source_url", "retrieval")
                           if key in result)
+        if country == "ss":
+            output.update((key, result[key]) for key in ("record_id", "bid_number", "contract", "source",
+                                                         "source_url", "retrieval", "environment"))
         if country == "gw":
             output.update((key, result[key]) for key in ("award", "contract", "contract_source_url", "source",
                                                          "source_url", "retrieval", "environment"))
