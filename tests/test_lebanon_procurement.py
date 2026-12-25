@@ -32,7 +32,7 @@ class LebanonProcurementTests(TestCase):
     def test_bell_export_preserves_positional_provider_order(self):
         parameters = list(signature(BellExport).parameters)
         self.assertEqual(parameters[parameters.index("anaf_pilot") + 1], "ki_provider")
-        self.assertEqual(parameters[-4:], ["wipo_providers", "sl_provider", "lb_provider", "ni_provider"])
+        self.assertEqual(parameters[-5:], ["wipo_providers", "sl_provider", "lb_provider", "ni_provider", "gw_provider"])
 
     def test_published_award_and_date_signed(self):
         history = published_history(page(), "Example purchase", "1", "Example Supplier")
