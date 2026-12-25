@@ -5,3 +5,5 @@ The [Suriname Tax Administration notice](https://gov.sr/asycuda-systeem-na-upgra
 ## Bell checks
 
 A registered importer or broker should identify the reference on an existing declaration and ask whether its account can read subsequent inspection, assessment and release stages. Confirm separately whether a registration acknowledgement or addressed notice is delivered. The notice says procedures can be handled manually during an outage, so record the channel used for each observation.
+
+The indexed [ASYCUDA document tracking page](https://asycuda.belastingdienst.sr/portal/services/docTracking/track.jsf) is a lead for broker lookup. TLS verification failed during review. Confirm the official address, eligible users, required fields and returned status with Customs before querying a case.

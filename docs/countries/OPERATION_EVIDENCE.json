@@ -38,9 +38,27 @@
             "independent_ref": null
           }
         ],
-        "status": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "source_only",
+            "environment": "Operator search shows DVT and DPI states. Results can be exported as CSV, Excel or PDF.",
+            "ref": "https://edouanes.cf/assets/downloads/Guide%20soumission%20DIC%20DEC%20DPI.pdf#page=26",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
         "provider_event": [],
-        "addressed_notice": [],
+        "addressed_notice": [
+          {
+            "operation": "addressed_notice",
+            "kind": "source_only",
+            "environment": "The eDouanes process diagram describes an emailed DPIV PDF for the declarant.",
+            "ref": "https://edouanes.cf/assets/downloads/Processus%20DVT-DPI%20-D%C3%A9claration%20en%20RCA.pdf",
+            "observed_at": null,
+            "independent_ref": null
+          }
+        ],
         "receipt": [],
         "local_observation": []
       }
@@ -193,7 +211,7 @@
             "operation": "status",
             "kind": "source_only",
             "environment": "The carrier SOP identifies manifest registration by number, date and time.",
-            "ref": "https://skncustoms.com/Asycuda%20Manuals/Cargo%20Management%20SOP.pdf#page=14",
+            "ref": "https://skncustoms.com/cmsapi/uploads/Asycuda%20Manuals/Cargo%20Management%20SOP.pdf#page=14",
             "observed_at": null,
             "independent_ref": null
           }
