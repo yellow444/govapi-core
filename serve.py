@@ -65,6 +65,8 @@ from adapters.burkina_sfe import binding as bf_binding, selector as bf_selector
 from adapters.ethiopia_receipt_order import binding as et_order_binding
 from adapters.grenada_broker_notice import binding as gd_binding, selector as gd_selector
 from adapters.andorra_ombudsman import binding as ad_binding
+from adapters.guinea_bissau_procurement import binding as gw_binding
+from public_case_watch import gw_event
 from adapters.nicaragua_gaceta import binding as ni_binding
 from public_case_watch import ni_event
 from adapters.lebanon_procurement import binding as lb_binding
@@ -874,6 +876,8 @@ class Handler(BaseHTTPRequestHandler):
                                           "observed_at": item["received_at"]})
                 elif source == f"wipo-{feed['country']}" and feed["country"] in WIPO_CASES:
                     notifications.append({"alias": alias, **wipo_observation(feed["country"], value), "observed_at": item["received_at"]})
+                elif source == "dgcp":
+                    notifications.append({"alias": alias, **gw_event(value), "observed_at": item["received_at"]})
                 elif source == "la-gaceta":
                     notifications.append({"alias": alias, **ni_event(value), "observed_at": item["received_at"]})
                 elif source == "lb-ppa":
@@ -1006,7 +1010,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, ki_provider=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None, mdex=None, qa_provider=None, wipo_providers=None, sl_provider=None, lb_provider=None, ni_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, ki_provider=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None, mdex=None, qa_provider=None, wipo_providers=None, sl_provider=None, lb_provider=None, ni_provider=None, gw_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -1068,6 +1072,7 @@ class BellExport:
             provider = configured_wipo.get(country)
             self.case_sources[country] = (provider[3], provider[0].binding) if provider else (None, None)
         self.ad_reader = ad_provider[0] if ad_provider else None
+        self.case_sources["gw"] = (gw_provider[3] if gw_provider else None, gw_binding)
         self.case_sources["ni"] = (ni_provider[3] if ni_provider else None, ni_binding)
         self.lb_reader = lb_provider[0] if lb_provider else None
         self.case_sources["lb"] = (lb_provider[3] if lb_provider else None, lb_binding)
@@ -1167,6 +1172,11 @@ class BellExport:
             allowed_envs = ("prod",)
             if not feed.get("items"):
                 raise ValueError("Expected a public LAOREG product observation.")
+        elif country == "gw":
+            allowed_envs = ("prod",)
+            if (not feed.get("items") or
+                    any(feed.get(k) != v for k, v in public_attribution(country, "prod").items())):
+                raise ValueError("Expected attributed DGCP observations.")
         elif country == "ni":
             allowed_envs = ("prod",)
             if (not feed.get("items") or
@@ -1312,6 +1322,8 @@ class BellExport:
                 raise ValueError("Configure the local WIPO case alias for this archive.")
             if country == "gd" and references is None:
                 raise ValueError("Configure the selected GARFIN broker notice before opening its archive.")
+            if country == "gw" and references is None:
+                raise ValueError("Configure the original DGCP alias.")
             if country == "ni" and references is None:
                 raise ValueError("Configure the original La Gaceta alias.")
             if country == "lb" and references is None:
@@ -1582,6 +1594,14 @@ class BellExport:
                         or value != ".".join(gd_selector(reference.strip())[-3:]) or item["id"] in seen_ids):
                     raise ValueError("The archive differs from the selected GARFIN notice.")
                 seen_ids.add(item["id"])
+            elif country == "gw":
+                prefix, alias, value = item["id"].split(":")
+                saved = gw_event(value)
+                subject = f"{alias} · {saved['status']}"
+                if (prefix != "dgcp" or alias != pair[0] or saved["sequence"] in seen_ids
+                        or item.get("subject") != subject):
+                    raise ValueError("Invalid archived DGCP observation.")
+                seen_ids.add(saved["sequence"])
             elif country == "ni":
                 prefix, alias, value = item["id"].split(":")
                 saved = ni_event(value)
@@ -1787,6 +1807,8 @@ class BellExport:
                     raise ValueError("The provider milestone does not match its identifier.")
                 subject = item["subject"]
             items.append({"id": item["id"], "subject": subject, "received_at": stamp})
+        if country == "gw" and seen_ids != set(range(1, len(items) + 1)):
+            raise ValueError("Incomplete DGCP observation sequence.")
         if country == "ni" and seen_ids != set(range(1, len(items) + 1)):
             raise ValueError("Incomplete La Gaceta observation sequence.")
         if country == "lb" and not any(item["id"].rsplit(":", 1)[-1].startswith("award.") for item in items):
@@ -2088,7 +2110,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), ki_provider=provider_statuses.providers.get("ki"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 by_provider=provider_statuses.providers.get("by"), bf_provider=provider_statuses.providers.get("bf"), et_provider=provider_statuses.providers.get("et"), gd_provider=provider_statuses.providers.get("gd"), ad_provider=provider_statuses.providers.get("ad"), ni_provider=provider_statuses.providers.get("ni"), lb_provider=provider_statuses.providers.get("lb"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
+                                 by_provider=provider_statuses.providers.get("by"), bf_provider=provider_statuses.providers.get("bf"), et_provider=provider_statuses.providers.get("et"), gd_provider=provider_statuses.providers.get("gd"), ad_provider=provider_statuses.providers.get("ad"), gw_provider=provider_statuses.providers.get("gw"), ni_provider=provider_statuses.providers.get("ni"), lb_provider=provider_statuses.providers.get("lb"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
                                  lr_provider=provider_statuses.providers.get("lr"), kg_provider=provider_statuses.providers.get("kg"), bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})

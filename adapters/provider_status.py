@@ -46,6 +46,7 @@ COUNTRY_ADAPTERS = {
     "bf": "dgi-sfe-approval",
     "et": "mor-receipt-book-order",
     "gd": "garfin-broker-registration-notice",
+    "gw": "dgcp-procurement",
     "ni": "la-gaceta-publication",
     "lb": "ppa-procurement-lot",
     "ad": "raonador-complaint-report",
@@ -681,6 +682,12 @@ def bind_provider(country, references, config_dir=None):
         for reference in references.values():
             selector(reference.strip())
         return BrokerRegistrationNotice(), PublicReadError, "GARFIN insurance broker registration notice"
+    if country == "gw":
+        from adapters.guinea_bissau_procurement import DGCP, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return DGCP(), PublicReadError, "DGCP procurement"
     if country == "ni":
         from adapters.nicaragua_gaceta import LaGaceta, selector
 
@@ -1229,6 +1236,11 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "gw":
+                from adapters.guinea_bissau_procurement import binding as procurement_binding
+
+                return {"country": country, "environment": "prod", "binding": procurement_binding(reference),
+                        "code": status_code(result["state"]), "procurement": result["procurement"]}
             if country == "ni":
                 from adapters.nicaragua_gaceta import binding as publication_binding
 
@@ -1414,6 +1426,9 @@ class ProviderStatuses:
         if country == "gd":
             output.update((key, result[key]) for key in ("registration_expired_on", "cancellation_effective_on", "notice_dated_on", "source", "source_url", "retrieval")
                           if key in result)
+        if country == "gw":
+            output.update((key, result[key]) for key in ("award", "contract", "contract_source_url", "source",
+                                                         "source_url", "retrieval", "environment"))
         if country == "ni":
             output.update((key, result[key]) for key in ("issue", "publication_date", "errata", "source",
                                                          "source_url", "retrieval", "environment"))

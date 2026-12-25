@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "gw",
+  "country": "Guinea-Bissau",
+  "platform": "DGCP",
+  "summary": "Check a 2025 procurement by process number across the public award and contract registers and track changes.",
+  "status_adapter": "dgcp-procurement",
+  "bell": true,
+  "fields": {
+    "description": "Example public procurement"
+  },
+  "steps": [
+    {
+      "title": "Find the procurement",
+      "detail": "Match the complete process number in both annual PDF registers.",
+      "source": "DGCP",
+      "url": "https://dgcp.mef.gw/concursos/concursos-lancados"
+    },
+    {
+      "title": "Track procurement details",
+      "detail": "Configure a local alias and repeat the Bell check to record changes.",
+      "source": "Guinea-Bissau guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/gw/README.md"
+    }
+  ]
+}
