@@ -46,6 +46,7 @@ COUNTRY_ADAPTERS = {
     "bf": "dgi-sfe-approval",
     "et": "mor-receipt-book-order",
     "gd": "garfin-broker-registration-notice",
+    "ni": "la-gaceta-publication",
     "lb": "ppa-procurement-lot",
     "ad": "raonador-complaint-report",
     "sn": "arcop-crd-inadmissible-appeal",
@@ -680,6 +681,12 @@ def bind_provider(country, references, config_dir=None):
         for reference in references.values():
             selector(reference.strip())
         return BrokerRegistrationNotice(), PublicReadError, "GARFIN insurance broker registration notice"
+    if country == "ni":
+        from adapters.nicaragua_gaceta import LaGaceta, selector
+
+        for reference in references.values():
+            selector(reference.strip())
+        return LaGaceta(), PublicReadError, "La Gaceta publication"
     if country == "lb":
         from adapters.lebanon_procurement import LebanonProcurement, selector
 
@@ -1222,6 +1229,11 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "ni":
+                from adapters.nicaragua_gaceta import binding as publication_binding
+
+                return {"country": country, "environment": "prod", "binding": publication_binding(reference),
+                        "code": status_code(result["state"]), "publication": result["publication"]}
             if country == "lb":
                 from adapters.lebanon_procurement import binding as lot_binding
 
@@ -1402,6 +1414,9 @@ class ProviderStatuses:
         if country == "gd":
             output.update((key, result[key]) for key in ("registration_expired_on", "cancellation_effective_on", "notice_dated_on", "source", "source_url", "retrieval")
                           if key in result)
+        if country == "ni":
+            output.update((key, result[key]) for key in ("issue", "publication_date", "errata", "source",
+                                                         "source_url", "retrieval", "environment"))
         if country == "lb":
             output.update((key, result[key]) for key in ("published_history", "source", "source_url", "retrieval", "environment"))
         if country == "ad":
