@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "ni",
+  "country": "Nicaragua",
+  "platform": "La Gaceta",
+  "summary": "Check a public notice by registration number and track changes to its publication details.",
+  "status_adapter": "la-gaceta-publication",
+  "bell": true,
+  "fields": {
+    "description": "Example public notice"
+  },
+  "steps": [
+    {
+      "title": "Find the notice",
+      "detail": "Search Consultas by full registration number and verify the exact row.",
+      "source": "La Gaceta",
+      "url": "https://www.lagaceta.gob.ni/Consultas"
+    },
+    {
+      "title": "Track publication details",
+      "detail": "Configure a local alias and repeat the Bell check to record changes.",
+      "source": "Nicaragua guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/ni/LA_GACETA.md"
+    }
+  ]
+}

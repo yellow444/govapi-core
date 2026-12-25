@@ -22,3 +22,22 @@ The [edition link](https://www.lagaceta.gob.ni/ediciones?search=29%2F05%2F2026) 
 Use the registration number as the key. Store the first successful read as a baseline. Compare the status, issue number, publication date and errata field after trimming whitespace. Keep the publication date separate from the observation time. A dash means the row lists no correction.
 
 For a missing or ambiguous match, failed request or changed table layout, retain the last valid snapshot and retry. Flag only confirmed field changes. Both reads agreed. Live transitions and private delivery remain unverified. Confirm automated access terms before scheduling checks.
+
+## Local Core and Bell
+
+Install `beautifulsoup4` in Core's Python environment. Put `{"ni":{"my-notice":"2040-M9999"}}` in a private status file outside the checkout, replacing the fictional number with your full registration number. Start Core and query the alias.
+
+```sh
+python serve.py --plugin plugins/ni.json --status-config /private/status.json
+curl 'http://127.0.0.1:8765/api/provider-status?country=ni&reference=my-notice'
+```
+
+The adapter currently recognizes `Publicado` with a valid issue and publication date. Other states require a verified example. The errata field is `-`, a correction issue number, or an issue followed by `/YYYY-MM-DD` when a correction date is present.
+
+Run Bell from its checkout. Use one database per notice and keep the alias and organization fixed.
+
+```sh
+python bell.py --db /private/notice.sqlite --public-case ni --reference my-notice --organization office --environment prod --output /private/notice.json
+```
+
+Repeat the command to compare against the latest observation. A return to a previous value creates a new entry. To read the archive in Core, add `--bell-feed /private/notice.json` after the first successful check.
