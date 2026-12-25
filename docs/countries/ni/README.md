@@ -1,5 +1,7 @@
 # Nicaragua: VUCEN export permit workflow
 
+For public notice publication dates and corrections, see [La Gaceta publication status](LA_GACETA.md).
+
 ## Scope and evidence level
 
 This guide covers one operation: a regulated export that requires a Commission for the Registration and Control of Toxic Substances (CNRCST) permit linked to a VUCEN export procedure. VUCEN's Export System also handles permits from other agencies; their requirements are outside this guide.
