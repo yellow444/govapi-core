@@ -2,6 +2,28 @@
   "schema_version": 1,
   "services": [
     {
+      "jurisdiction": "DJI",
+      "service_name": "CNMP public procurement awards",
+      "service_id": "dji-cnmp-public-procurement-awards",
+      "operations": {
+        "submission": [],
+        "status": [
+          {
+            "operation": "status",
+            "kind": "public_read",
+            "environment": "Two public reads of the CNMP register and detail pages confirmed Attribu\u00e9 for 01930 and 01928. The single award and all three numbered lots matched by supplier, amount and date. No change or private delivery was observed.",
+            "ref": "docs/countries/dj/README.md",
+            "observed_at": "2026-12-25",
+            "independent_ref": null
+          }
+        ],
+        "provider_event": [],
+        "addressed_notice": [],
+        "receipt": [],
+        "local_observation": []
+      }
+    },
+    {
       "jurisdiction": "TCD",
       "service_name": "DGDDI SYDONIAWorld",
       "service_id": "tcd-dgddi-sydoniaworld",
