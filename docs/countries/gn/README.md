@@ -17,3 +17,7 @@ An eligible importer or exporter should document one existing case, its account 
 The [GUCEG payment guide](https://guceg.gov.gn/trade-server/wp-content/uploads/2022/11/Procedure-de-paiement-en-ligne-des-droits-taxes-et-redevances.pdf#page=4) describes invoices linked to import and export files. A SAD invoice follows assessment of duties on a declaration. A grouped invoice can cover several bills. Check the original invoice before attributing a payment to a particular declaration.
 
 The invoice can be unpaid, cancelled, pending confirmation or paid. For a paid invoice, the print action generates a PDF receipt with transaction identifiers and the amount paid. The operator can save it locally. A separate payment state indicates reconciliation with the central bank for customs declarations. For Bell, compare the invoice key on two permitted reads and retain the first local observation separately from the payment date. Confirm the mapping between the invoice and declaration before linking records.
+
+## Transit tracking
+
+The [Customs tracking procedure](https://tracking.dgd.gov.gn/static/7f53bffcfb5085ccfd231e00d7f3e4ab/Proc%C3%A9dures%20du%20suivi%20%C3%A9lectronique.pdf) (p. 2) describes one T1 per vehicle and one electronic tracking slip (BSE) per T1. The declarant receives the BSE by email as a PDF and can follow the vehicle via its link. This tracks transit movements. Check duty payment and declaration status separately.

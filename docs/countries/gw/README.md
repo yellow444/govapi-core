@@ -7,3 +7,5 @@ The [Customs import manual](https://alfandegas.mef.gw/manual-de-importacao/1-2-2
 3. For an existing case, compare the reference on the message with the declaration and inspection report. Confirm the account role and whether the same DD can be read again.
 
 Bell could record the first local observation of a changed stage with permitted repeat access. The inbox alert is a documented provider message. Delivery outside the portal, the exact lookup key and an external API remain unverified.
+
+The [external user rules](https://alfandegas.mef.gw/legislacao/habilitacao-usuarios-externos/) require institutions and users with a legitimate interest to apply to the customs authority (DGA) for prior approval. Confirm the scope of access to the declaration and inbox before any repeated reads.

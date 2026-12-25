@@ -52,3 +52,5 @@ To assess machine access, the exporter's authorized integration lead or VUCEN ad
 ## Matching an authorization message
 
 The [VUCEN MINSA reviewer manual](https://web.vucen.gob.ni/wp-content/uploads/2022/04/MANUAL-MINSA-MODULO-EXPORTACIONES-ROL-REVISOR.pdf#page=7) illustrates an authorization message with a procedure number, requirement type, registration date and message timestamp. Its example concerns MINSA. For CNRCST, check whether the exporter's own notice contains the same fields before using them to correlate a message with an export case. For Bell, keep the parent case and individual requirement distinct and record the time the message was first observed separately from its sent time.
+
+[VUCEN notice 05-2024](https://web.vucen.gob.ni/wp-content/uploads/2023/06/Aviso-05-2024-Lectura-de-QR.pdf#page=2) describes reading a QR code with a phone and checking the verification code. Keep the document and its contents private. The reviewed public materials provide no test QR or API contract for automated verification.
