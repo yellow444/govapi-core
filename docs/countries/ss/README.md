@@ -1,4 +1,6 @@
-# South Sudan · obtain customs declaration C17
+# South Sudan
+
+## Obtain customs declaration C17
 
 The South Sudan Revenue Authority's [Trade Information Hub procedure](https://tradeinfohub.gov.ss/procedure/296/step/159) describes obtaining declaration form C17. The workflow begins with an arrival number, then document and goods verification, HS classification and valuation, registration and payment authorization, invoice, bank payment, payment confirmation and release of C17.
 
@@ -15,3 +17,17 @@ For a business return, ask the authority for the specific return type, filing pe
 ## Business profits tax return
 
 Section 84 of the [Taxation Act, 2021 revised edition](https://cms.nra.gov.ss/uploads/TAXATION_ACT_2021_R_E_CONSOLIDATED_f4f9ed8876.pdf#page=61) identifies the business profits tax return and its taxable income and tax paid fields. Ask the Revenue Authority whether eTax accepts this return and what reference a filing representative receives. The statute establishes the filing obligation. The reviewed eTax instructions cover registration.
+
+## Public procurement contract status
+
+Anyone can open the PPDAA [awarded contracts list](https://tenderportal.ppdaa.gov.ss/awarded-contracts) and follow a contract link without signing in. For a Core status lookup, keep the full detail URL and the numeric record ID. Check the bid number on the detail page against the expected reference. Some list entries show `null` for the bid number. Never use that value as an identifier.
+
+Two direct reads of [contract 484](https://tenderportal.ppdaa.gov.ss/484/contract_award/intention-award-procurement-furniture-and-fixtures-new-piu-office-building) returned the same fields for `SS-MWRI-556003-GO-RFB`. The title begins with “Intention to Award”. Read the explicit **Status** field, which showed **Awarded**. The amount was USD 118,078.00, the provider was ACME General Trading Limited and the award date was 28 September 2026. The page lists a separate signing date of 15 September 2026. Preserve both dates as published.
+
+### Bell change tracking
+
+Use the first successful read as the baseline. Revisit the same detail URL and verify the record ID and bid number before comparing status, amount and currency, provider, award date and signing date. Ignore whitespace and display formatting. Report each changed field with its old and new values and the observation time. An unchanged read produces no event.
+
+Keep the last valid snapshot if the request fails, the record disappears from the list, the identity changes or required fields are missing. Flag the failed check separately. A public change records what Bell observed. Delivery of a notice to a bidder requires separate evidence.
+
+The check covered public HTML only. Both reads agreed. A live transition, a provider API and a running connector remain unverified.
