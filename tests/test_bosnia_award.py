@@ -1,8 +1,9 @@
+from decimal import Decimal
 from unittest import TestCase
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
-from adapters.bosnia_award import BosnianAwardNotice
+from adapters.bosnia_award import BosnianAwardNotice, binding
 from adapters.public_cases import EXAMPLE
 from adapters.submission_status import SubmissionStatusError
 
@@ -10,14 +11,17 @@ from adapters.submission_status import SubmissionStatusError
 class AwardNoticeTests(TestCase):
     def setUp(self):
         self.reader = BosnianAwardNotice()
-        self.row = {"Id": 27, "Number": "1-2-3-4/20", "Announced": "2020-08-02T01:00:00+02:00"}
+        self.row = {"Id": 27, "Number": "1-2-3-4/20", "Announced": "2020-08-02T01:00:00+02:00",
+                    "ProcedureId": 15, "LastUpdated": "2020-08-02T01:01:00.1234567+02:00"}
 
-    def test_converts_publication_to_utc_and_omits_identifiers(self):
+    def test_converts_publication_to_utc(self):
         with patch("adapters.bosnia_award.public_json", return_value={"value": [self.row]}) as read:
             for ref in ("27", self.row["Number"], EXAMPLE):
                 with self.subTest(ref=ref):
-                    self.assertEqual(self.reader.status(ref),
-                                     {"state": "Award notice published", "publication_date": "2020-08-01", "events": []})
+                    result = self.reader.status(ref)
+                    self.assertEqual(result["state"], "Award notice published")
+                    self.assertEqual(result["publication_date"], "2020-08-01")
+                    self.assertEqual(result["last_updated"], "2020-08-01T23:01:00.1234567Z")
                     host, path = read.call_args.args
                     self.assertEqual((host, urlsplit(path).path), ("open.ejn.gov.ba", "/AwardNoticesBase"))
                     query = parse_qs(urlsplit(path).query)
@@ -25,6 +29,28 @@ class AwardNoticeTests(TestCase):
                         self.assertEqual(query["$top"], ["1"])
                     else:
                         self.assertIn(ref, query["$filter"][0])
+
+    def test_termination_and_contract_use_distinct_resources(self):
+        contract = {"Id": 27, "ContractDate": "2026-12-22T23:00:00Z", "Value": Decimal("246.00"),
+                    "ContractingAuthorityId": 47866, "SupplierGroupId": 2053311,
+                    "LastUpdated": "2026-12-25T14:33:04.8642124Z"}
+        with patch("adapters.bosnia_award.public_json") as read:
+            read.return_value = {"value": [self.row]}
+            result = self.reader.status("termination:27")
+            self.assertEqual(result["state"], "Termination notice published")
+            self.assertEqual(urlsplit(read.call_args.args[1]).path, "/TerminationNoticesBase")
+            read.return_value = {"value": [contract]}
+            result = self.reader.status("contract:27")
+            self.assertEqual(urlsplit(read.call_args.args[1]).path, "/LotContractsBase")
+            self.assertEqual(result["value"], "246")
+            self.assertNotIn("publication_date", result)
+            self.assertEqual(len({binding(ref) for ref in ("27", "termination:27", "contract:27")}), 3)
+            for key, bad in (("Value", True), ("Id", 28), ("LastUpdated", None), ("SupplierGroupId", -1)):
+                read.return_value = {"value": [dict(contract, **{key: bad})]}
+                with self.assertRaises(SubmissionStatusError):
+                    self.reader.status("contract:27")
+        with self.assertRaises(ValueError):
+            binding(self.row["Number"])
 
     def test_rejects_ambiguous_unmatched_and_undated_notices(self):
         for response in ({"value": []}, {"value": [self.row, self.row]}, {"value": [dict(self.row, Id=28)]},

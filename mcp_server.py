@@ -334,7 +334,9 @@ def create_server(port):
             output.update(approval_date=status["approval_date"], source=status["source"])
         if country == "cn":
             output["review_completed_date"] = status["review_completed_date"]
-        if country in ("ba", "cn", "gy", "hr", "sm"):
+        if country == "ba":
+            output.update({key: value for key, value in status.items() if key not in ("kind", "state", "events")})
+        if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]
         if country in ("bt", "mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]
