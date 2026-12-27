@@ -709,6 +709,9 @@ providerForm.addEventListener("submit", async event => {
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
       providerResult.textContent += label + data.publication_date;
+      if (profile.id === "sm") {
+        providerResult.textContent += " · PDF pages " + data.pdf_pages + " · SHA-256 " + data.pdf_sha256;
+      }
     }
     if (profile.id === "us" && data.created_date_local) {
       providerResult.textContent += " · " + (data.retrieval === "live" ? "City data portal" : "Saved city record");
