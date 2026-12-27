@@ -67,7 +67,7 @@ def details(row, kind):
 
 
 class BosnianAwardNotice:
-    def status(self, reference):
+    def status(self, reference, *, watch=False):
         example = reference == EXAMPLE
         kind, key = ("award", None) if example else selector(reference)
         params = {}
@@ -87,6 +87,16 @@ class BosnianAwardNotice:
             identifier = record_id(row["Id"])
             if not example and key != (identifier if key.isdecimal() else row["Number"]):
                 raise ValueError("The record does not match the reference.")
+            if kind == "award" and not watch:
+                number = row["Number"]
+                if not isinstance(number, str) or not number.strip():
+                    raise ValueError("Missing award notice number.")
+                if not NOTICE_NUMBER.fullmatch(number) or not row.get("LastUpdated") or not row.get("ProcedureId"):
+                    published = datetime.fromisoformat(row["Announced"])
+                    if published.utcoffset() is None:
+                        raise ValueError("Missing publication timezone.")
+                    return {"state": "Award notice published", "events": [],
+                            "publication_date": published.astimezone(timezone.utc).date().isoformat()}
             value = ".".join([kind, identifier, *details(row, kind)])
             observation = ba_observation(value)
         except (KeyError, TypeError, ValueError, OverflowError):

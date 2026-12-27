@@ -30,6 +30,13 @@ class AwardNoticeTests(TestCase):
                     else:
                         self.assertIn(ref, query["$filter"][0])
 
+    def test_partial_award_allows_publication_lookup_only(self):
+        row = {key: self.row[key] for key in ("Id", "Number", "Announced")}
+        with patch("adapters.bosnia_award.public_json", return_value={"value": [row]}):
+            self.assertEqual(self.reader.status("27")["publication_date"], "2020-08-01")
+            with self.assertRaises(SubmissionStatusError):
+                self.reader.status("27", watch=True)
+
     def test_termination_and_contract_use_distinct_resources(self):
         contract = {"Id": 27, "ContractDate": "2026-12-22T23:00:00Z", "Value": Decimal("246.00"),
                     "ContractingAuthorityId": 47866, "SupplierGroupId": 2053311,

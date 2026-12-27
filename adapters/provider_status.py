@@ -1007,7 +1007,10 @@ class ProviderStatuses:
         try:
             if watch and country == "pe" and not client.receipt_selector(reference):
                 raise ValueError("Select a SUNAT BETA summary with its ticket.")
-            result = client.status(reference, alias) if country == "mw" else client.status(reference)
+            if country == "ba":
+                result = client.status(reference, watch=watch)
+            else:
+                result = client.status(reference, alias) if country == "mw" else client.status(reference)
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error as provider_error:
@@ -1248,6 +1251,33 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "sm":
+                from adapters.san_marino_land import binding as resolution_binding
+
+                return {"country": country, "environment": "prod", "binding": resolution_binding(reference),
+                        "code": status_code(result["state"]), "publication_date": result["publication_date"],
+                        "pdf_sha256": result["pdf_sha256"]}
+            if country == "jm":
+                from adapters.jamaica_gojep import binding as award_binding
+
+                return {"country": country, "environment": "prod", "binding": award_binding(reference),
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"]}
+            if country == "hk":
+                from adapters.hong_kong_planning import binding as planning_binding
+
+                return {"country": country, "environment": "prod", "binding": planning_binding(reference),
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"]}
+            if country == "be":
+                from adapters.brussels_permits import binding as permit_binding
+
+                return {"country": country, "environment": "prod", "binding": permit_binding(reference),
+                        "code": status_code(result["state"]), "notification_date": result.get("notification_date")}
+            if country == "mz":
+                from adapters.mozambique_intic import binding as cloud_binding
+
+                return {"country": country, "environment": "prod", "binding": cloud_binding(reference),
+                        "code": status_code(result["state"]), "register_edition": result["register_edition"],
+                        "licence_rows": result["licence_rows"]}
             if country == "gw":
                 from adapters.guinea_bissau_procurement import binding as procurement_binding
 
@@ -1388,7 +1418,7 @@ class ProviderStatuses:
         if country == "ga":
             output.update((key, result[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in result)
         if country == "mz":
-            output.update((key, result[key]) for key in ("licence_category", "register_edition", "source", "source_url", "retrieval"))
+            output.update((key, result[key]) for key in ("licence_category", "licence_rows", "register_edition", "source", "source_url", "retrieval"))
         if country == "sa":
             output.update(environment=result["environment"], source=result["source"])
         if country in ("cg", "no", "it", "my") and "kind" in result:
@@ -1493,6 +1523,8 @@ class ProviderStatuses:
             output["review_completed_date"] = result["review_completed_date"]
         if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = result["publication_date"]
+        if country == "sm":
+            output.update(pdf_pages=result["pdf_pages"], pdf_sha256=result["pdf_sha256"])
         if country == "th":
             output["award_date"] = result["award_date"]
         if country == "tw" and "latest_response_date" in result:

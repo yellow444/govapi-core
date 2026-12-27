@@ -22,4 +22,4 @@ python bell.py --public-case ba --reference my-termination --organization office
 
 The first successful read establishes a baseline. Repeat the command to record changes in the returned fields, including the full update timestamp. An update timestamp alone does not establish what changed. A failed read leaves the last observation intact. Restart Core with the same configuration and `--bell-feed /private/termination.json` to read the archive with `list_notifications(country="ba", reference="my-termination")`.
 
-The three example records were checked on December 26, 2026. Repeating each check added no duplicate. [Agency contract](https://open.ejn.gov.ba/docs/v1/swagger.json) · [Regional comparison](../BALKAN_PROCUREMENT.md)
+The three example records were checked on December 27, 2026. Repeating each check added no duplicate. [Agency contract](https://open.ejn.gov.ba/docs/v1/swagger.json) · [Regional comparison](../BALKAN_PROCUREMENT.md)

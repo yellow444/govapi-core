@@ -119,7 +119,7 @@ def create_server(port):
                                "ad", "ae", "ag", "al", "am", "at", "au", "az", "ba", "bb", "bd", "be", "bf", "bg", "bh",
                                "bj", "bn", "bo", "br", "bs", "bt", "bw", "bx", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
                                "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "em", "es", "et",
-                               "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie",
+                               "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hk", "hn", "hr", "hu", "id", "ie",
                                "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "ki", "kp", "kr", "kw", "kz",
                                "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
                                "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
@@ -280,7 +280,7 @@ def create_server(port):
         if country == "mh":
             output.update(source=status["source"], existence_date=status["existence_date"], report_as_of=status["report_as_of"])
         if country == "mz":
-            output.update((key, status[key]) for key in ("licence_category", "register_edition", "source", "source_url", "retrieval"))
+            output.update((key, status[key]) for key in ("licence_category", "licence_rows", "register_edition", "source", "source_url", "retrieval"))
         if country == "bf":
             output.update((key, status[key]) for key in ("approval_date", "source", "source_url", "retrieval"))
         if country == "gd":
@@ -335,9 +335,13 @@ def create_server(port):
         if country == "cn":
             output["review_completed_date"] = status["review_completed_date"]
         if country == "ba":
-            output.update({key: value for key, value in status.items() if key not in ("kind", "state", "events")})
+            fields = ("record_id", "last_updated", "publication_date", "announced", "number", "procedure_id",
+                      "contract_date", "contracting_authority_id", "supplier_group_id", "value")
+            output.update({key: status[key] for key in fields if key in status})
         if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]
+        if country == "sm":
+            output.update(pdf_pages=status["pdf_pages"], pdf_sha256=status["pdf_sha256"])
         if country in ("bt", "mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]
         if country == "be" and "notification_date" in status:

@@ -50,7 +50,7 @@ A voyage operator can prepare one synthetic maritime arrival to Dominica, Grenad
 
 Trademark holders can read WIPO’s published actions for a privately selected registration and one of 101 national designated offices, and keep a local Bell observation. The regional directory covers three shared designation offices and links each one from its member jurisdictions. The Madrid Office API accepts decisions from authorized IP offices. [Reader, office TEST, data terms and coverage](docs/countries/MADRID_DESIGNATIONS.md) · [Regional designations](docs/countries/MADRID_REGIONAL_OFFICES.md)
 
-The catalog contains 173 country profiles. There are 145 country-specific status adapters. Including the shared Madrid reader, Core can read provider or case records in 165 distinct countries with a configured reference. The read-only MCP can query Bell archives for 160 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
+The catalog contains 173 country profiles. There are 145 country-specific status adapters. Including the shared Madrid reader, Core can read provider or case records in 165 distinct countries with a configured reference. The read-only MCP can query Bell archives for 161 countries. To find supported reads on your own installation, ask your MCP client to read `govapi://local/capabilities`. [MCP setup](MCP.md)
 
 An overseas buyer can read a Marshall Islands corporation’s status and the time printed on its registry report. In Seychelles, a customer can check the effective date of a securities dealer’s licence surrender. A Tunisian invoice issuer can compare a retained SFTP response with the invoice it sent. The Tunisia guide identifies what the local match proves and what still needs an enrolled issuer. [Marshall Islands](docs/countries/mh/README.md) · [Seychelles](docs/countries/sc/README.md) · [Tunisia](docs/countries/tn/README.md)
 
@@ -98,13 +98,13 @@ In Helsinki and Zürich, a resident or civic group can follow a published street
 
 Taiwan's JOIN reader shows the latest agency response date for a supported public proposal or whether its endorsement period closed below the threshold. Bell can record the first observation of either milestone. [Taiwan](docs/countries/tw/README.md)
 
-Residents in Guyana can find a published EPA notice that exempts a project from an environmental impact assessment and follow it in Bell. Monaco publishes court rulings on building permits. San Marino publishes State Congress resolutions on land acquisition. Each reader identifies which date the authority supplies. [Guyana](docs/countries/gy/README.md) · [Monaco](docs/countries/mc/README.md) · [San Marino](docs/countries/sm/README.md)
+Residents in Guyana can find a published EPA notice that exempts a project from an environmental impact assessment and follow it in Bell. Monaco publishes court rulings on building permits. San Marino publishes State Congress resolutions on land acquisition. Check the PDF in Core and track changes to the file and publication date in Bell. Each reader identifies which date the authority supplies. [Guyana](docs/countries/gy/README.md) · [Monaco](docs/countries/mc/README.md) · [San Marino](docs/countries/sm/README.md)
 
 North Macedonian suppliers can use a free Bureau file to read the contract date and date of dispatch. Bell can record when an organization first found its contract in that edition. [North Macedonia](docs/countries/mk/README.md)
 
 Select **Philippines** to follow a GPPB procurement opinion or a dated PCC merger decision. A fixed local alias works in the UI, Bell and the read-only MCP. [Philippines guide](docs/countries/ph/README.md)
 
-For an Israeli planning case, choose **Israel → public-example** to read XPLAN, or follow a fixed plan in Bell. Jamaica returns the contract award date on a GoJEP notice. In South Africa, Bell can observe an active Treasury award in an operator-selected monthly file. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
+For an Israeli planning case, choose **Israel → public-example** to read XPLAN, or follow a fixed plan in Bell. In Jamaica, find a GoJEP notice by procurement number and track changes to the contract award date in Bell. In South Africa, Bell can observe an active Treasury award in an operator-selected monthly file. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
 You can also try **Latvia → public-example** for the stage of a national construction case, or **Switzerland → public-example** for the published status of a formal petition. Use a fixed local alias to follow your own record. [Latvia](docs/countries/lv/README.md) · [Switzerland](docs/countries/ch/README.md)
 
@@ -134,6 +134,8 @@ The Germany plugin can submit a synthetic application to an authorized FIT-Conne
 ## Read TEST status and notifications through MCP
 
 Install the local MCP bridge to let an agent read a case, a provider status or your organization's Bell archive. A bot operator runs Core and the bridge with their own local configuration. [MCP installation and examples](MCP.md)
+
+To explore the public catalog without a provider account or a host Python installation, run Core and MCP with [Docker Compose on Windows, macOS or Linux](COMPOSE.md).
 
 ## Send one Polish TEST e-invoice
 
