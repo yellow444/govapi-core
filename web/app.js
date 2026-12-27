@@ -638,7 +638,12 @@ providerForm.addEventListener("submit", async event => {
       providerResult.textContent = data.published_history.map(entry => entry.report_year + ": " + entry.status).join(" · ");
     }
     if (profile.id === "sn") providerResult.textContent += " · Appeal received " + data.filing_received_on + " · Decision dated " + data.decision_date;
-    if (profile.id === "mz" && data.register_edition) providerResult.textContent += " · Category " + data.licence_category + " · Register edition " + data.register_edition;
+    if (profile.id === "mz" && data.register_edition) {
+      providerResult.textContent += " · Register edition " + data.register_edition;
+      for (const row of data.licence_rows) {
+        providerEvents.append(node("li", row.category + " · " + (row.location ?? "Location not published")));
+      }
+    }
     if (profile.id === "tl" && data.notice_published_on) providerResult.textContent += " · BCTL announcement published " + data.notice_published_on;
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;

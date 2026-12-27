@@ -1236,6 +1236,12 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "mz":
+                from adapters.mozambique_intic import binding as cloud_binding
+
+                return {"country": country, "environment": "prod", "binding": cloud_binding(reference),
+                        "code": status_code(result["state"]), "register_edition": result["register_edition"],
+                        "licence_rows": result["licence_rows"]}
             if country == "gw":
                 from adapters.guinea_bissau_procurement import binding as procurement_binding
 
@@ -1376,7 +1382,7 @@ class ProviderStatuses:
         if country == "ga":
             output.update((key, result[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in result)
         if country == "mz":
-            output.update((key, result[key]) for key in ("licence_category", "register_edition", "source", "source_url", "retrieval"))
+            output.update((key, result[key]) for key in ("licence_category", "licence_rows", "register_edition", "source", "source_url", "retrieval"))
         if country == "sa":
             output.update(environment=result["environment"], source=result["source"])
         if country in ("cg", "no", "it", "my") and "kind" in result:

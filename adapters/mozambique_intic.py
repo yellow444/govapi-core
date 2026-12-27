@@ -1,10 +1,12 @@
 """Read the licensed cloud-provider table linked by Mozambique's ICT regulator."""
 from http.client import HTTPException, HTTPSConnection
+from hashlib import sha256
 from io import BytesIO
 import re
 from urllib.parse import urljoin
 
 from adapters.submission_status import SubmissionStatusError
+from public_case_watch import MZ_SOURCE as SOURCE, MZ_STATE as STATE
 
 
 HOST = "intic.gov.mz"
@@ -12,15 +14,13 @@ INDEX = "/registo-e-licenciamento/"
 INDEX_URL = f"https://{HOST}{INDEX}"
 DOCUMENT = re.compile(
     r"https://intic\.gov\.mz(/wp-content/uploads/[0-9]{4}/(?:0[1-9]|1[0-2])/"
-    r"Lista-de-Provedores-de-Servicos-de-Computacao-Nuvem-Licenciados(?:-[0-9]+)?\.pdf)"
+    r"Lista-de-Provedores-de-Servicos-de-Computacao-Nuvem-Licenciados(?:-[0-9]+|_Dezembro)?\.pdf)"
 )
 LINK_TEXT = "Lista de Provedores de Servicos de Computacao Nuvem Licenciados"
 HEADING = "Autoridade Reguladora de TIC Lista de Provedores de Serviços de Computação em Nuvem Licenciados"
 COLUMNS = ["Nº", "Nome da Entidade", "Tipo de Serviço", "Categoria"]
 SERVICE = "Provedor de Serviços de Computação em Nuvem"
 CATEGORY = "Avançada"
-STATE = "Listed as a licensed cloud service provider in the INTIC register"
-SOURCE = "Instituto Nacional de Tecnologias de Informação e Comunicação (INTIC)"
 MONTHS = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 FAIL = "The INTIC edition or selected cloud provider could not be confirmed."
 
@@ -63,26 +63,32 @@ def document_path(html):
     return match[1]
 
 
+def binding(reference):
+    return sha256(f"mz|cloud|{entity_name(reference)}".encode()).hexdigest()
+
+
 def verify_table(heading, footer, rows, name):
     lines = footer.splitlines()
     stamp = re.fullmatch(r"Maputo, (\w+) de ([0-9]{4})", lines[0].strip()) if lines else None
     if (" ".join(heading.split()) != HEADING or not stamp or stamp[1].casefold() not in MONTHS
-            or not rows or rows[0] != COLUMNS or len(rows) < 2):
+            or not rows or rows[0] not in (COLUMNS, COLUMNS + ["Localização"]) or len(rows) < 2):
         raise SubmissionStatusError(FAIL)
-    names = set()
-    category = None
+    seen = set()
+    matches = []
     for number, row in enumerate(rows[1:], 1):
-        if len(row) != 4 or any(not isinstance(cell, str) or not cell.strip() for cell in row):
+        if len(row) != len(rows[0]) or any(not isinstance(cell, str) or not cell.strip() for cell in row):
             raise SubmissionStatusError(FAIL)
-        ordinal, entity, service, cell_category = (" ".join(cell.split()) for cell in row)
-        if ordinal != str(number) or entity in names or service != SERVICE:
+        ordinal, entity, service, category, *places = (" ".join(cell.split()) for cell in row)
+        location = places[0] if places else None
+        if ordinal != str(number) or (entity, location) in seen or service != SERVICE:
             raise SubmissionStatusError(FAIL)
-        names.add(entity)
+        seen.add((entity, location))
         if entity == name:
-            category = cell_category
-    if category != CATEGORY:
+            matches.append({"category": category, "location": location})
+    if not matches:
         raise SubmissionStatusError(FAIL)
-    return f"{stamp[2]}-{MONTHS.index(stamp[1].casefold()) + 1:02d}"
+    month = f"{stamp[2]}-{MONTHS.index(stamp[1].casefold()) + 1:02d}"
+    return month, sorted(matches, key=lambda row: row["location"] or "")
 
 
 def edition_for(raw, name):
@@ -113,6 +119,8 @@ class CloudRegister:
     def status(self, reference):
         name = entity_name(reference)
         path = document_path(fetch(INDEX, "text/html", 1024 * 1024))
-        month = edition_for(fetch(path, "application/pdf", 3 * 1024 * 1024), name)
-        return {"state": STATE, "licence_category": CATEGORY, "register_edition": month,
+        month, rows = edition_for(fetch(path, "application/pdf", 3 * 1024 * 1024), name)
+        categories = {row["category"] for row in rows}
+        return {"state": STATE, "licence_category": rows[0]["category"] if len(categories) == 1 else None,
+                "licence_rows": rows, "register_edition": month,
                 "source": SOURCE, "source_url": f"https://{HOST}{path}", "retrieval": "live", "events": []}
