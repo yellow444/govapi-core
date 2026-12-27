@@ -1021,6 +1021,15 @@ class ProviderStatuses:
             if country == "fi" and reference.startswith("prh:"):
                 raise ProviderStatusError(str(provider_error)) from None
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "sg" and watch:
+            from adapters.singapore_gebiz import binding
+            from public_case_watch import GEBIZ_STATE, gebiz_snapshot
+
+            if not result["results"]:
+                raise ProviderStatusError("No matching GeBIZ rows to archive.")
+            rows = [[row["tender_detail_status"], row["award_date"]] for row in result["results"]]
+            return {"country": "sg", "environment": "prod", "binding": binding(reference),
+                    "code": status_code(GEBIZ_STATE), "gebiz": gebiz_snapshot(rows)}
         if country == "sl":
             if watch:
                 from adapters.sierra_leone_contracts import binding

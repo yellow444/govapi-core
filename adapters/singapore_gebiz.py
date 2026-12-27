@@ -1,6 +1,7 @@
 """Read one exact tender's published result rows from the Singapore GeBIZ dataset."""
 
 from contextlib import closing
+from hashlib import sha256
 from datetime import datetime, timezone
 from http.client import HTTPException, HTTPSConnection
 import json
@@ -48,6 +49,10 @@ def validate_tender_number(value):
             or not value.isprintable()):
         raise ValueError("Configure the exact GeBIZ tender number under a local alias.")
     return value
+
+
+def binding(tender_no):
+    return sha256(f"sg|gebiz|{validate_tender_number(tender_no)}".encode()).hexdigest()
 
 
 def search_path(tender_no):
