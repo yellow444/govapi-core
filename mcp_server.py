@@ -280,7 +280,7 @@ def create_server(port):
         if country == "mh":
             output.update(source=status["source"], existence_date=status["existence_date"], report_as_of=status["report_as_of"])
         if country == "mz":
-            output.update((key, status[key]) for key in ("licence_category", "register_edition", "source", "source_url", "retrieval"))
+            output.update((key, status[key]) for key in ("licence_category", "licence_rows", "register_edition", "source", "source_url", "retrieval"))
         if country == "bf":
             output.update((key, status[key]) for key in ("approval_date", "source", "source_url", "retrieval"))
         if country == "gd":
