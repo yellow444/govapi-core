@@ -1,16 +1,18 @@
 """Read one public Brussels regional planning permit application."""
+from hashlib import sha256
 from datetime import datetime
 from html.parser import HTMLParser
 from http.client import HTTPException, HTTPSConnection
 import re
 
 from adapters.submission_status import SubmissionStatusError
+from public_case_watch import BE_STATES as STATES
 
 
 HOST = "openpermits.brussels"
 LIMIT = 512 * 1024
 REFERENCE = re.compile(r"[0-9]{1,3}/PU/[0-9]{1,12}")
-STATES = {"Instruction", "Octroyé", "Refusé"}
+
 REGIONAL_REFERENCE = "Référence régionale"
 NOTIFICATION_DATE = "Décision (notification)"
 STATUS_TITLE = "Statut de la demande:"
@@ -65,6 +67,10 @@ class _PermitDetails(HTMLParser):
                 raise SubmissionStatusError("The public permit status is inconsistent.")
             self.statuses.append(value)
         self.tag = None
+
+
+def binding(reference):
+    return sha256(f"be|permit|{reference}".encode()).hexdigest()
 
 
 def parse_permit(raw, reference):

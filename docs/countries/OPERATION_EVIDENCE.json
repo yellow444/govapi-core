@@ -1249,7 +1249,9 @@
         "provider_event": [],
         "addressed_notice": [],
         "receipt": [],
-        "local_observation": []
+        "local_observation": [
+          {"operation": "local_observation", "kind": "public_read", "environment": "Two Bell reads per public Brussels PU case through local Core produced one observation per archive. The four cases covered Instruction, Octroyé and Recours, with three published notification dates and one absent date. The observation records public fields only.", "ref": "docs/countries/be/README.md", "observed_at": "2026-12-27", "independent_ref": null}
+        ]
       }
     },
     {

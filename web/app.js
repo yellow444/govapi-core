@@ -609,7 +609,7 @@ providerForm.addEventListener("submit", async event => {
       if (profile.mdex_archive_enabled) {
         const history = await api("/api/bell-archive?" + new URLSearchParams({country: profile.id, reference: "my-mdex-test"}));
         if (active !== profile) return;
-        providerEvents.replaceChildren(...history.notifications.map(item => node("li", "Bell first observed " + item.status + " · " + item.observed_at)));
+        providerEvents.replaceChildren(...history.notifications.map(item => node("li", "Bell first observed " + item.status + (item.notification_date ? " · Decision notified " + item.notification_date : "") + " · " + item.observed_at)));
       }
       return;
     }
