@@ -56,8 +56,20 @@ The Ministry of Finance publishes the **Government Procurement via GeBIZ** datas
 
 3. In the Core interface choose **Singapore → GeBIZ published tender result**, then select `my-tender` and choose **Check status**. An MCP client can call `get_provider_status(country="sg", alias="my-tender")`.
 
-Core returns every matching row up to the documented bounded result limit and preserves the exact result labels. It rejects a mismatched tender number and incomplete results; it never classifies an unknown source label. A tender may have several supplier or item rows, so one tender number does not mean one award row. The displayed `Award Date` is the dataset's award date, separate from the local read time and the dataset's catalog refresh time. A missing row means “No matching row in this dataset,” not that an award is absent elsewhere. These public rows do not establish notice publication date, contract signature, performance, payment or delivery to a supplier. No Bell observation or event history is created.
+Core returns every matching row up to the documented bounded result limit and preserves the exact result labels. It rejects a mismatched tender number and incomplete results; it never classifies an unknown source label. A tender may have several supplier or item rows, so one tender number does not mean one award row. The displayed `Award Date` is the dataset's award date, separate from the local read time and the dataset's catalog refresh time. A missing row means “No matching row in this dataset,” not that an award is absent elsewhere. These public rows do not establish notice publication date, contract signature, performance, payment or delivery to a supplier. A separate Bell check records the result history.
 
 The dataset is made available under the [Singapore Open Data Licence](https://developers.data.gov.sg/open-data-licence), which requires source and licence attribution and does not grant rights over personal data. Core displays that attribution with the source record. A supplier-specific match should be checked against the supplier's own organization records; the adapter does not return supplier names.
 
 On 2026-12-01 at 19:32:53 UTC, a local Core source checkout read the documented public sample through MCP stdio. One matching row returned the exact result label **Awarded to Suppliers** and the source award-date string `6/9/2021`. The optional catalogue refresh timestamp was unavailable; the read time, official source and licence attribution were present, and the events list was empty. This was a public snapshot read, not a provider TEST session or release workflow, and it establishes no contract signature, performance, payment, supplier notification, delivery or receipt. No raw response was retained.
+
+## Track GeBIZ changes with Bell
+
+With Core running, map `my-tender` to an exact tender number. Use a separate database and export for each tender and for InvoiceNow.
+
+```sh
+python bell.py --public-case sg --reference my-tender --environment prod --organization office --db /private/tender.sqlite --output /private/tender.json
+```
+
+The first successful check records a baseline. Repeat the command to detect changes in the set of result labels and award dates, including repeated pairs. Row order and refresh time do not trigger events. Empty or incomplete results leave the archive intact. Restart Core with the same configuration and `--bell-feed /private/tender.json`. Call `list_notifications(country="sg", reference="my-tender")` to see each observation's row count and pairs.
+
+On December 27, 2026, two checks per tender produced one observation each. `ACR000ETT21000001` returned one row with **Awarded to Suppliers** and `6/9/2021`. `BCA000ETT26000003` returned 15 rows with **Awarded by Items** and `30/3/2026`. Dates retain the published format. Source data from the Ministry of Finance via [data.gov.sg](https://data.gov.sg/datasets/d_acde1106003906a75c3fa052592f2fcb/view) under the [Singapore Open Data Licence](https://developers.data.gov.sg/open-data-licence).
