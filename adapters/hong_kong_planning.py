@@ -1,24 +1,30 @@
 """Read the latest matching decision within one published TPB quarter and statutory section."""
 
 from contextlib import closing
-from datetime import datetime
+from datetime import date, datetime
+from hashlib import sha256
 from http.client import HTTPException, HTTPSConnection
 import re
 from urllib.parse import urlencode
 
 from adapters.filing_soap import parse_xml
 from adapters.submission_status import SubmissionStatusError
+from public_case_watch import HK_DECISIONS as DECISIONS, HK_SOURCE as SOURCE
 
 
 HOST = "www.ozp.tpb.gov.hk"
-SOURCE = "DATA.GOV.HK · Planning Applications Considered by the Town Planning Board · © Town Planning Board, Hong Kong SAR Government"
 LIMIT = 2 * 1024 * 1024
 REFERENCE = re.compile(r"(20[0-9]{2})-Q([1-4])\|(S16|S17|S12A)\|([A-Z0-9][A-Z0-9-]*(?:/[A-Z0-9][A-Z0-9-]*){2,6})")
-DECISIONS = {
-    "Agreed", "Approved", "Approved/Agreed", "Approved on a temporary basis", "Approved with condition(s)",
-    "Approved with condition(s) on a temporary basis", "Deferred", "Not agreed", "Not to consider",
-    "Partially agreed", "Partially approved", "Partially approved/Partially agreed", "Rejected", "Rejected/Not agreed",
-}
+
+
+def binding(reference):
+    return sha256(f"hk|tpb|{reference}".encode()).hexdigest()
+
+
+def matches_quarter(reference, stamp):
+    match = REFERENCE.fullmatch(reference)
+    when = date.fromisoformat(stamp)
+    return bool(match and when.year == int(match[1]) and (when.month - 1) // 3 + 1 == int(match[2]))
 
 
 def one_text(row, names):
