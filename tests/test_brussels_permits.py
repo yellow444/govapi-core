@@ -21,6 +21,8 @@ class BrusselsPermitTest(unittest.TestCase):
                          {"state": "Octroyé", "events": [], "notification_date": "2026-11-13"})
         self.assertEqual(parse_permit(self.page("Instruction", ""), self.reference), {"state": "Instruction", "events": []})
         self.assertEqual(parse_permit(self.page("Refusé"), self.reference)["state"], "Refusé")
+        self.assertEqual(parse_permit(self.page("Recours", "15-10-2026"), self.reference),
+                         {"state": "Recours", "events": [], "notification_date": "2026-10-15"})
 
     def test_rejects_mismatches_and_ambiguous_or_unknown_results(self):
         ref = self.reference.encode()

@@ -150,7 +150,7 @@ class OperationCoverageTests(unittest.TestCase):
         self.assertEqual(belgium["provider_event"], [])
         self.assertEqual(belgium["addressed_notice"], [])
         self.assertEqual(belgium["receipt"], [])
-        self.assertEqual(belgium["local_observation"], [])
+        self.assertEqual([item["kind"] for item in belgium["local_observation"]], ["public_read"])
 
     def test_barbados_public_status_and_fixture_do_not_claim_receipt_or_notice(self):
         barbados = self.evidence[("BRB", "Formal planning applications")]["operations"]
