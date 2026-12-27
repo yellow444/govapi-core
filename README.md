@@ -135,6 +135,8 @@ The Germany plugin can submit a synthetic application to an authorized FIT-Conne
 
 Install the local MCP bridge to let an agent read a case, a provider status or your organization's Bell archive. A bot operator runs Core and the bridge with their own local configuration. [MCP installation and examples](MCP.md)
 
+To explore the public catalog without a provider account or a host Python installation, run Core and MCP with [Docker Compose on Windows, macOS or Linux](COMPOSE.md).
+
 ## Send one Polish TEST e-invoice
 
 Enable the Poland plugin with an external state directory, confirm one synthetic FA(3) in Core and read its matched UPO receipt in Bell. The Polish e-Doręczenia dispatch status uses separate credentials and a different service. [KSeF operator steps](docs/countries/pl/KSEF_TEST.md#run-the-pilot)
