@@ -104,7 +104,7 @@ North Macedonian suppliers can use a free Bureau file to read the contract date 
 
 Select **Philippines** to follow a GPPB procurement opinion or a dated PCC merger decision. A fixed local alias works in the UI, Bell and the read-only MCP. [Philippines guide](docs/countries/ph/README.md)
 
-For an Israeli planning case, choose **Israel → public-example** to read XPLAN, or follow a fixed plan in Bell. Jamaica returns the contract award date on a GoJEP notice. In South Africa, Bell can observe an active Treasury award in an operator-selected monthly file. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
+For an Israeli planning case, choose **Israel → public-example** to read XPLAN, or follow a fixed plan in Bell. In Jamaica, find a GoJEP notice by procurement number and track changes to the contract award date in Bell. In South Africa, Bell can observe an active Treasury award in an operator-selected monthly file. [Israel](docs/countries/il/README.md) · [Jamaica](docs/countries/jm/README.md) · [South Africa](docs/countries/za/README.md)
 
 You can also try **Latvia → public-example** for the stage of a national construction case, or **Switzerland → public-example** for the published status of a formal petition. Use a fixed local alias to follow your own record. [Latvia](docs/countries/lv/README.md) · [Switzerland](docs/countries/ch/README.md)
 
