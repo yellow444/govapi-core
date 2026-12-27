@@ -706,6 +706,15 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "bb" && data.received_at) providerResult.textContent += " · Application received (UTC) " + data.received_at;
     if (profile.id === "th" && data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
     if (data.review_completed_date) providerResult.textContent += " · Review completed " + data.review_completed_date;
+    if (profile.id === "ba" && data.record_id) {
+      providerResult.textContent += " · Record " + data.record_id + " · Updated " + data.last_updated;
+      if (data.contract_date) {
+        providerResult.textContent += " · Contract " + data.contract_date + " · Value " + data.value
+          + " · Authority " + data.contracting_authority_id + " · Supplier group " + data.supplier_group_id;
+      } else {
+        providerResult.textContent += " · Notice " + data.number + " · Procedure " + data.procedure_id;
+      }
+    }
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
       providerResult.textContent += label + data.publication_date;

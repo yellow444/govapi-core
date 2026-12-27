@@ -334,7 +334,11 @@ def create_server(port):
             output.update(approval_date=status["approval_date"], source=status["source"])
         if country == "cn":
             output["review_completed_date"] = status["review_completed_date"]
-        if country in ("ba", "cn", "gy", "hr", "sm"):
+        if country == "ba":
+            fields = ("record_id", "last_updated", "publication_date", "announced", "number", "procedure_id",
+                      "contract_date", "contracting_authority_id", "supplier_group_id", "value")
+            output.update({key: status[key] for key in fields if key in status})
+        if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]
         if country == "sm":
             output.update(pdf_pages=status["pdf_pages"], pdf_sha256=status["pdf_sha256"])

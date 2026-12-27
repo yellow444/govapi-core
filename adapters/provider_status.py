@@ -244,7 +244,7 @@ def bind_provider(country, references, config_dir=None):
     if country == "ba":
         from adapters.bosnia_award import BosnianAwardNotice
 
-        return BosnianAwardNotice(), PublicReadError, "e-Nabavke award notice"
+        return BosnianAwardNotice(), PublicReadError, "e-Nabavke procurement"
     if country == "be":
         from adapters.brussels_permits import BrusselsPlanningPermit, SubmissionStatusError
 
@@ -959,6 +959,13 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "ba":
+            from adapters.bosnia_award import binding as ba_binding
+
+            try:
+                record_binding = ba_binding(reference)
+            except ValueError:
+                raise KeyError("Select a fixed e-Nabavke record ID for Bell.") from None
         if watch and country == "us" and not reference.startswith("chicago:live:"):
             raise ProviderStatusError("Bell requires a live Chicago 311 record.")
         if watch and country == "ls" and not reference.startswith("receipt|"):
@@ -1000,7 +1007,10 @@ class ProviderStatuses:
         try:
             if watch and country == "pe" and not client.receipt_selector(reference):
                 raise ValueError("Select a SUNAT BETA summary with its ticket.")
-            result = client.status(reference, alias) if country == "mw" else client.status(reference)
+            if country == "ba":
+                result = client.status(reference, watch=watch)
+            else:
+                result = client.status(reference, alias) if country == "mw" else client.status(reference)
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error as provider_error:
@@ -1043,6 +1053,11 @@ class ProviderStatuses:
                 return {"country": "by", "binding": receipt_binding(reference),
                         **{key: result[key] for key in ("state", "environment", "environment_source", "receipt_time_local")}}
             return {"kind": "SPT import declaration acknowledgement", **result}
+        if country == "ba":
+            if watch:
+                return {"country": "ba", "environment": "prod", "binding": record_binding,
+                        "code": status_code(result["state"]), "procurement": result["procurement"]}
+            return {"kind": kind, **{key: value for key, value in result.items() if key != "procurement"}}
         if country == "pl" and reference.startswith("buyer:"):
             if watch:
                 return {"country": country, **result}
@@ -1506,7 +1521,7 @@ class ProviderStatuses:
             output.update(approval_date=result["approval_date"], source=result["source"])
         if country == "cn":
             output["review_completed_date"] = result["review_completed_date"]
-        if country in ("ba", "cn", "gy", "hr", "sm"):
+        if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = result["publication_date"]
         if country == "sm":
             output.update(pdf_pages=result["pdf_pages"], pdf_sha256=result["pdf_sha256"])
