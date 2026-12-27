@@ -119,7 +119,7 @@ def create_server(port):
                                "ad", "ae", "ag", "al", "am", "at", "au", "az", "ba", "bb", "bd", "be", "bf", "bg", "bh",
                                "bj", "bn", "bo", "br", "bs", "bt", "bw", "bx", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
                                "cn", "co", "cu", "cv", "cy", "cz", "de", "dk", "dm", "do", "dz", "ee", "eg", "em", "es", "et",
-                               "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hn", "hr", "hu", "id", "ie",
+                               "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hk", "hn", "hr", "hu", "id", "ie",
                                "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "ki", "kp", "kr", "kw", "kz",
                                "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
                                "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",

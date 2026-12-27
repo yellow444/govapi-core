@@ -1236,6 +1236,11 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "hk":
+                from adapters.hong_kong_planning import binding as planning_binding
+
+                return {"country": country, "environment": "prod", "binding": planning_binding(reference),
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"]}
             if country == "be":
                 from adapters.brussels_permits import binding as permit_binding
 

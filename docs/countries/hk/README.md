@@ -16,6 +16,16 @@ The Town Planning Board publishes quarterly XML reports on applications consider
 
 An application can appear more than once in a quarter. Core returns the latest dated consideration in the chosen section and quarter. A deferral is a meeting outcome and can be followed by a decision in a later quarter. Conflicting outcomes on the latest matching date, an unknown label or a missing record produce no result. The earlier XML format uses `Decision`; more recent reports use `Decision_ENG`. The date field has no time of day. Check a later quarter or the Board's application search for subsequent action. [Quarterly reports](https://www.tpb.gov.hk/en/resources/open_data/statistical_reports.html)
 
+## Watch one quarterly report
+
+Use one archive per alias and keep the quarter, section and application fixed. With Core running, schedule Bell to read the same report.
+
+```sh
+python bell.py --db /private/planning.sqlite --public-case hk --reference my-planning-case --organization office --environment prod --output /private/planning.json
+```
+
+Add `--bell-feed /private/planning.json` to Core and call `list_notifications(country="hk", reference="my-planning-case")`. Bell stores the first observation and changes to either the latest decision or its date. A correction in this report can change the result. A later quarter or a review under S17 requires a separate alias and archive. Preserve the data credit in the feed.
+
 ## Published decisions read through Core and MCP
 
 The second-quarter 2026 XML report contains 276 section 16 records, three section 17 records and eight section 12A records. One fixed application in each section was read through both Core and an independently installed v0.9.0 MCP bridge.
