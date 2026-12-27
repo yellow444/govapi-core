@@ -1236,6 +1236,12 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "sm":
+                from adapters.san_marino_land import binding as resolution_binding
+
+                return {"country": country, "environment": "prod", "binding": resolution_binding(reference),
+                        "code": status_code(result["state"]), "publication_date": result["publication_date"],
+                        "pdf_sha256": result["pdf_sha256"]}
             if country == "jm":
                 from adapters.jamaica_gojep import binding as award_binding
 
@@ -1502,6 +1508,8 @@ class ProviderStatuses:
             output["review_completed_date"] = result["review_completed_date"]
         if country in ("ba", "cn", "gy", "hr", "sm"):
             output["publication_date"] = result["publication_date"]
+        if country == "sm":
+            output.update(pdf_pages=result["pdf_pages"], pdf_sha256=result["pdf_sha256"])
         if country == "th":
             output["award_date"] = result["award_date"]
         if country == "tw" and "latest_response_date" in result:

@@ -1,8 +1,10 @@
 """Read one dated State Congress resolution listed in UPTE's land-acquisition register."""
 
 from datetime import date
+from hashlib import sha256
 from html.parser import HTMLParser
 from http.client import HTTPException, HTTPSConnection
+from io import BytesIO
 import re
 from urllib.parse import urljoin, urlsplit
 
@@ -13,6 +15,8 @@ HOST = "www.gov.sm"
 PATH = ("/pub2/GovSM/Dipartimenti/Dipartimento-Territorio-e-Ambiente/"
         "Ufficio-Pianificazione-Territoriale-e-per-l-Edilizia/Espropri.html")
 LIMIT = 512 * 1024
+PDF_LIMIT = 8 * 1024 * 1024
+STATE = "State Congress resolution listed in land-acquisition register"
 REFERENCE = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2})\|([1-9][0-9]{0,3})")
 MONTHS = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
 ITALIAN_DATE = r"([0-9]{1,2}\s+(?:" + "|".join(MONTHS) + r")\s+[0-9]{4}|[0-9]{1,2}/[0-9]{1,2}/(?:[0-9]{4}|[0-9]{2}))"
@@ -79,7 +83,11 @@ class _Register(HTMLParser):
             self.row = None
 
 
-def _result(raw, number, meeting_date):
+def binding(reference):
+    return sha256(f"sm|upte|{reference}".encode()).hexdigest()
+
+
+def _entry(raw, number, meeting_date):
     if len(raw) > LIMIT:
         raise SubmissionStatusError("The San Marino register exceeded its read limit.")
     page = _Register(number, meeting_date)
@@ -92,13 +100,51 @@ def _result(raw, number, meeting_date):
         asset = urlsplit(urljoin(f"https://{HOST}{PATH}", href))
         dates = PUBLISHED.findall(row)
         if (asset.scheme != "https" or asset.netloc != HOST or not asset.path.startswith("/pub2/GovSM/dam/jcr:")
-                or not asset.path.lower().endswith(".pdf") or len(dates) != 1):
+                or not asset.path.lower().endswith(".pdf") or asset.query or asset.fragment
+                or not re.fullmatch(r"[a-zA-Z0-9._/%:-]+", asset.path)
+                or re.search(r"%(?![0-9a-fA-F]{2})|%(?:2f|5c|2e|25|00)", asset.path, re.I)
+                or ".." in asset.path.split("/") or len(dates) != 1):
             raise ValueError
         published = _date(dates[0])
     except (ValueError, IndexError, UnicodeError):
         raise SubmissionStatusError("No unique dated State Congress resolution was found in the UPTE list.") from None
-    return {"state": "State Congress resolution listed in land-acquisition register",
-            "publication_date": published, "events": []}
+    return published, asset.path
+
+
+def _download(path, mime, limit):
+    connection = HTTPSConnection(HOST, timeout=15)
+    try:
+        connection.request("GET", path, headers={"Accept": mime, "User-Agent": "GovAPI-Core/1"})
+        response = connection.getresponse()
+        if response.status != 200 or response.headers.get_content_type() != mime:
+            raise SubmissionStatusError("UPTE did not return the expected public document.")
+        raw = response.read(limit + 1)
+        if len(raw) > limit:
+            raise SubmissionStatusError("The UPTE document exceeded its read limit.")
+        return raw
+    except (HTTPException, OSError):
+        raise SubmissionStatusError("The UPTE document could not be read.") from None
+    finally:
+        connection.close()
+
+
+def _verify_pdf(raw):
+    try:
+        from pypdf import PdfReader
+        from pypdf.errors import PyPdfError
+    except ImportError:
+        raise SubmissionStatusError("Install the UPTE PDF dependency in the Core environment.") from None
+    try:
+        if not raw.startswith(b"%PDF-") or not raw.rstrip().endswith(b"%%EOF"):
+            raise ValueError
+        pdf = PdfReader(BytesIO(raw), strict=True)
+        if pdf.is_encrypted or not 1 <= len(pdf.pages) <= 100:
+            raise ValueError
+        if not any(page.get("/Contents") is not None for page in pdf.pages):
+            raise ValueError
+    except (PyPdfError, ValueError, TypeError, KeyError, IndexError, OSError, RecursionError, NotImplementedError):
+        raise SubmissionStatusError("The UPTE resolution is not a readable, unencrypted PDF.") from None
+    return {"pdf_pages": len(pdf.pages), "pdf_sha256": sha256(raw).hexdigest()}
 
 
 class SanMarinoLandResolution:
@@ -107,14 +153,6 @@ class SanMarinoLandResolution:
         if not match:
             raise ValueError("Use the resolution date and State Congress resolution number separated by |.")
         meeting_date = date.fromisoformat(match[1]).isoformat()
-        connection = HTTPSConnection(HOST, timeout=10)
-        try:
-            connection.request("GET", PATH, headers={"Accept": "text/html", "User-Agent": "GovAPI-Core/1"})
-            response = connection.getresponse()
-            if response.status != 200 or response.headers.get_content_type() != "text/html":
-                raise SubmissionStatusError("The UPTE resolution list could not be read.")
-            return _result(response.read(LIMIT + 1), match[2], meeting_date)
-        except (HTTPException, OSError):
-            raise SubmissionStatusError("The UPTE resolution list could not be read.") from None
-        finally:
-            connection.close()
+        published, path = _entry(_download(PATH, "text/html", LIMIT), match[2], meeting_date)
+        pdf = _verify_pdf(_download(path, "application/pdf", PDF_LIMIT))
+        return {"state": STATE, "publication_date": published, **pdf, "events": []}

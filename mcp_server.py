@@ -336,6 +336,8 @@ def create_server(port):
             output["review_completed_date"] = status["review_completed_date"]
         if country in ("ba", "cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]
+        if country == "sm":
+            output.update(pdf_pages=status["pdf_pages"], pdf_sha256=status["pdf_sha256"])
         if country in ("bt", "mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]
         if country == "be" and "notification_date" in status:
