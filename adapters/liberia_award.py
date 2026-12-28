@@ -12,6 +12,7 @@ from adapters.ocds_archive import pinned_release
 from adapters.submission_status import SubmissionStatusError
 from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
 from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_awards_key, liberia_tender_observation
+from public_case_watch import liberia_terms_key
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
@@ -120,10 +121,16 @@ def read_tender(release):
         awards.append({"id": award["id"], "status": award["status"], "date": award["date"],
                        "suppliers": suppliers, "value": award["value"]})
     value += "|" + liberia_awards_key(awards)
+    terms = {"value": tender["value"], "enquiry_period": tender["enquiryPeriod"],
+             "number_of_tenderers": tender["numberOfTenderers"], "tenderers": tender.get("tenderers")}
+    value += "|" + liberia_terms_key(terms)
     observation = liberia_tender_observation(value)
+    period = observation["enquiry_period"]
     details = {"tender_id": number, "ocid": release["ocid"], "release_date": release["date"],
                "deadline": deadline, "amendments": amendments, "documents": documents,
-               "awards": observation["awards"]}
+               "awards": observation["awards"], "value": observation["value"], "enquiry_period": period,
+               "enquiry_period_valid": period["startDate"] <= period["endDate"],
+               "number_of_tenderers": observation["number_of_tenderers"], "tenderers": observation["tenderers"]}
     return {"state": observation["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
             "retrieval": "public-archive", "tender": details, "observation": value, "events": []}
 

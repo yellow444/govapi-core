@@ -12,7 +12,7 @@
   "steps": [
     {
       "title": "Check a public tender by number",
-      "detail": "Configure a numeric tender number to read the published status, deadline, amendments, documents and all award decisions. Bell tracks changes to these fields in the archive.",
+      "detail": "Configure a numeric tender number to read the published status, value, enquiry period, tenderers, deadline, amendments, documents and all award decisions. Bell tracks changes to these fields in the archive.",
       "source": "PPCC archive",
       "url": "https://data.open-contracting.org/en/publication/156"
     },
