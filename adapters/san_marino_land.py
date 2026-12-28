@@ -4,10 +4,10 @@ from datetime import date
 from hashlib import sha256
 from html.parser import HTMLParser
 from http.client import HTTPException, HTTPSConnection
-from io import BytesIO
 import re
 from urllib.parse import urljoin, urlsplit
 
+from adapters.public_pdf import PDF_LIMIT, verify_pdf as _verify_pdf
 from adapters.submission_status import SubmissionStatusError
 
 
@@ -15,7 +15,6 @@ HOST = "www.gov.sm"
 PATH = ("/pub2/GovSM/Dipartimenti/Dipartimento-Territorio-e-Ambiente/"
         "Ufficio-Pianificazione-Territoriale-e-per-l-Edilizia/Espropri.html")
 LIMIT = 512 * 1024
-PDF_LIMIT = 8 * 1024 * 1024
 STATE = "State Congress resolution listed in land-acquisition register"
 REFERENCE = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2})\|([1-9][0-9]{0,3})")
 MONTHS = "gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre".split()
@@ -126,25 +125,6 @@ def _download(path, mime, limit):
         raise SubmissionStatusError("The UPTE document could not be read.") from None
     finally:
         connection.close()
-
-
-def _verify_pdf(raw):
-    try:
-        from pypdf import PdfReader
-        from pypdf.errors import PyPdfError
-    except ImportError:
-        raise SubmissionStatusError("Install the UPTE PDF dependency in the Core environment.") from None
-    try:
-        if not raw.startswith(b"%PDF-") or not raw.rstrip().endswith(b"%%EOF"):
-            raise ValueError
-        pdf = PdfReader(BytesIO(raw), strict=True)
-        if pdf.is_encrypted or not 1 <= len(pdf.pages) <= 100:
-            raise ValueError
-        if not any(page.get("/Contents") is not None for page in pdf.pages):
-            raise ValueError
-    except (PyPdfError, ValueError, TypeError, KeyError, IndexError, OSError, RecursionError, NotImplementedError):
-        raise SubmissionStatusError("The UPTE resolution is not a readable, unencrypted PDF.") from None
-    return {"pdf_pages": len(pdf.pages), "pdf_sha256": sha256(raw).hexdigest()}
 
 
 class SanMarinoLandResolution:

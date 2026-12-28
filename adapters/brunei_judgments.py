@@ -1,13 +1,31 @@
 """Read the stated decision date of a published Brunei Court of Appeal judgment."""
 from contextlib import closing
 from datetime import date
+from hashlib import sha256
 from html.parser import HTMLParser
 from http.client import HTTPException, HTTPSConnection
 import re
 from urllib.parse import urlencode
 
 from adapters.public_cases import EXAMPLE, one_record, public_json
+from adapters.public_pdf import PDF_LIMIT, verify_pdf
 from adapters.submission_status import SubmissionStatusError
+
+
+def binding(reference):
+    return sha256(f"bn|judiciary|{reference}".encode()).hexdigest()
+
+
+def _download(path, mime, limit):
+    with closing(HTTPSConnection(HOST, timeout=15)) as connection:
+        connection.request("GET", path, headers={"Accept": mime})
+        with connection.getresponse() as response:
+            if response.status != 200 or response.headers.get_content_type() != mime:
+                raise SubmissionStatusError("The court did not return the expected document.")
+            raw = response.read(limit + 1)
+    if len(raw) > limit:
+        raise SubmissionStatusError("The court document exceeds the size limit.")
+    return raw
 
 
 HOST = "www.judiciary.gov.bn"
@@ -26,7 +44,7 @@ class JudgmentPage(HTMLParser):
         self.article_count = 0
         self.heading = None
         self.dates = []
-        self.has_pdf = False
+        self.pdf_paths = set()
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -40,7 +58,12 @@ class JudgmentPage(HTMLParser):
         if tag == "a":
             href = attrs.get("href") or ""
             if href.startswith(f"https://{HOST}/wp-content/uploads/") and href.lower().endswith(".pdf"):
-                self.has_pdf = True
+                path = href.removeprefix(f"https://{HOST}")
+                if not re.fullmatch(r"/wp-content/uploads/[a-zA-Z0-9_./%-]+", path) or ".." in path:
+                    raise SubmissionStatusError("Invalid court document path.")
+                if "%" in path and re.search(r"%(?!20)", path):
+                    raise SubmissionStatusError("Invalid court document escape.")
+                self.pdf_paths.add(path)
 
     def handle_data(self, data):
         if self.heading is not None:
@@ -58,7 +81,7 @@ class JudgmentPage(HTMLParser):
             self.heading = None
 
     def decision_date(self):
-        if self.article_count != 1 or len(self.dates) != 1 or not self.has_pdf:
+        if self.article_count != 1 or len(self.dates) != 1 or len(self.pdf_paths) != 1:
             raise SubmissionStatusError("The published judgment has no unambiguous date and court document.")
         day, month, year = self.dates[0]
         try:
@@ -85,17 +108,12 @@ class BruneiAppealJudgment:
                 or category["id"] not in post["categories"] or post.get("link") != f"https://{HOST}/{slug}/"):
             raise SubmissionStatusError("No matching Court of Appeal publication was found.")
         try:
-            with closing(HTTPSConnection(HOST, timeout=15)) as connection:
-                connection.request("GET", f"/{slug}/", headers={"Accept": "text/html"})
-                with connection.getresponse() as response:
-                    if response.status != 200 or response.headers.get_content_type() != "text/html":
-                        raise SubmissionStatusError("The judgment page is unavailable.")
-                    raw = response.read(MAX_PAGE + 1)
-            if len(raw) > MAX_PAGE:
-                raise SubmissionStatusError("The judgment page exceeds the size limit.")
+            raw = _download(f"/{slug}/", "text/html", MAX_PAGE)
             page = JudgmentPage(post["id"])
             page.feed(raw.decode("utf-8"))
             page.close()
-            return {"state": "Judgment published", "decision_date": page.decision_date(), "events": []}
+            decision = page.decision_date()
+            pdf = verify_pdf(_download(next(iter(page.pdf_paths)), "application/pdf", PDF_LIMIT))
+            return {"state": "Judgment published", "decision_date": decision, **pdf, "events": []}
         except (OSError, HTTPException, UnicodeError):
             raise SubmissionStatusError("Could not read the public judgment.") from None
