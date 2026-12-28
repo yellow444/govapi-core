@@ -55,16 +55,25 @@
           {
             "operation": "status",
             "kind": "public_read",
-            "environment": "Two public reads of the CNMP register and detail pages confirmed Attribu\u00e9 for 01930 and 01928. The single award and all three numbered lots matched by supplier, amount and date. No change or private delivery was observed.",
+            "environment": "Core verified the CNMP register against all three cards for 01928, 01929 and 01930. All showed Attribu\u00e9. Three numbered lots and two unnumbered awards matched by supplier, amount and date.",
             "ref": "docs/countries/dj/README.md",
-            "observed_at": "2026-12-25",
+            "observed_at": "2026-12-28",
             "independent_ref": null
           }
         ],
         "provider_event": [],
         "addressed_notice": [],
         "receipt": [],
-        "local_observation": []
+        "local_observation": [
+          {
+            "operation": "local_observation",
+            "kind": "public_read",
+            "environment": "Bell recorded one baseline per CNMP reference and no duplicate on a second read. MCP returned the status and all five awards from the local feeds.",
+            "ref": "docs/countries/dj/README.md",
+            "observed_at": "2026-12-28",
+            "independent_ref": null
+          }
+        ]
       }
     },
     {

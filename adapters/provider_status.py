@@ -79,6 +79,7 @@ COUNTRY_ADAPTERS = {
     "mk": "mk-bureau-concluded-contract",
     "th": "bangkok-ocds-award",
     "bn": "judiciary-court-of-appeal",
+    "dj": "cnmp-procurement",
     "ba": "ejn-award-notice",
     "be": "brussels-openpermits-planning",
     "ch": "curia-vista-petition",
@@ -241,6 +242,12 @@ def bind_provider(country, references, config_dir=None):
         from adapters.brunei_judgments import BruneiAppealJudgment
 
         return BruneiAppealJudgment(), PublicReadError, "Brunei Court of Appeal judgment"
+    if country == "dj":
+        from adapters.djibouti_cnmp import DjiboutiProcurement, binding
+
+        for reference in references.values():
+            binding(reference.strip())
+        return DjiboutiProcurement(), PublicReadError, "CNMP public procurement"
     if country == "ba":
         from adapters.bosnia_award import BosnianAwardNotice
 
@@ -1062,6 +1069,15 @@ class ProviderStatuses:
                 return {"country": "by", "binding": receipt_binding(reference),
                         **{key: result[key] for key in ("state", "environment", "environment_source", "receipt_time_local")}}
             return {"kind": "SPT import declaration acknowledgement", **result}
+        if country == "dj":
+            if watch:
+                from adapters.djibouti_cnmp import binding
+                from public_case_watch import CNMP_STATE, cnmp_snapshot
+
+                return {"country": "dj", "environment": "prod", "binding": binding(reference),
+                        "code": status_code(CNMP_STATE),
+                        "cnmp": cnmp_snapshot(reference, result["page"], result["state"], result["lots"])}
+            return {"kind": kind, **result}
         if country == "ba":
             if watch:
                 return {"country": "ba", "environment": "prod", "binding": record_binding,
