@@ -712,7 +712,13 @@ providerForm.addEventListener("submit", async event => {
         providerResult.textContent += " · COMM/" + award.id + " · " + award.supplier + " · " + award.amount_fcfa + " FCFA";
       }
     }
-    if (profile.id === "ss") {
+    if (profile.id === "ss" && data.bid) {
+      const bid = data.bid;
+      providerResult.textContent += " · " + data.record_id + " · " + data.bid_number
+        + " · List deadline " + bid.list_deadline + " · Card date " + bid.card_deadline
+        + (bid.dates_match ? " · Dates agree" : " · Dates differ") + " · PDF SHA-256 " + bid.pdf_sha256;
+    }
+    if (profile.id === "ss" && data.contract) {
       const award = data.contract;
       providerResult.textContent += " · " + data.record_id + " · " + data.bid_number + " · " + award.provider
         + " · " + award.amount + " " + award.currency + " · Awarded " + award.award_date

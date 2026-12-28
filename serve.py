@@ -911,7 +911,7 @@ class Handler(BaseHTTPRequestHandler):
                     event = ss_event(value)
                     previous = contracts.get(event["sequence"] - 1)
                     changes = {field: {"old": previous[field], "new": event[field]}
-                               for field in ("status", "amount", "currency", "provider", "award_date", "signing_date")
+                               for field in event if field not in ("sequence", "dates_match")
                                if previous is not None and previous[field] != event[field]}
                     notifications.append({"alias": alias, **event, "changes": changes,
                                           "observed_at": item["received_at"]})
@@ -1249,7 +1249,7 @@ class BellExport:
         elif country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *DATED_SOURCES):
             allowed_envs = ("prod",)
             if (not feed.get("items") or
-                    any(feed.get(k) != v for k, v in public_attribution(country, "prod").items())):
+                    any(feed.get(k) != v for k, v in public_attribution(country, "prod", feed["items"]).items())):
                 raise ValueError("Expected attributed public register observations.")
         elif country == "ni":
             allowed_envs = ("prod",)
@@ -1728,6 +1728,8 @@ class BellExport:
                 source, parse = {"ss": ("ppdaa", ss_event), "gw": ("dgcp", gw_event),
                                  "cm": ("armp", cm_event)}[country]
                 saved = parse(value)
+                if country == "ss" and reference.strip().startswith("bid|") != ("list_deadline" in saved):
+                    raise ValueError("Unexpected PPDAA observation type.")
                 subject = f"{alias} · {saved['status']}"
                 if (prefix != source or alias != pair[0] or saved["sequence"] in seen_ids
                         or item.get("subject") != subject):

@@ -3,13 +3,19 @@
   "id": "ss",
   "country": "South Sudan",
   "platform": "PPDAA",
-  "summary": "Read a public PPDAA contract award and track changes to its status, provider, amount, currency and dates.",
+  "summary": "Read public PPDAA tender stages, compare submission deadlines and track PDF changes or contract awards.",
   "status_adapter": "ppdaa-contract",
   "bell": true,
   "fields": {
     "description": "Example public procurement"
   },
   "steps": [
+    {
+      "title": "Check a tender",
+      "detail": "Match the notice ID and bid number. Compare the list deadline with the date on the notice.",
+      "source": "PPDAA",
+      "url": "https://tenderportal.ppdaa.gov.ss/current-bids"
+    },
     {
       "title": "Verify the contract",
       "detail": "Match the contract ID and the full bid number.",

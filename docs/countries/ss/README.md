@@ -39,3 +39,21 @@ Save this mapping in a private status configuration file. Use the numeric contra
 ```
 
 Start Core with `python serve.py --plugin plugins/ss.json --status-config /private/status.json` and request `/api/provider-status?country=ss&reference=my-contract`. Run the Bell public case check twice using the same alias and database. The first read records a baseline. Core displays previous and current values for each changed field when reading the Bell export. A live transition and private delivery remain unverified.
+
+## Public tender notices
+
+Use a separate alias for each notice. The reference is `bid|ID|bid number`.
+
+```json
+{"ss":{"my-bid":"bid|492|SS-MGCSW-580060-GO-RFQ"}}
+```
+
+Core checks up to five pages each of [current](https://tenderportal.ppdaa.gov.ss/current-bids) and [closed](https://tenderportal.ppdaa.gov.ss/closed-bids) notices and verifies the bid number on the detail page. The list determines the stage. Core preserves the displayed time without assigning a time zone. The `bid.dates_match` flag compares calendar dates only. Check both dates before relying on a deadline.
+
+On 28 December 2026, notice 492 was closed. Its list showed 18 December 2026 at 02:00 and its detail page showed 17 December. Notice 493 (SS-MGCSW-563353-CS-CQS) was current. Both pages showed 12 January 2027, with 06:00 on the list.
+
+Core checks the linked PDF header and end marker and hashes up to 8 MiB with SHA-256. Bell tracks the stage, both deadlines and the digest, including replacements at the same URL. A failed check leaves the previous observation intact.
+
+```sh
+python bell.py --public-case ss --reference my-bid --organization office --environment prod --db watch.sqlite --output feed.json
+```
