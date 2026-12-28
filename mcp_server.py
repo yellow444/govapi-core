@@ -124,7 +124,7 @@ def create_server(port):
                                "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
                                "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
                                "np", "nz", "oa", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
-                               "rw", "sb", "sc", "se", "sg", "si", "sk", "sl", "sm", "sn", "so", "st", "sy", "sz", "th", "tj",
+                               "rw", "sb", "sc", "se", "sg", "si", "sk", "sl", "sm", "sn", "so", "ss", "st", "sy", "sz", "th", "tj",
                                "tl", "tm", "tn", "to", "tr", "tt", "tv", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc",
                                "ve", "vn", "vu", "ws", "xk", "za", "zm", "zw",
                            ] = "de",
@@ -176,7 +176,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "gb" and status["kind"] == "FSA public food hygiene rating":
             output.update((key, status[key]) for key in (
@@ -334,6 +334,9 @@ def create_server(port):
             output.update(approval_date=status["approval_date"], source=status["source"])
         if country == "cn":
             output["review_completed_date"] = status["review_completed_date"]
+        if country == "ss":
+            output.update((key, status[key]) for key in ("record_id", "bid_number", "contract", "source",
+                                                         "source_url", "retrieval", "environment"))
         if country == "dj":
             output.update(number=status["number"], source_url=status["source_url"], lots=status["lots"])
         if country == "ba":

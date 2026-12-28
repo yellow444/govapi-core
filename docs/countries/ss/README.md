@@ -20,7 +20,7 @@ Section 84 of the [Taxation Act, 2021 revised edition](https://cms.nra.gov.ss/up
 
 ## Public procurement contract status
 
-Anyone can open the PPDAA [awarded contracts list](https://tenderportal.ppdaa.gov.ss/awarded-contracts) and follow a contract link without signing in. For a Core status lookup, keep the full detail URL and the numeric record ID. Check the bid number on the detail page against the expected reference. Some list entries show `null` for the bid number. Never use that value as an identifier.
+Anyone can open the PPDAA [awarded contracts list](https://tenderportal.ppdaa.gov.ss/awarded-contracts) and follow a contract link without signing in. For a Core status lookup, use the numeric record ID and exact bid number. Core searches up to three pages of the list and checks the bid number on both the list and the detail page. Some list entries show `null` for the bid number. Never use that value as an identifier.
 
 Two direct reads of [contract 484](https://tenderportal.ppdaa.gov.ss/484/contract_award/intention-award-procurement-furniture-and-fixtures-new-piu-office-building) returned the same fields for `SS-MWRI-556003-GO-RFB`. The title begins with “Intention to Award”. Read the explicit **Status** field, which showed **Awarded**. The amount was USD 118,078.00, the provider was ACME General Trading Limited and the award date was 28 September 2026. The page lists a separate signing date of 15 September 2026. Preserve both dates as published.
 
@@ -30,4 +30,12 @@ Use the first successful read as the baseline. Revisit the same detail URL and v
 
 Keep the last valid snapshot if the request fails, the record disappears from the list, the identity changes or required fields are missing. Flag the failed check separately. A public change records what Bell observed. Delivery of a notice to a bidder requires separate evidence.
 
-The check covered public HTML only. Both reads agreed. A live transition, a provider API and a running connector remain unverified.
+### Local check
+
+Save this mapping in a private status configuration file. Use the numeric contract ID followed by a vertical bar and the exact bid number. Existing configurations can still use the full HTTPS detail URL in place of the ID. Start a new Bell database when changing the reference format.
+
+```json
+{"ss":{"my-contract":"484|SS-MWRI-556003-GO-RFB"}}
+```
+
+Start Core with `python serve.py --plugin plugins/ss.json --status-config /private/status.json` and request `/api/provider-status?country=ss&reference=my-contract`. Run the Bell public case check twice using the same alias and database. The first read records a baseline. Core displays previous and current values for each changed field when reading the Bell export. A live transition and private delivery remain unverified.
