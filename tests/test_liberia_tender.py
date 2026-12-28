@@ -27,6 +27,20 @@ class LiberiaTenderTests(unittest.TestCase):
         self.tender["documents"][1]["title"] = "Revised scope"
         self.assertNotEqual(result["observation"], read_tender(self.release)["observation"])
 
+    def test_multiple_awards_and_stable_order(self):
+        award = {"id": "1670", "status": "active", "date": self.release["date"],
+                 "suppliers": [{"id": "1195", "name": "First"}, {"id": "1196", "name": "Second"}],
+                 "value": {"amount": 299999.72, "currency": "USD"}}
+        self.release["awards"] = [award, {**award, "id": "1669", "suppliers": [{"id": "1200", "name": "Third"}]}]
+        result = read_tender(self.release)
+        self.assertEqual([row["id"] for row in result["tender"]["awards"]], ["1669", "1670"])
+        self.release["awards"].reverse()
+        award["suppliers"].reverse()
+        self.assertEqual(result["observation"], read_tender(self.release)["observation"])
+        self.release["awards"].append(award)
+        with self.assertRaises(ValueError):
+            read_tender(self.release)
+
     def test_reject_ambiguous_mismatched_and_truncated_archives(self):
         raw = json.dumps(self.release).encode()
         self.tender["id"] = "303293"
