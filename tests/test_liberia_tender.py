@@ -11,13 +11,38 @@ class LiberiaTenderTests(unittest.TestCase):
     def setUp(self):
         stamp = "2026-12-01T14:00:00Z"
         self.tender = {"id": "303292", "status": "active", "tenderPeriod": {"endDate": stamp},
+                       "procurementMethod": "open", "procurementMethodDetails": "Open bidding",
+                       "hasEnquiries": False, "awardPeriod": {"startDate": stamp},
                        "value": {"amount": 20000, "currency": "USD"}, "numberOfTenderers": 0,
                        "enquiryPeriod": {"startDate": "2026-11-30T14:00:00Z", "endDate": stamp},
                        "documents": [{"id": "2", "title": "Scope"}, {"id": "1"}],
                        "amendments": [{"id": "303292 - 123", "date": stamp,
                                        "releaseID": "ocds-dwjm7l-303292-123-tenderAmendment"}]}
         self.release = {"ocid": "ocds-dwjm7l-303292", "tag": ["compiled"], "initiationType": "tender",
+                        "buyer": {"id": "1755", "name": "NIMBA COUNTY ADMINISTRATION"},
                         "date": stamp, "tender": self.tender}
+
+    def test_procurement_details(self):
+        baseline = read_tender(self.release)
+        details = baseline["tender"]
+        self.assertEqual(details["buyer"], self.release["buyer"])
+        self.assertEqual(details["procurement_method"], "open")
+        self.assertEqual(details["procurement_method_details"], "Open bidding")
+        self.assertIs(details["has_enquiries"], False)
+        self.assertEqual(details["award_period"], {"startDate": self.release["date"]})
+        self.tender["hasEnquiries"] = True
+        self.assertNotEqual(read_tender(self.release)["observation"], baseline["observation"])
+        self.tender["hasEnquiries"] = 0
+        with self.assertRaises(ValueError):
+            read_tender(self.release)
+
+    def test_missing_procurement_details(self):
+        del self.release["buyer"]
+        for field in ("procurementMethod", "procurementMethodDetails", "hasEnquiries", "awardPeriod"):
+            del self.tender[field]
+        details = read_tender(self.release)["tender"]
+        for field in ("buyer", "procurement_method", "procurement_method_details", "has_enquiries", "award_period"):
+            self.assertIsNone(details[field])
 
     def test_exact_lookup_and_metadata(self):
         raw = gzip.compress(json.dumps(self.release).encode())

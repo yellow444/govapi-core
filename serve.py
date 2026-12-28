@@ -96,7 +96,7 @@ from adapters.eswatini_intention import binding as sz_binding, selector as sz_se
 from adapters.uzbekistan_napp import binding as napp_binding
 from public_case_watch import SL_SIGNED, sl_signed_on, mh_observation, mh_report_key, BY_SPT_ENVIRONMENTS, by_receipt_time, by_registration, bf_observation, gd_observation, WIPO_CASES, wipo_observation, sn_observation, sz_publication, tl_publication, uz_observation
 from adapters.liberia_award import binding as liberia_binding
-from public_case_watch import LIBERIA_AWARD, liberia_observation_times, liberia_tender_event
+from public_case_watch import LIBERIA_AWARD, LIBERIA_PROCUREMENT_FIELDS, liberia_observation_times, liberia_tender_event
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
 from public_case_watch import lc_observation
 from adapters.kuwait_cbk import binding as kw_company_binding
@@ -954,7 +954,10 @@ class Handler(BaseHTTPRequestHandler):
                                for field in ("status", "deadline", "amendments", "documents")
                                if previous is not None and previous[field] != event[field]}
                     if previous is not None and previous["number_of_tenderers"] is not None and event["number_of_tenderers"] is not None:
-                        for field in ("value", "enquiry_period", "number_of_tenderers", "tenderers"):
+                        fields = ("value", "enquiry_period", "number_of_tenderers", "tenderers")
+                        if "buyer" in previous and "buyer" in event:
+                            fields += LIBERIA_PROCUREMENT_FIELDS
+                        for field in fields:
                             if previous[field] != event[field]:
                                 changes[field] = {"old": previous[field], "new": event[field]}
                     if previous is not None and previous["awards"] is not None and event["awards"] is not None:

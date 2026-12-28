@@ -653,6 +653,16 @@ providerForm.addEventListener("submit", async event => {
       providerResult.textContent += " · " + tender.tender_id + " · Deadline " + tender.deadline
         + " · Amendments " + tender.amendments.length + " · Documents " + tender.documents.length
         + " · Awards " + tender.awards.length;
+      if (tender.buyer) providerResult.textContent += " · Buyer " + tender.buyer.name + " (" + tender.buyer.id + ")";
+      const method = [tender.procurement_method_details, tender.procurement_method].filter(Boolean).join(" / ");
+      if (method) providerResult.textContent += " · Method " + method;
+      if (typeof tender.has_enquiries === "boolean") {
+        providerResult.textContent += " · Questions reported " + (tender.has_enquiries ? "yes" : "no");
+      }
+      if (tender.award_period) {
+        providerResult.textContent += " · Award period " + (tender.award_period.startDate ?? "not published")
+          + " to " + (tender.award_period.endDate ?? "not published");
+      }
       providerResult.textContent += " · Tender value " + tender.value.amount + " " + tender.value.currency
         + " · Enquiries " + tender.enquiry_period.startDate + " to " + tender.enquiry_period.endDate
         + (tender.enquiry_period_valid ? "" : " (end before start)")
