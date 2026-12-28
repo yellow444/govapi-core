@@ -18,3 +18,21 @@ Repeat the keyword search and follow the result pages. Check the full reference,
 Use the first complete result set as the baseline. Compare later reads for new publications and changes to the decision, supplier or amount in existing records. Ignore result order and repeated links. Keep the previous snapshot on a failed or incomplete read. A missing result alone cannot establish cancellation.
 
 The repeated searches and award reads agreed. This check confirms public retrieval. A live change and delivery to a bidder remain unverified.
+
+## Local check
+
+Configure an alias in the private Core status file. The reference contains the full tender number, the buyer acronym and a distinctive subject phrase.
+
+```json
+{"cm":{"my-tender":"010/MO/AONO/CIPM/2026|CNDDR|acquisition du materiel informatique"}}
+```
+
+Start Core with `python serve.py --plugin plugins/cm.json --status-config /private/status.json`. Read `/api/provider-status?country=cm&reference=my-tender` or call MCP `get_provider_status` with country `cm` and alias `my-tender`. The result includes the invitation ID and each confirmed award with its publication date, supplier and corrected total including tax in FCFA. The example returned `Award published` with publication date 1 October 2026.
+
+The reader accepts a single page with one matching invitation and up to nine explicit single-lot awards. Multiple awards are shown separately. An unsupported decision, incomplete page or ambiguous table stops the check. Bell keeps the last valid snapshot.
+
+```sh
+python bell.py --db /private/tender.sqlite --public-case cm --reference my-tender --organization office --environment prod --output /private/tender.json
+```
+
+Start Core with `--bell-feed /private/tender.json` after the first export. Repeat the Bell command and call MCP `list_notifications` with country `cm` and reference `my-tender` to see new decisions and field changes keyed by publication ID.

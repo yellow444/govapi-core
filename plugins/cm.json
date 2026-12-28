@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "cm",
+  "country": "Cameroon",
+  "platform": "ARMP",
+  "summary": "Find a public ARMP tender by number and track award decisions, suppliers and corrected totals.",
+  "status_adapter": "armp-procurement",
+  "bell": true,
+  "fields": {
+    "description": "Example public procurement"
+  },
+  "steps": [
+    {
+      "title": "Verify the tender",
+      "detail": "Match the tender number, buyer and subject in the journal and publication pages.",
+      "source": "ARMP",
+      "url": "https://www.armp.cm/recherche_avancee?mots_cles=010%2FMO%2FAONO%2FCIPM%2F2026"
+    },
+    {
+      "title": "Track procurement details",
+      "detail": "Configure a local alias and repeat the Bell check to record changes.",
+      "source": "Cameroon guide",
+      "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/cm/README.md"
+    }
+  ]
+}
