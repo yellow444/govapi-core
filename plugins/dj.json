@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "id": "dj",
+  "country": "Djibouti",
+  "platform": "CNMP · Public procurement",
+  "summary": "Read the procurement status and verify each award against the public register.",
+  "bell": true,
+  "status_adapter": "cnmp-procurement",
+  "fields": {"procurement": "Fictional procurement label for the local demo"},
+  "steps": [
+    {"title": "Select a published award", "detail": "Save the five-digit reference, including leading zeroes, under a local alias. Core searches the first three register pages.", "source": "CNMP award register", "url": "https://marchespublics.gouv.dj/attribution"},
+    {"title": "Review the results", "detail": "Check the procurement status, supplier, amount and award date for each lot. Bell compares complete observations by lot number.", "source": "CNMP procurement example", "url": "https://marchespublics.gouv.dj/marche/cnmp-6z59q"}
+  ]
+}
