@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 import sqlite3
 from pathlib import Path
 
@@ -752,7 +753,10 @@ def bind_provider(country, references, config_dir=None):
     if country == "lr":
         from adapters.liberia_award import LiberiaAward
 
-        return LiberiaAward(setting("GOVAPI_LR_AWARD_DIR")), PublicReadError, "Supplier in a Liberia PPCC award"
+        directory = os.environ.get("GOVAPI_LR_AWARD_DIR", "").strip()
+        if any(not re.fullmatch(r"[1-9][0-9]{0,19}", ref.strip()) for ref in references.values()):
+            directory = setting("GOVAPI_LR_AWARD_DIR")
+        return LiberiaAward(directory), PublicReadError, "Supplier in a Liberia PPCC award"
     if country == "lc":
         from adapters.saint_lucia_fsra import FsraManagedInsurer
 
@@ -1383,6 +1387,9 @@ class ProviderStatuses:
             if country == "lr":
                 from adapters.liberia_award import binding as liberia_binding
 
+                if "tender" in result:
+                    return {"country": country, "environment": "prod", "code": status_code(result["state"]),
+                            "binding": liberia_binding(reference), "observation": result["observation"]}
                 return {"country": country, "environment": "prod", "code": status_code(result["state"]),
                         "binding": liberia_binding(reference), "award_at": result["award_at"],
                         "package_published_at": result["package_published_at"]}
@@ -1550,7 +1557,10 @@ class ProviderStatuses:
         if country == "uz":
             output.update(source=result["source"], order_date=result["order_date"],
                           licence_issue_date=result["licence_issue_date"], retrieval=result["retrieval"])
-        if country == "lr":
+        if country == "lr" and "tender" in result:
+            output.update(kind="Liberia PPCC tender", source=result["source"], source_url=result["source_url"],
+                          retrieval=result["retrieval"], tender=result["tender"])
+        elif country == "lr":
             output.update(source=result["source"], award_at=result["award_at"],
                           package_published_at=result["package_published_at"], retrieval="operator-saved")
         if country == "lc":

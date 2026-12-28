@@ -1,12 +1,17 @@
-"""Read an active award in a single PPCC compiled release from the Liberia guest portal."""
+"""Read a pinned PPCC supplier award or a tender in the public OCP archive."""
 
+import gzip
 from hashlib import sha256
+from io import BytesIO
+import json
 from pathlib import Path
 import re
+from urllib.request import urlopen
 
 from adapters.ocds_archive import pinned_release
 from adapters.submission_status import SubmissionStatusError
 from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
+from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_tender_observation
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
@@ -29,7 +34,8 @@ def selector(reference):
 
 
 def binding(reference):
-    selector(reference)
+    if not re.fullmatch(r"[1-9][0-9]{0,19}", reference):
+        selector(reference)
     return sha256(f"lr|{reference}".encode()).hexdigest()
 
 
@@ -61,15 +67,79 @@ def read_award(package, fields):
     return {"state": LIBERIA_AWARD, "source": LIBERIA_SOURCE, **times, "events": []}
 
 
+def download_archive():
+    limit = 16 * 1024 * 1024
+    with urlopen(LIBERIA_ARCHIVE, timeout=15) as response:
+        raw = response.read(limit + 1)
+        if response.status != 200 or len(raw) > limit:
+            raise ValueError("Invalid PPCC archive response.")
+    return raw
+
+
+def find_tender(raw, number):
+    ocid = "ocds-dwjm7l-" + number
+    matched = None
+    remaining = 128 * 1024 * 1024
+    with gzip.GzipFile(fileobj=BytesIO(raw)) as archive:
+        while line := archive.readline(LIMIT + 1):
+            remaining -= len(line)
+            if remaining < 0 or len(line) > LIMIT:
+                raise ValueError("PPCC archive size limit exceeded.")
+            release = json.loads(line)
+            tender = release["tender"]
+            if release["ocid"] != ocid and tender["id"] != number:
+                continue
+            if (matched is not None or release["ocid"] != ocid or tender["id"] != number
+                    or release["tag"] != ["compiled"] or release["initiationType"] != "tender"):
+                raise ValueError("Ambiguous PPCC tender.")
+            matched = release
+    if matched is None:
+        raise ValueError("Tender not found in the PPCC archive.")
+    return matched
+
+
+def read_tender(release):
+    tender = release["tender"]
+    number = tender["id"]
+    deadline = tender["tenderPeriod"]["endDate"]
+    amendments = sorted(tender.get("amendments", []), key=lambda row: row["id"])
+    documents = sorted(tender.get("documents", []), key=lambda row: row["id"])
+    changes = []
+    for row in amendments:
+        if row["releaseID"] != release["ocid"] + "-" + row["id"].split(" - ")[-1] + "-tenderAmendment":
+            raise ValueError("Unexpected PPCC amendment reference.")
+        changes.append(row["id"] + "@" + row["date"])
+    files = []
+    for row in documents:
+        metadata = json.dumps(row, sort_keys=True, separators=(",", ":")).encode()
+        files.append(row["id"] + "@" + sha256(metadata).hexdigest())
+    value = "|".join((number, tender["status"], deadline, ",".join(changes), ",".join(files))).replace(":", "_")
+    observation = liberia_tender_observation(value)
+    details = {"tender_id": number, "ocid": release["ocid"], "release_date": release["date"],
+               "deadline": deadline, "amendments": amendments, "documents": documents}
+    return {"state": observation["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
+            "retrieval": "public-archive", "tender": details, "observation": value, "events": []}
+
+
 class LiberiaAward:
     def __init__(self, directory):
         path = Path(directory).expanduser() if directory else None
-        if path is None or not path.is_absolute():
+        if path is None:
+            self.directory = None
+            return
+        if not path.is_absolute():
             raise ValueError("Set GOVAPI_LR_AWARD_DIR to an absolute directory outside Git.")
         self.directory = path.resolve()
         if not self.directory.is_dir() or any((p / ".git").exists() for p in (self.directory, *self.directory.parents)):
             raise ValueError("Set GOVAPI_LR_AWARD_DIR to an existing directory outside Git.")
 
     def status(self, reference):
+        if re.fullmatch(r"[1-9][0-9]{0,19}", reference):
+            try:
+                return read_tender(find_tender(download_archive(), reference))
+            except (OSError, EOFError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                raise SubmissionStatusError("Could not verify the PPCC tender in the 2026 archive.") from exc
+        if self.directory is None:
+            raise SubmissionStatusError("Set GOVAPI_LR_AWARD_DIR to read a pinned award.")
         fields = selector(reference)
         return read_award(pinned_release(self.directory, fields[0], LIMIT), fields)

@@ -3,7 +3,7 @@
   "id": "lr",
   "country": "Liberia",
   "platform": "PPCC · public e-Procurement",
-  "summary": "Read one supplier’s active award and its timestamps from the Commission’s compiled release.",
+  "summary": "Check a 2026 tender by number or verify a supplier’s active award from a saved PPCC release.",
   "status_adapter": "ppcc-compiled-supplier-award",
   "bell": true,
   "fields": {
@@ -11,7 +11,13 @@
   },
   "steps": [
     {
-      "title": "Download the compiled release",
+      "title": "Check a public tender by number",
+      "detail": "Configure a numeric tender number to read the published status, deadline, amendments and documents. Bell tracks changes to these fields in the archive.",
+      "source": "PPCC archive",
+      "url": "https://data.open-contracting.org/en/publication/156"
+    },
+    {
+      "title": "For a supplier award, download the compiled release",
       "detail": "Find the contracting process in the PPCC guest portal. Choose Download under Compiled Release and save the JSON outside Git.",
       "source": "PPCC records",
       "url": "https://eprocurement.ppcc.gov.lr/ocds/report/home.action#/records"
