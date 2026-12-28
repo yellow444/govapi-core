@@ -11,6 +11,8 @@ class LiberiaTenderTests(unittest.TestCase):
     def setUp(self):
         stamp = "2026-12-01T14:00:00Z"
         self.tender = {"id": "303292", "status": "active", "tenderPeriod": {"endDate": stamp},
+                       "value": {"amount": 20000, "currency": "USD"}, "numberOfTenderers": 0,
+                       "enquiryPeriod": {"startDate": "2026-11-30T14:00:00Z", "endDate": stamp},
                        "documents": [{"id": "2", "title": "Scope"}, {"id": "1"}],
                        "amendments": [{"id": "303292 - 123", "date": stamp,
                                        "releaseID": "ocds-dwjm7l-303292-123-tenderAmendment"}]}
@@ -26,6 +28,22 @@ class LiberiaTenderTests(unittest.TestCase):
         self.assertEqual(result["observation"], read_tender(self.release)["observation"])
         self.tender["documents"][1]["title"] = "Revised scope"
         self.assertNotEqual(result["observation"], read_tender(self.release)["observation"])
+
+    def test_tenderer_presence_and_order(self):
+        baseline = read_tender(self.release)
+        self.assertIsNone(baseline["tender"]["tenderers"])
+        self.assertEqual(baseline["tender"]["number_of_tenderers"], 0)
+        self.tender["tenderers"] = []
+        self.assertNotEqual(baseline["observation"], read_tender(self.release)["observation"])
+        self.tender["tenderers"] = [{"id": "2", "name": "B"}, {"id": "1", "name": "A"}]
+        with self.assertRaises(ValueError):
+            read_tender(self.release)
+        self.tender["numberOfTenderers"] = 2
+        result = read_tender(self.release)
+        self.tender["tenderers"].reverse()
+        self.assertEqual(result["observation"], read_tender(self.release)["observation"])
+        self.tender["enquiryPeriod"]["endDate"] = "2026-11-29T14:00:00Z"
+        self.assertFalse(read_tender(self.release)["tender"]["enquiry_period_valid"])
 
     def test_multiple_awards_and_stable_order(self):
         award = {"id": "1670", "status": "active", "date": self.release["date"],

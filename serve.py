@@ -953,6 +953,10 @@ class Handler(BaseHTTPRequestHandler):
                     changes = {field: {"old": previous[field], "new": event[field]}
                                for field in ("status", "deadline", "amendments", "documents")
                                if previous is not None and previous[field] != event[field]}
+                    if previous is not None and previous["number_of_tenderers"] is not None and event["number_of_tenderers"] is not None:
+                        for field in ("value", "enquiry_period", "number_of_tenderers", "tenderers"):
+                            if previous[field] != event[field]:
+                                changes[field] = {"old": previous[field], "new": event[field]}
                     if previous is not None and previous["awards"] is not None and event["awards"] is not None:
                         before = {row["id"]: row for row in previous["awards"]}
                         after = {row["id"]: row for row in event["awards"]}

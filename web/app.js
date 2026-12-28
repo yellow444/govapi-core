@@ -653,6 +653,11 @@ providerForm.addEventListener("submit", async event => {
       providerResult.textContent += " · " + tender.tender_id + " · Deadline " + tender.deadline
         + " · Amendments " + tender.amendments.length + " · Documents " + tender.documents.length
         + " · Awards " + tender.awards.length;
+      providerResult.textContent += " · Tender value " + tender.value.amount + " " + tender.value.currency
+        + " · Enquiries " + tender.enquiry_period.startDate + " to " + tender.enquiry_period.endDate
+        + (tender.enquiry_period_valid ? "" : " (end before start)")
+        + " · Tenderers " + tender.number_of_tenderers
+        + (tender.tenderers === null ? " (list unavailable)" : " " + tender.tenderers.map(row => row.name).join(", "));
       for (const award of tender.awards) {
         const suppliers = award.suppliers.map(row => row.name).join(", ");
         providerResult.textContent += " · " + award.id + " " + award.status + " " + suppliers
