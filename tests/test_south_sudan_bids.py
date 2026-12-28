@@ -1,0 +1,48 @@
+import unittest
+from unittest.mock import patch
+
+from adapters.south_sudan_contract import HOST, bid_status
+
+
+class TenderTests(unittest.TestCase):
+    def setUp(self):
+        base = f"https://{HOST}"
+        card = "/bid/492/example"
+        pdf = "/sites/default/files/2026-12/tender.pdf"
+
+        def page(path, body=""):
+            return f'<link rel="canonical" href="{base}{path}">{body}'.encode()
+
+        self.pages = {
+            base + "/current-bids": page("/current-bids"),
+            base + "/closed-bids": page("/closed-bids", f'<a class="card-to" href="{card}">'
+                                        '<div class="when"><time>Friday, December 18, 2026 - 02:00</time></div></a>'),
+            base + card: page(card, '<small>BID NUMBER: SS-123</small><div class="when">'
+                              '<small class="badge">Submission Deadline</small><h4>December 17, 2026</h4>'
+                              f'</div><a download href="{pdf}">PDF</a>'),
+            base + pdf: b"%PDF-1.4\n%%EOF",
+        }
+        self.pdf = base + pdf
+        mock = patch("adapters.south_sudan_contract.download", side_effect=lambda url, **kw: self.pages[url])
+        mock.start()
+        self.addCleanup(mock.stop)
+
+    def test_deadlines_and_replacement(self):
+        first = bid_status("492", "SS-123")["bid"]
+        self.assertEqual(first["status"], "Closed")
+        self.assertEqual(first["list_deadline"], "2026-12-18T02:00")
+        self.assertEqual(first["card_deadline"], "2026-12-17")
+        self.assertFalse(first["dates_match"])
+        self.pages[self.pdf] = b"%PDF-1.5\n%%EOF"
+        self.assertNotEqual(first["pdf_sha256"], bid_status("492", "SS-123")["bid"]["pdf_sha256"])
+
+    def test_reject_ambiguous_stage_wrong_number_and_partial_pdf(self):
+        with self.assertRaises(ValueError):
+            bid_status("492", "SS-124")
+        self.pages[self.pdf] = b"%PDF-1.4"
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            bid_status("492", "SS-123")
+        closed = f"https://{HOST}/closed-bids"
+        self.pages[f"https://{HOST}/current-bids"] = self.pages[closed].replace(b"closed-bids", b"current-bids")
+        with self.assertRaises(ValueError):
+            bid_status("492", "SS-123")

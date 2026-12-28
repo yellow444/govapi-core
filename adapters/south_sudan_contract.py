@@ -1,4 +1,4 @@
-"""Resolve a public PPDAA award by record ID and verify the bid on both pages."""
+"""Read PPDAA contract awards and tender notices by record ID and bid number."""
 
 from contextlib import closing
 from datetime import datetime
@@ -14,7 +14,10 @@ LIMIT = 2 * 1024 * 1024
 
 
 def selector(reference):
-    target, bid = reference.split("|")
+    is_bid = reference.startswith("bid|")
+    target, bid = reference.removeprefix("bid|").split("|")
+    if is_bid and not re.fullmatch(r"[1-9][0-9]{0,9}", target):
+        raise ValueError("Use a numeric PPDAA tender ID.")
     match = (re.fullmatch(r"([1-9][0-9]{0,9})", target) or
              re.fullmatch(r"https://tenderportal\.ppdaa\.gov\.ss/([1-9][0-9]{0,9})/contract_award/[a-z0-9-]{1,250}", target))
     if (not match or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9./_-]{0,99}", bid)
@@ -54,12 +57,12 @@ def binding(reference):
     return sha256(f"ss|{reference}".encode()).hexdigest()
 
 
-def download(url):
+def download(url, limit=LIMIT):
     with closing(HTTPSConnection(HOST, timeout=15)) as connection:
         connection.request("GET", url.removeprefix(f"https://{HOST}"), headers={"Accept": "text/html"})
         response = connection.getresponse()
-        data = response.read(LIMIT + 1)
-        if response.status != 200 or len(data) > LIMIT:
+        data = response.read(limit + 1)
+        if response.status != 200 or len(data) > limit:
             raise ValueError("Unexpected PPDAA response.")
         return data
 
@@ -97,11 +100,70 @@ def contract(raw, reference):
             "contract": details, "observation": value, "source_url": url}
 
 
+def bid_listing(record):
+    from bs4 import BeautifulSoup
+
+    matches = []
+    for stage in ("Current", "Closed"):
+        listing = f"https://{HOST}/{stage.lower()}-bids"
+        for index in range(5):
+            path = listing if not index else f"{listing}?page={index}"
+            page = BeautifulSoup(download(path).decode("utf-8-sig"), "html.parser")
+            if [link.get("href") for link in page.select('link[rel="canonical"]')] != [listing]:
+                raise ValueError("Unexpected PPDAA bid list.")
+            cards = [card for card in page.select("a.card-to[href]")
+                     if card["href"].startswith(f"/bid/{record}/")]
+            if cards:
+                card, = cards
+                if not re.fullmatch(rf"/bid/{record}/[a-z0-9-]{{1,250}}", card["href"]):
+                    raise ValueError("Invalid PPDAA bid link.")
+                time, = card.select(".when time")
+                deadline = datetime.strptime(time.get_text(strip=True), "%A, %B %d, %Y - %H:%M")
+                matches.append((stage, f"https://{HOST}" + card["href"], deadline.strftime("%Y-%m-%dT%H%M")))
+                break
+            if not page.select_one(f'a[href="?page={index + 1}"]'):
+                break
+    match, = matches
+    return match
+
+
+def bid_status(record, number):
+    from bs4 import BeautifulSoup
+
+    stage, url, listed = bid_listing(record)
+    page = BeautifulSoup(download(url).decode("utf-8-sig"), "html.parser")
+    if [link.get("href") for link in page.select('link[rel="canonical"]')] != [url]:
+        raise ValueError("Unexpected PPDAA bid page.")
+    numbers = [tag.get_text(" ", strip=True) for tag in page.select("small")
+               if tag.get_text(strip=True).startswith("BID NUMBER:")]
+    if numbers != [f"BID NUMBER: {number}"]:
+        raise ValueError("Unexpected PPDAA bid number.")
+    label, = [tag for tag in page.select(".when small.badge")
+              if tag.get_text(strip=True) == "Submission Deadline"]
+    heading, = label.parent.select("h4")
+    date = datetime.strptime(heading.get_text(strip=True), "%B %d, %Y").date().isoformat()
+    link, = page.select("a[download][href]")
+    path = link["href"]
+    if not re.fullmatch(r"/sites/default/files/[0-9]{4}-[0-9]{2}/(?:[A-Za-z0-9_.-]|%20){1,240}\.pdf", path, re.I):
+        raise ValueError("Invalid PPDAA tender document link.")
+    pdf_url = f"https://{HOST}" + path
+    pdf = download(pdf_url, limit=8 * 1024 * 1024)
+    if not pdf.startswith(b"%PDF-") or not pdf.rstrip().endswith(b"%%EOF"):
+        raise ValueError("Incomplete PPDAA tender document.")
+    value = "|".join(("bid", stage, listed, date, sha256(pdf).hexdigest()))
+    return {"state": stage, "record_id": record, "bid_number": number, "bid": ss_observation(value),
+            "observation": value, "source_url": url, "pdf_url": pdf_url}
+
+
 class PPDAA:
     def status(self, reference):
         try:
-            url = registered_url(reference)
-            result = contract(download(url), f"{url}|{selector(reference)[2]}")
+            _, record, number = selector(reference)
+            if reference.startswith("bid|"):
+                result = bid_status(record, number)
+            else:
+                url = registered_url(reference)
+                result = contract(download(url), f"{url}|{number}")
         except (HTTPException, OSError, ValueError, ImportError):
-            raise SubmissionStatusError("Could not verify the PPDAA contract page.") from None
+            raise SubmissionStatusError("Could not verify the PPDAA publication.") from None
         return {**result, "events": [], "source": SS_SOURCE, "environment": "prod", "retrieval": "live"}

@@ -1527,8 +1527,12 @@ class ProviderStatuses:
             output.update((key, result[key]) for key in ("tender_number", "buyer", "invitation_id", "decisions",
                                                          "source", "source_url", "retrieval", "environment"))
         if country == "ss":
-            output.update((key, result[key]) for key in ("record_id", "bid_number", "contract", "source",
+            output.update((key, result[key]) for key in ("record_id", "bid_number", "source",
                                                          "source_url", "retrieval", "environment"))
+            if "bid" in result:
+                output.update(kind="PPDAA tender notice", bid=result["bid"], pdf_url=result["pdf_url"])
+            else:
+                output["contract"] = result["contract"]
         if country == "gw":
             output.update((key, result[key]) for key in ("award", "contract", "contract_source_url", "source",
                                                          "source_url", "retrieval", "environment"))
