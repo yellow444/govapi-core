@@ -911,7 +911,8 @@ class Handler(BaseHTTPRequestHandler):
                     event = ss_event(value)
                     previous = contracts.get(event["sequence"] - 1)
                     changes = {field: {"old": previous[field], "new": event[field]}
-                               for field in event if field not in ("sequence", "dates_match")
+                               for field in event if field not in ("sequence", "dates_match",
+                                                                    "pdf_matches_list", "pdf_matches_card")
                                if previous is not None and previous[field] != event[field]}
                     notifications.append({"alias": alias, **event, "changes": changes,
                                           "observed_at": item["received_at"]})
