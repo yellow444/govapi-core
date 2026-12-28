@@ -11,7 +11,7 @@ from urllib.request import urlopen
 from adapters.ocds_archive import pinned_release
 from adapters.submission_status import SubmissionStatusError
 from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
-from public_case_watch import LIBERIA_ARCHIVE, liberia_tender_observation
+from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_tender_observation
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
@@ -117,7 +117,7 @@ def read_tender(release):
     observation = liberia_tender_observation(value)
     details = {"tender_id": number, "ocid": release["ocid"], "release_date": release["date"],
                "deadline": deadline, "amendments": amendments, "documents": documents}
-    return {"state": observation["status"], "source": LIBERIA_SOURCE, "source_url": LIBERIA_ARCHIVE,
+    return {"state": observation["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
             "retrieval": "public-archive", "tender": details, "observation": value, "events": []}
 
 
