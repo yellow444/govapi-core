@@ -176,7 +176,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"lr": 60, "cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "gb" and status["kind"] == "FSA public food hygiene rating":
             output.update((key, status[key]) for key in (
@@ -297,7 +297,10 @@ def create_server(port):
         if country == "uz":
             output.update(source=status["source"], order_date=status["order_date"],
                           licence_issue_date=status["licence_issue_date"], retrieval=status["retrieval"])
-        if country == "lr":
+        if country == "lr" and "tender" in status:
+            output.update(source=status["source"], source_url=status["source_url"],
+                          retrieval=status["retrieval"], tender=status["tender"])
+        elif country == "lr":
             output.update(source=status["source"], award_at=status["award_at"],
                           package_published_at=status["package_published_at"], retrieval=status["retrieval"])
         if country == "lc":

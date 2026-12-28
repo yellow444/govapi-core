@@ -1,4 +1,20 @@
-# Liberia · Read a supplier’s active award in a PPCC compiled release
+# Liberia · PPCC tenders and supplier awards
+
+## Public tender status
+
+Set the local status configuration to `{"lr":{"my-bid":"303292"}}` and start Core with `python serve.py --plugin plugins/lr.json --status-config /absolute/private/cases.json`. Call `get_provider_status(country="lr", alias="my-bid")` or select the alias in the browser. No PPCC login or saved award file is needed for a numeric tender number.
+
+Core downloads the [2026 PPCC archive from Open Contracting Partnership](https://data.open-contracting.org/en/publication/156) and matches both the tender ID and OCID. It returns the published status, release date, submission deadline, amendments and document metadata. The archive can lag behind the portal. A past deadline does not change the published status.
+
+Run Bell with `python bell.py --public-case lr --reference my-bid --organization office --environment prod --db watch.sqlite --output feed.json`. Use a separate database per tender. Load the feed with Core's `--bell-feed feed.json` and call `list_notifications(country="lr", reference="my-bid")`. Subsequent observations show old and new values for status, deadline, amendment IDs and dates, and document IDs and metadata hashes. File contents are outside the archive.
+
+| Tender | Published status | Deadline (UTC) | Amendments | Documents |
+| --- | --- | --- | --- | --- |
+| 303292 | active | 2026-12-01 14:00 | 1 | 1 |
+| 141234 | cancelled | 2026-05-28 12:00 | 0 | 1 |
+| 302183 | active | 2026-12-08 04:00 | 0 | 2 |
+
+## Read a supplier’s active award in a PPCC compiled release
 
 Liberia’s Public Procurement and Concessions Commission (PPCC) provides a guest records search. Core reads one **Compiled Release** downloaded from that portal. It matches the contracting process, tender, award and supplier, then returns the active award and two UTC timestamps. An export marked **GENERATED** describes file generation in the portal. To establish the award, Core reads the selected entry in the OCDS `awards` array. [PPCC public records](https://eprocurement.ppcc.gov.lr/ocds/report/home.action#/records)
 

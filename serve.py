@@ -96,7 +96,7 @@ from adapters.eswatini_intention import binding as sz_binding, selector as sz_se
 from adapters.uzbekistan_napp import binding as napp_binding
 from public_case_watch import SL_SIGNED, sl_signed_on, mh_observation, mh_report_key, BY_SPT_ENVIRONMENTS, by_receipt_time, by_registration, bf_observation, gd_observation, WIPO_CASES, wipo_observation, sn_observation, sz_publication, tl_publication, uz_observation
 from adapters.liberia_award import binding as liberia_binding
-from public_case_watch import LIBERIA_AWARD, liberia_observation_times
+from public_case_watch import LIBERIA_AWARD, liberia_observation_times, liberia_tender_event
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
 from public_case_watch import lc_observation
 from adapters.kuwait_cbk import binding as kw_company_binding
@@ -839,6 +839,9 @@ class Handler(BaseHTTPRequestHandler):
         if feed["country"] == "ss":
             contracts = {event["sequence"]: event for event in
                          (ss_event(item["id"].split(":")[-1]) for item in feed["items"])}
+        if feed["country"] == "lr" and feed["items"] and feed["items"][0]["id"].startswith("ppcc-tender:"):
+            tenders = {event["sequence"]: event for event in
+                       (liberia_tender_event(item["id"].split(":")[-1]) for item in feed["items"])}
         for item in feed["items"]:
             source, alias, value = item["id"].split(":")
             if reference is None or alias == reference:
@@ -944,6 +947,14 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, **sz_publication(value), "observed_at": item["received_at"]})
                 elif source == "napp-reissue":
                     notifications.append({"alias": alias, **uz_observation(value), "observed_at": item["received_at"]})
+                elif source == "ppcc-tender":
+                    event = liberia_tender_event(value)
+                    previous = tenders.get(event["sequence"] - 1)
+                    changes = {field: {"old": previous[field], "new": event[field]}
+                               for field in ("status", "deadline", "amendments", "documents")
+                               if previous is not None and previous[field] != event[field]}
+                    notifications.append({"alias": alias, **event, "changes": changes,
+                                          "observed_at": item["received_at"]})
                 elif source == "ppcc-award":
                     notifications.append({"alias": alias, "status": LIBERIA_AWARD, **liberia_observation_times(value),
                                           "observed_at": item["received_at"]})
@@ -1288,7 +1299,11 @@ class BellExport:
                 raise ValueError("Expected one Belarus taxpayer or receipt observation.")
         elif country in ("gm", "kh", "sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "ki", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh", "tl", "sn", "gd", "bf"):
             allowed_envs = ("prod",)
-            if len(feed.get("items", [])) != 1:
+            if country == "lr" and feed.get("items") and all(
+                    isinstance(item, dict) and str(item.get("id")).startswith("ppcc-tender:") for item in feed["items"]):
+                if any(feed.get(k) != v for k, v in public_attribution(country, "prod", feed["items"]).items()):
+                    raise ValueError("Expected the attributed PPCC archive.")
+            elif len(feed.get("items", [])) != 1:
                 raise ValueError("Expected one selected public record observation.")
             if country == "ki" and any(feed.get(k) != v for k, v in public_attribution(country, "prod").items()):
                 raise ValueError("Expected an attributed Kiribati CPU award observation.")
@@ -1797,6 +1812,14 @@ class BellExport:
                 if (saved["status"] != original["state"] or saved["order_date"] != original["order_date"]
                         or saved["licence_issue_date"] != original["licence_issue_date"]):
                     raise ValueError("The archived dates or outcome differ from the NAPP reissue decision.")
+            elif country == "lr" and reference.strip().isdigit():
+                prefix, alias, key = item["id"].split(":")
+                saved = liberia_tender_event(key)
+                subject = f"{alias} · {saved['status']}"
+                if (prefix != "ppcc-tender" or pair[0] != alias or saved["tender_id"] != reference.strip()
+                        or item.get("subject") != subject or saved["sequence"] in seen_ids):
+                    raise ValueError("Invalid PPCC tender observation.")
+                seen_ids.add(saved["sequence"])
             elif country == "lr":
                 prefix, alias, key = item["id"].split(":")
                 subject = f"{alias} · {LIBERIA_AWARD}"
@@ -1951,6 +1974,8 @@ class BellExport:
             for previous, current in zip(history, history[1:]):
                 if not cm_changes(previous, current):
                     raise ValueError("Duplicate ARMP observation.")
+        if country == "lr" and seen_ids and seen_ids != set(range(1, len(items) + 1)):
+            raise ValueError("Incomplete PPCC tender sequence.")
         if country == "ni" and seen_ids != set(range(1, len(items) + 1)):
             raise ValueError("Incomplete La Gaceta observation sequence.")
         if country == "lb" and not any(item["id"].rsplit(":", 1)[-1].startswith("award.") for item in items):
