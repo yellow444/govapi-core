@@ -176,7 +176,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "gb" and status["kind"] == "FSA public food hygiene rating":
             output.update((key, status[key]) for key in (
@@ -340,7 +340,7 @@ def create_server(port):
             output.update({key: status[key] for key in fields if key in status})
         if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]
-        if country == "sm":
+        if country in ("sm", "bn"):
             output.update(pdf_pages=status["pdf_pages"], pdf_sha256=status["pdf_sha256"])
         if country in ("bt", "mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in status:
             output["decision_date"] = status["decision_date"]

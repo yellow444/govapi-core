@@ -1260,6 +1260,12 @@ class ProviderStatuses:
                 return {"country": country, "environment": "prod", "binding": broker_binding(reference),
                         "code": status_code(result["state"]), **{key: result[key] for key in
                         ("notice_dated_on", "registration_expired_on", "cancellation_effective_on") if key in result}}
+            if country == "bn":
+                from adapters.brunei_judgments import binding as judgment_binding
+
+                return {"country": country, "environment": "prod", "binding": judgment_binding(reference),
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"],
+                        "pdf_sha256": result["pdf_sha256"]}
             if country == "sm":
                 from adapters.san_marino_land import binding as resolution_binding
 
@@ -1532,7 +1538,7 @@ class ProviderStatuses:
             output["review_completed_date"] = result["review_completed_date"]
         if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = result["publication_date"]
-        if country == "sm":
+        if country in ("sm", "bn"):
             output.update(pdf_pages=result["pdf_pages"], pdf_sha256=result["pdf_sha256"])
         if country == "th":
             output["award_date"] = result["award_date"]
