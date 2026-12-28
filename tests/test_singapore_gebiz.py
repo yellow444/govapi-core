@@ -1,10 +1,13 @@
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import MagicMock, call, patch
 
 from adapters import singapore_gebiz as gebiz
-from adapters.provider_status import ProviderStatuses, bind_provider
+from adapters.provider_status import ProviderStatusError, ProviderStatuses, bind_provider
+from public_case_watch import gebiz_event, public_attribution
+from serve import BellExport
 
 
 TENDER = "ACR000ETT21000001"
@@ -115,13 +118,13 @@ class SingaporeGebizTests(unittest.TestCase):
         with self.assertRaises(gebiz.GebizReadError):
             gebiz.dataset_updated_at({"code": 1, "data": {"lastUpdatedAt": "2026-04-26T00:00:00Z"}})
 
-    def test_provider_binding_is_read_only_without_bell_watch(self):
+    def test_provider_binding_is_read_only(self):
         provider, error, kind = bind_provider("sg", {"tender": TENDER})
         self.assertEqual(kind, gebiz.KIND)
         self.assertIs(error, gebiz.GebizReadError)
         self.assertIsInstance(provider, gebiz.SingaporeGebiz)
 
-    def test_configured_alias_exposes_fields_and_cannot_create_bell_observation(self):
+    def test_configured_alias_exposes_fields_and_creates_bell_observation(self):
         with TemporaryDirectory() as temp:
             path = Path(temp) / "status.json"
             path.write_text('{"sg":{"my-tender":"' + TENDER + '"}}', encoding="utf-8")
@@ -132,8 +135,42 @@ class SingaporeGebizTests(unittest.TestCase):
             self.assertEqual(result["tender_no"], TENDER)
             self.assertEqual(result["results"][0]["tender_detail_status"], "Awarded to Suppliers")
             self.assertNotIn("supplier_name", result["results"][0])
-            with self.assertRaises(KeyError):
-                providers.status("sg", "my-tender", watch=True)
+            with patch.object(gebiz, "_read_json", side_effect=[response([row()] * 15, total=15), None]):
+                watch = providers.status("sg", "my-tender", watch=True)
+            self.assertEqual(watch["binding"], gebiz.binding(TENDER))
+            event = gebiz_event("1." + watch["gebiz"])
+            self.assertEqual(event["record_count"], 15)
+            self.assertEqual(set(event["results"][0]), {"award_date", "tender_detail_status"})
+            with patch.object(gebiz, "_read_json", side_effect=[response([], total=0), None]):
+                with self.assertRaises(ProviderStatusError):
+                    providers.status("sg", "my-tender", watch=True)
+
+    def test_archive_binding_and_invoice_isolation(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "feed.json"
+            provider = (*bind_provider("sg", {}), {"tender": TENDER})
+            item = {"id": "gebiz:tender:1.W1siQXdhcmRlZCIsbnVsbF1d",
+                    "subject": "tender · GeBIZ tender result observed", "received_at": "2026-03-30T00:00:00+00:00"}
+            feed = {"schema": 1, "country": "sg", "environment": "prod", "organization": "office",
+                    "items": [item], "case_binding": ["tender", gebiz.binding(TENDER)]}
+            feed.update(public_attribution("sg", "prod", feed["items"]))
+            path.write_text(json.dumps(feed), encoding="utf-8")
+            archive = BellExport(path, sg_provider=provider)
+            with self.assertRaises(ValueError):
+                BellExport(path)
+            feed["case_binding"][1] = gebiz.binding("OTHER")
+            path.write_text(json.dumps(feed), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                archive.read()
+            del feed["case_binding"]
+            item.update(id="receipt:invoice:invoice-received", subject="invoice · Invoice received for validation")
+            path.write_text(json.dumps(feed), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                archive.read()
+            for environment in ("test", "prod"):
+                feed["environment"] = environment
+                path.write_text(json.dumps(feed), encoding="utf-8")
+                self.assertEqual(BellExport(path, sg_provider=provider).read()["items"], [item])
 
 
 if __name__ == "__main__":

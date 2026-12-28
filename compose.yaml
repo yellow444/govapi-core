@@ -1,0 +1,12 @@
+name: govapi-catalog
+services:
+  core:
+    build: .
+    init: true
+    network_mode: none
+    read_only: true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8765/api/service-directory', timeout=5).close()"]
+      interval: 3s
+      timeout: 6s
+      retries: 15

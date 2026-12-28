@@ -23,7 +23,7 @@ class PublicCaseError(SubmissionStatusError):
         self.code = code
 
 
-def public_json(host, path, accept="application/json", *, extra_headers=None):
+def public_json(host, path, accept="application/json", *, extra_headers=None, parse_float=None):
     limit = 256 * 1024
     try:
         with closing(HTTPSConnection(host, timeout=15)) as connection:
@@ -39,7 +39,7 @@ def public_json(host, path, accept="application/json", *, extra_headers=None):
                 raw = response.read(limit + 1)
         if len(raw) > limit:
             raise PublicCaseError(502, "upstream_invalid_response", "The public result exceeds the size limit.")
-        return json.loads(raw)
+        return json.loads(raw, parse_float=parse_float)
     except (HTTPException, OSError):
         raise PublicCaseError(503, "upstream_unavailable", "The public service returned no readable record.") from None
     except ValueError:

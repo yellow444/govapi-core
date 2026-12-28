@@ -1,0 +1,14 @@
+**
+!pyproject.toml
+!LICENSE
+!MCP.md
+!*.py
+!govapi_mcp/
+!adapters/
+!web/
+!docs/countries/
+!docs/project/HUMAN_TEST_QUEUE.md
+!tests/test_*.py
+!scripts/check_catalog.py
+**/__pycache__
+**/*.pyc

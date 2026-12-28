@@ -1,11 +1,11 @@
 # Check a licensed cloud provider in Mozambique
 
-A cloud customer or procurement team can check which category the ICT regulator, INTIC, published for a provider. The September 2026 edition lists four organizations under *Avançada*. Its rows give the legal name, service and category. The printed month dates the list. Licence numbers, issuance and expiry dates, application progress and delivery to the applicant are separate evidence. [INTIC licensing publications](https://intic.gov.mz/registo-e-licenciamento/) · [Dated register](https://intic.gov.mz/wp-content/uploads/2026/10/Lista-de-Provedores-de-Servicos-de-Computacao-Nuvem-Licenciados.pdf)
+INTIC publishes a cloud provider register. The September 2026 edition lists four organizations and gives no locations. The December edition includes 11 rows with locations. A provider can appear in several rows. [INTIC licensing publications](https://intic.gov.mz/registo-e-licenciamento/) · [September PDF](https://intic.gov.mz/wp-content/uploads/2026/10/Lista-de-Provedores-de-Servicos-de-Computacao-Nuvem-Licenciados.pdf) · [December PDF](https://intic.gov.mz/wp-content/uploads/2026/12/Lista-de-Provedores-de-Servicos-de-Computacao-Nuvem-Licenciados_Dezembro.pdf)
 
 ## Check the official publication for free
 
 1. Open **Registo e Licenciamento** and select **Lista de Provedores de Servicos de Computacao Nuvem Licenciados**. The PDF opens without an account or payment. [Official publications](https://intic.gov.mz/registo-e-licenciamento/)
-2. Find the complete legal name under **Nome da Entidade**. Read **Tipo de Serviço** and **Categoria** on the same row. The first column numbers the rows.
+2. Find every row with the complete legal name under **Nome da Entidade**. Read **Tipo de Serviço**, **Categoria** and, when present, **Localização** on each row.
 3. Read the *Maputo* month and year printed **below** the table. The upload directory in the URL can give a different month. A missing row leaves the selected organization’s licensing status unconfirmed.
 
 ## Read the same row in Core
@@ -18,10 +18,20 @@ A cloud customer or procurement team can check which category the ICT regulator,
    ```
 
 3. From the Core checkout run `python serve.py --plugin plugins/mz.json --status-config ../private/mz-status.json`. Open the local address it prints, select **Mozambique**, choose **my-provider** and click **Check status**.
-4. A confirmed match shows the published result, the category *Avançada* and the register edition as `YYYY-MM`. The response also links the actual PDF read. A changed layout, duplicate name, unsupported category or missing match leaves the lookup unconfirmed.
-5. Connect the local read-only MCP bridge to the same Core port. Call `get_provider_status` with `{"country":"mz","alias":"my-provider"}`. The bridge from this checkout returns `licence_category`, `register_edition`, `source_url` and `retrieval` along with the result. [MCP setup](../../../MCP.md)
+4. Core returns the printed month as `register_edition`, the PDF link and a sorted `licence_rows` list. Each row has a `category` and a `location`. The September location is null. The existing `licence_category` field holds the common category or null when categories differ.
+5. Connect the local read-only MCP bridge to the same Core port. Call `get_provider_status` with `{"country":"mz","alias":"my-provider"}`. [MCP setup](../../../MCP.md)
 
-The positive lookup was checked against a real multi-line organization row through Core and the installed MCP bridge. The organization’s name stays outside public Git. INTIC supplies a dated list with no change events, so the public read returns an empty event list. The service has no Bell feed. A provider with its licensing correspondence can separately compare the decision date and delivery channel with its own records. [Deferred human test queue](../../project/HUMAN_TEST_QUEUE.md)
+## Follow changes with Bell
+
+Run this command from the Bell checkout with Core running. Use one private archive per provider.
+
+```sh
+python bell.py --public-case mz --reference my-provider --organization office --environment prod --db /private/cloud.sqlite --output /private/cloud.json
+```
+
+The first successful read establishes a baseline. Bell records a new observation when a category or location changes, including a return to a previous set of rows. A new printed month or a different row order alone adds nothing. An unavailable or ambiguous record leaves the archive intact. A missing provider alone does not establish revocation.
+
+Restart Core with the same configuration and `--bell-feed /private/cloud.json`. Call `list_notifications(country="mz", reference="my-provider")` to see the observed rows, the publication month and the local observation time. INTIC publishes no delivery events. [Deferred human test queue](../../project/HUMAN_TEST_QUEUE.md)
 
 ## Available software and reuse
 

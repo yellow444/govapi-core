@@ -4,6 +4,8 @@ from uuid import uuid4
 from xml.etree import ElementTree as ET
 
 from adapters.hong_kong_planning import SubmissionStatusError, decision_from_report
+from adapters.hong_kong_planning import binding, matches_quarter
+from public_case_watch import HK_DECISIONS, PUBLIC_STATES
 
 
 class HongKongPlanningTests(unittest.TestCase):
@@ -22,6 +24,14 @@ class HongKongPlanningTests(unittest.TestCase):
 
     def read(self):
         return decision_from_report(ET.tostring(self.root), 2026, 2, "S16", self.case)
+
+    def test_watch_scope(self):
+        ref = f"2026-Q2|S16|{self.case}"
+        self.assertTrue(matches_quarter(ref, "2026-06-30"))
+        self.assertFalse(matches_quarter(ref, "2026-07-01"))
+        self.assertNotEqual(binding(ref), binding(ref.replace("S16", "S17")))
+        self.assertNotEqual(binding(ref), binding(ref.replace("Q2", "Q3")))
+        self.assertCountEqual(PUBLIC_STATES["hk"].values(), HK_DECISIONS)
 
     def test_latest_result_in_matching_section_only(self):
         self.row("Approved with condition(s)", "18/06/2026")

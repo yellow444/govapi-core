@@ -4,7 +4,7 @@
   "country": "Hong Kong SAR, China",
   "platform": "Town Planning Board · published planning decisions",
   "summary": "Read the latest recorded consideration of a specific application within one published quarter and statutory section.",
-  "bell": false,
+  "bell": true,
   "status_adapter": "tpb-quarterly-decision",
   "fields": {"application": "Fictional planning application label for the local demo"},
   "steps": [

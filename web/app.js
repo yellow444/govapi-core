@@ -609,7 +609,7 @@ providerForm.addEventListener("submit", async event => {
       if (profile.mdex_archive_enabled) {
         const history = await api("/api/bell-archive?" + new URLSearchParams({country: profile.id, reference: "my-mdex-test"}));
         if (active !== profile) return;
-        providerEvents.replaceChildren(...history.notifications.map(item => node("li", "Bell first observed " + item.status + " · " + item.observed_at)));
+        providerEvents.replaceChildren(...history.notifications.map(item => node("li", "Bell first observed " + item.status + (item.decision_date ? " · Decision date " + item.decision_date : "") + (item.notification_date ? " · Decision notified " + item.notification_date : "") + " · " + item.observed_at)));
       }
       return;
     }
@@ -638,7 +638,12 @@ providerForm.addEventListener("submit", async event => {
       providerResult.textContent = data.published_history.map(entry => entry.report_year + ": " + entry.status).join(" · ");
     }
     if (profile.id === "sn") providerResult.textContent += " · Appeal received " + data.filing_received_on + " · Decision dated " + data.decision_date;
-    if (profile.id === "mz" && data.register_edition) providerResult.textContent += " · Category " + data.licence_category + " · Register edition " + data.register_edition;
+    if (profile.id === "mz" && data.register_edition) {
+      providerResult.textContent += " · Register edition " + data.register_edition;
+      for (const row of data.licence_rows) {
+        providerEvents.append(node("li", row.category + " · " + (row.location ?? "Location not published")));
+      }
+    }
     if (profile.id === "tl" && data.notice_published_on) providerResult.textContent += " · BCTL announcement published " + data.notice_published_on;
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
@@ -701,9 +706,35 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "bb" && data.received_at) providerResult.textContent += " · Application received (UTC) " + data.received_at;
     if (profile.id === "th" && data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
     if (data.review_completed_date) providerResult.textContent += " · Review completed " + data.review_completed_date;
+    if (profile.id === "ss") {
+      const award = data.contract;
+      providerResult.textContent += " · " + data.record_id + " · " + data.bid_number + " · " + award.provider
+        + " · " + award.amount + " " + award.currency + " · Awarded " + award.award_date
+        + " · Signed " + award.signing_date;
+    }
+    if (profile.id === "dj") {
+      providerResult.textContent += " · " + data.number;
+      for (const row of data.lots) {
+        const label = row.lot === null ? "Award" : "Lot " + row.lot;
+        providerResult.textContent += " · " + label + ": " + row.supplier + " · "
+          + row.amount + " " + row.currency + " · " + row.award_date;
+      }
+    }
+    if (profile.id === "ba" && data.record_id) {
+      providerResult.textContent += " · Record " + data.record_id + " · Updated " + data.last_updated;
+      if (data.contract_date) {
+        providerResult.textContent += " · Contract " + data.contract_date + " · Value " + data.value
+          + " · Authority " + data.contracting_authority_id + " · Supplier group " + data.supplier_group_id;
+      } else {
+        providerResult.textContent += " · Notice " + data.number + " · Procedure " + data.procedure_id;
+      }
+    }
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
       providerResult.textContent += label + data.publication_date;
+    }
+    if (profile.id === "sm" || profile.id === "bn") {
+      providerResult.textContent += " · PDF pages " + data.pdf_pages + " · SHA-256 " + data.pdf_sha256;
     }
     if (profile.id === "us" && data.created_date_local) {
       providerResult.textContent += " · " + (data.retrieval === "live" ? "City data portal" : "Saved city record");

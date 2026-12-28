@@ -93,7 +93,7 @@ GitHub distributes the source. Each operator runs Core and the MCP bridge on the
 
 For a no-account read, try `get_provider_status(country="lv", alias="public-example")` for a Latvian construction case or `get_provider_status(country="ch", alias="public-example")` for a Swiss federal petition. A fixed Belgian permit can return its notification date. A Hong Kong planning outcome is scoped to the chosen quarter and section. Preserve the source credit supplied for Swiss and Hong Kong results. [Latvia](docs/countries/lv/README.md) · [Switzerland](docs/countries/ch/README.md) · [Belgium](docs/countries/be/README.md) · [Hong Kong](docs/countries/hk/README.md)
 
-For Bosnia and Herzegovina, `get_provider_status(country="ba", alias="public-example")` returns the publication date of one national procurement award notice. To read the same notice again, configure a fixed alias. [Award notice setup](docs/countries/ba/README.md)
+For Bosnia and Herzegovina, `get_provider_status(country="ba", alias="public-example")` reads a recent award notice. Configure a fixed alias for an award, termination notice or lot contract. Use `list_notifications` to read the connected Bell archive. [Procurement setup](docs/countries/ba/README.md)
 
 Use a fixed alias to read a Guyana environmental notice, Monaco building-permit ruling, or San Marino land-acquisition resolution. For Guyana, the same alias can be used to read Bell's first observation. [Guyana](docs/countries/gy/README.md) · [Monaco](docs/countries/mc/README.md) · [San Marino](docs/countries/sm/README.md)
 

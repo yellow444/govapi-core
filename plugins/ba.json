@@ -2,13 +2,13 @@
   "schema": 1,
   "id": "ba",
   "country": "Bosnia and Herzegovina",
-  "platform": "e-Nabavke · public procurement award notices",
-  "summary": "Read when the Public Procurement Agency published a specific award notice.",
-  "bell": false,
+  "platform": "e-Nabavke · public procurement",
+  "summary": "Read award and termination notices or lot contracts and track changes to one fixed record.",
+  "bell": true,
   "status_adapter": "ejn-award-notice",
   "fields": {"notice": "Fictional notice label for the local demo"},
   "steps": [
-    {"title": "Find the award notice", "detail": "Open an award notice in the national e-Procurement portal. Use its complete notice number for a fixed local alias.", "source": "Public procurement portal", "url": "https://next.ejn.gov.ba/en"},
-    {"title": "Read the publication date", "detail": "Select public-example to see one published notice, or choose your local alias. The date is the notice publication date in UTC.", "source": "Public Procurement Agency OpenAPI", "url": "https://open.ejn.gov.ba/docs/index.html"}
+    {"title": "Find the record", "detail": "Use the public record ID for a fixed alias. Prefix termination notices with termination: and lot contracts with contract:.", "source": "Public procurement portal", "url": "https://next.ejn.gov.ba/en"},
+    {"title": "Read the record", "detail": "Select public-example to see one published notice, or choose your local alias. Bell tracks changes to a fixed record ID. Times are in UTC.", "source": "Public Procurement Agency OpenAPI", "url": "https://open.ejn.gov.ba/docs/index.html"}
   ]
 }

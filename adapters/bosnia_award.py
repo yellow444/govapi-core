@@ -1,43 +1,107 @@
-"""Read the publication date of an e-Nabavke procurement award notice."""
+"""Read one public e-Nabavke notice or lot contract."""
 
 from datetime import datetime, timezone
+from decimal import Decimal
+from hashlib import sha256
 import re
 from urllib.parse import urlencode
 
 from adapters.public_cases import EXAMPLE, one_record, public_json
 from adapters.submission_status import SubmissionStatusError
+from public_case_watch import ba_observation
 
 
 HOST = "open.ejn.gov.ba"
 NOTICE_ID = re.compile(r"[1-9][0-9]{0,9}")
 NOTICE_NUMBER = re.compile(r"[0-9]{1,10}(?:-[0-9]{1,10}){2,7}/[0-9]{2,4}")
+RESOURCES = {"award": "AwardNoticesBase", "termination": "TerminationNoticesBase",
+             "contract": "LotContractsBase"}
+
+
+def selector(reference):
+    kind, sep, key = reference.partition(":")
+    if not sep:
+        kind, key = "award", reference
+    if kind not in RESOURCES or not (NOTICE_ID.fullmatch(key) or
+                                    kind != "contract" and NOTICE_NUMBER.fullmatch(key)):
+        raise ValueError("Use a notice number or record ID, prefixed with termination: or contract: as needed.")
+    return kind, key
+
+
+def binding(reference):
+    kind, key = selector(reference)
+    if not NOTICE_ID.fullmatch(key):
+        raise ValueError("Use a fixed e-Nabavke record ID for Bell.")
+    return sha256(f"ba|{kind}|{key}".encode()).hexdigest()
+
+
+def timestamp(value):
+    match = re.fullmatch(r"([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
+                         r"(?:\.([0-9]{1,7}))?(Z|[+-][0-9]{2}:[0-9]{2})", value)
+    if not match:
+        raise ValueError("Invalid e-Nabavke timestamp.")
+    utc = datetime.fromisoformat(match[1] + match[3]).astimezone(timezone.utc)
+    return utc.strftime("%Y%m%dT%H%M%S") + (match[2] or "").ljust(7, "0") + "Z"
+
+
+def record_id(value):
+    if type(value) is not int or not NOTICE_ID.fullmatch(str(value)):
+        raise ValueError("Invalid e-Nabavke ID.")
+    return str(value)
+
+
+def details(row, kind):
+    updated = timestamp(row["LastUpdated"])
+    if kind == "contract":
+        amount = row["Value"]
+        if type(amount) not in (int, Decimal) or not Decimal(amount).is_finite():
+            raise ValueError("Invalid contract amount.")
+        if not 0 <= amount < 10**20 or Decimal(amount).as_tuple().exponent < -18:
+            raise ValueError("Invalid contract amount.")
+        value = format(amount, "f")
+        if "." in value:
+            value = value.rstrip("0").rstrip(".")
+        return [timestamp(row["ContractDate"]), updated, record_id(row["ContractingAuthorityId"]),
+                record_id(row["SupplierGroupId"]), value.replace(".", "_")]
+    return [timestamp(row["Announced"]), updated, row["Number"], record_id(row["ProcedureId"])]
 
 
 class BosnianAwardNotice:
-    def status(self, reference):
-        params = {"$select": "Id,Number,Announced", "$top": 2}
-        if reference == EXAMPLE:
+    def status(self, reference, *, watch=False):
+        example = reference == EXAMPLE
+        kind, key = ("award", None) if example else selector(reference)
+        params = {}
+        if example:
             params.update({"$filter": "Announced ne null", "$orderby": "Id desc", "$top": 1})
-        elif NOTICE_ID.fullmatch(reference):
-            params["$filter"] = f"Id eq {reference}"
-        elif NOTICE_NUMBER.fullmatch(reference):
-            params["$filter"] = f"Number eq '{reference}'"
+        elif NOTICE_ID.fullmatch(key):
+            params["$filter"] = f"Id eq {key}"
         else:
-            raise ValueError("Use the ID or complete published number of an award notice.")
-
-        data = public_json(HOST, "/AwardNoticesBase?" + urlencode(params))
+            params["$filter"] = f"Number eq '{key}'"
+        params.setdefault("$top", 2)
+        data = public_json(HOST, "/" + RESOURCES[kind] + "?" + urlencode(params), parse_float=Decimal,
+                           extra_headers={"User-Agent": "GovAPI Core (https://github.com/yellow444/govapi-core)"})
         if not isinstance(data, dict) or data.get("@odata.nextLink"):
-            raise SubmissionStatusError("Expected a single page of award notices.")
+            raise SubmissionStatusError("Expected one page of e-Nabavke records.")
         row = one_record(data.get("value"))
-        notice_id, number = row.get("Id"), row.get("Number")
-        if (type(notice_id) is not int or notice_id < 1 or not isinstance(number, str) or not number.strip()
-                or reference != EXAMPLE and reference != (str(notice_id) if reference.isdecimal() else number)):
-            raise SubmissionStatusError("The published award notice does not match the reference.")
         try:
-            published = datetime.fromisoformat(row["Announced"])
-            if published.utcoffset() is None:
-                raise ValueError
-            day = published.astimezone(timezone.utc).date().isoformat()
+            identifier = record_id(row["Id"])
+            if not example and key != (identifier if key.isdecimal() else row["Number"]):
+                raise ValueError("The record does not match the reference.")
+            if kind == "award" and not watch:
+                number = row["Number"]
+                if not isinstance(number, str) or not number.strip():
+                    raise ValueError("Missing award notice number.")
+                if not NOTICE_NUMBER.fullmatch(number) or not row.get("LastUpdated") or not row.get("ProcedureId"):
+                    published = datetime.fromisoformat(row["Announced"])
+                    if published.utcoffset() is None:
+                        raise ValueError("Missing publication timezone.")
+                    return {"state": "Award notice published", "events": [],
+                            "publication_date": published.astimezone(timezone.utc).date().isoformat()}
+            value = ".".join([kind, identifier, *details(row, kind)])
+            observation = ba_observation(value)
         except (KeyError, TypeError, ValueError, OverflowError):
-            raise SubmissionStatusError("The award notice has no usable publication timestamp.") from None
-        return {"state": "Award notice published", "publication_date": day, "events": []}
+            raise SubmissionStatusError("Invalid or unmatched e-Nabavke record.") from None
+        result = {"state": observation.pop("status"), "events": [], "procurement": value, **observation}
+        if kind != "contract":
+            result["publication_date"] = result["announced"][:10]
+        return result

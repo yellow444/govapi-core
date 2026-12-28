@@ -24,26 +24,25 @@ def catalogue(*links):
 class MozambiqueCloudTests(TestCase):
     def test_exact_row_and_printed_month(self):
         self.assertEqual(entity_name("cloud|" + NAME), NAME)
-        self.assertEqual(verify_table(HEADING, FOOTER, ROWS, NAME), "2024-02")
+        self.assertEqual(verify_table(HEADING, FOOTER, ROWS, NAME),
+                         ("2024-02", [{"category": CATEGORY, "location": None}]))
         for ref in ("other|" + NAME, "cloud|", "cloud|A|B", "cloud|Name\nSuffix"):
             with self.subTest(reference=ref), self.assertRaises(ValueError):
                 entity_name(ref)
 
     def test_category_service_and_identity_belong_to_one_unambiguous_row(self):
-        for mutation in ("wrong-entity", "prefix", "duplicate-entity", "other-service", "other-category", "broken-number", "shifted-cell"):
+        for mutation in ("wrong-entity", "prefix", "duplicate-entity", "other-service", "broken-number", "shifted-cell"):
             with self.subTest(change=mutation):
                 rows = deepcopy(ROWS)
                 name = NAME
                 if mutation == "wrong-entity":
-                    name = rows[1][1]
+                    name = "Unlisted Cloud, LDA"
                 elif mutation == "prefix":
                     name = NAME.split(",")[0]
                 elif mutation == "duplicate-entity":
                     rows[1][1] = NAME
                 elif mutation == "other-service":
                     rows[2][2] = "Other service"
-                elif mutation == "other-category":
-                    rows[2][3] = "Other category"
                 elif mutation == "broken-number":
                     rows[2][0] = "3"
                 else:
@@ -57,6 +56,18 @@ class MozambiqueCloudTests(TestCase):
                                       (HEADING, FOOTER, [COLUMNS[::-1], *ROWS[1:]])]:
             with self.subTest(heading=heading, footer=footer), self.assertRaises(SubmissionStatusError):
                 verify_table(heading, footer, rows, NAME)
+
+    def test_all_locations_and_categories(self):
+        rows = [COLUMNS + ["Localização"], ["1", NAME, SERVICE, CATEGORY, "Maputo"],
+                ["2", NAME, SERVICE, "Other category", "Beira"]]
+        self.assertEqual(verify_table(HEADING, FOOTER, rows, NAME),
+                         ("2024-02", [{"category": "Other category", "location": "Beira"},
+                                      {"category": CATEGORY, "location": "Maputo"}]))
+        rows[2][-1] = "Maputo"
+        with self.assertRaises(SubmissionStatusError):
+            verify_table(HEADING, FOOTER, rows, NAME)
+        path = PATH.replace(".pdf", "_Dezembro.pdf")
+        self.assertEqual(document_path(catalogue(path)), path)
 
     def test_only_the_single_named_same_origin_document_is_followed(self):
         self.assertEqual(document_path(catalogue(PATH)), PATH)
@@ -73,10 +84,12 @@ class MozambiqueCloudTests(TestCase):
 
     def test_response_contains_only_the_printed_outcome_and_source(self):
         with patch("adapters.mozambique_intic.fetch", side_effect=[catalogue(PATH), b"local fixture"]) as fetch, \
-             patch("adapters.mozambique_intic.edition_for", return_value="2024-02") as read:
+             patch("adapters.mozambique_intic.edition_for",
+                   return_value=("2024-02", [{"category": CATEGORY, "location": None}])) as read:
             result = CloudRegister().status("cloud|" + NAME)
         self.assertEqual(fetch.call_args_list[1].args[0], PATH)
         read.assert_called_once_with(b"local fixture", NAME)
         self.assertEqual(result, {"state": STATE, "licence_category": CATEGORY, "register_edition": "2024-02",
+                                  "licence_rows": [{"category": CATEGORY, "location": None}],
                                   "source": SOURCE, "source_url": INDEX_URL.split("/registo-")[0] + PATH,
                                   "retrieval": "live", "events": []})

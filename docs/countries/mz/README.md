@@ -2,7 +2,7 @@
 
 ## Check a licensed cloud provider
 
-A buyer can look up the complete legal name in INTIC’s public register. Core and its read-only MCP show the category and the month printed in the list. [Cloud provider lookup](INTIC_CLOUD.md)
+A buyer can look up the complete legal name in INTIC’s public register. Core and its read-only MCP show every listed category and location and the printed month. Bell records changes to the matching rows. [Cloud provider lookup](INTIC_CLOUD.md)
 
 ## Follow an existing eVisa application
 

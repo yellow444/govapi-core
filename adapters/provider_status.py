@@ -80,6 +80,7 @@ COUNTRY_ADAPTERS = {
     "mk": "mk-bureau-concluded-contract",
     "th": "bangkok-ocds-award",
     "bn": "judiciary-court-of-appeal",
+    "dj": "cnmp-procurement",
     "ba": "ejn-award-notice",
     "be": "brussels-openpermits-planning",
     "ch": "curia-vista-petition",
@@ -242,10 +243,16 @@ def bind_provider(country, references, config_dir=None):
         from adapters.brunei_judgments import BruneiAppealJudgment
 
         return BruneiAppealJudgment(), PublicReadError, "Brunei Court of Appeal judgment"
+    if country == "dj":
+        from adapters.djibouti_cnmp import DjiboutiProcurement, binding
+
+        for reference in references.values():
+            binding(reference.strip())
+        return DjiboutiProcurement(), PublicReadError, "CNMP public procurement"
     if country == "ba":
         from adapters.bosnia_award import BosnianAwardNotice
 
-        return BosnianAwardNotice(), PublicReadError, "e-Nabavke award notice"
+        return BosnianAwardNotice(), PublicReadError, "e-Nabavke procurement"
     if country == "be":
         from adapters.brussels_permits import BrusselsPlanningPermit, SubmissionStatusError
 
@@ -966,6 +973,13 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "ba":
+            from adapters.bosnia_award import binding as ba_binding
+
+            try:
+                record_binding = ba_binding(reference)
+            except ValueError:
+                raise KeyError("Select a fixed e-Nabavke record ID for Bell.") from None
         if watch and country == "us" and not reference.startswith("chicago:live:"):
             raise ProviderStatusError("Bell requires a live Chicago 311 record.")
         if watch and country == "ls" and not reference.startswith("receipt|"):
@@ -1007,7 +1021,10 @@ class ProviderStatuses:
         try:
             if watch and country == "pe" and not client.receipt_selector(reference):
                 raise ValueError("Select a SUNAT BETA summary with its ticket.")
-            result = client.status(reference, alias) if country == "mw" else client.status(reference)
+            if country == "ba":
+                result = client.status(reference, watch=watch)
+            else:
+                result = client.status(reference, alias) if country == "mw" else client.status(reference)
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error as provider_error:
@@ -1018,6 +1035,15 @@ class ProviderStatuses:
             if country == "fi" and reference.startswith("prh:"):
                 raise ProviderStatusError(str(provider_error)) from None
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "sg" and watch:
+            from adapters.singapore_gebiz import binding
+            from public_case_watch import GEBIZ_STATE, gebiz_snapshot
+
+            if not result["results"]:
+                raise ProviderStatusError("No matching GeBIZ rows to archive.")
+            rows = [[row["tender_detail_status"], row["award_date"]] for row in result["results"]]
+            return {"country": "sg", "environment": "prod", "binding": binding(reference),
+                    "code": status_code(GEBIZ_STATE), "gebiz": gebiz_snapshot(rows)}
         if country == "sl":
             if watch:
                 from adapters.sierra_leone_contracts import binding
@@ -1050,6 +1076,20 @@ class ProviderStatuses:
                 return {"country": "by", "binding": receipt_binding(reference),
                         **{key: result[key] for key in ("state", "environment", "environment_source", "receipt_time_local")}}
             return {"kind": "SPT import declaration acknowledgement", **result}
+        if country == "dj":
+            if watch:
+                from adapters.djibouti_cnmp import binding
+                from public_case_watch import CNMP_STATE, cnmp_snapshot
+
+                return {"country": "dj", "environment": "prod", "binding": binding(reference),
+                        "code": status_code(CNMP_STATE),
+                        "cnmp": cnmp_snapshot(reference, result["page"], result["state"], result["lots"])}
+            return {"kind": kind, **result}
+        if country == "ba":
+            if watch:
+                return {"country": "ba", "environment": "prod", "binding": record_binding,
+                        "code": status_code(result["state"]), "procurement": result["procurement"]}
+            return {"kind": kind, **{key: value for key, value in result.items() if key != "procurement"}}
         if country == "pl" and reference.startswith("buyer:"):
             if watch:
                 return {"country": country, **result}
@@ -1248,6 +1288,39 @@ class ProviderStatuses:
 
                 return {"country": country, "environment": "prod", "binding": contract_binding(reference),
                         "code": status_code(result["state"]), "observation": result["observation"]}
+            if country == "bn":
+                from adapters.brunei_judgments import binding as judgment_binding
+
+                return {"country": country, "environment": "prod", "binding": judgment_binding(reference),
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"],
+                        "pdf_sha256": result["pdf_sha256"]}
+            if country == "sm":
+                from adapters.san_marino_land import binding as resolution_binding
+
+                return {"country": country, "environment": "prod", "binding": resolution_binding(reference),
+                        "code": status_code(result["state"]), "publication_date": result["publication_date"],
+                        "pdf_sha256": result["pdf_sha256"]}
+            if country == "jm":
+                from adapters.jamaica_gojep import binding as award_binding
+
+                return {"country": country, "environment": "prod", "binding": award_binding(reference),
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"]}
+            if country == "hk":
+                from adapters.hong_kong_planning import binding as planning_binding
+
+                return {"country": country, "environment": "prod", "binding": planning_binding(reference),
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"]}
+            if country == "be":
+                from adapters.brussels_permits import binding as permit_binding
+
+                return {"country": country, "environment": "prod", "binding": permit_binding(reference),
+                        "code": status_code(result["state"]), "notification_date": result.get("notification_date")}
+            if country == "mz":
+                from adapters.mozambique_intic import binding as cloud_binding
+
+                return {"country": country, "environment": "prod", "binding": cloud_binding(reference),
+                        "code": status_code(result["state"]), "register_edition": result["register_edition"],
+                        "licence_rows": result["licence_rows"]}
             if country == "gw":
                 from adapters.guinea_bissau_procurement import binding as procurement_binding
 
@@ -1388,7 +1461,7 @@ class ProviderStatuses:
         if country == "ga":
             output.update((key, result[key]) for key in ("source", "decision_date", "publication_date", "application_dated_on") if key in result)
         if country == "mz":
-            output.update((key, result[key]) for key in ("licence_category", "register_edition", "source", "source_url", "retrieval"))
+            output.update((key, result[key]) for key in ("licence_category", "licence_rows", "register_edition", "source", "source_url", "retrieval"))
         if country == "sa":
             output.update(environment=result["environment"], source=result["source"])
         if country in ("cg", "no", "it", "my") and "kind" in result:
@@ -1494,8 +1567,10 @@ class ProviderStatuses:
             output.update(approval_date=result["approval_date"], source=result["source"])
         if country == "cn":
             output["review_completed_date"] = result["review_completed_date"]
-        if country in ("ba", "cn", "gy", "hr", "sm"):
+        if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = result["publication_date"]
+        if country in ("sm", "bn"):
+            output.update(pdf_pages=result["pdf_pages"], pdf_sha256=result["pdf_sha256"])
         if country == "th":
             output["award_date"] = result["award_date"]
         if country == "tw" and "latest_response_date" in result:
