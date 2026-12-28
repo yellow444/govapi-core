@@ -127,6 +127,41 @@ def bid_listing(record):
     return match
 
 
+def submission_deadline(text):
+    """Only accept an explicit submission instruction, not a date in the work plan."""
+    pattern = (r"\b(?:submit(?:ted)? (?:the )?(?:proposal|bid|offer)s?|"
+               r"(?:proposal|bid|offer)s? (?:must|shall) be submitted|submission deadline)"
+               r"(?:(?![.;] ).){0,160}?\bby (\d{1,2} [A-Za-z]+ \d{4}) at "
+               r"(\d{1,2})(?::([0-9]{2}))? *(am|pm)\b")
+    deadlines = set()
+    for day, hour, minute, period in re.findall(pattern, " ".join(text.split()), re.I):
+        if not 1 <= int(hour) <= 12:
+            return None
+        try:
+            deadline = datetime.strptime(f"{day} {hour}:{minute or '00'} {period}", "%d %B %Y %I:%M %p")
+        except ValueError:
+            return None
+        deadlines.add(deadline.strftime("%Y-%m-%dT%H%M"))
+    return deadlines.pop() if len(deadlines) == 1 else None
+
+
+def pdf_deadline(raw):
+    from io import BytesIO
+    from pypdf import PdfReader
+    from pypdf.errors import PyPdfError
+
+    try:
+        reader = PdfReader(BytesIO(raw), strict=True)
+        if reader.is_encrypted or not 1 <= len(reader.pages) <= 100:
+            raise ValueError("Unsupported PPDAA document.")
+        text = " ".join(page.extract_text() or "" for page in reader.pages)
+    except (PyPdfError, KeyError, TypeError, IndexError, OverflowError) as exc:
+        raise ValueError("Could not read the PPDAA document.") from exc
+    if not text.strip():
+        raise ValueError("No readable PPDAA document text.")
+    return submission_deadline(text)
+
+
 def bid_status(record, number):
     from bs4 import BeautifulSoup
 
@@ -151,6 +186,9 @@ def bid_status(record, number):
     if not pdf.startswith(b"%PDF-") or not pdf.rstrip().endswith(b"%%EOF"):
         raise ValueError("Incomplete PPDAA tender document.")
     value = "|".join(("bid", stage, listed, date, sha256(pdf).hexdigest()))
+    submitted = pdf_deadline(pdf)
+    if submitted:
+        value += "|" + submitted
     return {"state": stage, "record_id": record, "bid_number": number, "bid": ss_observation(value),
             "observation": value, "source_url": url, "pdf_url": pdf_url}
 

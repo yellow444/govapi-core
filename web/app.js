@@ -716,7 +716,11 @@ providerForm.addEventListener("submit", async event => {
       const bid = data.bid;
       providerResult.textContent += " · " + data.record_id + " · " + data.bid_number
         + " · List deadline " + bid.list_deadline + " · Card date " + bid.card_deadline
-        + (bid.dates_match ? " · Dates agree" : " · Dates differ") + " · PDF SHA-256 " + bid.pdf_sha256;
+        + (bid.dates_match ? " · Dates agree" : " · Dates differ")
+        + (bid.pdf_deadline ? " · PDF deadline " + bid.pdf_deadline
+          + (bid.pdf_matches_list ? " · Matches list" : " · Differs from list")
+          + (bid.pdf_matches_card ? " · Matches card date" : " · Differs from card date")
+          : " · No clear PDF deadline") + " · PDF SHA-256 " + bid.pdf_sha256;
     }
     if (profile.id === "ss" && data.contract) {
       const award = data.contract;
