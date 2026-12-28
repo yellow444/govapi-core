@@ -118,7 +118,7 @@ def create_server(port):
                            country: Literal[
                                "ad", "ae", "ag", "al", "am", "at", "au", "az", "ba", "bb", "bd", "be", "bf", "bg", "bh",
                                "bj", "bn", "bo", "br", "bs", "bt", "bw", "bx", "by", "bz", "ca", "cd", "cg", "ch", "ci", "cl",
-                               "cn", "co", "cu", "cv", "cy", "cz", "de", "dj", "dk", "dm", "do", "dz", "ee", "eg", "em", "es", "et",
+                               "cm", "cn", "co", "cu", "cv", "cy", "cz", "de", "dj", "dk", "dm", "do", "dz", "ee", "eg", "em", "es", "et",
                                "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hk", "hn", "hr", "hu", "id", "ie",
                                "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "ki", "kp", "kr", "kw", "kz",
                                "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
@@ -176,7 +176,7 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "gb" and status["kind"] == "FSA public food hygiene rating":
             output.update((key, status[key]) for key in (
@@ -334,6 +334,9 @@ def create_server(port):
             output.update(approval_date=status["approval_date"], source=status["source"])
         if country == "cn":
             output["review_completed_date"] = status["review_completed_date"]
+        if country == "cm":
+            output.update((key, status[key]) for key in ("tender_number", "buyer", "invitation_id", "decisions",
+                                                         "source", "source_url", "retrieval", "environment"))
         if country == "ss":
             output.update((key, status[key]) for key in ("record_id", "bid_number", "contract", "source",
                                                          "source_url", "retrieval", "environment"))

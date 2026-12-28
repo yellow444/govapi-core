@@ -706,6 +706,12 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "bb" && data.received_at) providerResult.textContent += " · Application received (UTC) " + data.received_at;
     if (profile.id === "th" && data.award_date) providerResult.textContent += " · Award date (Bangkok) " + data.award_date;
     if (data.review_completed_date) providerResult.textContent += " · Review completed " + data.review_completed_date;
+    if (profile.id === "cm") {
+      providerResult.textContent += " · " + data.tender_number + " · " + data.buyer + " · AO/" + data.invitation_id;
+      for (const award of data.decisions) {
+        providerResult.textContent += " · COMM/" + award.id + " · " + award.supplier + " · " + award.amount_fcfa + " FCFA";
+      }
+    }
     if (profile.id === "ss") {
       const award = data.contract;
       providerResult.textContent += " · " + data.record_id + " · " + data.bid_number + " · " + award.provider
