@@ -121,16 +121,20 @@ def read_tender(release):
         awards.append({"id": award["id"], "status": award["status"], "date": award["date"],
                        "suppliers": suppliers, "value": award["value"]})
     value += "|" + liberia_awards_key(awards)
-    terms = {"value": tender["value"], "enquiry_period": tender["enquiryPeriod"],
+    buyer = release.get("buyer")
+    terms = {"buyer": None if buyer is None else {"id": buyer["id"], "name": buyer["name"]},
+             "procurement_method": tender.get("procurementMethod"),
+             "procurement_method_details": tender.get("procurementMethodDetails"),
+             "has_enquiries": tender.get("hasEnquiries"), "award_period": tender.get("awardPeriod"),
+             "value": tender["value"], "enquiry_period": tender["enquiryPeriod"],
              "number_of_tenderers": tender["numberOfTenderers"], "tenderers": tender.get("tenderers")}
     value += "|" + liberia_terms_key(terms)
     observation = liberia_tender_observation(value)
     period = observation["enquiry_period"]
     details = {"tender_id": number, "ocid": release["ocid"], "release_date": release["date"],
                "deadline": deadline, "amendments": amendments, "documents": documents,
-               "awards": observation["awards"], "value": observation["value"], "enquiry_period": period,
-               "enquiry_period_valid": period["startDate"] <= period["endDate"],
-               "number_of_tenderers": observation["number_of_tenderers"], "tenderers": observation["tenderers"]}
+               "awards": observation["awards"], **terms, "tenderers": observation["tenderers"],
+               "enquiry_period_valid": period["startDate"] <= period["endDate"]}
     return {"state": observation["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
             "retrieval": "public-archive", "tender": details, "observation": value, "events": []}
 

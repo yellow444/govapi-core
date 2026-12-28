@@ -8,6 +8,8 @@ Core downloads the [2026 PPCC archive from Open Contracting Partnership](https:/
 
 The tender value is the published estimate, separate from the awards. Core returns `value`, `enquiry_period` (UTC), `number_of_tenderers` and `tenderers` with IDs and names. A missing list is null, an explicit empty list is [], and a reported count of zero stays zero. Core preserves the dates as published and sets `enquiry_period_valid` to false if the end precedes the start.
 
+Core reads the `buyer` ID and name, the `procurement_method` code and `procurement_method_details` label, the published `has_enquiries` flag and the UTC `award_period`. Tender 49441 reports questions and open bidding. Tender 49327 reports restricted bidding and no questions. Tender 302183 has only a start date for the award period. A missing end date tells us nothing about completion.
+
 | Tender | Value | Enquiry period (UTC) | Count | List |
 | --- | --- | --- | --- | --- |
 | 49327 | USD 574,840 | 19 Jan 2026 12:36:35 to 29 Jan 2026 16:00 | 3 | 1195, 1200, 1355 |
@@ -20,6 +22,8 @@ Run Bell with `python bell.py --public-case lr --reference my-bid --organization
 Bell compares awards by ID. In `changes.awards`, a new decision has a null old value and a removed decision has a null new value. Changes to suppliers, amount, currency, date or status include both versions. Reordering decisions or suppliers has no effect. Upgrade both Core and Bell together. Older observations have `awards: null` and the first upgraded observation establishes the baseline. An empty list means the release contains no awards.
 
 Bell also compares the value, enquiry period, tenderer count and list independently. It ignores changes in list order. Older observations lack these four fields, so the first read after upgrading both programs establishes their baseline.
+
+Bell tracks the buyer, method code and label, enquiry flag and award period separately. Upgrade Core and Bell together. The first observation with these fields establishes their baseline. Changes to previously tracked fields still appear during the upgrade.
 
 | Tender | Published status | Deadline (UTC) | Amendments | Documents |
 | --- | --- | --- | --- | --- |
