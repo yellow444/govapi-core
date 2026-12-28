@@ -11,7 +11,7 @@ from urllib.request import urlopen
 from adapters.ocds_archive import pinned_release
 from adapters.submission_status import SubmissionStatusError
 from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
-from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_tender_observation
+from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_awards_key, liberia_tender_observation
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
@@ -114,9 +114,16 @@ def read_tender(release):
         metadata = json.dumps(row, sort_keys=True, separators=(",", ":")).encode()
         files.append(row["id"] + "@" + sha256(metadata).hexdigest())
     value = "|".join((number, tender["status"], deadline, ",".join(changes), ",".join(files))).replace(":", "_")
+    awards = []
+    for award in release.get("awards", []):
+        suppliers = [{"id": row["id"], "name": row["name"]} for row in award["suppliers"]]
+        awards.append({"id": award["id"], "status": award["status"], "date": award["date"],
+                       "suppliers": suppliers, "value": award["value"]})
+    value += "|" + liberia_awards_key(awards)
     observation = liberia_tender_observation(value)
     details = {"tender_id": number, "ocid": release["ocid"], "release_date": release["date"],
-               "deadline": deadline, "amendments": amendments, "documents": documents}
+               "deadline": deadline, "amendments": amendments, "documents": documents,
+               "awards": observation["awards"]}
     return {"state": observation["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
             "retrieval": "public-archive", "tender": details, "observation": value, "events": []}
 

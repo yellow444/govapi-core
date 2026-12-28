@@ -953,6 +953,13 @@ class Handler(BaseHTTPRequestHandler):
                     changes = {field: {"old": previous[field], "new": event[field]}
                                for field in ("status", "deadline", "amendments", "documents")
                                if previous is not None and previous[field] != event[field]}
+                    if previous is not None and previous["awards"] is not None and event["awards"] is not None:
+                        before = {row["id"]: row for row in previous["awards"]}
+                        after = {row["id"]: row for row in event["awards"]}
+                        changed = {key: {"old": before.get(key), "new": after.get(key)}
+                                   for key in sorted(before.keys() | after.keys()) if before.get(key) != after.get(key)}
+                        if changed:
+                            changes["awards"] = changed
                     notifications.append({"alias": alias, **event, "changes": changes,
                                           "observed_at": item["received_at"]})
                 elif source == "ppcc-award":

@@ -651,7 +651,13 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "lr" && data.tender) {
       const tender = data.tender;
       providerResult.textContent += " · " + tender.tender_id + " · Deadline " + tender.deadline
-        + " · Amendments " + tender.amendments.length + " · Documents " + tender.documents.length;
+        + " · Amendments " + tender.amendments.length + " · Documents " + tender.documents.length
+        + " · Awards " + tender.awards.length;
+      for (const award of tender.awards) {
+        const suppliers = award.suppliers.map(row => row.name).join(", ");
+        providerResult.textContent += " · " + award.id + " " + award.status + " " + suppliers
+          + " " + award.value.amount + " " + award.value.currency + " " + award.date;
+      }
     }
     if (profile.id === "lr" && data.award_at) providerResult.textContent += " · Award " + data.award_at + " · Package published " + data.package_published_at + " · Saved PPCC export";
     if (profile.id === "sl" && data.contract_signed_on) providerResult.textContent += " · Contract signed " + data.contract_signed_on;

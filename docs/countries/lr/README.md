@@ -4,9 +4,13 @@
 
 Set the local status configuration to `{"lr":{"my-bid":"303292"}}` and start Core with `python serve.py --plugin plugins/lr.json --status-config /absolute/private/cases.json`. Call `get_provider_status(country="lr", alias="my-bid")` or select the alias in the browser. No PPCC login or saved award file is needed for a numeric tender number.
 
-Core downloads the [2026 PPCC archive from Open Contracting Partnership](https://data.open-contracting.org/en/publication/156) and matches both the tender ID and OCID. It returns the published status, release date, submission deadline, amendments and document metadata. The archive can lag behind the portal. A past deadline does not change the published status.
+Core downloads the [2026 PPCC archive from Open Contracting Partnership](https://data.open-contracting.org/en/publication/156) and matches both the tender ID and OCID. It returns the published status, release date, submission deadline, amendments document metadata and all award decisions in `tender.awards`. The archive can lag behind the portal. A past deadline does not change the published status.
+
+For tender `49327`, both decisions are active and dated 25 August 2026 at 15:12:59 UTC. The archive lists award `1669` for AMINATA & SONS,INC (USD 266,291.55) and award `1670` for PETRO TRADE INC (USD 299,999.72). Each entry includes the award ID, status, date, suppliers and value. These records establish published awards only.
 
 Run Bell with `python bell.py --public-case lr --reference my-bid --organization office --environment prod --db watch.sqlite --output feed.json`. Use a separate database per tender. Load the feed with Core's `--bell-feed feed.json` and call `list_notifications(country="lr", reference="my-bid")`. Subsequent observations show old and new values for status, deadline, amendment IDs and dates, and document IDs and metadata hashes. File contents are outside the archive.
+
+Bell compares awards by ID. In `changes.awards`, a new decision has a null old value and a removed decision has a null new value. Changes to suppliers, amount, currency, date or status include both versions. Reordering decisions or suppliers has no effect. Upgrade both Core and Bell together. Older observations have `awards: null` and the first upgraded observation establishes the baseline. An empty list means the release contains no awards.
 
 | Tender | Published status | Deadline (UTC) | Amendments | Documents |
 | --- | --- | --- | --- | --- |
