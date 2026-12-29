@@ -69,6 +69,15 @@ def download(url, limit=LIMIT):
         return data
 
 
+def publication_field(page, label):
+    matches = [tag for tag in page.select(".cat-wrap small, .when small")
+               if tag.get_text(" ", strip=True) == label]
+    if len(matches) != 1:
+        raise ValueError("Missing or repeated PPDAA field.")
+    text = matches[0].parent.get_text(" ", strip=True).removeprefix(label)
+    return " ".join(text.split())
+
+
 def contract(raw, reference):
     from bs4 import BeautifulSoup
 
@@ -81,13 +90,7 @@ def contract(raw, reference):
         raise ValueError("Unexpected PPDAA bid number.")
 
     def field(label):
-        matches = [tag for tag in page.select(".cat-wrap small, .when small")
-                   if tag.get_text(" ", strip=True) == label]
-        if len(matches) != 1:
-            raise ValueError("Missing or repeated PPDAA field.")
-        tag = matches[0]
-        text = tag.parent.get_text(" ", strip=True).removeprefix(label)
-        return " ".join(text.split())
+        return publication_field(page, label)
 
     amount, currency = field("Amount:").split()
     if not re.fullmatch(r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,2})?", amount):
@@ -179,6 +182,9 @@ def bid_status(record, number):
               if tag.get_text(strip=True) == "Submission Deadline"]
     heading, = label.parent.select("h4")
     date = datetime.strptime(heading.get_text(strip=True), "%B %d, %Y").date().isoformat()
+    details = [publication_field(label.parent.parent, name) for name in ("Type:", "Method:", "Procuring Entity")]
+    if any("|" in field for field in details):
+        raise ValueError("Invalid PPDAA procurement details.")
     link, = page.select("a[download][href]")
     path = link["href"]
     if not re.fullmatch(r"/sites/default/files/[0-9]{4}-[0-9]{2}/(?:[A-Za-z0-9_.-]|%20){1,240}\.pdf", path, re.I):
@@ -191,6 +197,7 @@ def bid_status(record, number):
     submitted = pdf_deadline(pdf)
     if submitted:
         value += "|" + submitted
+    value += "|details|" + "|".join(details)
     return {"state": stage, "record_id": record, "bid_number": number, "bid": ss_observation(value),
             "observation": value, "source_url": url, "pdf_url": pdf_url}
 

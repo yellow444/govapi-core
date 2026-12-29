@@ -74,13 +74,19 @@ Use a separate alias for each notice. The reference is `bid|ID|bid number`.
 
 Core checks up to five pages each of [current](https://tenderportal.ppdaa.gov.ss/current-bids) and [closed](https://tenderportal.ppdaa.gov.ss/closed-bids) notices and verifies the bid number on the detail page. The list determines the stage. Core preserves the displayed time without assigning a time zone. The `bid.dates_match` flag compares calendar dates only. Check both dates before relying on a deadline.
 
+Core reads `bid.procurement_type`, `bid.procurement_method` and `bid.procuring_entity` from the notice.
+Notice 492 lists Goods and National Competitive Bidding. Notice 493 lists Consultancy Services and
+Consultant's Qualification Selection. Both name the Ministry of Gender, Child and Social Welfare
+and its South Sudan Women’s Social and Economic Empowerment Project (SSWSEEP).
+Use the published method even when the bid number suggests a different one.
+
 On 28 December 2026, notice 492 was closed. Its list showed 18 December 2026 at 02:00 and its detail page showed 17 December. Notice 493 (SS-MGCSW-563353-CS-CQS) was current. Both pages showed 12 January 2027, with 06:00 on the list.
 
 Install `beautifulsoup4` and `pypdf` in Core for tender checks. Core reads up to 100 pages and 8 MiB from the linked PDF and hashes the bytes with SHA-256. It recognizes explicit English submission instructions with a day, month, year and AM or PM time. A missing, unsupported or ambiguous instruction yields a null `bid.pdf_deadline` and null comparison flags. An unreadable document fails the check.
 
 For 492 the PDF gives no submission time. For 493 the [instructions on page 7](https://tenderportal.ppdaa.gov.ss/sites/default/files/2026-12/TERMS%20OF%20REFERENCE%20FINAL.pdf#page=7) give 12 January 2027 at 17:00. The PDF agrees with the card date (`pdf_matches_card`) but differs from the list time (`pdf_matches_list`). Core compares the displayed values without inferring a time zone or choosing a controlling deadline.
 
-Bell tracks the stage, all available deadlines and the digest, including replacements at the same URL. Older observations have no PDF deadline. The first detected deadline may reflect the upgraded reader. A failed check leaves the previous observation intact.
+Bell tracks the stage, procurement type, method, procuring entity, available deadlines and PDF digest, including replacements at the same URL. Earlier observations may show null for the new fields or PDF deadline. The first populated values can reflect a reader upgrade. A failed check leaves the previous observation intact.
 
 ```sh
 python bell.py --public-case ss --reference my-bid --organization office --environment prod --db watch.sqlite --output feed.json

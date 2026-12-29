@@ -751,6 +751,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "ss" && data.bid) {
       const bid = data.bid;
       providerResult.textContent += " · " + data.record_id + " · " + data.bid_number
+        + " · " + bid.procurement_type + " · " + bid.procurement_method + " · " + bid.procuring_entity
         + " · List deadline " + bid.list_deadline + " · Card date " + bid.card_deadline
         + (bid.dates_match ? " · Dates agree" : " · Dates differ")
         + (bid.pdf_deadline ? " · PDF deadline " + bid.pdf_deadline
