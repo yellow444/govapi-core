@@ -653,7 +653,7 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "ki" && data.approved_value_aud) providerResult.textContent += " · " + data.award_year + " register · Approved value AUD " + data.approved_value_aud;
     if (profile.id === "lr" && data.tender) {
       const tender = data.tender;
-      providerResult.textContent += " · " + tender.tender_id + " · Deadline " + tender.deadline
+      providerResult.textContent += " · " + tender.tender_id + " · Deadline " + (tender.deadline ?? "not published")
         + " · Amendments " + tender.amendments.length + " · Documents " + tender.documents.length
         + " · Awards " + tender.awards.length;
       if (tender.buyer) providerResult.textContent += " · Buyer " + tender.buyer.name + " (" + tender.buyer.id + ")";
@@ -666,10 +666,19 @@ providerForm.addEventListener("submit", async event => {
         providerResult.textContent += " · Award period " + (tender.award_period.startDate ?? "not published")
           + " to " + (tender.award_period.endDate ?? "not published");
       }
-      providerResult.textContent += " · Tender value " + tender.value.amount + " " + tender.value.currency
-        + " · Enquiries " + tender.enquiry_period.startDate + " to " + tender.enquiry_period.endDate
-        + (tender.enquiry_period_valid ? "" : " (end before start)")
-        + " · Tenderers " + tender.number_of_tenderers
+      providerResult.textContent += " · " + (tender.description ?? "not published")
+        + " · Category " + (tender.main_procurement_category ?? "not published")
+        + " · Submission " + (tender.submission_method?.join(", ") ?? "not published")
+        + " · Eligibility " + (tender.eligibility_criteria ?? "not published");
+      for (const item of tender.items ?? []) {
+        providerResult.textContent += " · " + item.id + " " + item.description;
+      }
+      if (tender.value) providerResult.textContent += " · Tender value " + tender.value.amount + " " + tender.value.currency;
+      if (tender.enquiry_period) {
+        providerResult.textContent += " · Enquiries " + tender.enquiry_period.startDate + " to " + tender.enquiry_period.endDate
+          + (tender.enquiry_period_valid ? "" : " (end before start)");
+      }
+      providerResult.textContent += " · Tenderers " + tender.number_of_tenderers
         + (tender.tenderers === null ? " (list unavailable)" : " " + tender.tenderers.map(row => row.name).join(", "));
       for (const award of tender.awards) {
         const suppliers = award.suppliers.map(row => row.name).join(", ");

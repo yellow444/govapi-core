@@ -96,7 +96,8 @@ from adapters.eswatini_intention import binding as sz_binding, selector as sz_se
 from adapters.uzbekistan_napp import binding as napp_binding
 from public_case_watch import SL_SIGNED, sl_signed_on, mh_observation, mh_report_key, BY_SPT_ENVIRONMENTS, by_receipt_time, by_registration, bf_observation, gd_observation, WIPO_CASES, wipo_observation, sn_observation, sz_publication, tl_publication, uz_observation
 from adapters.liberia_award import binding as liberia_binding
-from public_case_watch import LIBERIA_AWARD, LIBERIA_PROCUREMENT_FIELDS, liberia_observation_times, liberia_tender_event
+from public_case_watch import LIBERIA_AWARD, LIBERIA_PROCUREMENT_FIELDS, LIBERIA_SCOPE_FIELDS
+from public_case_watch import liberia_observation_times, liberia_tender_event
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
 from public_case_watch import lc_observation
 from adapters.kuwait_cbk import binding as kw_company_binding
@@ -957,16 +958,20 @@ class Handler(BaseHTTPRequestHandler):
                         fields = ("value", "enquiry_period", "number_of_tenderers", "tenderers")
                         if "buyer" in previous and "buyer" in event:
                             fields += LIBERIA_PROCUREMENT_FIELDS
+                        if "items" in previous and "items" in event:
+                            fields += tuple(field for field in LIBERIA_SCOPE_FIELDS if field != "items")
                         for field in fields:
                             if previous[field] != event[field]:
                                 changes[field] = {"old": previous[field], "new": event[field]}
-                    if previous is not None and previous["awards"] is not None and event["awards"] is not None:
-                        before = {row["id"]: row for row in previous["awards"]}
-                        after = {row["id"]: row for row in event["awards"]}
+                    for field in ("awards", "items"):
+                        if previous is None or previous.get(field) is None or event.get(field) is None:
+                            continue
+                        before = {row["id"]: row for row in previous[field]}
+                        after = {row["id"]: row for row in event[field]}
                         changed = {key: {"old": before.get(key), "new": after.get(key)}
                                    for key in sorted(before.keys() | after.keys()) if before.get(key) != after.get(key)}
                         if changed:
-                            changes["awards"] = changed
+                            changes[field] = changed
                     notifications.append({"alias": alias, **event, "changes": changes,
                                           "observed_at": item["received_at"]})
                 elif source == "ppcc-award":
