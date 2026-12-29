@@ -551,7 +551,9 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "sg" && data.kind === "GeBIZ published tender result") {
       providerResult.textContent = `${data.state} · ${data.record_count} matching row${data.record_count === 1 ? "" : "s"} · Tender ${data.tender_no} · Dataset read ${data.read_at} · ${data.dataset_freshness}`;
       for (const result of data.results) {
-        providerEvents.append(node("li", [result.agency, result.award_date && `Award date ${result.award_date}`, result.tender_detail_status].filter(Boolean).join(" · ") || "Matching row has no displayed result fields"));
+        const amount = result.awarded_amt == null ? "" : `Award amount ${result.awarded_amt} ${result.currency}`;
+        providerEvents.append(node("li", [result.agency, result.award_date && `Award date ${result.award_date}`,
+          result.tender_detail_status, amount].filter(Boolean).join(" · ") || "Matching row has no displayed result fields"));
       }
       providerEvents.append(node("li", data.attribution));
       const source = document.createElement("a");

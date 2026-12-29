@@ -7,13 +7,15 @@ from http.client import HTTPException, HTTPSConnection
 import json
 from urllib.parse import urlencode
 
+from public_case_watch import gebiz_amount
+
 
 DATASET_ID = "d_acde1106003906a75c3fa052592f2fcb"
 DATASET_URL = f"https://data.gov.sg/datasets/{DATASET_ID}/view"
 LICENSE_URL = "https://developers.data.gov.sg/open-data-licence"
 SOURCE = "Ministry of Finance · Government Procurement via GeBIZ"
 KIND = "GeBIZ published tender result"
-FIELDS = ("tender_no", "agency", "award_date", "tender_detail_status")
+FIELDS = ("tender_no", "agency", "award_date", "tender_detail_status", "awarded_amt")
 RESULT_LIMIT = 100
 BODY_LIMIT = 256 * 1024
 
@@ -135,7 +137,13 @@ def read_result_rows(payload, tender_no):
         returned_tender_no = _clean_cell(row, "tender_no")
         if returned_tender_no != tender_no:
             raise GebizReadError("The dataset returned a different tender number; no result was accepted.")
+        try:
+            amount = gebiz_amount(row["awarded_amt"])
+        except (KeyError, ValueError) as exc:
+            raise GebizReadError("Missing or invalid GeBIZ award amount.") from exc
         rows.append({
+            "awarded_amt": amount,
+            "currency": "SGD",
             "agency": _clean_cell(row, "agency"),
             "award_date": _clean_cell(row, "award_date"),
             "tender_detail_status": _clean_cell(row, "tender_detail_status"),
