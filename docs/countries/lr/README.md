@@ -6,6 +6,8 @@ Set the local status configuration to `{"lr":{"my-bid":"303292"}}` and start Cor
 
 Core downloads the [2026 PPCC archive from Open Contracting Partnership](https://data.open-contracting.org/en/publication/156) and matches both the tender ID and OCID. It returns the published status, release date, submission deadline, amendments document metadata and all award decisions in `tender.awards`. The archive can lag behind the portal. A past deadline does not change the published status.
 
+Core returns `description`, `main_procurement_category`, `submission_method`, `eligibility_criteria` and `items` sorted by ID. Each item includes its description and classification. Tender 277756 lists five service items and 292389 lists four works items. Both accept electronic submissions. Tender 264943 lists one item and requires written submission. Its release omits the status, deadline, estimate, enquiry period and eligibility criteria. Core reports `status not published` and returns null for the missing fields, including `enquiry_period_valid`.
+
 The tender value is the published estimate, separate from the awards. Core returns `value`, `enquiry_period` (UTC), `number_of_tenderers` and `tenderers` with IDs and names. A missing list is null, an explicit empty list is [], and a reported count of zero stays zero. Core preserves the dates as published and sets `enquiry_period_valid` to false if the end precedes the start.
 
 Core reads the `buyer` ID and name, the `procurement_method` code and `procurement_method_details` label, the published `has_enquiries` flag and the UTC `award_period`. Tender 49441 reports questions and open bidding. Tender 49327 reports restricted bidding and no questions. Tender 302183 has only a start date for the award period. A missing end date tells us nothing about completion.
@@ -24,6 +26,8 @@ Bell compares awards by ID. In `changes.awards`, a new decision has a null old v
 Bell also compares the value, enquiry period, tenderer count and list independently. It ignores changes in list order. Older observations lack these four fields, so the first read after upgrading both programs establishes their baseline.
 
 Bell tracks the buyer, method code and label, enquiry flag and award period separately. Upgrade Core and Bell together. The first observation with these fields establishes their baseline. Changes to previously tracked fields still appear during the upgrade.
+
+Bell tracks the description, category, submission methods and eligibility criteria. In `changes.items`, each changed ID has an old and new record. A new item has a null old value and a removed item has a null new value. Reordering items or submission methods has no effect. The first observation with these fields establishes their baseline.
 
 | Tender | Published status | Deadline (UTC) | Amendments | Documents |
 | --- | --- | --- | --- | --- |

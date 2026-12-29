@@ -12,7 +12,7 @@ from adapters.ocds_archive import pinned_release
 from adapters.submission_status import SubmissionStatusError
 from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
 from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_awards_key, liberia_tender_observation
-from public_case_watch import liberia_terms_key
+from public_case_watch import LIBERIA_UNPUBLISHED, liberia_terms_key
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
@@ -102,7 +102,8 @@ def find_tender(raw, number):
 def read_tender(release):
     tender = release["tender"]
     number = tender["id"]
-    deadline = tender["tenderPeriod"]["endDate"]
+    period = tender.get("tenderPeriod")
+    deadline = None if period is None else period.get("endDate")
     amendments = sorted(tender.get("amendments", []), key=lambda row: row["id"])
     documents = sorted(tender.get("documents", []), key=lambda row: row["id"])
     changes = []
@@ -114,7 +115,8 @@ def read_tender(release):
     for row in documents:
         metadata = json.dumps(row, sort_keys=True, separators=(",", ":")).encode()
         files.append(row["id"] + "@" + sha256(metadata).hexdigest())
-    value = "|".join((number, tender["status"], deadline, ",".join(changes), ",".join(files))).replace(":", "_")
+    status = tender.get("status", LIBERIA_UNPUBLISHED)
+    value = "|".join((number, status, deadline or "", ",".join(changes), ",".join(files))).replace(":", "_")
     awards = []
     for award in release.get("awards", []):
         suppliers = [{"id": row["id"], "name": row["name"]} for row in award["suppliers"]]
@@ -126,15 +128,18 @@ def read_tender(release):
              "procurement_method": tender.get("procurementMethod"),
              "procurement_method_details": tender.get("procurementMethodDetails"),
              "has_enquiries": tender.get("hasEnquiries"), "award_period": tender.get("awardPeriod"),
-             "value": tender["value"], "enquiry_period": tender["enquiryPeriod"],
+             "description": tender.get("description"), "main_procurement_category": tender.get("mainProcurementCategory"),
+             "submission_method": tender.get("submissionMethod"), "eligibility_criteria": tender.get("eligibilityCriteria"),
+             "items": tender.get("items"), "value": tender.get("value"), "enquiry_period": tender.get("enquiryPeriod"),
              "number_of_tenderers": tender["numberOfTenderers"], "tenderers": tender.get("tenderers")}
     value += "|" + liberia_terms_key(terms)
     observation = liberia_tender_observation(value)
     period = observation["enquiry_period"]
     details = {"tender_id": number, "ocid": release["ocid"], "release_date": release["date"],
-               "deadline": deadline, "amendments": amendments, "documents": documents,
-               "awards": observation["awards"], **terms, "tenderers": observation["tenderers"],
-               "enquiry_period_valid": period["startDate"] <= period["endDate"]}
+               "amendments": amendments, "documents": documents,
+               "deadline": observation["deadline"], "awards": observation["awards"],
+               **{field: observation[field] for field in terms},
+               "enquiry_period_valid": None if period is None else period["startDate"] <= period["endDate"]}
     return {"state": observation["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
             "retrieval": "public-archive", "tender": details, "observation": value, "events": []}
 

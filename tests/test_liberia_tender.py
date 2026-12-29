@@ -11,6 +11,8 @@ class LiberiaTenderTests(unittest.TestCase):
     def setUp(self):
         stamp = "2026-12-01T14:00:00Z"
         self.tender = {"id": "303292", "status": "active", "tenderPeriod": {"endDate": stamp},
+                       "description": "Works", "mainProcurementCategory": "works",
+                       "submissionMethod": ["written"], "items": [],
                        "procurementMethod": "open", "procurementMethodDetails": "Open bidding",
                        "hasEnquiries": False, "awardPeriod": {"startDate": stamp},
                        "value": {"amount": 20000, "currency": "USD"}, "numberOfTenderers": 0,
@@ -21,6 +23,15 @@ class LiberiaTenderTests(unittest.TestCase):
         self.release = {"ocid": "ocds-dwjm7l-303292", "tag": ["compiled"], "initiationType": "tender",
                         "buyer": {"id": "1755", "name": "NIMBA COUNTY ADMINISTRATION"},
                         "date": stamp, "tender": self.tender}
+
+    def test_missing_deadline_and_status(self):
+        for field in ("tenderPeriod", "status", "value", "enquiryPeriod", "submissionMethod", "items"):
+            del self.tender[field]
+        result = read_tender(self.release)
+        self.assertEqual(result["state"], "status not published")
+        for field in ("deadline", "value", "enquiry_period", "enquiry_period_valid", "eligibility_criteria",
+                      "submission_method", "items"):
+            self.assertIsNone(result["tender"][field])
 
     def test_procurement_details(self):
         baseline = read_tender(self.release)
