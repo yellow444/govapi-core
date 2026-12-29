@@ -73,7 +73,8 @@ class SingaporeGebizBrowserTests(unittest.TestCase):
                         "awarded_amt": "562500",
                         "currency": "SGD",
                         "tender_detail_status": "Awarded by Items",
-                        "supplier_name": "SECRET supplier value",
+                        "supplier_name": "Example supplier",
+                        "tender_description": "<b>Example tender</b>",
                     }],
                     "source": "Synthetic source",
                     "source_url": "javascript:alert(1)",
@@ -101,7 +102,8 @@ class SingaporeGebizBrowserTests(unittest.TestCase):
             expect(events).to_contain_text("<img src=x onerror=alert(1)>")
             expect(events).to_contain_text("Award date 2025-01-02")
             expect(events).to_contain_text("Award amount 562500 SGD")
-            expect(events).not_to_contain_text("SECRET supplier value")
+            expect(events).to_contain_text("Example supplier")
+            expect(events).to_contain_text("<b>Example tender</b>")
             self.assertEqual(events.locator("img").count(), 0)
             self.assertEqual(events.locator("a").count(), 2)
             self.assertEqual(events.locator("a").nth(0).get_attribute("href"),

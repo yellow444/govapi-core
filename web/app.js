@@ -553,7 +553,8 @@ providerForm.addEventListener("submit", async event => {
       for (const result of data.results) {
         const amount = result.awarded_amt == null ? "" : `Award amount ${result.awarded_amt} ${result.currency}`;
         providerEvents.append(node("li", [result.agency, result.award_date && `Award date ${result.award_date}`,
-          result.tender_detail_status, amount].filter(Boolean).join(" · ") || "Matching row has no displayed result fields"));
+          result.tender_detail_status, result.supplier_name, amount, result.tender_description]
+          .filter(Boolean).join(" · ") || "Matching row has no displayed result fields"));
       }
       providerEvents.append(node("li", data.attribution));
       const source = document.createElement("a");

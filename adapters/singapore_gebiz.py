@@ -15,7 +15,8 @@ DATASET_URL = f"https://data.gov.sg/datasets/{DATASET_ID}/view"
 LICENSE_URL = "https://developers.data.gov.sg/open-data-licence"
 SOURCE = "Ministry of Finance · Government Procurement via GeBIZ"
 KIND = "GeBIZ published tender result"
-FIELDS = ("tender_no", "agency", "award_date", "tender_detail_status", "awarded_amt")
+FIELDS = ("tender_no", "agency", "award_date", "tender_detail_status", "awarded_amt",
+          "supplier_name", "tender_description")
 RESULT_LIMIT = 100
 BODY_LIMIT = 256 * 1024
 
@@ -147,6 +148,8 @@ def read_result_rows(payload, tender_no):
             "agency": _clean_cell(row, "agency"),
             "award_date": _clean_cell(row, "award_date"),
             "tender_detail_status": _clean_cell(row, "tender_detail_status"),
+            "supplier_name": _clean_cell(row, "supplier_name"),
+            "tender_description": _clean_cell(row, "tender_description"),
         })
     return sorted(rows, key=lambda row: tuple(row[key] or "" for key in FIELDS[1:]))
 

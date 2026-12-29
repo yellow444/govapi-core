@@ -18,17 +18,18 @@ NOTIFICATIONS = "/api/fit-connect/notifications"
 REFERENCE = re.compile(r"[0-9a-f]{8}")
 BELL_SUBJECT = re.compile(r"Application ([0-9a-f]{8}) · (\w+)")
 MAX_RESPONSE = 128 * 1024
+SG_RESPONSE = 512 * 1024
 
 
-def get_local(port, path, timeout=20):
+def get_local(port, path, timeout=20, *, max_response=MAX_RESPONSE):
     connection = HTTPConnection("127.0.0.1", port, timeout=timeout)
     try:
         connection.request("GET", path, headers={"Accept": "application/json"})
         response = connection.getresponse()
         if response.status != 200:
             raise ToolError("Core could not provide the requested data. Check its local configuration.")
-        body = response.read(MAX_RESPONSE + 1)
-        if len(body) > MAX_RESPONSE:
+        body = response.read(max_response + 1)
+        if len(body) > max_response:
             raise ToolError("The local Core response exceeded the read limit.")
         return json.loads(body)
     except (OSError, HTTPException, ValueError):
@@ -144,6 +145,8 @@ def create_server(port):
                     raise ToolError("Use the local alias configured in Core.")
                 params["reference"] = reference
             endpoint = "/api/notify-archive?" if country in ("gb", "ca") else "/api/bell-archive?"
+            if country == "sg":
+                return get_local(port, endpoint + urlencode(params), max_response=SG_RESPONSE)
             return get_local(port, endpoint + urlencode(params))
         selected = short_reference(reference)
         feed = get_local(port, NOTIFICATIONS)
@@ -176,7 +179,8 @@ def create_server(port):
         if not re.fullmatch(r"[a-z]{2}", country) or not LOCAL_REFERENCE.fullmatch(alias):
             raise ToolError("Use a supported country and the local alias configured in Core.")
         query = urlencode({"country": country, "reference": alias})
-        status = get_local(port, "/api/provider-status?" + query, timeout={"lr": 60, "cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20))
+        status = get_local(port, "/api/provider-status?" + query, timeout={"lr": 60, "cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20),
+                           max_response=SG_RESPONSE if country == "sg" else MAX_RESPONSE)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
         if country == "gb" and status["kind"] == "FSA public food hygiene rating":
             output.update((key, status[key]) for key in (
