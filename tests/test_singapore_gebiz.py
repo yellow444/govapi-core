@@ -24,14 +24,14 @@ def response(rows, total=None, resource_id=gebiz.DATASET_ID, limit=None):
 
 def row(status="Awarded to Suppliers", agency="Example agency", award_date="2025-01-02", **extra):
     return {"tender_no": TENDER, "agency": agency, "award_date": award_date,
-            "tender_detail_status": status, **extra}
+            "tender_detail_status": status, "awarded_amt": "2321600", **extra}
 
 
 class SingaporeGebizTests(unittest.TestCase):
     def test_exact_query_and_whitelisted_fields(self):
         path = gebiz.search_path(TENDER)
         self.assertIn("resource_id=" + gebiz.DATASET_ID, path)
-        self.assertIn("fields=tender_no%2Cagency%2Caward_date%2Ctender_detail_status", path)
+        self.assertIn("fields=tender_no%2Cagency%2Caward_date%2Ctender_detail_status%2Cawarded_amt&", path)
         self.assertIn("limit=100", path)
         self.assertIn("tender_no", path)
         with self.assertRaises(ValueError):
@@ -48,6 +48,18 @@ class SingaporeGebizTests(unittest.TestCase):
                          {"Awarded by Items", "Awarded to Suppliers"})
         self.assertNotIn("supplier_name", rows[0])
         self.assertEqual(gebiz.result_summary(rows), "2 matching rows with 2 source result labels")
+
+    def test_amounts_are_per_row_and_preserve_zero_and_null(self):
+        source = [row(awarded_amt=value) for value in ("850000", "562500.10", None, 0)]
+        results = gebiz.read_result_rows(response(source, total=4), TENDER)
+        self.assertEqual([r["awarded_amt"] for r in results], [None, "0", "562500.1", "850000"])
+        self.assertTrue(all(r["currency"] == "SGD" for r in results))
+        for value in (True, "NaN", "1,000", "1e9", -1):
+            with self.assertRaises(gebiz.GebizReadError):
+                gebiz.read_result_rows(response([row(awarded_amt=value)]), TENDER)
+        del source[0]["awarded_amt"]
+        with self.assertRaises(gebiz.GebizReadError):
+            gebiz.read_result_rows(response(source), TENDER)
 
     def test_empty_match_and_missing_source_label_are_distinct(self):
         self.assertEqual(gebiz.result_summary(gebiz.read_result_rows(response([], total=0), TENDER)),
@@ -140,7 +152,7 @@ class SingaporeGebizTests(unittest.TestCase):
             self.assertEqual(watch["binding"], gebiz.binding(TENDER))
             event = gebiz_event("1." + watch["gebiz"])
             self.assertEqual(event["record_count"], 15)
-            self.assertEqual(set(event["results"][0]), {"award_date", "tender_detail_status"})
+            self.assertEqual(event["results"], result["results"] * 15)
             with patch.object(gebiz, "_read_json", side_effect=[response([], total=0), None]):
                 with self.assertRaises(ProviderStatusError):
                     providers.status("sg", "my-tender", watch=True)

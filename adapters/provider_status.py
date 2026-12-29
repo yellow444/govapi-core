@@ -1052,7 +1052,8 @@ class ProviderStatuses:
 
             if not result["results"]:
                 raise ProviderStatusError("No matching GeBIZ rows to archive.")
-            rows = [[row["tender_detail_status"], row["award_date"]] for row in result["results"]]
+            rows = [[row["tender_detail_status"], row["award_date"], row["agency"], row["awarded_amt"]]
+                    for row in result["results"]]
             return {"country": "sg", "environment": "prod", "binding": binding(reference),
                     "code": status_code(GEBIZ_STATE), "gebiz": gebiz_snapshot(rows)}
         if country == "sl":
