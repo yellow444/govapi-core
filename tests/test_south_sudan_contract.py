@@ -4,6 +4,41 @@ from unittest.mock import patch
 from adapters.submission_status import SubmissionStatusError
 
 from adapters.south_sudan_contract import PPDAA, contract, selector
+from public_case_watch import SS_PROVIDERS, SS_SUSPENDED
+
+
+class RegistrationTests(unittest.TestCase):
+    def test_exact_lookup_and_complete_lists(self):
+        number = "PPDAA/LG5-019"
+        empty = f'<link rel="canonical" href="{SS_SUSPENDED}">No providers at the moment!'.encode()
+
+        def page(url, count, registration):
+            return f"""<link rel="canonical" href="{url}"><header>Showing {count}</header>
+                <table><thead><tr><th>Registered Name</th><th>PPDAA Registration Number</th>
+                <th>Category</th><th>Eligibility Ceiliing</th><th>Contact</th><th>Country</th>
+                <th>Valid Until</th></tr></thead><tbody><tr><td>Example</td><td>{registration}</td>
+                <td>LG4</td><td>400,000 USD equivalent</td><td>Private</td><td>SS</td><td></td>
+                </tr></tbody></table>""".encode()
+
+        first = page(SS_PROVIDERS, "1 - 1 of 2", number + "0")
+        second = page(SS_PROVIDERS, "2 - 2 of 2", number)
+        suspended = page(SS_SUSPENDED, "1 - 1 of 1", number)
+        with patch("adapters.south_sudan_contract.download", side_effect=[first, second, empty]) as fetch:
+            result = PPDAA().status(number)
+            self.assertEqual(fetch.call_args_list[1].args[0], SS_PROVIDERS + "?page=1")
+            self.assertEqual(result["registration"], {
+                "registration_number": number, "status": "Active", "name": "Example", "category": "LG4",
+                "eligibility_ceiling": "400,000 USD equivalent", "valid_until": None})
+        for last, state in ((empty, "Unlisted"), (suspended, "Suspended")):
+            other = page(SS_PROVIDERS, "1 - 1 of 1", number + "0")
+            with patch("adapters.south_sudan_contract.download", side_effect=[other, last]):
+                self.assertEqual(PPDAA().status(number)["state"], state)
+        with patch("adapters.south_sudan_contract.download", side_effect=[first, first, suspended]):
+            with self.assertRaises(SubmissionStatusError):
+                PPDAA().status(number)
+        with patch("adapters.south_sudan_contract.download", side_effect=[first, second, suspended]):
+            with self.assertRaises(SubmissionStatusError):
+                PPDAA().status(number)
 
 
 URL = "https://tenderportal.ppdaa.gov.ss/484/contract_award/example"

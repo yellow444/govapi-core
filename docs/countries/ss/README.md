@@ -18,6 +18,30 @@ For a business return, ask the authority for the specific return type, filing pe
 
 Section 84 of the [Taxation Act, 2021 revised edition](https://cms.nra.gov.ss/uploads/TAXATION_ACT_2021_R_E_CONSOLIDATED_f4f9ed8876.pdf#page=61) identifies the business profits tax return and its taxable income and tax paid fields. Ask the Revenue Authority whether eTax accepts this return and what reference a filing representative receives. The statute establishes the filing obligation. The reviewed eTax instructions cover registration.
 
+## Public provider registrations
+
+Use the exact registration number from the [active list](https://tenderportal.ppdaa.gov.ss/active-providers)
+or [suspended list](https://tenderportal.ppdaa.gov.ss/suspended-providers). No account is needed.
+Core checks both lists, up to ten pages each. A missing number in both complete lists returns
+`Unlisted`. A conflicting match or incomplete read fails the check. The expiry date never determines status.
+
+Set a local alias in the Core status configuration and call `get_provider_status` with country
+`ss` and alias `supplier`.
+
+```json
+{"ss":{"supplier":"PPDAA/LC1-001"}}
+```
+
+The `registration` object includes the published name, category, eligibility ceiling and validity date.
+For example, PPDAA/LG5-019 lists category LG4 and a blank validity date (`null`).
+
+```sh
+python bell.py --public-case ss --reference supplier --environment prod --organization office --db /private/provider.sqlite --output /private/provider.json
+```
+
+Repeat the check with the same database. Bell records the first observation and subsequent changes.
+Use `list_notifications` with country `ss` and reference `supplier` to read the history from the configured feed.
+
 ## Public procurement contract status
 
 Anyone can open the PPDAA [awarded contracts list](https://tenderportal.ppdaa.gov.ss/awarded-contracts) and follow a contract link without signing in. For a Core status lookup, use the numeric record ID and exact bid number. Core searches up to three pages of the list and checks the bid number on both the list and the detail page. Some list entries show `null` for the bid number. Never use that value as an identifier.

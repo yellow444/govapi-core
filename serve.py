@@ -1758,8 +1758,12 @@ class BellExport:
                 source, parse = {"ss": ("ppdaa", ss_event), "gw": ("dgcp", gw_event),
                                  "cm": ("armp", cm_event)}[country]
                 saved = parse(value)
-                if country == "ss" and reference.strip().startswith("bid|") != ("list_deadline" in saved):
-                    raise ValueError("Unexpected PPDAA observation type.")
+                if country == "ss":
+                    target = reference.strip()
+                    number = None if "|" in target else target
+                    if (saved.get("registration_number") != number
+                            or target.startswith("bid|") != ("list_deadline" in saved)):
+                        raise ValueError("Unexpected PPDAA observation.")
                 subject = f"{alias} · {saved['status']}"
                 if (prefix != source or alias != pair[0] or saved["sequence"] in seen_ids
                         or item.get("subject") != subject):
