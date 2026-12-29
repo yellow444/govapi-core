@@ -1,4 +1,4 @@
-"""Read PPDAA contract awards and tender notices by record ID and bid number."""
+"""Read public PPDAA contracts, tenders and provider registrations."""
 
 from contextlib import closing
 from datetime import datetime
@@ -7,13 +7,15 @@ from http.client import HTTPSConnection, HTTPException
 import re
 
 from adapters.submission_status import SubmissionStatusError
-from public_case_watch import SS_SOURCE, ss_observation
+from public_case_watch import SS_PROVIDERS, SS_REGISTRATION, SS_SOURCE, SS_SUSPENDED, ss_observation
 
 HOST = "tenderportal.ppdaa.gov.ss"
 LIMIT = 2 * 1024 * 1024
 
 
 def selector(reference):
+    if len(reference) <= 64 and re.fullmatch(SS_REGISTRATION, reference):
+        return "registration", reference, None
     is_bid = reference.startswith("bid|")
     target, bid = reference.removeprefix("bid|").split("|")
     if is_bid and not re.fullmatch(r"[1-9][0-9]{0,9}", target):
@@ -193,11 +195,72 @@ def bid_status(record, number):
             "observation": value, "source_url": url, "pdf_url": pdf_url}
 
 
+def provider_rows(url):
+    from bs4 import BeautifulSoup
+
+    expected = 0
+    total = None
+    for index in range(10):
+        path = url if not index else f"{url}?page={index}"
+        page = BeautifulSoup(download(path).decode("utf-8-sig"), "html.parser")
+        if [link.get("href") for link in page.select('link[rel="canonical"]')] != [url]:
+            raise ValueError("Unexpected PPDAA register.")
+        tables = page.select("table")
+        if not tables and not index and page.find(string=re.compile(r"^\s*No providers at the moment!\s*$")):
+            return
+        table, = tables
+        headers = [" ".join(cell.stripped_strings) for cell in table.select("thead th")]
+        if headers != ["Registered Name", "PPDAA Registration Number", "Category", "Eligibility Ceiliing",
+                       "Contact", "Country", "Valid Until"]:
+            raise ValueError("Unexpected PPDAA columns.")
+        rows = table.select("tbody tr")
+        counts = [re.fullmatch(r"Showing (\d+) - (\d+) of (\d+)", " ".join(tag.text.split()))
+                  for tag in page.select("header") if tag.get_text(strip=True).startswith("Showing")]
+        if counts:
+            count, = counts
+            if not count:
+                raise ValueError("Invalid PPDAA page count.")
+            start, end, size = map(int, count.groups())
+            if (start != expected + 1 or end != expected + len(rows) or end > size
+                    or (total is not None and total != size)):
+                raise ValueError("Incomplete PPDAA register.")
+            total = size
+        elif index or page.select_one('a[href^="?page="]'):
+            raise ValueError("Missing PPDAA pagination.")
+        if not rows:
+            raise ValueError("Missing PPDAA providers.")
+        for row in rows:
+            cells = [" ".join(cell.text.split()) for cell in row.find_all("td", recursive=False)]
+            if len(cells) != 7:
+                raise ValueError("Incomplete PPDAA provider row.")
+            yield cells
+        expected += len(rows)
+        if total is None or expected == total:
+            return
+    raise ValueError("PPDAA register exceeds the page limit.")
+
+
+def registration_status(number):
+    matches = []
+    for status, url in (("Active", SS_PROVIDERS), ("Suspended", SS_SUSPENDED)):
+        for name, registration, category, ceiling, _, _, valid_until in provider_rows(url):
+            if registration == number:
+                matches.append((status, name, category, ceiling, valid_until))
+    if len(matches) > 1:
+        raise ValueError("Ambiguous PPDAA registration.")
+    fields = matches[0] if matches else ("Unlisted", "", "", "", "")
+    value = "|".join(("registration", number, *fields))
+    return {"state": fields[0], "registration": ss_observation(value), "observation": value,
+            "source_url": SS_SUSPENDED if fields[0] == "Suspended" else SS_PROVIDERS}
+
+
 class PPDAA:
     def status(self, reference):
         try:
-            _, record, number = selector(reference)
-            if reference.startswith("bid|"):
+            target, record, number = selector(reference)
+            if target == "registration":
+                result = registration_status(record)
+            elif reference.startswith("bid|"):
                 result = bid_status(record, number)
             else:
                 url = registered_url(reference)

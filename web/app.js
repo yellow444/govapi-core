@@ -740,6 +740,14 @@ providerForm.addEventListener("submit", async event => {
         providerResult.textContent += " · COMM/" + award.id + " · " + award.supplier + " · " + award.amount_fcfa + " FCFA";
       }
     }
+    if (profile.id === "ss" && data.registration) {
+      const reg = data.registration;
+      providerResult.textContent += " · " + reg.registration_number
+        + (reg.name ? " · " + reg.name : "")
+        + (reg.category ? " · " + reg.category : "")
+        + (reg.eligibility_ceiling ? " · " + reg.eligibility_ceiling : "")
+        + (reg.valid_until ? " · Valid until " + reg.valid_until : "");
+    }
     if (profile.id === "ss" && data.bid) {
       const bid = data.bid;
       providerResult.textContent += " · " + data.record_id + " · " + data.bid_number

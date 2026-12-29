@@ -341,12 +341,15 @@ def create_server(port):
             output.update((key, status[key]) for key in ("tender_number", "buyer", "invitation_id", "decisions",
                                                          "source", "source_url", "retrieval", "environment"))
         if country == "ss":
-            output.update((key, status[key]) for key in ("record_id", "bid_number", "source",
-                                                         "source_url", "retrieval", "environment"))
-            if "bid" in status:
-                output.update(bid=status["bid"], pdf_url=status["pdf_url"])
+            output.update((key, status[key]) for key in ("source", "source_url", "retrieval", "environment"))
+            if "registration" in status:
+                output.update(registration=status["registration"])
             else:
-                output["contract"] = status["contract"]
+                output.update(record_id=status["record_id"], bid_number=status["bid_number"])
+                if "bid" in status:
+                    output.update(bid=status["bid"], pdf_url=status["pdf_url"])
+                else:
+                    output["contract"] = status["contract"]
         if country == "dj":
             output.update(number=status["number"], source_url=status["source_url"], lots=status["lots"])
         if country == "ba":
