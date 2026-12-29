@@ -674,6 +674,10 @@ providerForm.addEventListener("submit", async event => {
         providerResult.textContent += " · " + item.id + " " + item.description;
       }
       if (tender.value) providerResult.textContent += " · Tender value " + tender.value.amount + " " + tender.value.currency;
+      if (tender.project_id) providerResult.textContent += " · Project " + tender.project_id;
+      if (tender.budget) providerResult.textContent += " · Budget " + tender.budget.amount + " " + tender.budget.currency;
+      if (tender.budget_matches_value === false) providerResult.textContent += " · Budget differs from tender value";
+      if (tender.budget_matches_value === true) providerResult.textContent += " · Budget matches tender value";
       if (tender.enquiry_period) {
         providerResult.textContent += " · Enquiries " + tender.enquiry_period.startDate + " to " + tender.enquiry_period.endDate
           + (tender.enquiry_period_valid ? "" : " (end before start)");

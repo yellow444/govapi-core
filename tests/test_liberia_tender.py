@@ -24,6 +24,23 @@ class LiberiaTenderTests(unittest.TestCase):
                         "buyer": {"id": "1755", "name": "NIMBA COUNTY ADMINISTRATION"},
                         "date": stamp, "tender": self.tender}
 
+    def test_project_budget_comparison(self):
+        project = {"projectID": "MOA/SUP/RB/002/2026", "amount": {"amount": 50000, "currency": "USD"}}
+        self.release["planning"] = {"budget": project}
+        self.tender["value"]["amount"] = 0
+        details = read_tender(self.release)["tender"]
+        self.assertEqual(details["project_id"], project["projectID"])
+        self.assertEqual(details["budget"], project["amount"])
+        self.assertIs(details["budget_matches_value"], False)
+        project["amount"]["amount"] = 0
+        self.assertIs(read_tender(self.release)["tender"]["budget_matches_value"], True)
+        project["amount"]["currency"] = "LRD"
+        self.assertIsNone(read_tender(self.release)["tender"]["budget_matches_value"])
+        del self.release["planning"]
+        details = read_tender(self.release)["tender"]
+        for field in ("project_id", "budget", "budget_matches_value"):
+            self.assertIsNone(details[field])
+
     def test_missing_deadline_and_status(self):
         for field in ("tenderPeriod", "status", "value", "enquiryPeriod", "submissionMethod", "items"):
             del self.tender[field]
