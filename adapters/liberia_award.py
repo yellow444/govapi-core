@@ -124,7 +124,9 @@ def read_tender(release):
                        "suppliers": suppliers, "value": award["value"]})
     value += "|" + liberia_awards_key(awards)
     buyer = release.get("buyer")
+    budget = (release.get("planning") or {}).get("budget") or {}
     terms = {"buyer": None if buyer is None else {"id": buyer["id"], "name": buyer["name"]},
+             "project_id": budget.get("projectID"), "budget": budget.get("amount"),
              "procurement_method": tender.get("procurementMethod"),
              "procurement_method_details": tender.get("procurementMethodDetails"),
              "has_enquiries": tender.get("hasEnquiries"), "award_period": tender.get("awardPeriod"),
@@ -138,6 +140,7 @@ def read_tender(release):
     details = {"tender_id": number, "ocid": release["ocid"], "release_date": release["date"],
                "amendments": amendments, "documents": documents,
                "deadline": observation["deadline"], "awards": observation["awards"],
+               "budget_matches_value": observation["budget_matches_value"],
                **{field: observation[field] for field in terms},
                "enquiry_period_valid": None if period is None else period["startDate"] <= period["endDate"]}
     return {"state": observation["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
