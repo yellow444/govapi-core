@@ -1496,6 +1496,7 @@ class BellExport:
                         raise ValueError("The processing inquiry must have one terminal outcome.")
         items = []
         seen_ids = set()
+        gebiz_widths = {}
         for item in feed["items"]:
             if not isinstance(item, dict):
                 raise ValueError("Invalid Bell archive entry.")
@@ -1705,6 +1706,7 @@ class BellExport:
                 if (prefix != "gebiz" or alias != pair[0] or saved["sequence"] in seen_ids
                         or item.get("subject") != subject):
                     raise ValueError("Invalid archived GeBIZ observation.")
+                gebiz_widths[saved["sequence"]] = len(saved["results"][0])
                 seen_ids.add(saved["sequence"])
             elif country == "dj":
                 prefix, alias, value = item["id"].split(":")
@@ -1984,6 +1986,8 @@ class BellExport:
             items.append({"id": item["id"], "subject": subject, "received_at": stamp})
         if gebiz_feed and seen_ids != set(range(min(seen_ids), max(seen_ids) + 1)):
             raise ValueError("Incomplete GeBIZ observation sequence.")
+        if gebiz_feed and [gebiz_widths[i] for i in sorted(seen_ids)] != sorted(gebiz_widths.values()):
+            raise ValueError("GeBIZ history lost previously tracked fields.")
         if country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *DATED_SOURCES) and seen_ids != set(range(1, len(items) + 1)):
             raise ValueError("Incomplete public register observation sequence.")
         if country == "cm":

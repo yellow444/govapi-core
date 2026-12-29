@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, call, patch
 
 from adapters import singapore_gebiz as gebiz
 from adapters.provider_status import ProviderStatusError, ProviderStatuses, bind_provider
-from public_case_watch import gebiz_event, public_attribution
+from public_case_watch import gebiz_event, gebiz_snapshot, public_attribution
 from serve import BellExport
 
 
@@ -24,29 +24,40 @@ def response(rows, total=None, resource_id=gebiz.DATASET_ID, limit=None):
 
 def row(status="Awarded to Suppliers", agency="Example agency", award_date="2025-01-02", **extra):
     return {"tender_no": TENDER, "agency": agency, "award_date": award_date,
-            "tender_detail_status": status, "awarded_amt": "2321600", **extra}
+            "tender_detail_status": status, "awarded_amt": "2321600",
+            "supplier_name": "Example Ltd", "tender_description": "Example services", **extra}
 
 
 class SingaporeGebizTests(unittest.TestCase):
     def test_exact_query_and_whitelisted_fields(self):
         path = gebiz.search_path(TENDER)
         self.assertIn("resource_id=" + gebiz.DATASET_ID, path)
-        self.assertIn("fields=tender_no%2Cagency%2Caward_date%2Ctender_detail_status%2Cawarded_amt&", path)
+        self.assertIn("fields=tender_no%2Cagency%2Caward_date%2Ctender_detail_status%2Cawarded_amt"
+                      "%2Csupplier_name%2Ctender_description&", path)
         self.assertIn("limit=100", path)
         self.assertIn("tender_no", path)
         with self.assertRaises(ValueError):
             gebiz.search_path(" " + TENDER)
 
-    def test_all_rows_for_tender_are_retained_without_supplier_fields(self):
+    def test_supplier_and_description_stay_with_each_award(self):
         payload = response([
-            row("Awarded by Items", "Agency B", "2025-01-03", supplier_name="Private name"),
-            row("Awarded to Suppliers", "Agency A", "2025-01-02", supplier_name="Private name"),
+            row("Awarded by Items", "Agency B", "2025-01-03", supplier_name="B Ltd",
+                tender_description="Service B", awarded_amt="850000"),
+            row("Awarded to Suppliers", "Agency A", "2025-01-02", supplier_name="A Ltd",
+                tender_description="Service A", awarded_amt="562500"),
         ], total=2)
         rows = gebiz.read_result_rows(payload, TENDER)
         self.assertEqual([item["agency"] for item in rows], ["Agency A", "Agency B"])
         self.assertEqual({item["tender_detail_status"] for item in rows},
                          {"Awarded by Items", "Awarded to Suppliers"})
-        self.assertNotIn("supplier_name", rows[0])
+        self.assertEqual([(r["supplier_name"], r["awarded_amt"], r["tender_description"]) for r in rows],
+                         [("A Ltd", "562500", "Service A"), ("B Ltd", "850000", "Service B")])
+        for field in ("supplier_name", "tender_description"):
+            missing = row()
+            del missing[field]
+            with self.assertRaises(gebiz.GebizReadError):
+                gebiz.read_result_rows(response([missing]), TENDER)
+            self.assertIsNone(gebiz.read_result_rows(response([row(**{field: None})]), TENDER)[0][field])
         self.assertEqual(gebiz.result_summary(rows), "2 matching rows with 2 source result labels")
 
     def test_amounts_are_per_row_and_preserve_zero_and_null(self):
@@ -146,7 +157,8 @@ class SingaporeGebizTests(unittest.TestCase):
             self.assertEqual(result["kind"], gebiz.KIND)
             self.assertEqual(result["tender_no"], TENDER)
             self.assertEqual(result["results"][0]["tender_detail_status"], "Awarded to Suppliers")
-            self.assertNotIn("supplier_name", result["results"][0])
+            self.assertEqual(result["results"][0]["supplier_name"], "Example Ltd")
+            self.assertEqual(result["results"][0]["tender_description"], "Example services")
             with patch.object(gebiz, "_read_json", side_effect=[response([row()] * 15, total=15), None]):
                 watch = providers.status("sg", "my-tender", watch=True)
             self.assertEqual(watch["binding"], gebiz.binding(TENDER))
@@ -170,6 +182,17 @@ class SingaporeGebizTests(unittest.TestCase):
             archive = BellExport(path, sg_provider=provider)
             with self.assertRaises(ValueError):
                 BellExport(path)
+            current = gebiz_snapshot([["Awarded", None, "Agency", "1", "Example Ltd", "Service"]])
+            newest = dict(item, id="gebiz:tender:2." + current)
+            feed["items"] = [newest, item]
+            path.write_text(json.dumps(feed), encoding="utf-8")
+            self.assertEqual(len(archive.read()["items"]), 2)
+            feed["items"] = [dict(newest, id="gebiz:tender:1." + current),
+                             dict(item, id=item["id"].replace(":1.", ":2."))]
+            path.write_text(json.dumps(feed), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                archive.read()
+            feed["items"] = [item]
             feed["case_binding"][1] = gebiz.binding("OTHER")
             path.write_text(json.dumps(feed), encoding="utf-8")
             with self.assertRaises(ValueError):
