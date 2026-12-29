@@ -18,7 +18,7 @@
     },
     {
       "title": "Check a tender",
-      "detail": "Match the notice ID and bid number. Compare the list deadline with the date on the notice.",
+      "detail": "Match the notice ID and bid number. Read the procurement type, method and procuring entity. Compare deadlines.",
       "source": "PPDAA",
       "url": "https://tenderportal.ppdaa.gov.ss/current-bids"
     },

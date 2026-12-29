@@ -17,18 +17,37 @@ class TenderTests(unittest.TestCase):
             base + "/current-bids": page("/current-bids"),
             base + "/closed-bids": page("/closed-bids", f'<a class="card-to" href="{card}">'
                                         '<div class="when"><time>Friday, December 18, 2026 - 02:00</time></div></a>'),
-            base + card: page(card, '<small>BID NUMBER: SS-123</small><div class="when">'
+            base + card: page(card, '<small>BID NUMBER: SS-123</small><div class="cat-wrap">'
+                              '<span><small>Type:</small> Goods</span>'
+                              '<span><small>Method:</small> National Competitive Bidding</span></div>'
+                              '<div class="when"><small>Procuring Entity</small><h4>Women’s Project</h4></div>'
+                              '<div class="when">'
                               '<small class="badge">Submission Deadline</small><h4>December 17, 2026</h4>'
                               f'</div><a download href="{pdf}">PDF</a>'),
             base + pdf: b"%PDF-1.4\n%%EOF",
         }
         self.pdf = base + pdf
+        self.card = base + card
         mock = patch("adapters.south_sudan_contract.download", side_effect=lambda url, **kw: self.pages[url])
         mock.start()
         self.addCleanup(mock.stop)
         reader = patch("adapters.south_sudan_contract.pdf_deadline", return_value=None)
         self.deadline = reader.start()
         self.addCleanup(reader.stop)
+
+    def test_procurement_details(self):
+        bid = bid_status("492", "SS-123")["bid"]
+        self.assertEqual(bid["procurement_type"], "Goods")
+        self.assertEqual(bid["procurement_method"], "National Competitive Bidding")
+        self.assertEqual(bid["procuring_entity"], "Women’s Project")
+        page = self.pages[self.card]
+        self.pages[self.card] = page.replace(b"Goods", b"Goods|Works")
+        with self.assertRaises(ValueError):
+            bid_status("492", "SS-123")
+        for field in (b"Type:", b"Method:", b"Procuring Entity"):
+            self.pages[self.card] = page.replace(field, b"Other")
+            with self.assertRaises(ValueError):
+                bid_status("492", "SS-123")
 
     def test_pdf_comparison(self):
         self.deadline.return_value = "2026-12-17T1700"
