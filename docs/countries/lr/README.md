@@ -1,5 +1,13 @@
 # Liberia · PPCC tenders and supplier awards
 
+## Decision by award ID
+
+Map a local alias to `award:1670` in the status configuration, for example `{"lr":{"coupon":"award:1670"}}`. Request `get_provider_status` with `country: lr` and `alias: coupon`. Core looks up the exact award ID in the [2026 PPCC archive](https://data.open-contracting.org/en/publication/156/download?name=2026.jsonl.gz). The `decision` includes the tender ID, award ID, date, suppliers, status, value and description. A missing description is null. A missing or ambiguous award ID raises an error.
+
+Tender 49327 has two active awards. Award 1670 covers fuel coupons for PETRO TRADE INC at USD 299,999.72. Award 1669 covers bulk fuel for AMINATA & SONS,INC at USD 266,291.55.
+
+Upgrade Bell before Core and use a separate database per award. The first poll records a baseline. Later notifications show old and new values in `changes.value`, `changes.status` and `changes.description` for the fields that changed.
+
 ## Awards by supplier ID
 
 Map a local alias to `supplier:1195` in the Liberia status configuration, for example `{"lr":{"petro":"supplier:1195"}}`. Request `get_provider_status` with `country: lr` and `alias: petro`. Core reads the [2026 PPCC archive](https://data.open-contracting.org/en/publication/156/download?name=2026.jsonl.gz) and returns `supplier_history.awards` for the exact supplier ID. Each entry includes the tender and award IDs, status, date, suppliers and award value. An empty list means no matching awards in this archive.

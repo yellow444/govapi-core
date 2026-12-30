@@ -301,7 +301,10 @@ def create_server(port):
         if country == "uz":
             output.update(source=status["source"], order_date=status["order_date"],
                           licence_issue_date=status["licence_issue_date"], retrieval=status["retrieval"])
-        if country == "lr" and "supplier_history" in status:
+        if country == "lr" and "decision" in status:
+            output.update(kind="Liberia PPCC award decision", source=status["source"], source_url=status["source_url"],
+                          retrieval=status["retrieval"], decision=status["decision"])
+        elif country == "lr" and "supplier_history" in status:
             output.update(source=status["source"], source_url=status["source_url"],
                           retrieval=status["retrieval"], supplier_history=status["supplier_history"])
         elif country == "lr" and "tender" in status:
