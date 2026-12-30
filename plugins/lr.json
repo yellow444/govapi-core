@@ -3,7 +3,7 @@
   "id": "lr",
   "country": "Liberia",
   "platform": "PPCC · public e-Procurement",
-  "summary": "Check a 2026 tender by number, look up awards by award or supplier ID or verify an active award from a saved PPCC release.",
+  "summary": "Search 2026 tenders by buyer ID, check a tender by number or look up decisions by award or supplier ID.",
   "status_adapter": "ppcc-compiled-supplier-award",
   "bell": true,
   "fields": {
@@ -13,6 +13,12 @@
     {
       "title": "Look up a public award by ID",
       "detail": "Configure award:1670 to read a decision from the 2026 archive. Bell tracks changes to the amount, currency, status and description.",
+      "source": "PPCC archive",
+      "url": "https://data.open-contracting.org/en/publication/156"
+    },
+    {
+      "title": "Search public tenders by buyer ID",
+      "detail": "Configure buyer:1005 or add status, category, from and to filters. Bell tracks new matches and deadline changes.",
       "source": "PPCC archive",
       "url": "https://data.open-contracting.org/en/publication/156"
     },

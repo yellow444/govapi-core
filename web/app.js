@@ -657,6 +657,14 @@ providerForm.addEventListener("submit", async event => {
         + " · " + award.value.amount + " " + award.value.currency + " · " + award.date
         + " · " + award.suppliers.map(row => row.name).join(", ") + " · " + (award.description ?? "not published");
     }
+    if (profile.id === "lr" && data.buyer_search) {
+      const search = data.buyer_search;
+      providerResult.textContent += " · Buyer " + search.filters.buyer_id + " · Tenders " + search.tenders.length;
+      for (const row of search.tenders) {
+        providerResult.textContent += " · " + row.tender_id + " " + row.title + " " + row.category
+          + " " + (row.status ?? "not published") + " · Deadline " + (row.deadline ?? "not published");
+      }
+    }
     if (profile.id === "lr" && data.supplier_history) {
       const history = data.supplier_history;
       providerResult.textContent += " · Supplier " + history.supplier_id + " · Awards " + history.awards.length;

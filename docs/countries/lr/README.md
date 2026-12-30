@@ -8,6 +8,14 @@ Tender 49327 has two active awards. Award 1670 covers fuel coupons for PETRO TRA
 
 Upgrade Bell before Core and use a separate database per award. The first poll records a baseline. Later notifications show old and new values in `changes.value`, `changes.status` and `changes.description` for the fields that changed.
 
+## Tenders by buyer ID
+
+Map a local alias to `buyer:1005` in the status configuration, for example `{"lr":{"revenue":"buyer:1005"}}`. Request `get_provider_status` with `country: lr` and `alias: revenue`. Core reads the [2026 PPCC archive](https://data.open-contracting.org/en/publication/156/download?name=2026.jsonl.gz) and returns `buyer_search.tenders` with tender ID, title, buyer name, status, category and submission deadline.
+
+Use `buyer:1005?status=active&category=goods&from=2026-07-01&to=2026-12-31` to combine optional filters. Use the published tender status and one of `goods`, `services` or `works`. The dates include both endpoints in UTC and match the submission deadline. A date filter excludes tenders without a deadline. Missing status and deadline values appear as null in an unfiltered result.
+
+The Liberia Revenue Authority had 92 tenders in the archive on 30 December 2026. The example query matched 21. Upgrade Bell before Core and use a separate database for each query. The first poll records a baseline, including an empty result. In `list_notifications`, `changes.added` and `changes.removed` list IDs entering or leaving the results. A filter change in the source data can affect membership. `changes.deadlines` gives the old and new deadlines for IDs present in both polls.
+
 ## Awards by supplier ID
 
 Map a local alias to `supplier:1195` in the Liberia status configuration, for example `{"lr":{"petro":"supplier:1195"}}`. Request `get_provider_status` with `country: lr` and `alias: petro`. Core reads the [2026 PPCC archive](https://data.open-contracting.org/en/publication/156/download?name=2026.jsonl.gz) and returns `supplier_history.awards` for the exact supplier ID. Each entry includes the tender and award IDs, status, date, suppliers and award value. An empty list means no matching awards in this archive.

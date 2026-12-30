@@ -1565,6 +1565,9 @@ class ProviderStatuses:
         if country == "lr" and "decision" in result:
             output.update(kind="Liberia PPCC award decision", source=result["source"], source_url=result["source_url"],
                           retrieval=result["retrieval"], decision=result["decision"])
+        elif country == "lr" and "buyer_search" in result:
+            output.update(kind="Liberia PPCC buyer tenders", source=result["source"], source_url=result["source_url"],
+                          retrieval=result["retrieval"], buyer_search=result["buyer_search"])
         elif country == "lr" and "supplier_history" in result:
             output.update(kind="Liberia PPCC supplier awards", source=result["source"], source_url=result["source_url"],
                           retrieval=result["retrieval"], supplier_history=result["supplier_history"])
