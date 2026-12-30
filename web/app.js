@@ -651,6 +651,14 @@ providerForm.addEventListener("submit", async event => {
     if (profile.id === "sz" && data.notice_published_on) providerResult.textContent += " · First published " + data.notice_published_on;
     if (profile.id === "uz" && data.order_date) providerResult.textContent += " · NAPP order " + data.order_date + " · Licence issued " + data.licence_issue_date;
     if (profile.id === "ki" && data.approved_value_aud) providerResult.textContent += " · " + data.award_year + " register · Approved value AUD " + data.approved_value_aud;
+    if (profile.id === "lr" && data.buyer_search) {
+      const search = data.buyer_search;
+      providerResult.textContent += " · Buyer " + search.filters.buyer_id + " · Tenders " + search.tenders.length;
+      for (const row of search.tenders) {
+        providerResult.textContent += " · " + row.tender_id + " " + row.title + " " + row.category
+          + " " + (row.status ?? "not published") + " · Deadline " + (row.deadline ?? "not published");
+      }
+    }
     if (profile.id === "lr" && data.supplier_history) {
       const history = data.supplier_history;
       providerResult.textContent += " · Supplier " + history.supplier_id + " · Awards " + history.awards.length;
