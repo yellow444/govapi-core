@@ -665,12 +665,14 @@ providerForm.addEventListener("submit", async event => {
           + " " + (row.status ?? "not published") + " · Deadline " + (row.deadline ?? "not published");
       }
     }
-    if (profile.id === "lr" && data.supplier_history) {
-      const history = data.supplier_history;
-      providerResult.textContent += " · Supplier " + history.supplier_id + " · Awards " + history.awards.length;
+    if (profile.id === "lr" && (data.supplier_history || data.buyer_awards)) {
+      const history = data.buyer_awards || data.supplier_history;
+      const party = data.buyer_awards ? "Buyer " + history.buyer_id : "Supplier " + history.supplier_id;
+      providerResult.textContent += " · " + party + " · Awards " + history.awards.length;
       for (const award of history.awards) {
         providerResult.textContent += " · " + award.tender_id + "/" + award.id + " " + award.status
           + " " + award.value.amount + " " + award.value.currency + " " + award.date;
+        if (data.buyer_awards) providerResult.textContent += " · " + award.suppliers.map(row => row.name).join(", ");
       }
     }
     if (profile.id === "lr" && data.tender) {

@@ -3,7 +3,7 @@
   "id": "lr",
   "country": "Liberia",
   "platform": "PPCC · public e-Procurement",
-  "summary": "Search 2026 tenders by buyer ID, check a tender by number or look up decisions by award or supplier ID.",
+  "summary": "Search 2026 tenders by buyer ID, check a tender by number or look up decisions by award, buyer or supplier ID.",
   "status_adapter": "ppcc-compiled-supplier-award",
   "bell": true,
   "fields": {
@@ -19,6 +19,12 @@
     {
       "title": "Search public tenders by buyer ID",
       "detail": "Configure buyer:1005 or add status, category, from and to filters. Bell tracks new matches and deadline changes.",
+      "source": "PPCC archive",
+      "url": "https://data.open-contracting.org/en/publication/156"
+    },
+    {
+      "title": "Look up public awards by buyer ID",
+      "detail": "Configure buyer-awards:1005 to read decisions for the Liberia Revenue Authority. Bell tracks new awards and changes to suppliers, values and statuses by award ID.",
       "source": "PPCC archive",
       "url": "https://data.open-contracting.org/en/publication/156"
     },
