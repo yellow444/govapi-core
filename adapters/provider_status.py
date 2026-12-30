@@ -751,10 +751,10 @@ def bind_provider(country, references, config_dir=None):
 
         return NappExchange(os.environ.get("GOVAPI_UZ_NAPP_DIR")), PublicReadError, "NAPP crypto-exchange licence reissue"
     if country == "lr":
-        from adapters.liberia_award import LiberiaAward
+        from adapters.liberia_award import ARCHIVE_REFERENCE, LiberiaAward
 
         directory = os.environ.get("GOVAPI_LR_AWARD_DIR", "").strip()
-        if any(not re.fullmatch(r"[1-9][0-9]{0,19}", ref.strip()) for ref in references.values()):
+        if any(not ARCHIVE_REFERENCE.fullmatch(ref.strip()) for ref in references.values()):
             directory = setting("GOVAPI_LR_AWARD_DIR")
         return LiberiaAward(directory), PublicReadError, "Supplier in a Liberia PPCC award"
     if country == "lc":
@@ -1389,7 +1389,7 @@ class ProviderStatuses:
             if country == "lr":
                 from adapters.liberia_award import binding as liberia_binding
 
-                if "tender" in result:
+                if "observation" in result:
                     return {"country": country, "environment": "prod", "code": status_code(result["state"]),
                             "binding": liberia_binding(reference), "observation": result["observation"]}
                 return {"country": country, "environment": "prod", "code": status_code(result["state"]),
@@ -1562,7 +1562,10 @@ class ProviderStatuses:
         if country == "uz":
             output.update(source=result["source"], order_date=result["order_date"],
                           licence_issue_date=result["licence_issue_date"], retrieval=result["retrieval"])
-        if country == "lr" and "tender" in result:
+        if country == "lr" and "supplier_history" in result:
+            output.update(kind="Liberia PPCC supplier awards", source=result["source"], source_url=result["source_url"],
+                          retrieval=result["retrieval"], supplier_history=result["supplier_history"])
+        elif country == "lr" and "tender" in result:
             output.update(kind="Liberia PPCC tender", source=result["source"], source_url=result["source_url"],
                           retrieval=result["retrieval"], tender=result["tender"])
         elif country == "lr":
