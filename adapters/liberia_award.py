@@ -13,6 +13,7 @@ from adapters.submission_status import SubmissionStatusError
 from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
 from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_awards_key, liberia_tender_observation
 from public_case_watch import LIBERIA_UNPUBLISHED, liberia_terms_key
+from public_case_watch import LIBERIA_DECISION, liberia_decision_key
 from public_case_watch import liberia_supplier_key, liberia_supplier_observation
 from public_case_watch import LIBERIA_BUYER, LIBERIA_TENDER_STATES, liberia_buyer_filters, liberia_buyer_key
 from public_case_watch import liberia_deadline_matches
@@ -21,7 +22,7 @@ from public_case_watch import liberia_deadline_matches
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
 RESOURCE = "/ocds/services/release/mergereleases/"
 LIMIT = 2 * 1024 * 1024
-ARCHIVE_REFERENCE = re.compile(r"[1-9][0-9]{0,19}|supplier:[0-9]{1,20}|buyer:[0-9]{1,20}(?:\?[a-z0-9=&-]+)?")
+ARCHIVE_REFERENCE = re.compile(r"[1-9][0-9]{0,19}|(?:award|supplier):[0-9]{1,20}|buyer:[0-9]{1,20}(?:\?[a-z0-9=&-]+)?")
 FAIL = "The PPCC export does not contain the selected active award for exactly one named supplier."
 
 
@@ -118,6 +119,28 @@ def published_awards(release):
         suppliers = [{"id": row["id"], "name": row["name"]} for row in award["suppliers"]]
         yield {"id": award["id"], "status": award["status"], "date": award["date"],
                "suppliers": suppliers, "value": award["value"]}
+
+
+def read_decision(raw, number):
+    match = None
+    for release in archive_releases(raw):
+        tender_id = release["tender"]["id"]
+        verify_release(release, tender_id)
+        for award in release.get("awards", []):
+            if award["id"] != number:
+                continue
+            if match is not None:
+                raise ValueError("Ambiguous PPCC award ID.")
+            match = {"award_id": number, "tender_id": tender_id, "status": award["status"],
+                     "description": award.get("description"), "value": award["value"]}
+            details = {"date": award["date"], "suppliers": [
+                {"id": row["id"], "name": row["name"]} for row in award["suppliers"]]}
+            liberia_awards_key([{**details, "id": number, "status": award["status"], "value": award["value"]}])
+    if match is None:
+        raise ValueError("PPCC award not found.")
+    return {"state": LIBERIA_DECISION, "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
+            "retrieval": "public-archive", "decision": {**match, **details},
+            "observation": liberia_decision_key(match), "events": []}
 
 
 def read_buyer(raw, query):
@@ -235,6 +258,8 @@ class LiberiaAward:
     def status(self, reference):
         if ARCHIVE_REFERENCE.fullmatch(reference):
             try:
+                if reference.startswith("award:"):
+                    return read_decision(download_archive(), reference.split(":")[1])
                 if reference.startswith("buyer:"):
                     return read_buyer(download_archive(), reference)
                 if reference.startswith("supplier:"):
