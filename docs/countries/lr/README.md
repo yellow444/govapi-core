@@ -1,5 +1,11 @@
 # Liberia · PPCC tenders and supplier awards
 
+## Awards by supplier ID
+
+Map a local alias to `supplier:1195` in the Liberia status configuration, for example `{"lr":{"petro":"supplier:1195"}}`. Request `get_provider_status` with `country: lr` and `alias: petro`. Core reads the [2026 PPCC archive](https://data.open-contracting.org/en/publication/156/download?name=2026.jsonl.gz) and returns `supplier_history.awards` for the exact supplier ID. Each entry includes the tender and award IDs, status, date, suppliers and award value. An empty list means no matching awards in this archive.
+
+On 30 December 2026, PETRO TRADE INC (1195) had 10 active awards, including tender 49327, award 1670. Upgrade Bell before Core. Use a separate Bell database for this alias. The first poll records a baseline. Later changes appear in `list_notifications` under `changes.awards`, keyed by tender and award ID. A new award has a null old value.
+
 ## Public tender status
 
 Set the local status configuration to `{"lr":{"my-bid":"303292"}}` and start Core with `python serve.py --plugin plugins/lr.json --status-config /absolute/private/cases.json`. Call `get_provider_status(country="lr", alias="my-bid")` or select the alias in the browser. No PPCC login or saved award file is needed for a numeric tender number.

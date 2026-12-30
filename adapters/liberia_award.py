@@ -13,11 +13,13 @@ from adapters.submission_status import SubmissionStatusError
 from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
 from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_awards_key, liberia_tender_observation
 from public_case_watch import LIBERIA_UNPUBLISHED, liberia_terms_key
+from public_case_watch import liberia_supplier_key, liberia_supplier_observation
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
 RESOURCE = "/ocds/services/release/mergereleases/"
 LIMIT = 2 * 1024 * 1024
+ARCHIVE_REFERENCE = re.compile(r"[1-9][0-9]{0,19}|supplier:[0-9]{1,20}")
 FAIL = "The PPCC export does not contain the selected active award for exactly one named supplier."
 
 
@@ -35,7 +37,7 @@ def selector(reference):
 
 
 def binding(reference):
-    if not re.fullmatch(r"[1-9][0-9]{0,19}", reference):
+    if not ARCHIVE_REFERENCE.fullmatch(reference):
         selector(reference)
     return sha256(f"lr|{reference}".encode()).hexdigest()
 
@@ -77,26 +79,61 @@ def download_archive():
     return raw
 
 
-def find_tender(raw, number):
-    ocid = "ocds-dwjm7l-" + number
-    matched = None
+def archive_releases(raw):
     remaining = 128 * 1024 * 1024
     with gzip.GzipFile(fileobj=BytesIO(raw)) as archive:
         while line := archive.readline(LIMIT + 1):
             remaining -= len(line)
             if remaining < 0 or len(line) > LIMIT:
                 raise ValueError("PPCC archive size limit exceeded.")
-            release = json.loads(line)
-            tender = release["tender"]
-            if release["ocid"] != ocid and tender["id"] != number:
-                continue
-            if (matched is not None or release["ocid"] != ocid or tender["id"] != number
-                    or release["tag"] != ["compiled"] or release["initiationType"] != "tender"):
-                raise ValueError("Ambiguous PPCC tender.")
-            matched = release
+            yield json.loads(line)
+
+
+def verify_release(release, number):
+    if (release["ocid"] != "ocds-dwjm7l-" + number or release["tender"]["id"] != number
+            or release["tag"] != ["compiled"] or release["initiationType"] != "tender"):
+        raise ValueError("Invalid PPCC tender.")
+
+
+def find_tender(raw, number):
+    matched = None
+    for release in archive_releases(raw):
+        if release["ocid"] != "ocds-dwjm7l-" + number and release["tender"]["id"] != number:
+            continue
+        verify_release(release, number)
+        if matched is not None:
+            raise ValueError("Ambiguous PPCC tender.")
+        matched = release
     if matched is None:
         raise ValueError("Tender not found in the PPCC archive.")
     return matched
+
+
+def published_awards(release):
+    for award in release.get("awards", []):
+        suppliers = [{"id": row["id"], "name": row["name"]} for row in award["suppliers"]]
+        yield {"id": award["id"], "status": award["status"], "date": award["date"],
+               "suppliers": suppliers, "value": award["value"]}
+
+
+def read_supplier(raw, supplier):
+    awards = []
+    seen = set()
+    for release in archive_releases(raw):
+        number = release["tender"]["id"]
+        verify_release(release, number)
+        if number in seen:
+            raise ValueError("Ambiguous PPCC tender.")
+        seen.add(number)
+        for award in published_awards(release):
+            if any(row["id"] == supplier for row in award["suppliers"]):
+                awards.append({"tender_id": number, **award})
+    if not seen:
+        raise ValueError("Empty PPCC archive.")
+    value = liberia_supplier_key({"supplier_id": supplier, "awards": awards})
+    history = liberia_supplier_observation(value)
+    return {"state": history["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
+            "retrieval": "public-archive", "supplier_history": history, "observation": value, "events": []}
 
 
 def read_tender(release):
@@ -117,12 +154,7 @@ def read_tender(release):
         files.append(row["id"] + "@" + sha256(metadata).hexdigest())
     status = tender.get("status", LIBERIA_UNPUBLISHED)
     value = "|".join((number, status, deadline or "", ",".join(changes), ",".join(files))).replace(":", "_")
-    awards = []
-    for award in release.get("awards", []):
-        suppliers = [{"id": row["id"], "name": row["name"]} for row in award["suppliers"]]
-        awards.append({"id": award["id"], "status": award["status"], "date": award["date"],
-                       "suppliers": suppliers, "value": award["value"]})
-    value += "|" + liberia_awards_key(awards)
+    value += "|" + liberia_awards_key(list(published_awards(release)))
     buyer = release.get("buyer")
     budget = (release.get("planning") or {}).get("budget") or {}
     terms = {"buyer": None if buyer is None else {"id": buyer["id"], "name": buyer["name"]},
@@ -160,11 +192,13 @@ class LiberiaAward:
             raise ValueError("Set GOVAPI_LR_AWARD_DIR to an existing directory outside Git.")
 
     def status(self, reference):
-        if re.fullmatch(r"[1-9][0-9]{0,19}", reference):
+        if ARCHIVE_REFERENCE.fullmatch(reference):
             try:
+                if reference.startswith("supplier:"):
+                    return read_supplier(download_archive(), reference.split(":")[1])
                 return read_tender(find_tender(download_archive(), reference))
             except (OSError, EOFError, ValueError, KeyError, TypeError, AttributeError) as exc:
-                raise SubmissionStatusError("Could not verify the PPCC tender in the 2026 archive.") from exc
+                raise SubmissionStatusError("Could not verify the PPCC record in the 2026 archive.") from exc
         if self.directory is None:
             raise SubmissionStatusError("Set GOVAPI_LR_AWARD_DIR to read a pinned award.")
         fields = selector(reference)
