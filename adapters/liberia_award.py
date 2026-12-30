@@ -17,12 +17,14 @@ from public_case_watch import LIBERIA_DECISION, liberia_decision_key
 from public_case_watch import liberia_supplier_key, liberia_supplier_observation
 from public_case_watch import LIBERIA_BUYER, LIBERIA_TENDER_STATES, liberia_buyer_filters, liberia_buyer_key
 from public_case_watch import liberia_deadline_matches
+from public_case_watch import liberia_buyer_awards_key, liberia_buyer_awards_observation
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
 RESOURCE = "/ocds/services/release/mergereleases/"
 LIMIT = 2 * 1024 * 1024
-ARCHIVE_REFERENCE = re.compile(r"[1-9][0-9]{0,19}|(?:award|supplier):[0-9]{1,20}|buyer:[0-9]{1,20}(?:\?[a-z0-9=&-]+)?")
+ARCHIVE_REFERENCE = re.compile(r"[1-9][0-9]{0,19}|(?:award|supplier|buyer-awards):[0-9]{1,20}"
+                               r"|buyer:[0-9]{1,20}(?:\?[a-z0-9=&-]+)?")
 FAIL = "The PPCC export does not contain the selected active award for exactly one named supplier."
 
 
@@ -180,6 +182,33 @@ def read_buyer(raw, query):
             "observation": liberia_buyer_key({"query": query, "deadlines": deadlines}), "events": []}
 
 
+def read_buyer_awards(raw, buyer_id):
+    awards = []
+    tenders = set()
+    award_ids = set()
+    for release in archive_releases(raw):
+        number = release["tender"]["id"]
+        verify_release(release, number)
+        if number in tenders or not re.fullmatch(r"[1-9][0-9]{0,19}", number):
+            raise ValueError("Invalid or duplicate PPCC tender.")
+        tenders.add(number)
+        buyer = release["buyer"]["id"]
+        if not re.fullmatch(r"[0-9]{1,20}", buyer):
+            raise ValueError("Invalid PPCC buyer.")
+        for award in release.get("awards", []):
+            if award["id"] in award_ids:
+                raise ValueError("Ambiguous PPCC award ID.")
+            award_ids.add(award["id"])
+        if buyer == buyer_id:
+            awards.extend({"tender_id": number, **award} for award in published_awards(release))
+    if not tenders:
+        raise ValueError("Empty PPCC archive.")
+    value = liberia_buyer_awards_key({"buyer_id": buyer_id, "awards": awards})
+    history = liberia_buyer_awards_observation(value)
+    return {"state": history["status"], "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
+            "retrieval": "public-archive", "buyer_awards": history, "observation": value, "events": []}
+
+
 def read_supplier(raw, supplier):
     awards = []
     seen = set()
@@ -262,6 +291,8 @@ class LiberiaAward:
                     return read_decision(download_archive(), reference.split(":")[1])
                 if reference.startswith("buyer:"):
                     return read_buyer(download_archive(), reference)
+                if reference.startswith("buyer-awards:"):
+                    return read_buyer_awards(download_archive(), reference.split(":")[1])
                 if reference.startswith("supplier:"):
                     return read_supplier(download_archive(), reference.split(":")[1])
                 return read_tender(find_tender(download_archive(), reference))

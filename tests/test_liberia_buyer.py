@@ -2,7 +2,7 @@ import gzip
 import json
 import unittest
 
-from adapters.liberia_award import read_buyer
+from adapters.liberia_award import read_buyer, read_buyer_awards
 
 
 def release(number, deadline, buyer="1005"):
@@ -13,6 +13,25 @@ def release(number, deadline, buyer="1005"):
 
 
 class BuyerSearchTests(unittest.TestCase):
+    def test_buyer_awards(self):
+        rows = [release("1", None), release("2", None), release("3", None, "1006")]
+        award = {"id": "7", "status": "active", "date": "2026-01-01T00:00:00Z",
+                 "value": {"amount": 10, "currency": "USD"}, "suppliers": [{"id": "5", "name": "Supplier"}]}
+        rows[0]["awards"] = [dict(award, id="8"), award]
+        rows[2]["awards"] = [dict(award, id="9")]
+
+        def search(buyer):
+            raw = gzip.compress("\n".join(map(json.dumps, rows)).encode())
+            return read_buyer_awards(raw, buyer)["buyer_awards"]["awards"]
+
+        self.assertEqual([(a["tender_id"], a["id"]) for a in search("1005")], [("1", "7"), ("1", "8")])
+        self.assertEqual(search("100"), [])
+        rows[1]["awards"] = [award]
+        with self.assertRaises(ValueError):
+            search("1005")
+        with self.assertRaises(ValueError):
+            read_buyer_awards(gzip.compress(b""), "1005")
+
     def test_filters(self):
         day = "2026-12-02"
         rows = [release("1", day + "T23:59:59Z"), release("2", None),

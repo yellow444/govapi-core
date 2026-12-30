@@ -99,6 +99,7 @@ from adapters.liberia_award import binding as liberia_binding
 from public_case_watch import LIBERIA_AWARD, LIBERIA_BUDGET_FIELDS, LIBERIA_PROCUREMENT_FIELDS, LIBERIA_SCOPE_FIELDS
 from public_case_watch import liberia_observation_times, liberia_tender_event
 from public_case_watch import LIBERIA_DECISION, liberia_buyer_event, liberia_decision_event, liberia_supplier_event
+from public_case_watch import liberia_buyer_awards_event
 from adapters.saint_lucia_fsra import binding as lc_insurer_binding, selector as lc_insurer_selector
 from public_case_watch import lc_observation
 from adapters.kuwait_cbk import binding as kw_company_binding
@@ -850,6 +851,9 @@ class Handler(BaseHTTPRequestHandler):
         if feed["country"] == "lr" and feed["items"] and feed["items"][0]["id"].startswith("ppcc-buyer:"):
             searches = {event["sequence"]: event for event in
                         (liberia_buyer_event(item["id"].split(":")[-1]) for item in feed["items"])}
+        if feed["country"] == "lr" and feed["items"] and feed["items"][0]["id"].startswith("ppcc-buyer-awards:"):
+            histories = {event["sequence"]: event for event in
+                         (liberia_buyer_awards_event(item["id"].split(":")[-1]) for item in feed["items"])}
         if feed["country"] == "lr" and feed["items"] and feed["items"][0]["id"].startswith("ppcc-supplier:"):
             histories = {event["sequence"]: event for event in
                          (liberia_supplier_event(item["id"].split(":")[-1]) for item in feed["items"])}
@@ -1009,13 +1013,16 @@ class Handler(BaseHTTPRequestHandler):
                         }
                     notifications.append({"alias": alias, **event, "changes": changes,
                                           "observed_at": item["received_at"]})
-                elif source == "ppcc-supplier":
-                    event = liberia_supplier_event(value)
+                elif source in ("ppcc-supplier", "ppcc-buyer-awards"):
+                    event = histories[int(value.split(".", 1)[0])]
                     previous = histories.get(event["sequence"] - 1)
                     changes = {}
                     if previous is not None:
-                        before = {row["tender_id"] + "/" + row["id"]: row for row in previous["awards"]}
-                        after = {row["tender_id"] + "/" + row["id"]: row for row in event["awards"]}
+                        def key(row):
+                            return row["id"] if source == "ppcc-buyer-awards" else row["tender_id"] + "/" + row["id"]
+
+                        before = {key(row): row for row in previous["awards"]}
+                        after = {key(row): row for row in event["awards"]}
                         changes = {key: {"old": before.get(key), "new": after.get(key)}
                                    for key in sorted(before.keys() | after.keys()) if before.get(key) != after.get(key)}
                     notifications.append({"alias": alias, **event, "changes": {"awards": changes} if changes else {},
@@ -1365,7 +1372,8 @@ class BellExport:
         elif country in ("gm", "kh", "sc", "lc", "az", "ae", "bd", "bh", "cn", "bt", "ki", "gh", "kg", "li", "ma", "mn", "mo", "ng", "lr", "xk", "bs", "uz", "sz", "mh", "tl", "sn", "gd", "bf"):
             allowed_envs = ("prod",)
             if country == "lr" and feed.get("items") and all(
-                    isinstance(item, dict) and str(item.get("id")).startswith(("ppcc-tender:", "ppcc-supplier:", "ppcc-decision:", "ppcc-buyer:"))
+                    isinstance(item, dict) and str(item.get("id")).startswith(
+                        ("ppcc-tender:", "ppcc-supplier:", "ppcc-decision:", "ppcc-buyer:", "ppcc-buyer-awards:"))
                     for item in feed["items"]):
                 if any(feed.get(k) != v for k, v in public_attribution(country, "prod", feed["items"]).items()):
                     raise ValueError("Expected the attributed PPCC archive.")
@@ -1550,6 +1558,7 @@ class BellExport:
         seen_ids = set()
         gebiz_widths = {}
         decision_tender = None
+        award_tenders = {}
         for item in feed["items"]:
             if not isinstance(item, dict):
                 raise ValueError("Invalid Bell archive entry.")
@@ -1904,6 +1913,17 @@ class BellExport:
                         or item.get("subject") != subject or saved["sequence"] in seen_ids):
                     raise ValueError("Invalid PPCC buyer observation.")
                 seen_ids.add(saved["sequence"])
+            elif country == "lr" and reference.strip().startswith("buyer-awards:"):
+                prefix, alias, key = item["id"].split(":")
+                saved = liberia_buyer_awards_event(key)
+                subject = f"{alias} · {saved['status']}"
+                if (prefix != "ppcc-buyer-awards" or pair[0] != alias or "buyer-awards:" + saved["buyer_id"] != reference.strip()
+                        or item.get("subject") != subject or saved["sequence"] in seen_ids):
+                    raise ValueError("Invalid PPCC buyer awards observation.")
+                seen_ids.add(saved["sequence"])
+                for award in saved["awards"]:
+                    if award_tenders.setdefault(award["id"], award["tender_id"]) != award["tender_id"]:
+                        raise ValueError("The PPCC decision changed tender.")
             elif country == "lr" and reference.strip().startswith("supplier:"):
                 prefix, alias, key = item["id"].split(":")
                 saved = liberia_supplier_event(key)
