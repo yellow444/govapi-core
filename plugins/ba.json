@@ -3,12 +3,12 @@
   "id": "ba",
   "country": "Bosnia and Herzegovina",
   "platform": "e-Nabavke · public procurement",
-  "summary": "Read award and termination notices or lot contracts and track changes to one fixed record.",
+  "summary": "Read procedure status, bid times and outcome notices, or check a single notice or lot contract.",
   "bell": true,
   "status_adapter": "ejn-award-notice",
   "fields": {"notice": "Fictional notice label for the local demo"},
   "steps": [
-    {"title": "Find the record", "detail": "Use the public record ID for a fixed alias. Prefix termination notices with termination: and lot contracts with contract:.", "source": "Public procurement portal", "url": "https://next.ejn.gov.ba/en"},
+    {"title": "Find the record", "detail": "Use procedure:2797208 for a procedure, a bare ID for an award notice, termination: for a termination notice or contract: for a lot contract.", "source": "Public procurement portal", "url": "https://next.ejn.gov.ba/en"},
     {"title": "Read the record", "detail": "Select public-example to see one published notice, or choose your local alias. Bell tracks changes to a fixed record ID. Times are in UTC.", "source": "Public Procurement Agency OpenAPI", "url": "https://open.ejn.gov.ba/docs/index.html"}
   ]
 }

@@ -813,7 +813,14 @@ providerForm.addEventListener("submit", async event => {
     }
     if (profile.id === "ba" && data.record_id) {
       providerResult.textContent += " · Record " + data.record_id + " · Updated " + data.last_updated;
-      if (data.contract_date) {
+      if (data.procedure_status) {
+        providerResult.textContent += " · " + data.procedure_status
+          + " · Submission deadline " + (data.submission_deadline ?? "not published")
+          + " · Bid opening " + (data.bid_opening ?? "not published");
+        for (const notice of data.outcome_notices) {
+          providerResult.textContent += " · " + notice.status + " " + notice.record_id + " · " + notice.announced;
+        }
+      } else if (data.contract_date) {
         providerResult.textContent += " · Contract " + data.contract_date + " · Value " + data.value
           + " · Authority " + data.contracting_authority_id + " · Supplier group " + data.supplier_group_id;
       } else {

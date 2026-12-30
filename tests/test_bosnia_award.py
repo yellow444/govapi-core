@@ -70,3 +70,27 @@ class AwardNoticeTests(TestCase):
             with self.assertRaises(ValueError):
                 self.reader.status("27 or Id gt 0")
             read.assert_not_called()
+
+    def test_procedure_keeps_all_outcomes_in_stable_order(self):
+        procedure = {"Id": 15, "Status": "PostAnnounced", "LastUpdated": self.row["LastUpdated"]}
+        notice = {"Id": 16, "ProcedureId": 15, "ApplicationDeadlineDateTime": self.row["Announced"],
+                  "BidOpeningDateTime": None}
+        awards = [self.row, dict(self.row, Id=9)]
+        pages = [{"value": rows} for rows in ([procedure], [notice], awards, [self.row])]
+        with patch("adapters.bosnia_award.public_json", side_effect=pages) as read:
+            result = self.reader.status("procedure:15", watch=True)
+            self.assertEqual(result["procedure_status"], "PostAnnounced")
+            self.assertEqual(result["submission_deadline"], "2020-08-01T23:00:00.0000000Z")
+            self.assertIsNone(result["bid_opening"])
+            self.assertEqual([(x["kind"], x["record_id"]) for x in result["outcome_notices"]],
+                             [("award", "9"), ("award", "27"), ("termination", "27")])
+            self.assertEqual([parse_qs(urlsplit(c.args[1]).query)["$filter"][0] for c in read.call_args_list],
+                             ["Id eq 15"] + ["ProcedureId eq 15"] * 3)
+        awards.reverse()
+        with patch("adapters.bosnia_award.public_json", side_effect=pages):
+            self.assertEqual(self.reader.status("procedure:15"), result)
+        for bad in ({"value": [self.row, self.row]}, {"value": [dict(self.row, ProcedureId=16)]},
+                    {"value": [], "@odata.nextLink": "/more"}, {"value": [self.row] * 101}):
+            with self.subTest(bad=bad), patch("adapters.bosnia_award.public_json", side_effect=pages[:2] + [bad, pages[3]]):
+                with self.assertRaises(SubmissionStatusError):
+                    self.reader.status("procedure:15")
