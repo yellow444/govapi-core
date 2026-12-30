@@ -10,6 +10,20 @@ The public run returned `Inadmissible (edition 2025-03-28)`. It establishes the 
 
 An existing community application, PETINDER, also helps people discover petitions. The portal lists the project as a reuse of public data. The listing describes its user interface and leaves its code license unspecified. [PETINDER listing](https://data.public.lu/en/reuses/petinder/)
 
+## Current stage on the petitions portal
+
+Use the same local setup with `{"lu":{"my-petition":"live:3587"}}` and call `get_provider_status(country="lu", alias="my-petition")`. A bare number still reads the dated CSV. The live lookup checks the number in the page title and requires the desktop and mobile stage labels to agree when both appear. Missing, conflicting or unknown labels stop the lookup.
+
+The supported stages are collecting signatures, threshold not reached, verifying signatures and discussed in public debate. [3587](https://www.petitiounen.lu/fr/petition/3587) showed **Threshold not reached** and [4352](https://www.petitiounen.lu/fr/petition/4352) showed **Collecting signatures**. Both displayed step 2 of 4.
+
+With Core running, use Bell from its checkout. Keep a separate archive per alias and petition number.
+
+```sh
+python bell.py --public-case lu --reference my-petition --organization office --environment prod --db /private/petition.sqlite --output /private/petition.json
+```
+
+Bell records the first observation and subsequent changes to the stage label. The observation time is local to the check. Connect the feed to Core with `--bell-feed` and call `list_notifications(country="lu", reference="my-petition")`.
+
 ## Cross-border VAT registration
 
 A supplier can check a customer through the Commission’s VIES service in Core or MCP. The guide includes a free hosted TEST example and setup for the supplier’s own transaction. [Check a counterparty’s VAT registration](../VIES.md)

@@ -71,13 +71,14 @@ from public_case_watch import ss_event
 from adapters.cameroon_procurement import binding as cm_binding
 from public_case_watch import cm_changes, cm_event
 from adapters.bosnia_award import binding as ba_binding, selector as ba_selector
+from adapters.luxembourg_petitions import binding as lu_binding
 from adapters.djibouti_cnmp import binding as dj_binding
 from public_case_watch import check_cnmp_identity, cnmp_event
 from public_case_watch import ba_event
 from public_case_watch import gebiz_event
 from adapters.singapore_gebiz import binding as gebiz_binding
 from public_case_watch import gw_event
-from public_case_watch import DATED_SOURCES, dated_event
+from public_case_watch import SEQUENCED_SOURCES, sequenced_event
 from adapters.brunei_judgments import binding as bn_binding
 from adapters.san_marino_land import binding as sm_binding
 from adapters.jamaica_gojep import binding as jm_binding
@@ -940,8 +941,8 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, **cnmp_event(value), "observed_at": item["received_at"]})
                 elif source == "ejn":
                     notifications.append({"alias": alias, **ba_event(value), "observed_at": item["received_at"]})
-                elif source == DATED_SOURCES.get(feed["country"]):
-                    notifications.append({"alias": alias, **dated_event(feed["country"], value), "observed_at": item["received_at"]})
+                elif source == SEQUENCED_SOURCES.get(feed["country"]):
+                    notifications.append({"alias": alias, **sequenced_event(feed["country"], value), "observed_at": item["received_at"]})
                 elif source == "openpermits":
                     notifications.append({"alias": alias, **be_event(value), "observed_at": item["received_at"]})
                 elif source == "intic":
@@ -1145,7 +1146,7 @@ def feap_observation(value):
 class BellExport:
     """Read Bell's atomic export, binding it to the initial country, organization and environment."""
 
-    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, ki_provider=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None, mdex=None, qa_provider=None, wipo_providers=None, sl_provider=None, lb_provider=None, ni_provider=None, gw_provider=None, mz_provider=None, be_provider=None, hk_provider=None, jm_provider=None, sm_provider=None, ba_provider=None, sg_provider=None, bn_provider=None, dj_provider=None, ss_provider=None, cm_provider=None):
+    def __init__(self, path, myinvois_pilot=None, jp_references=None, io_pilot=None, rs_references=None, sef_pilot=None, no_pilot=None, kr_references=None, bo_provider=None, sfec_pilot=None, nav_provider=None, ng_provider=None, cn_provider=None, rw_provider=None, bh_provider=None, anaf_pilot=None, ki_provider=None, gh_provider=None, mn_provider=None, bd_provider=None, pe_provider=None, cy_pilot=None, ma_provider=None, ssev_pilot=None, feap_pilot=None, mydata_pilot=None, ae_provider=None, ph_provider=None, taxcore_providers=None, la_provider=None, mo_provider=None, bj_pilot=None, cd_pilot=None, company_providers=None, to_provider=None, ne_provider=None, vc_provider=None, bt_provider=None, xk_provider=None, lr_provider=None, kg_provider=None, bs_provider=None, li_provider=None, uz_provider=None, mh_provider=None, sz_provider=None, kw_provider=None, lc_provider=None, az_provider=None, sc_provider=None, tn_provider=None, pl_provider=None, gm_provider=None, tl_provider=None, ls_provider=None, gd_provider=None, sn_provider=None, kh_provider=None, by_provider=None, ir_provider=None, us_provider=None, bf_provider=None, et_provider=None, ad_provider=None, mdex=None, qa_provider=None, wipo_providers=None, sl_provider=None, lb_provider=None, ni_provider=None, gw_provider=None, mz_provider=None, be_provider=None, hk_provider=None, jm_provider=None, sm_provider=None, ba_provider=None, sg_provider=None, bn_provider=None, dj_provider=None, ss_provider=None, cm_provider=None, lu_provider=None):
         self.path = path.resolve()
         if self.path.is_relative_to(WEB.parent):
             raise ValueError("Keep Bell exports outside the Core checkout.")
@@ -1211,6 +1212,7 @@ class BellExport:
         self.case_sources["cm"] = (cm_provider[3] if cm_provider else None, cm_binding)
         self.case_sources["dj"] = (dj_provider[3] if dj_provider else None, dj_binding)
         self.case_sources["ba"] = (ba_provider[3] if ba_provider else None, ba_binding)
+        self.case_sources["lu"] = (lu_provider[3] if lu_provider else None, lu_binding)
         self.sg_references = sg_provider[3] if sg_provider else None
         self.case_sources["gw"] = (gw_provider[3] if gw_provider else None, gw_binding)
         self.case_sources["mz"] = (mz_provider[3] if mz_provider else None, mz_binding)
@@ -1330,7 +1332,7 @@ class BellExport:
             attribution = public_attribution(country, environment, feed["items"])
             if not self.sg_references or not attribution or any(feed.get(k) != v for k, v in attribution.items()):
                 raise ValueError("Load the original GeBIZ alias and attributed archive.")
-        elif country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *DATED_SOURCES):
+        elif country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *SEQUENCED_SOURCES):
             allowed_envs = ("prod",)
             if (not feed.get("items") or
                     any(feed.get(k) != v for k, v in public_attribution(country, "prod", feed["items"]).items())):
@@ -1486,7 +1488,7 @@ class BellExport:
                 raise ValueError("Configure the local WIPO case alias for this archive.")
             if country == "gd" and references is None:
                 raise ValueError("Configure the selected GARFIN broker notice before opening its archive.")
-            if country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *DATED_SOURCES) and references is None:
+            if country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *SEQUENCED_SOURCES) and references is None:
                 raise ValueError("Configure the original public register alias.")
             if country == "ni" and references is None:
                 raise ValueError("Configure the original La Gaceta alias.")
@@ -1792,11 +1794,11 @@ class BellExport:
                         or item.get("subject") != subject):
                     raise ValueError("Invalid archived e-Nabavke observation.")
                 seen_ids.add(saved["sequence"])
-            elif country in DATED_SOURCES:
+            elif country in SEQUENCED_SOURCES:
                 prefix, alias, value = item["id"].split(":")
-                saved = dated_event(country, value)
+                saved = sequenced_event(country, value)
                 subject = f"{alias} · {saved['status']}"
-                if (prefix != DATED_SOURCES[country] or alias != pair[0] or saved["sequence"] in seen_ids
+                if (prefix != SEQUENCED_SOURCES[country] or alias != pair[0] or saved["sequence"] in seen_ids
                         or item.get("subject") != subject or
                         (country == "hk" and not matches_quarter(reference.strip(), saved["decision_date"]))):
                     raise ValueError("Invalid archived dated observation.")
@@ -2088,7 +2090,7 @@ class BellExport:
             raise ValueError("Incomplete GeBIZ observation sequence.")
         if gebiz_feed and [gebiz_widths[i] for i in sorted(seen_ids)] != sorted(gebiz_widths.values()):
             raise ValueError("GeBIZ history lost previously tracked fields.")
-        if country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *DATED_SOURCES) and seen_ids != set(range(1, len(items) + 1)):
+        if country in ("cm", "ss", "dj", "ba", "gw", "mz", "be", *SEQUENCED_SOURCES) and seen_ids != set(range(1, len(items) + 1)):
             raise ValueError("Incomplete public register observation sequence.")
         if country == "cm":
             history = sorted((cm_event(item["id"].split(":")[-1]) for item in items),
@@ -2399,7 +2401,7 @@ def main():
                                  bt_provider=provider_statuses.providers.get("bt"), mo_provider=provider_statuses.providers.get("mo"), ki_provider=provider_statuses.providers.get("ki"), gh_provider=provider_statuses.providers.get("gh"), mn_provider=provider_statuses.providers.get("mn"),
                                  bd_provider=provider_statuses.providers.get("bd"), pe_provider=provider_statuses.providers.get("pe"), cy_pilot=cy_pilot, ma_provider=provider_statuses.providers.get("ma"),
                                  la_provider=provider_statuses.providers.get("la"), ae_provider=provider_statuses.providers.get("ae"), ph_provider=provider_statuses.providers.get("ph"),
-                                 by_provider=provider_statuses.providers.get("by"), bf_provider=provider_statuses.providers.get("bf"), et_provider=provider_statuses.providers.get("et"), gd_provider=provider_statuses.providers.get("gd"), ad_provider=provider_statuses.providers.get("ad"), hk_provider=provider_statuses.providers.get("hk"), jm_provider=provider_statuses.providers.get("jm"), cm_provider=provider_statuses.providers.get("cm"), ss_provider=provider_statuses.providers.get("ss"), dj_provider=provider_statuses.providers.get("dj"), bn_provider=provider_statuses.providers.get("bn"), sg_provider=provider_statuses.providers.get("sg"), ba_provider=provider_statuses.providers.get("ba"), sm_provider=provider_statuses.providers.get("sm"), be_provider=provider_statuses.providers.get("be"), mz_provider=provider_statuses.providers.get("mz"), gw_provider=provider_statuses.providers.get("gw"), ni_provider=provider_statuses.providers.get("ni"), lb_provider=provider_statuses.providers.get("lb"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
+                                 by_provider=provider_statuses.providers.get("by"), bf_provider=provider_statuses.providers.get("bf"), et_provider=provider_statuses.providers.get("et"), gd_provider=provider_statuses.providers.get("gd"), ad_provider=provider_statuses.providers.get("ad"), hk_provider=provider_statuses.providers.get("hk"), jm_provider=provider_statuses.providers.get("jm"), cm_provider=provider_statuses.providers.get("cm"), ss_provider=provider_statuses.providers.get("ss"), dj_provider=provider_statuses.providers.get("dj"), bn_provider=provider_statuses.providers.get("bn"), sg_provider=provider_statuses.providers.get("sg"), ba_provider=provider_statuses.providers.get("ba"), lu_provider=provider_statuses.providers.get("lu"), sm_provider=provider_statuses.providers.get("sm"), be_provider=provider_statuses.providers.get("be"), mz_provider=provider_statuses.providers.get("mz"), gw_provider=provider_statuses.providers.get("gw"), ni_provider=provider_statuses.providers.get("ni"), lb_provider=provider_statuses.providers.get("lb"), sn_provider=provider_statuses.providers.get("sn"), tl_provider=provider_statuses.providers.get("tl"), sc_provider=provider_statuses.providers.get("sc"), lc_provider=provider_statuses.providers.get("lc"), az_provider=provider_statuses.providers.get("az"), mh_provider=provider_statuses.providers.get("mh"), sz_provider=provider_statuses.providers.get("sz"), kw_provider=provider_statuses.providers.get("kw"), uz_provider=provider_statuses.providers.get("uz"), li_provider=provider_statuses.providers.get("li"),
                                  lr_provider=provider_statuses.providers.get("lr"), kg_provider=provider_statuses.providers.get("kg"), bs_provider=provider_statuses.providers.get("bs"), xk_provider=provider_statuses.providers.get("xk"), to_provider=provider_statuses.providers.get("to"), vc_provider=provider_statuses.providers.get("vc"),
                                  company_providers={code: provider_statuses.providers.get(code) for code in ("pg", "sb")},
                                  bj_pilot=bj_pilot, ne_provider=provider_statuses.providers.get("ne"), cd_pilot=cd_pilot, taxcore_providers={code: provider_statuses.providers.get(code) for code in ("ws", "vu")})

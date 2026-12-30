@@ -984,6 +984,13 @@ class ProviderStatuses:
         if alias not in references:
             raise KeyError("Unknown local status alias.")
         reference = references[alias].strip()
+        if watch and country == "lu":
+            from adapters.luxembourg_petitions import binding as lu_binding
+
+            try:
+                record_binding = lu_binding(reference)
+            except ValueError:
+                raise KeyError("Select a fixed live petition number for Bell.") from None
         if watch and country == "ba":
             from adapters.bosnia_award import binding as ba_binding
 
@@ -1098,6 +1105,11 @@ class ProviderStatuses:
                         "code": status_code(CNMP_STATE),
                         "cnmp": cnmp_snapshot(reference, result["page"], result["state"], result["lots"])}
             return {"kind": kind, **result}
+        if country == "lu" and reference.startswith("live:"):
+            if watch:
+                return {"country": "lu", "environment": "prod", "binding": record_binding,
+                        "code": status_code(result["state"])}
+            return {"kind": "Chamber of Deputies · live petition", **result}
         if country == "ba":
             if watch:
                 return {"country": "ba", "environment": "prod", "binding": record_binding,

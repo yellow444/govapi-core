@@ -1,8 +1,9 @@
-"""Read the Chamber's dated publication of Luxembourg public petition states."""
+"""Read Luxembourg public petitions from the Chamber's portal or dated CSV."""
 from contextlib import closing
 import csv
 from datetime import datetime
 from functools import lru_cache
+from hashlib import sha256
 from http.client import HTTPException, HTTPSConnection
 import io
 import re
@@ -10,6 +11,7 @@ from urllib.parse import urlsplit
 
 from adapters.public_cases import EXAMPLE, one_record, public_json
 from adapters.submission_status import SubmissionStatusError
+from public_case_watch import LU_STAGES
 
 
 PUBLISHER = "Chambre des Députés du Grand-Duché de Luxembourg"
@@ -44,8 +46,57 @@ def edition(path, modified):
     return statuses
 
 
+def binding(reference):
+    if not re.fullmatch(r"live:[1-9][0-9]{0,9}", reference):
+        raise ValueError("Use live: followed by a public petition number.")
+    return sha256(f"lu|petition|{reference}".encode()).hexdigest()
+
+
+def parse_stage(html, number):
+    from bs4 import BeautifulSoup
+
+    page = BeautifulSoup(html, "html.parser")
+    titles = page.find_all("title")
+    if len(titles) != 1 or not titles[0].get_text(strip=True).startswith(f"Pétition n°{number} - "):
+        raise ValueError("Petition number mismatch.")
+    panels = page.select("petition-status-steps")
+    if len(panels) not in (1, 2):
+        raise ValueError("Missing or ambiguous petition stage.")
+    stages = set()
+    for panel in panels:
+        titles = panel.select("p.title")
+        if len(titles) != 1:
+            raise ValueError("Ambiguous petition stage.")
+        title = titles[0]
+        for hint in title.select("span.visually-hidden"):
+            hint.decompose()
+        stages.add(" ".join(title.get_text(" ", strip=True).split()))
+    if len(stages) != 1:
+        raise ValueError("Conflicting petition stages.")
+    return LU_STAGES[stages.pop()]
+
+
+def live_stage(number):
+    limit = 2 * 1024 * 1024
+    try:
+        with closing(HTTPSConnection("www.petitiounen.lu", timeout=15)) as connection:
+            connection.request("GET", f"/fr/petition/{number}", headers={"Accept": "text/html"})
+            with connection.getresponse() as response:
+                if response.status != 200 or response.headers.get_content_type() != "text/html":
+                    raise ValueError
+                raw = response.read(limit + 1)
+        if len(raw) > limit:
+            raise ValueError
+        return parse_stage(raw.decode("utf-8"), number)
+    except (ImportError, OSError, HTTPException, ValueError, KeyError, IndexError):
+        raise SubmissionStatusError("No verified current stage for this petition.") from None
+
+
 class LuxembourgPetition:
     def status(self, reference):
+        if reference.startswith("live:"):
+            binding(reference)
+            return {"state": live_stage(reference[5:]), "events": []}
         if reference != EXAMPLE and not re.fullmatch(r"[1-9][0-9]{0,9}", reference):
             raise ValueError("Use the published petition number.")
         data = public_json("data.public.lu", "/api/1/datasets/liste-des-petitions/")
