@@ -14,12 +14,14 @@ from public_case_watch import LIBERIA_AWARD, LIBERIA_SOURCE, liberia_award_times
 from public_case_watch import LIBERIA_ARCHIVE, LIBERIA_TENDER_SOURCE, liberia_awards_key, liberia_tender_observation
 from public_case_watch import LIBERIA_UNPUBLISHED, liberia_terms_key
 from public_case_watch import liberia_supplier_key, liberia_supplier_observation
+from public_case_watch import LIBERIA_BUYER, LIBERIA_TENDER_STATES, liberia_buyer_filters, liberia_buyer_key
+from public_case_watch import liberia_deadline_matches
 
 
 ORIGIN = "https://eprocurement.ppcc.gov.lr"
 RESOURCE = "/ocds/services/release/mergereleases/"
 LIMIT = 2 * 1024 * 1024
-ARCHIVE_REFERENCE = re.compile(r"[1-9][0-9]{0,19}|supplier:[0-9]{1,20}")
+ARCHIVE_REFERENCE = re.compile(r"[1-9][0-9]{0,19}|supplier:[0-9]{1,20}|buyer:[0-9]{1,20}(?:\?[a-z0-9=&-]+)?")
 FAIL = "The PPCC export does not contain the selected active award for exactly one named supplier."
 
 
@@ -37,7 +39,9 @@ def selector(reference):
 
 
 def binding(reference):
-    if not ARCHIVE_REFERENCE.fullmatch(reference):
+    if reference.startswith("buyer:"):
+        liberia_buyer_filters(reference)
+    elif not ARCHIVE_REFERENCE.fullmatch(reference):
         selector(reference)
     return sha256(f"lr|{reference}".encode()).hexdigest()
 
@@ -114,6 +118,43 @@ def published_awards(release):
         suppliers = [{"id": row["id"], "name": row["name"]} for row in award["suppliers"]]
         yield {"id": award["id"], "status": award["status"], "date": award["date"],
                "suppliers": suppliers, "value": award["value"]}
+
+
+def read_buyer(raw, query):
+    filters = liberia_buyer_filters(query)
+    tenders = []
+    seen = set()
+    for release in archive_releases(raw):
+        tender = release["tender"]
+        number = tender["id"]
+        verify_release(release, number)
+        if number in seen or not re.fullmatch(r"[1-9][0-9]{0,19}", number):
+            raise ValueError("Invalid or duplicate PPCC tender.")
+        seen.add(number)
+        buyer = release["buyer"]
+        if not re.fullmatch(r"[0-9]{1,20}", buyer["id"]):
+            raise ValueError("Invalid PPCC buyer.")
+        if buyer["id"] != filters["buyer_id"]:
+            continue
+        category = tender["mainProcurementCategory"]
+        status = tender.get("status")
+        if category not in ("goods", "services", "works") or status not in (*LIBERIA_TENDER_STATES, None):
+            raise ValueError("Invalid PPCC tender classification.")
+        period = tender.get("tenderPeriod")
+        deadline = None if period is None else period.get("endDate")
+        if not liberia_deadline_matches(filters, deadline):
+            continue
+        if status != filters.get("status", status) or category != filters.get("category", category):
+            continue
+        tenders.append({"tender_id": number, "title": tender["title"], "buyer_name": buyer["name"].strip(),
+                        "status": status, "category": category, "deadline": deadline})
+    if not seen:
+        raise ValueError("Empty PPCC archive.")
+    tenders.sort(key=lambda row: row["tender_id"])
+    deadlines = {row["tender_id"]: row["deadline"] for row in tenders}
+    return {"state": LIBERIA_BUYER, "source": LIBERIA_TENDER_SOURCE, "source_url": LIBERIA_ARCHIVE,
+            "retrieval": "public-archive", "buyer_search": {"filters": filters, "tenders": tenders},
+            "observation": liberia_buyer_key({"query": query, "deadlines": deadlines}), "events": []}
 
 
 def read_supplier(raw, supplier):
@@ -194,6 +235,8 @@ class LiberiaAward:
     def status(self, reference):
         if ARCHIVE_REFERENCE.fullmatch(reference):
             try:
+                if reference.startswith("buyer:"):
+                    return read_buyer(download_archive(), reference)
                 if reference.startswith("supplier:"):
                     return read_supplier(download_archive(), reference.split(":")[1])
                 return read_tender(find_tender(download_archive(), reference))
