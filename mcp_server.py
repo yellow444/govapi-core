@@ -370,7 +370,9 @@ def create_server(port):
             output.update(number=status["number"], source_url=status["source_url"], lots=status["lots"])
         if country == "ba":
             fields = ("record_id", "last_updated", "publication_date", "announced", "number", "procedure_id",
-                      "contract_date", "contracting_authority_id", "supplier_group_id", "value")
+                      "contract_date", "contracting_authority_id", "supplier_group_id", "value",
+                      "procedure_status", "procurement_notice_id", "submission_deadline", "bid_opening",
+                      "outcome_notices")
             output.update({key: status[key] for key in fields if key in status})
         if country in ("cn", "gy", "hr", "sm"):
             output["publication_date"] = status["publication_date"]

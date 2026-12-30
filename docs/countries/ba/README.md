@@ -5,12 +5,23 @@ The Public Procurement Agency publishes award notices, termination notices and l
 Run `python serve.py --plugin plugins/ba.json` and choose **public-example** for a recent award notice. For a fixed record, save a JSON file outside the checkout and pass its absolute path with `--status-config`.
 
 ```json
-{"ba":{"my-award":"187569","my-termination":"termination:37310","my-contract":"contract:1039716"}}
+{"ba":{"my-procedure":"procedure:2797208","my-award":"187569","my-termination":"termination:37310","my-contract":"contract:1039716"}}
 ```
 
 Use the record ID from the relevant resource. A bare ID selects an award. For a one-time notice lookup you can also use its complete number, such as `269-7-1-121-5-110/26` or `termination:16475-1-1-91-4-177/26`. Bell requires a fixed numeric record ID. A procedure ID identifies a different resource.
 
 Select the alias in Core or call `get_provider_status(country="ba", alias="my-termination")` through [local MCP](../../../MCP.md). Notices include publication time, procedure ID and notice number. Contracts include the recorded date, value and IDs of the authority and supplier group. The response supplies no currency or execution status. Times are UTC. A termination notice does not explain the reason.
+
+## Read a procedure
+
+Call `get_provider_status(country="ba", alias="my-procedure")`. Core reads `ProceduresBase` by ID and matches the procurement, award and termination notices by `ProcedureId`. The response includes `procedure_status`, `procurement_notice_id`, `submission_deadline`, `bid_opening` and `outcome_notices`. Times are UTC. A null time means the source left that field empty.
+
+Core requires one procurement notice and complete results of up to 100 notices per outcome type. An empty outcome list means neither register returned a match. Each outcome retains its kind, ID, number, publication time and last update. A single procedure can have both kinds.
+
+| Procedure | Status | Submission deadline (UTC) | Opening (UTC) | Published outcomes |
+| --- | --- | --- | --- | --- |
+| 2797208 | PostAnnounced | 2026-11-17 09:00 | 2026-11-17 09:30 | Award 187569 |
+| 2767307 | PostAnnounced | 2026-11-03 13:00 | 2026-11-03 14:00 | Termination 37310 and award 187561 |
 
 ## Watch a record
 
@@ -22,4 +33,4 @@ python bell.py --public-case ba --reference my-termination --organization office
 
 The first successful read establishes a baseline. Repeat the command to record changes in the returned fields, including the full update timestamp. An update timestamp alone does not establish what changed. A failed read leaves the last observation intact. Restart Core with the same configuration and `--bell-feed /private/termination.json` to read the archive with `list_notifications(country="ba", reference="my-termination")`.
 
-The three example records were checked on December 27, 2026. Repeating each check added no duplicate. [Agency contract](https://open.ejn.gov.ba/docs/v1/swagger.json) · [Regional comparison](../BALKAN_PROCUREMENT.md)
+For a procedure, use `my-procedure` and a separate database and export. Bell compares the procedure status, update time, procurement notice ID, both bid times and all outcome notices. Each history entry contains the full snapshot. [Agency contract](https://open.ejn.gov.ba/docs/v1/swagger.json) · [Regional comparison](../BALKAN_PROCUREMENT.md)
