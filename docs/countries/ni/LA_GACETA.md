@@ -19,7 +19,9 @@ The [edition link](https://www.lagaceta.gob.ni/ediciones?search=29%2F05%2F2026) 
 
 ## Bell comparison
 
-Use the registration number as the key. Store the first successful read as a baseline. Compare the status, issue number, publication date and errata field after trimming whitespace. Keep the publication date separate from the observation time. A dash means the row lists no correction.
+Core reads `intake_date` and `procedure_type` from the exact registration row. It follows the official edition search link and requires one result. The linked issue and date appear as `edition_issue` and `edition_date`. The flags `issue_mismatch` and `date_mismatch` compare these values with the registration row independently. For 2026-M1661 both flags were false. Missing or ambiguous editions stop the read.
+
+Bell compares these values alongside the status, issue, publication date and errata. A corrected discrepancy creates another observation. Older entries retain their original values and show null for the added fields. A dash means the row lists no correction.
 
 For a missing or ambiguous match, failed request or changed table layout, retain the last valid snapshot and retry. Flag only confirmed field changes. Both reads agreed. Live transitions and private delivery remain unverified. Confirm automated access terms before scheduling checks.
 

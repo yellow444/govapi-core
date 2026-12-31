@@ -1563,8 +1563,10 @@ class ProviderStatuses:
             output.update((key, result[key]) for key in ("award", "contract", "contract_source_url", "source",
                                                          "source_url", "retrieval", "environment"))
         if country == "ni":
+            from public_case_watch import NI_DETAILS
+
             output.update((key, result[key]) for key in ("issue", "publication_date", "errata", "source",
-                                                         "source_url", "retrieval", "environment"))
+                                                         "source_url", "retrieval", "environment", *NI_DETAILS))
         if country == "lb":
             output.update((key, result[key]) for key in ("published_history", "source", "source_url", "retrieval", "environment"))
         if country == "ad":

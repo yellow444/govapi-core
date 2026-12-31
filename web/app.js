@@ -833,6 +833,12 @@ providerForm.addEventListener("submit", async event => {
         providerResult.textContent += " · Notice " + data.number + " · Procedure " + data.procedure_id;
       }
     }
+    if (profile.id === "ni" && data.intake_date) {
+      providerResult.textContent += " · Received " + data.intake_date + " · Procedure " + data.procedure_type
+        + " · Issue " + data.issue + " · Edition " + data.edition_issue + " (" + data.edition_date + ")";
+      if (data.issue_mismatch) providerResult.textContent += " · Issue mismatch";
+      if (data.date_mismatch) providerResult.textContent += " · Date mismatch";
+    }
     if (data.publication_date) {
       const label = profile.id === "ba" ? " · Published (UTC) " : " · Publication date ";
       providerResult.textContent += label + data.publication_date;
