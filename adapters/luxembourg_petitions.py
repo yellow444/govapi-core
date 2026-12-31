@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from adapters.public_cases import EXAMPLE, one_record, public_json
 from adapters.submission_status import SubmissionStatusError
-from public_case_watch import LU_STAGES
+from public_case_watch import LU_STAGES, petition_observation, status_code
 
 
 PUBLISHER = "Chambre des Députés du Grand-Duché de Luxembourg"
@@ -52,7 +52,41 @@ def binding(reference):
     return sha256(f"lu|petition|{reference}".encode()).hexdigest()
 
 
-def parse_stage(html, number):
+def signature_count(text):
+    if not re.fullmatch(r"[0-9]+|[0-9]{1,3}(?:\s[0-9]{3})+", text):
+        raise ValueError("Invalid petition count.")
+    return int("".join(text.split()))
+
+
+def parse_signatures(panel, stage):
+    def field(selector):
+        matches = panel.select(selector)
+        if len(matches) != 1:
+            raise ValueError("Ambiguous petition counts.")
+        return matches[0].get_text(" ", strip=True)
+
+    label = field("p.label")
+    current = field(".current-value")
+    maximum = field(".max-value")
+    if not maximum.startswith("/"):
+        raise ValueError("Missing petition threshold.")
+    count = signature_count(current)
+    threshold = signature_count(maximum[1:].strip())
+    if stage in ("Collecting signatures", "Verifying signatures") and label == "Signatures enregistrées":
+        return count, None, threshold
+    if stage in ("Threshold not reached", "Discussed in public debate") and label in (
+            "Signatures comptabilisées", "Signatures validées"):
+        summary = field("p.text")
+        match = re.search(r"\b([0-9]+) signatures? (?:sont|est) valides?\b", summary)
+        if match:
+            valid = int(match[1])
+            if valid > count or (label == "Signatures validées" and valid != count):
+                raise ValueError("Inconsistent valid signature count.")
+            return None, valid, threshold
+    raise ValueError("Unverified signature type.")
+
+
+def parse_petition(html, number):
     from bs4 import BeautifulSoup
 
     page = BeautifulSoup(html, "html.parser")
@@ -73,10 +107,32 @@ def parse_stage(html, number):
         stages.add(" ".join(title.get_text(" ", strip=True).split()))
     if len(stages) != 1:
         raise ValueError("Conflicting petition stages.")
-    return LU_STAGES[stages.pop()]
+    stage = LU_STAGES[stages.pop()]
+    dates = {}
+    for label in page.select("p.key-information-label"):
+        key = {"Date de dépôt": "filing_date",
+               "Ouverture de la collecte de signatures": "collection_start"}.get(label.get_text(strip=True))
+        if key:
+            value = label.find_next_sibling()
+            if not value or "key-information-value" not in value.get("class", []):
+                raise ValueError("Missing petition date.")
+            day = datetime.strptime(value.get_text(strip=True), "%d/%m/%Y").date().isoformat()
+            if dates.setdefault(key, day) != day:
+                raise ValueError("Conflicting petition dates.")
+    signatures = page.select("petition-signatures-details")
+    if len(signatures) != len(panels):
+        raise ValueError("Incomplete petition details.")
+    counts = {parse_signatures(panel, stage) for panel in signatures}
+    if len(counts) != 1:
+        raise ValueError("Conflicting signature counts.")
+    electronic, valid, threshold = counts.pop()
+    result = {"state": stage, **dates, "electronic_signatures": electronic,
+              "valid_signatures": valid, "threshold": threshold, "events": []}
+    petition_observation(status_code(stage), result)
+    return result
 
 
-def live_stage(number):
+def live_petition(number):
     limit = 2 * 1024 * 1024
     try:
         with closing(HTTPSConnection("www.petitiounen.lu", timeout=15)) as connection:
@@ -87,7 +143,7 @@ def live_stage(number):
                 raw = response.read(limit + 1)
         if len(raw) > limit:
             raise ValueError
-        return parse_stage(raw.decode("utf-8"), number)
+        return parse_petition(raw.decode("utf-8"), number)
     except (ImportError, OSError, HTTPException, ValueError, KeyError, IndexError):
         raise SubmissionStatusError("No verified current stage for this petition.") from None
 
@@ -96,7 +152,7 @@ class LuxembourgPetition:
     def status(self, reference):
         if reference.startswith("live:"):
             binding(reference)
-            return {"state": live_stage(reference[5:]), "events": []}
+            return live_petition(reference[5:])
         if reference != EXAMPLE and not re.fullmatch(r"[1-9][0-9]{0,9}", reference):
             raise ValueError("Use the published petition number.")
         data = public_json("data.public.lu", "/api/1/datasets/liste-des-petitions/")

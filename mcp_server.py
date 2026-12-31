@@ -182,6 +182,10 @@ def create_server(port):
         status = get_local(port, "/api/provider-status?" + query, timeout={"lr": 60, "cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20),
                            max_response=SG_RESPONSE if country == "sg" else MAX_RESPONSE)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "lu" and "filing_date" in status:
+            from public_case_watch import LU_FIELDS
+
+            output.update((key, status[key]) for key in LU_FIELDS)
         if country == "gb" and status["kind"] == "FSA public food hygiene rating":
             output.update((key, status[key]) for key in (
                 "scheme", "rating_value", "rating_date", "new_rating_pending", "read_at",
