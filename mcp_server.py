@@ -123,7 +123,7 @@ def create_server(port):
                                "fi", "fm", "fr", "gb", "gd", "ge", "gh", "gm", "gr", "gy", "hk", "hn", "hr", "hu", "id", "ie",
                                "il", "in", "ir", "is", "it", "jm", "jo", "jp", "ke", "kg", "kh", "ki", "kp", "kr", "kw", "kz",
                                "la", "lb", "lc", "li", "lk", "lr", "ls", "lt", "lu", "lv", "ma", "mc", "md", "me", "mg", "mh",
-                               "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "nl", "no",
+                               "mk", "mn", "mo", "mt", "mu", "mv", "mw", "mx", "my", "mz", "na", "ne", "ng", "ni", "nl", "no",
                                "np", "nz", "oa", "om", "pa", "pe", "pg", "ph", "pk", "pl", "pt", "pw", "qa", "ro", "rs", "ru",
                                "rw", "sb", "sc", "se", "sg", "si", "sk", "sl", "sm", "sn", "so", "ss", "st", "sy", "sz", "th", "tj",
                                "tl", "tm", "tn", "to", "tr", "tt", "tv", "tw", "tz", "ua", "ug", "us", "uy", "uz", "vc",
@@ -182,6 +182,10 @@ def create_server(port):
         status = get_local(port, "/api/provider-status?" + query, timeout={"lr": 60, "cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20),
                            max_response=SG_RESPONSE if country == "sg" else MAX_RESPONSE)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "ni":
+            from public_case_watch import NI_DETAILS
+
+            output.update((key, status[key]) for key in ("issue", "publication_date", "errata", *NI_DETAILS))
         if country == "lu" and "filing_date" in status:
             from public_case_watch import LU_FIELDS
 
