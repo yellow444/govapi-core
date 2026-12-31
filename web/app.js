@@ -811,6 +811,12 @@ providerForm.addEventListener("submit", async event => {
           + row.amount + " " + row.currency + " · " + row.award_date;
       }
     }
+    if (profile.id === "lu" && data.filing_date) {
+      providerResult.textContent += " · Filed " + data.filing_date + " · Collection started " + data.collection_start
+        + " · Electronic signatures " + (data.electronic_signatures ?? "not published")
+        + " · Valid signatures " + (data.valid_signatures ?? "not published")
+        + " · Threshold " + data.threshold;
+    }
     if (profile.id === "ba" && data.record_id) {
       providerResult.textContent += " · Record " + data.record_id + " · Updated " + data.last_updated;
       if (data.procedure_status) {

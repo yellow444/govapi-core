@@ -16,13 +16,20 @@ Use the same local setup with `{"lu":{"my-petition":"live:3587"}}` and call `get
 
 The supported stages are collecting signatures, threshold not reached, verifying signatures and discussed in public debate. [3587](https://www.petitiounen.lu/fr/petition/3587) showed **Threshold not reached** and [4352](https://www.petitiounen.lu/fr/petition/4352) showed **Collecting signatures**. Both displayed step 2 of 4.
 
+The live result includes `filing_date`, `collection_start`, `electronic_signatures`, `valid_signatures` and `threshold`. Dates use ISO format. A null count means the portal does not publish that measure at this stage. Electronic signatures can decrease after duplicate removal. Core reads the validated count from the assessment and the threshold from the individual petition.
+
+| Petition | Filed | Collection started | Electronic | Valid | Threshold |
+|---|---|---|---:|---:|---:|
+| 3587 | 2025-02-21 | 2025-10-10 | null | 257 | 4500 |
+| 4352 | 2026-11-08 | 2026-11-26 | 1323 | null | 5500 |
+
 With Core running, use Bell from its checkout. Keep a separate archive per alias and petition number.
 
 ```sh
 python bell.py --public-case lu --reference my-petition --organization office --environment prod --db /private/petition.sqlite --output /private/petition.json
 ```
 
-Bell records the first observation and subsequent changes to the stage label. The observation time is local to the check. Connect the feed to Core with `--bell-feed` and call `list_notifications(country="lu", reference="my-petition")`.
+Bell records the first observation and changes to the stage, either date, either count or the threshold. Existing stage-only entries show null details. The observation time is local to the check. Connect the feed to Core with `--bell-feed` and call `list_notifications(country="lu", reference="my-petition")`.
 
 ## Cross-border VAT registration
 

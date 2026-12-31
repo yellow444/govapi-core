@@ -1107,8 +1107,10 @@ class ProviderStatuses:
             return {"kind": kind, **result}
         if country == "lu" and reference.startswith("live:"):
             if watch:
+                from public_case_watch import LU_FIELDS
+
                 return {"country": "lu", "environment": "prod", "binding": record_binding,
-                        "code": status_code(result["state"])}
+                        "code": status_code(result["state"]), **{key: result[key] for key in LU_FIELDS}}
             return {"kind": "Chamber of Deputies · live petition", **result}
         if country == "ba":
             if watch:
