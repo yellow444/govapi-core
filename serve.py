@@ -75,8 +75,8 @@ from adapters.luxembourg_petitions import binding as lu_binding
 from adapters.djibouti_cnmp import binding as dj_binding
 from public_case_watch import check_cnmp_identity, cnmp_event
 from public_case_watch import ba_event
-from public_case_watch import gebiz_event
-from adapters.singapore_gebiz import binding as gebiz_binding
+from public_case_watch import gebiz_changes, gebiz_event
+from adapters.singapore_gebiz import binding as gebiz_binding, selector as gebiz_selector
 from public_case_watch import gw_event
 from public_case_watch import SEQUENCED_SOURCES, sequenced_event
 from adapters.brunei_judgments import binding as bn_binding
@@ -837,6 +837,9 @@ class Handler(BaseHTTPRequestHandler):
                                               "notifications": [item] if reference in (None, MDEX_ALIAS) else []})
             return
         notifications = []
+        if feed["country"] == "sg" and feed["items"] and feed["items"][0]["id"].startswith("gebiz:"):
+            gebiz_history = {event["sequence"]: event for event in
+                             (gebiz_event(item["id"].split(":")[-1]) for item in feed["items"])}
         if feed["country"] == "cm":
             decisions = {event["sequence"]: event for event in
                          (cm_event(item["id"].split(":")[-1]) for item in feed["items"])}
@@ -936,7 +939,11 @@ class Handler(BaseHTTPRequestHandler):
                     notifications.append({"alias": alias, **event, "changes": changes,
                                           "observed_at": item["received_at"]})
                 elif source == "gebiz":
-                    notifications.append({"alias": alias, **gebiz_event(value), "observed_at": item["received_at"]})
+                    event = gebiz_event(value)
+                    previous = gebiz_history.get(event["sequence"] - 1)
+                    if previous and "row_id" in event["results"][0]:
+                        event["changes"] = gebiz_changes(previous["results"], event["results"])
+                    notifications.append({"alias": alias, **event, "observed_at": item["received_at"]})
                 elif source == "cnmp":
                     notifications.append({"alias": alias, **cnmp_event(value), "observed_at": item["received_at"]})
                 elif source == "ejn":
@@ -1771,6 +1778,11 @@ class BellExport:
                         or item.get("subject") != subject):
                     raise ValueError("Invalid archived GeBIZ observation.")
                 gebiz_widths[saved["sequence"]] = len(saved["results"][0])
+                field, expected = gebiz_selector(reference.strip())
+                for row in saved["results"]:
+                    if ("row_id" in row) != (field != "tender_no") or (
+                            field != "tender_no" and row[field] != expected):
+                        raise ValueError("GeBIZ archive does not match the configured filter.")
                 seen_ids.add(saved["sequence"])
             elif country == "dj":
                 prefix, alias, value = item["id"].split(":")

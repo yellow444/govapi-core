@@ -1062,6 +1062,9 @@ class ProviderStatuses:
             rows = [[row["tender_detail_status"], row["award_date"], row["agency"], row["awarded_amt"],
                      row["supplier_name"], row["tender_description"]]
                     for row in result["results"]]
+            if "filter" in result:
+                for values, row in zip(rows, result["results"]):
+                    values.extend((row["tender_no"], row["row_id"]))
             return {"country": "sg", "environment": "prod", "binding": binding(reference),
                     "code": status_code(GEBIZ_STATE), "gebiz": gebiz_snapshot(rows)}
         if country == "sl":
@@ -1482,9 +1485,9 @@ class ProviderStatuses:
             output["kind"] = "delivery"
         if country == "sg":
             output.update((key, result[key]) for key in (
-                "tender_no", "record_count", "results", "source", "source_url", "licence_url",
+                "tender_no", "filter", "tender_count", "record_count", "results", "source", "source_url", "licence_url",
                 "dataset_updated_at", "dataset_freshness", "read_at", "attribution", "retrieval", "environment",
-            ))
+            ) if key in result)
         if country == "et":
             output.update((key, result[key]) for key in ("source", "source_url", "environment", "retrieval"))
         if country == "dm":

@@ -29,6 +29,22 @@ def row(status="Awarded to Suppliers", agency="Example agency", award_date="2025
 
 
 class SingaporeGebizTests(unittest.TestCase):
+    def test_filtered_results_and_changes(self):
+        from public_case_watch import gebiz_changes
+
+        source = [row(_id=1), row(_id=2)]
+        for query in ("agency:Example agency", "supplier:Example Ltd"):
+            results = gebiz.read_result_rows(response(source, total=2), query)
+            self.assertEqual([r["row_id"] for r in results], ["1", "2"])
+            for bad in ([source[0]] * 2, [row(_id=3, agency="Other", supplier_name="Other")]):
+                with self.assertRaises(gebiz.GebizReadError):
+                    gebiz.read_result_rows(response(bad), query)
+        changed = [results[0], dict(results[1], awarded_amt="5"), dict(results[0], tender_no="NEW", row_id="3")]
+        delta = gebiz_changes(results, changed)
+        self.assertEqual(delta["new_tenders"], ["NEW"])
+        self.assertEqual(delta["changed"][0]["row_id"], "2")
+        self.assertEqual(delta["changed"][0]["fields"]["awarded_amt"]["new"], "5")
+
     def test_exact_query_and_whitelisted_fields(self):
         path = gebiz.search_path(TENDER)
         self.assertIn("resource_id=" + gebiz.DATASET_ID, path)

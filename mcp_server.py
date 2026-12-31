@@ -198,9 +198,9 @@ def create_server(port):
             return output
         if country == "sg" and status["kind"] == "GeBIZ published tender result":
             output.update((key, status[key]) for key in (
-                "tender_no", "record_count", "results", "source", "source_url", "licence_url",
+                "tender_no", "filter", "tender_count", "record_count", "results", "source", "source_url", "licence_url",
                 "dataset_updated_at", "dataset_freshness", "read_at", "attribution", "retrieval", "environment",
-            ))
+            ) if key in status)
             return output
         if status["kind"] == "WIPO Madrid designation":
             output.update((key, status[key]) for key in ("actions", "extract_date", "source", "source_url", "retrieval", "environment"))
