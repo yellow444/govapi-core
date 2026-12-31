@@ -1,4 +1,4 @@
-"""Read one exact tender's published result rows from the Singapore GeBIZ dataset."""
+"""Read public GeBIZ results by tender, agency or supplier."""
 
 from contextlib import closing
 from hashlib import sha256
@@ -58,12 +58,23 @@ def binding(tender_no):
     return sha256(f"sg|gebiz|{validate_tender_number(tender_no)}".encode()).hexdigest()
 
 
+def selector(reference):
+    reference = validate_tender_number(reference)
+    prefix, _, name = reference.partition(":")
+    if prefix in ("agency", "supplier"):
+        name = validate_tender_number(name)
+        if prefix == "agency" and name == "ACRA":
+            name = "Accounting And Corporate Regulatory Authority"
+        return ("agency" if prefix == "agency" else "supplier_name"), name
+    return "tender_no", reference
+
+
 def search_path(tender_no):
-    tender_no = validate_tender_number(tender_no)
+    field, value = selector(tender_no)
     params = {
         "resource_id": DATASET_ID,
-        "filters": json.dumps({"tender_no": tender_no}, ensure_ascii=False, separators=(",", ":")),
-        "fields": ",".join(FIELDS),
+        "filters": json.dumps({field: value}, ensure_ascii=False, separators=(",", ":")),
+        "fields": ",".join(FIELDS) + (",_id" if field != "tender_no" else ""),
         "limit": str(RESULT_LIMIT),
     }
     return "/api/action/datastore_search?" + urlencode(params)
@@ -133,11 +144,13 @@ def read_result_rows(payload, tender_no):
     if total is None and len(records) >= effective_limit:
         raise GebizReadError("The GeBIZ result reached its page limit without a total count; no partial result was shown.")
 
+    field, value = selector(tender_no)
+    ids = set()
     rows = []
     for row in records:
         returned_tender_no = _clean_cell(row, "tender_no")
-        if returned_tender_no != tender_no:
-            raise GebizReadError("The dataset returned a different tender number; no result was accepted.")
+        if not returned_tender_no or _clean_cell(row, field) != value:
+            raise GebizReadError("The dataset returned a row outside the requested GeBIZ filter.")
         try:
             amount = gebiz_amount(row["awarded_amt"])
         except (KeyError, ValueError) as exc:
@@ -151,6 +164,14 @@ def read_result_rows(payload, tender_no):
             "supplier_name": _clean_cell(row, "supplier_name"),
             "tender_description": _clean_cell(row, "tender_description"),
         })
+        if field != "tender_no":
+            row_id = row.get("_id")
+            if type(row_id) is not int or row_id < 1 or row_id in ids:
+                raise GebizReadError("Missing or repeated GeBIZ row identifier.")
+            ids.add(row_id)
+            rows[-1].update(tender_no=returned_tender_no, row_id=str(row_id))
+    if field != "tender_no":
+        return sorted(rows, key=lambda row: (row["tender_no"], row["row_id"]))
     return sorted(rows, key=lambda row: tuple(row[key] or "" for key in FIELDS[1:]))
 
 
@@ -186,12 +207,15 @@ class SingaporeGebiz:
             f"Contains information from {SOURCE}, accessed on {read_at[:10]} from {DATASET_URL}, "
             f"made available under the Singapore Open Data Licence version 1.0 ({LICENSE_URL})."
         )
+        field, value = selector(tender_no)
         return {
             "state": result_summary(rows),
             "events": [],
             "environment": "public",
             "retrieval": "live",
-            "tender_no": tender_no,
+            **({"filter": {field: value},
+                "tender_count": len({row["tender_no"] for row in rows})}
+               if field != "tender_no" else {"tender_no": tender_no}),
             "record_count": len(rows),
             "results": rows,
             "source": SOURCE,

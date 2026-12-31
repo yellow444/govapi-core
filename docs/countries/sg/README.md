@@ -64,6 +64,14 @@ On 2026-12-01 at 19:32:53 UTC, a local Core source checkout read the documented 
 
 ## Track GeBIZ changes with Bell
 
+For an agency or supplier search, use a separate alias for each exact published name. `agency:ACRA` expands to `Accounting And Corporate Regulatory Authority`.
+
+```json
+{"sg":{"office":"agency:ACRA","vendor":"supplier:ALPHA ZETTA PTE. LTD."}}
+```
+
+Core and MCP return the filter, distinct tender count and all matching rows with `tender_no` and dataset `row_id`. The same 100 row limit applies. A supplier search includes only that supplier's rows. Use the command below with the chosen alias and a separate archive. After the baseline, notifications include `changes.new_tenders`, added and removed rows and changed fields with old and new values. The dataset may reassign row IDs on refresh. In that case a row can appear as removed and added. Empty results preserve the archive.
+
 With Core running, map `my-tender` to an exact tender number. Use a separate database and export for each tender and for InvoiceNow.
 
 ```sh
