@@ -4,6 +4,8 @@
 
 GovAPI helps people and businesses follow government applications and check official records at home and across borders. Choose a country in one local interface. You can check a record yourself or ask your bot to read the same result.
 
+[GovAPI Hub](https://yellow444.github.io/govapi/) · Installation, a public NSW planning example and the monitoring pilot request form.
+
 [Download the 29-second English introduction (MP4)](https://github.com/yellow444/govapi-core/releases/download/v0.28.0/govapi-at-home-and-across-borders.mp4) · [English captions (SRT)](https://github.com/yellow444/govapi-core/releases/download/v0.28.0/govapi-at-home-and-across-borders.en.srt)
 
 - **For residents.** Want to know what is happening with a proposed building on your street? In New South Wales, check whether its planning application is on public exhibition or whether the council has published a decision. You can try a live Sydney example without an account. [Follow a planning application](docs/countries/au/README.md)
