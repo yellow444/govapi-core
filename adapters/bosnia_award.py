@@ -15,7 +15,7 @@ HOST = "open.ejn.gov.ba"
 NOTICE_ID = re.compile(r"[1-9][0-9]{0,9}")
 NOTICE_NUMBER = re.compile(r"[0-9]{1,10}(?:-[0-9]{1,10}){2,7}/[0-9]{2,4}")
 RESOURCES = {"award": "AwardNoticesBase", "termination": "TerminationNoticesBase",
-             "contract": "LotContractsBase", "procedure": "ProceduresBase"}
+             "contract": "LotContractsBase", "procedure": "ProceduresBase", "lots": "LotsBase"}
 
 
 def selector(reference):
@@ -24,7 +24,7 @@ def selector(reference):
         kind, key = "award", reference
     if kind not in RESOURCES or not (NOTICE_ID.fullmatch(key) or
                                     kind in ("award", "termination") and NOTICE_NUMBER.fullmatch(key)):
-        raise ValueError("Use a notice number or record ID, with termination:, contract: or procedure: as needed.")
+        raise ValueError("Use a notice number or record ID, with termination:, contract:, procedure: or lots: as needed.")
     return kind, key
 
 
@@ -68,13 +68,18 @@ def details(row, kind):
 
 def procedure_rows(resource, identifier, fields):
     key = "Id" if resource == RESOURCES["procedure"] else "ProcedureId"
-    params = {"$filter": f"{key} eq {identifier}", "$select": fields, "$top": 101}
-    data = public_json(HOST, "/" + resource + "?" + urlencode(params),
+    return matching_rows(resource, key, [identifier], fields)
+
+
+def matching_rows(resource, key, identifiers, fields):
+    query = " or ".join(f"{key} eq {identifier}" for identifier in identifiers)
+    params = {"$filter": query, "$select": fields, "$top": 101}
+    data = public_json(HOST, "/" + resource + "?" + urlencode(params), parse_float=Decimal,
                        extra_headers={"User-Agent": "GovAPI Core (https://github.com/yellow444/govapi-core)"})
     if not isinstance(data, dict) or "@odata.nextLink" in data or not isinstance(data.get("value"), list):
         raise ValueError("Incomplete e-Nabavke response.")
     rows = data["value"]
-    if len(rows) > 100 or any(not isinstance(row, dict) or record_id(row[key]) != identifier for row in rows):
+    if len(rows) > 100 or any(not isinstance(row, dict) or record_id(row[key]) not in identifiers for row in rows):
         raise ValueError("Invalid or unmatched e-Nabavke procedure records.")
     return rows
 
@@ -96,13 +101,61 @@ def procedure_status(identifier):
     return {"state": observation.pop("status"), "events": [], "procurement": value, **observation}
 
 
+def lot_codes(lot_ids):
+    links = matching_rows("LotCpvCodeLinks", "LotId", lot_ids, "LotId,CpvCodeId,IsMain")
+    codes = {identifier: [] for identifier in lot_ids}
+    if not links:
+        return codes
+    ids = sorted({record_id(link["CpvCodeId"]) for link in links})
+    rows = matching_rows("CpvCodesBase", "Id", ids, "Id,Code")
+    lookup = {record_id(row["Id"]): row["Code"] for row in rows}
+    if len(rows) != len(ids) or set(lookup) != set(ids):
+        raise ValueError("Missing or duplicate CPV dictionary entries.")
+    for link in links:
+        code = lookup[record_id(link["CpvCodeId"])]
+        if not isinstance(code, str) or not re.fullmatch(r"[0-9]{8}-[0-9]", code) or type(link["IsMain"]) is not bool:
+            raise ValueError("Invalid CPV link.")
+        codes[record_id(link["LotId"])].append(code + str(int(link["IsMain"])))
+    return codes
+
+
+def lots_status(identifier):
+    dates = ("ApplicationDeadlineDateTime", "BidOpeningDateTime", "DocumentationTakeOverDeadlineDate")
+    fields = ("Id", "ProcedureId", "No", "Status", "EstimatedValue", "HasComplaint", *dates)
+    rows = procedure_rows("LotsBase", identifier, ",".join(fields))
+    ids = [record_id(row["Id"]) for row in rows]
+    if not ids or len(set(ids)) != len(ids):
+        raise ValueError("Missing or duplicate e-Nabavke lots.")
+    codes = lot_codes(ids)
+    parts = ["lots", identifier]
+    for row in sorted(rows, key=lambda item: item["Id"]):
+        lot_id = record_id(row["Id"])
+        number, amount, complaint = row["No"], row["EstimatedValue"], row["HasComplaint"]
+        if type(complaint) is not bool or (number is not None and type(number) is not int):
+            raise ValueError("Invalid lot number or complaint flag.")
+        value = "_"
+        if amount is not None:
+            if (type(amount) not in (int, Decimal) or not Decimal(amount).is_finite()
+                    or not 0 <= amount < 10**20 or Decimal(amount).as_tuple().exponent < -18):
+                raise ValueError("Invalid estimated value.")
+            value = format(amount, "f") if amount else "0"
+            if "." in value:
+                value = value.rstrip("0").rstrip(".").replace(".", "_")
+        times = [timestamp(row[field]) if row[field] is not None else "_" for field in dates]
+        parts.append("~".join([lot_id, "_" if number is None else str(number), row["Status"], value,
+                               *times, str(int(complaint)), ",".join(sorted(codes[lot_id])) or "_"]))
+    value = ".".join(parts)
+    observation = ba_observation(value)
+    return {"state": observation.pop("status"), "events": [], "procurement": value, **observation}
+
+
 class BosnianAwardNotice:
     def status(self, reference, *, watch=False):
         example = reference == EXAMPLE
         kind, key = ("award", None) if example else selector(reference)
-        if kind == "procedure":
+        if kind in ("procedure", "lots"):
             try:
-                return procedure_status(key)
+                return lots_status(key) if kind == "lots" else procedure_status(key)
             except (KeyError, TypeError, ValueError, OverflowError):
                 raise SubmissionStatusError("Invalid or unmatched e-Nabavke procedure.") from None
         params = {}

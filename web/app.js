@@ -819,8 +819,19 @@ providerForm.addEventListener("submit", async event => {
         + " · Threshold " + data.threshold;
     }
     if (profile.id === "ba" && data.record_id) {
-      providerResult.textContent += " · Record " + data.record_id + " · Updated " + data.last_updated;
-      if (data.procedure_status) {
+      providerResult.textContent += " · Record " + data.record_id;
+      if (data.last_updated) providerResult.textContent += " · Updated " + data.last_updated;
+      if (data.lots) {
+        for (const lot of [...data.lots, ...data.unnumbered_rows]) {
+          const codes = lot.cpv_codes.map(entry => entry.code + (entry.is_main ? " (main)" : ""));
+          providerResult.textContent += " · " + (lot.number === null ? "Unnumbered row" : "Lot " + lot.number)
+            + " · ID " + lot.lot_id + " · " + lot.status + " · Estimated value " + (lot.estimated_value ?? "not published")
+            + " · Submission deadline " + (lot.submission_deadline ?? "not published")
+            + " · Bid opening " + (lot.bid_opening ?? "not published")
+            + " · Documentation deadline " + (lot.documentation_deadline ?? "not published")
+            + " · Complaint " + (lot.has_complaint ? "yes" : "no") + " · CPV " + (codes.join(", ") || "not published");
+        }
+      } else if (data.procedure_status) {
         providerResult.textContent += " · " + data.procedure_status
           + " · Submission deadline " + (data.submission_deadline ?? "not published")
           + " · Bid opening " + (data.bid_opening ?? "not published");
