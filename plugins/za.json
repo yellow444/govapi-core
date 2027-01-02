@@ -3,7 +3,7 @@
   "id": "za",
   "country": "South Africa",
   "platform": "National Treasury · eTenders",
-  "summary": "Look up procurement status, submission dates and awards in a saved National Treasury monthly file.",
+  "summary": "Look up procurement status, submission dates, awards and contracts in a saved National Treasury monthly file.",
   "status_adapter": "etenders-monthly",
   "bell": true,
   "fields": {"award": "Fictional procurement award label"},

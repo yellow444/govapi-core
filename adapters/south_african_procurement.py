@@ -1,4 +1,4 @@
-"""Read a procurement and its awards from a retained Treasury monthly export."""
+"""Read a procurement, awards and contracts from a retained Treasury monthly export."""
 
 from datetime import datetime
 from decimal import Decimal
@@ -15,26 +15,62 @@ LIMIT = 64 * 1024 * 1024
 
 
 def published_date(value):
-    if value is None:
+    if value in (None, "0001-01-01T00:00:00Z"):
         return None
     if not isinstance(value, str) or "T" not in value or datetime.fromisoformat(value).tzinfo is None:
-        raise ValueError("Invalid submission date.")
+        raise ValueError("Invalid Treasury date.")
     return value
 
 
-def award_details(award):
-    value = award.get("value", {})
+def details(record):
+    value = record.get("value", {})
     amount, currency = value.get("amount"), value.get("currency")
     if currency is not None and (not isinstance(currency, str) or not re.fullmatch("[A-Z]{3}", currency)):
-        raise ValueError("Invalid award currency.")
+        raise ValueError("Invalid currency.")
     if amount is not None:
         if (not isinstance(amount, Decimal) or not amount.is_finite() or amount < 0
                 or currency is None):
-            raise ValueError("Invalid award value.")
+            raise ValueError("Invalid amount.")
         amount = str(amount)
-    if not isinstance(award.get("status"), str) or not award["status"]:
-        raise ValueError("Missing award status.")
-    return {"id": award["id"], "status": award["status"], "amount": amount, "currency": currency}
+    if not isinstance(record.get("status"), str) or not record["status"]:
+        raise ValueError("Missing status.")
+    return {"id": record["id"], "status": record["status"], "amount": amount, "currency": currency}
+
+
+def by_id(entries, kind):
+    if not isinstance(entries, list):
+        raise ValueError
+    records = {}
+    for entry in entries:
+        key = entry.get("id")
+        if not isinstance(key, str) or not re.fullmatch(NUMBER, key):
+            raise ValueError
+        if key in records and records[key] != entry:
+            raise SubmissionStatusError(f"Conflicting entries for this {kind} ID.")
+        records[key] = entry
+    return records
+
+
+def contract_details(contract, awards):
+    result = details(contract)
+    award_id = contract.get("awardID")
+    if not isinstance(award_id, str) or not re.fullmatch(NUMBER, award_id):
+        raise ValueError
+    award = awards.get(award_id)
+    comparison = "award_missing"
+    if award:
+        if result["amount"] is None or award["amount"] is None:
+            comparison = "amount_missing"
+        elif result["currency"] != award["currency"]:
+            comparison = "currency_mismatch"
+        else:
+            comparison = "match" if Decimal(result["amount"]) == Decimal(award["amount"]) else "mismatch"
+    period = contract.get("period", {})
+    return {**result, "award_id": award_id, "amount_comparison": comparison,
+            "date_signed": published_date(contract.get("dateSigned")),
+            "start_date": published_date(period.get("startDate")),
+            "end_date": published_date(period.get("endDate")),
+            "max_extent_date": published_date(period.get("maxExtentDate"))}
 
 
 class TreasuryProcurement:
@@ -76,22 +112,14 @@ class TreasuryProcurement:
         if (row.get("tag") != ["compiled"] or row.get("ocid") != ocid or tender.get("id") != number
                 or not isinstance(tender.get("status"), str) or not tender["status"]):
             raise ValueError
-        awards = {}
-        entries = row.get("awards", [])
-        if not isinstance(entries, list):
-            raise ValueError
-        for award in entries:
-            key = award.get("id")
-            if not isinstance(key, str) or not re.fullmatch(NUMBER, key):
-                raise ValueError
-            if key in awards and awards[key] != award:
-                raise SubmissionStatusError("Conflicting entries for this award ID.")
-            awards[key] = award
+        awards = {key: details(a) for key, a in by_id(row.get("awards", []), "award").items()}
+        contracts = [contract_details(c, awards) for c in by_id(row.get("contracts", []), "contract").values()]
         if award_id and award_id not in awards:
             raise SubmissionStatusError("Award not found for this procurement.")
         period = tender.get("tenderPeriod") or {}
         return {"state": tender["status"], "tender_id": number, "ocid": ocid,
                 "submission_start": published_date(period.get("startDate")),
                 "submission_deadline": published_date(period.get("endDate")),
-                "awards": [award_details(a) for key, a in awards.items() if not award_id or key == award_id],
+                "awards": [a for key, a in awards.items() if not award_id or key == award_id],
+                "contracts": [c for c in contracts if not award_id or c["award_id"] == award_id],
                 "source": SOURCE + "Home/DownloadFile/?fileName=" + filename}

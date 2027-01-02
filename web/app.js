@@ -826,6 +826,15 @@ providerForm.addEventListener("submit", async event => {
         providerResult.textContent += " · Award " + award.id + " (" + award.status + ") "
           + (award.amount === null ? "amount not published" : award.amount + " " + award.currency);
       }
+      for (const contract of data.contracts) {
+        providerResult.textContent += " · Contract " + contract.id + " (" + contract.status + ") "
+          + (contract.amount === null ? "amount not published" : contract.amount + " " + contract.currency)
+          + " · Award " + contract.award_id + " comparison: " + contract.amount_comparison.replaceAll("_", " ")
+          + " · Signed " + (contract.date_signed ?? "not published")
+          + " · Start " + (contract.start_date ?? "not published")
+          + " · End " + (contract.end_date ?? "not published")
+          + " · Maximum end " + (contract.max_extent_date ?? "not published");
+      }
     }
     if (profile.id === "ba" && data.record_id) {
       providerResult.textContent += " · Record " + data.record_id;

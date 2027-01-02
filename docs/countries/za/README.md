@@ -10,7 +10,11 @@ Save the [original July monthly file](https://data.etenders.gov.za/Home/Download
 
 Run `python serve.py --plugin plugins/za.json --status-config ../private/status.json` and select the alias in Core or call `get_provider_status(country="za", reference="purchase")`. Core checks the tender ID against the OCID and returns the published status, submission dates and award amounts as decimal strings with currencies. Missing dates and amounts are null. Identical releases count once. Conflicting releases fail the lookup. The file is a snapshot, so check the published deadline before bidding.
 
-## Track new procurements and awards
+Core returns `contracts` with the status, value, signing date and period dates for each contract. Selecting an award limits the list to its contracts. Each contract is compared individually with the award linked by `awardID`. The `amount_comparison` result is `match`, `mismatch`, `currency_mismatch`, `amount_missing` or `award_missing`. A difference alone does not establish an error. The Treasury placeholder date in year 0001 is returned as null.
+
+In July, procurement 164794 had contract 6572 for 1 ZAR against award 74331 for 10 ZAR. Procurement 163705 had three identical releases and no contracts.
+
+## Track new procurements, awards and contract changes
 
 From Bell, run the following for each [monthly export](https://data.etenders.gov.za/Home/ReleasesFiles) using the same database.
 
@@ -18,7 +22,9 @@ From Bell, run the following for each [monthly export](https://data.etenders.gov
 python bell.py --za-monthly ../private/01072026.json --organization office --db ../private/etenders.db --output ../private/etenders.json
 ```
 
-The first import establishes the baseline. Each process and each award ID within it gets one local observation, even if other fields differ across rows. The July file yielded 690 procurements and 28 awards. Repeating the import added zero. Read the history in Bell or its JSON export. For Core notifications use the separate selected award archive below.
+The first import establishes the baseline. Each process and each award ID within it gets one local observation. Bell records each contract once and adds a revision when its linked award, status, amount, currency, signing date or period dates change. Import in observation order. Conflicting contract values in one file stop the import. A missing contract leaves its last state intact.
+
+The July file yielded 690 procurements, 28 awards and 7 contracts. Repeating the import added zero. Reimport to add contracts to an existing monthly archive. Read the history in Bell or its JSON export. For Core notifications use the separate selected award archive below.
 
 ## Observe a selected active award
 
