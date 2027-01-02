@@ -1,4 +1,26 @@
-# South Africa · Observe an active public procurement award
+# South Africa · National Treasury eTenders
+
+## Look up a procurement by ID
+
+Save the [original July monthly file](https://data.etenders.gov.za/Home/DownloadFile/?fileName=01072026.json) beside a private `status.json` outside the checkout. Use the monthly filename and tender ID, optionally followed by an award ID to select one decision.
+
+```json
+{"za":{"purchase":"01072026.json:164794","decision":"01072026.json:163705:73785"}}
+```
+
+Run `python serve.py --plugin plugins/za.json --status-config ../private/status.json` and select the alias in Core or call `get_provider_status(country="za", reference="purchase")`. Core checks the tender ID against the OCID and returns the published status, submission dates and award amounts as decimal strings with currencies. Missing dates and amounts are null. Identical releases count once. Conflicting releases fail the lookup. The file is a snapshot, so check the published deadline before bidding.
+
+## Track new procurements and awards
+
+From Bell, run the following for each [monthly export](https://data.etenders.gov.za/Home/ReleasesFiles) using the same database.
+
+```sh
+python bell.py --za-monthly ../private/01072026.json --organization office --db ../private/etenders.db --output ../private/etenders.json
+```
+
+The first import establishes the baseline. Each process and each award ID within it gets one local observation, even if other fields differ across rows. The July file yielded 690 procurements and 28 awards. Repeating the import added zero. Read the history in Bell or its JSON export. For Core notifications use the separate selected award archive below.
+
+## Observe a selected active award
 
 South Africa's National Treasury publishes monthly eTenders data. An organization can use Bell to follow a specific award that it knows about. An observation means the award was marked `active` in the selected file. Coverage is limited to procurement data shared with Treasury. [National Treasury publication policy](https://data.etenders.gov.za/Home/LearnMore)
 

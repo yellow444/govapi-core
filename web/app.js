@@ -818,6 +818,15 @@ providerForm.addEventListener("submit", async event => {
         + " · Valid signatures " + (data.valid_signatures ?? "not published")
         + " · Threshold " + data.threshold;
     }
+    if (profile.id === "za" && data.tender_id) {
+      providerResult.textContent += " · Procurement " + data.tender_id
+        + " · Submission opens " + (data.submission_start ?? "not published")
+        + " · Deadline " + (data.submission_deadline ?? "not published");
+      for (const award of data.awards) {
+        providerResult.textContent += " · Award " + award.id + " (" + award.status + ") "
+          + (award.amount === null ? "amount not published" : award.amount + " " + award.currency);
+      }
+    }
     if (profile.id === "ba" && data.record_id) {
       providerResult.textContent += " · Record " + data.record_id;
       if (data.last_updated) providerResult.textContent += " · Updated " + data.last_updated;
