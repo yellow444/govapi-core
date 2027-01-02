@@ -84,6 +84,7 @@ COUNTRY_ADAPTERS = {
     "bn": "judiciary-court-of-appeal",
     "dj": "cnmp-procurement",
     "ba": "ejn-award-notice",
+    "za": "etenders-monthly",
     "be": "brussels-openpermits-planning",
     "ch": "curia-vista-petition",
     "il": "xplan-planning-stage",
@@ -186,6 +187,10 @@ def setting(name):
 
 
 def bind_provider(country, references, config_dir=None):
+    if country == "za":
+        from adapters.south_african_procurement import TreasuryProcurement
+
+        return TreasuryProcurement(config_dir, references), PublicReadError, "National Treasury (South Africa) eTenders"
     if country == "gb":
         from adapters.fsa_food_hygiene import FsaFoodHygiene, FsaRatingError, parse_reference
 
@@ -1046,13 +1051,17 @@ class ProviderStatuses:
         except ValueError:
             raise ProviderStatusError("The local provider reference could not be used.") from None
         except error as provider_error:
-            if country == "sg":
+            if country in ("sg", "za"):
                 raise ProviderStatusError(str(provider_error)) from None
             if country == "gb" and reference.startswith("fhrs:"):
                 raise ProviderStatusError(str(provider_error)) from None
             if country == "fi" and reference.startswith("prh:"):
                 raise ProviderStatusError(str(provider_error)) from None
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
+        if country == "za":
+            if watch:
+                raise ProviderStatusError("Use Bell --za-monthly for eTenders observations.")
+            return {"kind": kind, **result}
         if country == "sg" and watch:
             from adapters.singapore_gebiz import binding
             from public_case_watch import GEBIZ_STATE, gebiz_snapshot
