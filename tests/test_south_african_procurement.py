@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from adapters.provider_status import ProviderStatuses, ProviderStatusError
 
@@ -24,6 +25,22 @@ class TreasuryTest(unittest.TestCase):
         self.path.write_text(json.dumps({"Version": "1.1", "Publisher": {"Name": "National Treasury (South Africa)",
                                           "Uri": source}, "License": "https://opendatacommons.org/licenses/pddl/1-0/",
                                           "PublicationPolicy": source + "/Home/LearnMore", "Releases": rows}))
+
+    def test_live_ocid_and_watch(self):
+        config = self.path.with_name("status.json")
+        config.write_text(json.dumps({"za": {"purchase": self.row["ocid"]}}))
+        provider = ProviderStatuses(config, {"za": {"status_adapter": "etenders-monthly"}})
+        self.row["tender"]["status"] = ""
+        self.row["awards"][0].update(value={}, suppliers=[{"id": "09", "name": "Supplier"}])
+        with patch("adapters.south_african_procurement.read_release", return_value=self.row) as read:
+            result = provider.status("za", "purchase")
+            self.assertEqual(result["state"], "Status not published")
+            self.assertEqual(result["awards"][0]["suppliers"], [{"id": "09", "name": "Supplier"}])
+            self.assertEqual(provider.status("za", "purchase", watch=True)["awards"], result["awards"])
+            read.assert_called_with(self.row["ocid"])
+            self.row["tender"]["id"] = "2"
+            with self.assertRaises(ProviderStatusError):
+                provider.status("za", "purchase")
 
     def test_duplicates_and_award_selection(self):
         self.row["awards"].append({"id": "3", "status": "pending"})

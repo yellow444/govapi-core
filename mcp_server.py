@@ -182,6 +182,10 @@ def create_server(port):
         status = get_local(port, "/api/provider-status?" + query, timeout={"hk": 40, "lr": 60, "cm": 150, "ss": 75, "dj": 65, "bn": 65, "dm": 45, "nr": 45, "mz": 45, "gm": 45, "sc": 45, "hn": 150, "ae": 60, "kw": 45, "lc": 60, "ph": 35, "pg": 150, "to": 90}.get(country, 20),
                            max_response=SG_RESPONSE if country == "sg" else MAX_RESPONSE)
         output = {"country": country, "kind": status["kind"], "status": status["state"], "events": status["events"]}
+        if country == "za":
+            output.update((key, status[key]) for key in ("ocid", "tender_id", "submission_start",
+                          "submission_deadline", "awards", "contracts", "source"))
+            return output
         if country == "ni":
             from public_case_watch import NI_DETAILS
 
