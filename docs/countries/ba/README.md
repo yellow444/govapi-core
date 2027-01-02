@@ -5,12 +5,25 @@ The Public Procurement Agency publishes award notices, termination notices and l
 Run `python serve.py --plugin plugins/ba.json` and choose **public-example** for a recent award notice. For a fixed record, save a JSON file outside the checkout and pass its absolute path with `--status-config`.
 
 ```json
-{"ba":{"my-procedure":"procedure:2797208","my-award":"187569","my-termination":"termination:37310","my-contract":"contract:1039716"}}
+{"ba":{"my-lots":"lots:2797208","my-procedure":"procedure:2797208","my-award":"187569","my-termination":"termination:37310","my-contract":"contract:1039716"}}
 ```
 
 Use the record ID from the relevant resource. A bare ID selects an award. For a one-time notice lookup you can also use its complete number, such as `269-7-1-121-5-110/26` or `termination:16475-1-1-91-4-177/26`. Bell requires a fixed numeric record ID. A procedure ID identifies a different resource.
 
 Select the alias in Core or call `get_provider_status(country="ba", alias="my-termination")` through [local MCP](../../../MCP.md). Notices include publication time, procedure ID and notice number. Contracts include the recorded date, value and IDs of the authority and supplier group. The response supplies no currency or execution status. Times are UTC. A termination notice does not explain the reason.
+
+## Read lots by procedure ID
+
+Call `get_provider_status(country="ba", alias="my-lots")`. Core reads `LotsBase` by `ProcedureId`, matches `LotCpvCodeLinks` by lot ID and resolves codes through `CpvCodesBase`. Each row includes the lot ID, number, status, estimated value as a decimal string, submission deadline, bid opening, documentation deadline, complaint flag and CPV codes with their main code flags. Times are UTC. A null value means the source left the field empty.
+
+Core returns numbered lots in `lots` and rows without a number in `unnumbered_rows`. In both examples below the unnumbered row carries the total estimate. Keep it separate when summing the numbered lots.
+
+| Procedure | Numbered lots | Main CPV codes |
+| --- | --- | --- |
+| 2797208 | 1 and 2 awarded | 30192000-1 and 30199130-0 |
+| 2767307 | 1 and 4 awarded, 2 and 3 terminated | 35811200-4 on all four |
+
+Use a separate Bell database and export for `my-lots`. Bell compares both sets of rows by ID, including changes to the main code flag. Reordering alone does not create an observation. Core requires complete pages of up to 100 rows per resource.
 
 ## Read a procedure
 

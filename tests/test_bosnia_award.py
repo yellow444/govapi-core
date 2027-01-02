@@ -71,6 +71,33 @@ class AwardNoticeTests(TestCase):
                 self.reader.status("27 or Id gt 0")
             read.assert_not_called()
 
+    def test_lots_and_cpv_by_procedure(self):
+        row = dict(Id=8, ProcedureId=15, No=1, Status="Awarded", EstimatedValue=Decimal("10.50"),
+                   HasComplaint=False, ApplicationDeadlineDateTime=self.row["Announced"],
+                   BidOpeningDateTime=None, DocumentationTakeOverDeadlineDate=None)
+        lots = [row, dict(row, Id=7, No=None)]
+        links = [dict(LotId=8, CpvCodeId=2, IsMain=True), dict(LotId=8, CpvCodeId=3, IsMain=False)]
+        codes = [dict(Id=2, Code="30192000-1"), dict(Id=3, Code="30000000-9")]
+        pages = [{"value": records} for records in (lots, links, codes)]
+        with patch("adapters.bosnia_award.public_json", side_effect=pages) as read:
+            result = self.reader.status("lots:15")
+            self.assertEqual(result["unnumbered_rows"][0]["lot_id"], "7")
+            self.assertEqual(result["lots"][0]["estimated_value"], "10.5")
+            self.assertEqual(result["lots"][0]["cpv_codes"], [{"code": "30000000-9", "is_main": False},
+                                                             {"code": "30192000-1", "is_main": True}])
+            self.assertEqual([urlsplit(c.args[1]).path for c in read.call_args_list],
+                             ["/LotsBase", "/LotCpvCodeLinks", "/CpvCodesBase"])
+        for records in (lots, links, codes):
+            records.reverse()
+        with patch("adapters.bosnia_award.public_json", side_effect=pages):
+            self.assertEqual(self.reader.status("lots:15", watch=True), result)
+        for bad in ([pages[0], {"value": [dict(links[0], LotId=9)]}],
+                    [*pages[:2], {"value": codes[:1]}], [{"value": [row, row]}],
+                    [pages[0], {"value": links, "@odata.nextLink": "/more"}]):
+            with patch("adapters.bosnia_award.public_json", side_effect=bad):
+                with self.assertRaises(SubmissionStatusError):
+                    self.reader.status("lots:15")
+
     def test_procedure_keeps_all_outcomes_in_stable_order(self):
         procedure = {"Id": 15, "Status": "PostAnnounced", "LastUpdated": self.row["LastUpdated"]}
         notice = {"Id": 16, "ProcedureId": 15, "ApplicationDeadlineDateTime": self.row["Announced"],
