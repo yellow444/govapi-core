@@ -3,7 +3,7 @@
   "id": "ba",
   "country": "Bosnia and Herzegovina",
   "platform": "e-Nabavke · public procurement",
-  "summary": "Read procedure status, lots and CPV codes, bid times and outcome notices, or check a single notice or lot contract.",
+  "summary": "Read procedure status, lots, evaluation criteria and CPV codes, bid times and outcome notices, or check a single notice or lot contract.",
   "bell": true,
   "status_adapter": "ejn-award-notice",
   "fields": {"notice": "Fictional notice label for the local demo"},

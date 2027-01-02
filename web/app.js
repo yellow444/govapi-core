@@ -824,12 +824,14 @@ providerForm.addEventListener("submit", async event => {
       if (data.lots) {
         for (const lot of [...data.lots, ...data.unnumbered_rows]) {
           const codes = lot.cpv_codes.map(entry => entry.code + (entry.is_main ? " (main)" : ""));
+          const criteria = lot.criteria.map(entry => entry.type + " (" + entry.value_unit_type + ") " + entry.share + "%");
           providerResult.textContent += " · " + (lot.number === null ? "Unnumbered row" : "Lot " + lot.number)
             + " · ID " + lot.lot_id + " · " + lot.status + " · Estimated value " + (lot.estimated_value ?? "not published")
             + " · Submission deadline " + (lot.submission_deadline ?? "not published")
             + " · Bid opening " + (lot.bid_opening ?? "not published")
             + " · Documentation deadline " + (lot.documentation_deadline ?? "not published")
-            + " · Complaint " + (lot.has_complaint ? "yes" : "no") + " · CPV " + (codes.join(", ") || "not published");
+            + " · Complaint " + (lot.has_complaint ? "yes" : "no") + " · CPV " + (codes.join(", ") || "not published")
+            + " · Evaluation criteria " + (criteria.join(", ") || "not published");
         }
       } else if (data.procedure_status) {
         providerResult.textContent += " · " + data.procedure_status

@@ -78,22 +78,32 @@ class AwardNoticeTests(TestCase):
         lots = [row, dict(row, Id=7, No=None)]
         links = [dict(LotId=8, CpvCodeId=2, IsMain=True), dict(LotId=8, CpvCodeId=3, IsMain=False)]
         codes = [dict(Id=2, Code="30192000-1"), dict(Id=3, Code="30000000-9")]
-        pages = [{"value": records} for records in (lots, links, codes)]
+        criteria = [dict(Id=11, LotId=8, Type="Delivery", ValueUnitType="Day", Share=Decimal("19.50")),
+                    dict(Id=2, LotId=8, Type="Price", ValueUnitType="Currency", Share=Decimal("80.50"))]
+        pages = [{"value": records} for records in (lots, links, codes, criteria)]
         with patch("adapters.bosnia_award.public_json", side_effect=pages) as read:
             result = self.reader.status("lots:15")
             self.assertEqual(result["unnumbered_rows"][0]["lot_id"], "7")
+            self.assertEqual(result["unnumbered_rows"][0]["criteria"], [])
+            self.assertEqual(result["lots"][0]["criteria"], [
+                {"criterion_id": "2", "type": "Price", "value_unit_type": "Currency", "share": "80.5"},
+                {"criterion_id": "11", "type": "Delivery", "value_unit_type": "Day", "share": "19.5"}])
             self.assertEqual(result["lots"][0]["estimated_value"], "10.5")
             self.assertEqual(result["lots"][0]["cpv_codes"], [{"code": "30000000-9", "is_main": False},
                                                              {"code": "30192000-1", "is_main": True}])
             self.assertEqual([urlsplit(c.args[1]).path for c in read.call_args_list],
-                             ["/LotsBase", "/LotCpvCodeLinks", "/CpvCodesBase"])
-        for records in (lots, links, codes):
+                             ["/LotsBase", "/LotCpvCodeLinks", "/CpvCodesBase", "/LotSubcriterionsBase"])
+        for records in (lots, links, codes, criteria):
             records.reverse()
         with patch("adapters.bosnia_award.public_json", side_effect=pages):
             self.assertEqual(self.reader.status("lots:15", watch=True), result)
         for bad in ([pages[0], {"value": [dict(links[0], LotId=9)]}],
                     [*pages[:2], {"value": codes[:1]}], [{"value": [row, row]}],
-                    [pages[0], {"value": links, "@odata.nextLink": "/more"}]):
+                    [pages[0], {"value": links, "@odata.nextLink": "/more"}],
+                    [*pages[:3], {"value": [dict(criteria[0], LotId=9)]}],
+                    [*pages[:3], {"value": [criteria[0], dict(criteria[0], LotId=7)]}],
+                    [*pages[:3], {"value": criteria, "@odata.nextLink": "/more"}],
+                    [*pages[:3], {"value": [dict(criteria[0], Share=True)]}]):
             with patch("adapters.bosnia_award.public_json", side_effect=bad):
                 with self.assertRaises(SubmissionStatusError):
                     self.reader.status("lots:15")
