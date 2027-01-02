@@ -1812,7 +1812,7 @@ class BellExport:
                 subject = f"{alias} · {saved['status']}"
                 if (prefix != SEQUENCED_SOURCES[country] or alias != pair[0] or saved["sequence"] in seen_ids
                         or item.get("subject") != subject or
-                        (country == "hk" and not matches_quarter(reference.strip(), saved["decision_date"]))):
+                        (country == "hk" and not matches_quarter(reference.strip(), saved["decision_date"], saved.get("section")))):
                     raise ValueError("Invalid archived dated observation.")
                 seen_ids.add(saved["sequence"])
             elif country == "be":

@@ -1353,7 +1353,8 @@ class ProviderStatuses:
                 from adapters.hong_kong_planning import binding as planning_binding
 
                 return {"country": country, "environment": "prod", "binding": planning_binding(reference),
-                        "code": status_code(result["state"]), "decision_date": result["decision_date"]}
+                        "code": status_code(result["state"]), "decision_date": result["decision_date"],
+                        **({"history": result["history"]} if "history" in result else {})}
             if country == "be":
                 from adapters.brussels_permits import binding as permit_binding
 
@@ -1664,6 +1665,8 @@ class ProviderStatuses:
             output["retrieved_on"] = result["retrieved_on"]
         if country in ("bt", "mo", "gh", "bw", "na", "ie", "hk", "ch", "jm", "bn", "ph", "mc", "lk", "ke", "ug", "in", "tr", "hr") and "decision_date" in result:
             output["decision_date"] = result["decision_date"]
+        if country == "hk" and "history" in result:
+            output["history"] = result["history"]
         if country == "be" and "notification_date" in result:
             output["notification_date"] = result["notification_date"]
         if country in ("si", "sk", "se"):
