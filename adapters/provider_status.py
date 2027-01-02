@@ -1015,7 +1015,7 @@ class ProviderStatuses:
             raise ProviderStatusError("FSA hygiene ratings are public snapshots and cannot be archived as applicant notifications.")
         if watch and country == "fi" and not reference.startswith("helsinki:"):
             raise ProviderStatusError("Select a public Helsinki record for this observation.")
-        if watch and ((country not in PUBLIC_LABELS and country not in ("ss", "bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pl", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
+        if watch and ((country not in PUBLIC_LABELS and country not in ("za", "ss", "bj", "cd", "cg", "cy", "it", "ua", "my", "jp", "no", "rs", "rw", "tn", "ne", "kr", "bo", "hu", "ro", "pe", "bg", "gr", "pl", "pt", "ws", "vu")) or not fixed_alias(alias) or reference == EXAMPLE):
             raise KeyError("A public observation requires a fixed local alias.")
         if country == "cd" and (reference != CD_PILOT or alias != CD_ALIAS):
             raise KeyError("Use the private e-DEF TEST sale alias.")
@@ -1044,6 +1044,8 @@ class ProviderStatuses:
         try:
             if watch and country == "pe" and not client.receipt_selector(reference):
                 raise ValueError("Select a SUNAT BETA summary with its ticket.")
+            if watch and country == "za" and not reference.startswith("ocds-9t57fa-"):
+                raise ProviderStatusError("Use Bell --za-monthly for eTenders files.")
             if country == "ba":
                 result = client.status(reference, watch=watch)
             else:
@@ -1060,8 +1062,8 @@ class ProviderStatuses:
             raise ProviderStatusError("The provider status could not be read with this local configuration.") from None
         if country == "za":
             if watch:
-                raise ProviderStatusError("Use Bell --za-monthly for eTenders observations.")
-            return {"kind": kind, **result}
+                return {"country": "za", "environment": "prod", "ocid": result["ocid"], "awards": result["awards"]}
+            return {"kind": kind, "events": [], **result}
         if country == "sg" and watch:
             from adapters.singapore_gebiz import binding
             from public_case_watch import GEBIZ_STATE, gebiz_snapshot

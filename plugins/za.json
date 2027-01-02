@@ -3,11 +3,12 @@
   "id": "za",
   "country": "South Africa",
   "platform": "National Treasury · eTenders",
-  "summary": "Look up procurement status, submission dates, awards and contracts in a saved National Treasury monthly file.",
+  "summary": "Read an eTenders procurement by OCID, including award suppliers and contracts, or use a saved monthly file.",
   "status_adapter": "etenders-monthly",
   "bell": true,
   "fields": {"award": "Fictional procurement award label"},
   "steps": [
+    {"title": "Read by OCID", "detail": "Map the full process ID to an alias in Core. Bell can track supplier IDs for each award.", "source": "National Treasury OCDS API", "url": "https://ocds-api.etenders.gov.za/index.html"},
     {"title": "Download a monthly release", "detail": "Save the original JSON for the month outside the checkouts.", "source": "National Treasury monthly downloads", "url": "https://data.etenders.gov.za/Home/ReleasesFiles"},
     {"title": "Observe an active award", "detail": "Map a process and award ID to a local alias, then import the file into Bell. The timestamp records your first observation.", "source": "South Africa operator guide", "url": "https://github.com/yellow444/govapi-core/blob/main/docs/countries/za/README.md"}
   ]

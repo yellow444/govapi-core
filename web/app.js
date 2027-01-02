@@ -825,6 +825,9 @@ providerForm.addEventListener("submit", async event => {
       for (const award of data.awards) {
         providerResult.textContent += " · Award " + award.id + " (" + award.status + ") "
           + (award.amount === null ? "amount not published" : award.amount + " " + award.currency);
+        if (award.suppliers) {
+          providerResult.textContent += " · Suppliers " + (award.suppliers.map(s => s.name + " (" + s.id + ")").join(", ") || "not published");
+        }
       }
       for (const contract of data.contracts) {
         providerResult.textContent += " · Contract " + contract.id + " (" + contract.status + ") "

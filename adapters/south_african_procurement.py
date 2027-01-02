@@ -1,7 +1,9 @@
-"""Read a procurement, awards and contracts from a retained Treasury monthly export."""
+"""Read a Treasury procurement from the OCDS API or a retained monthly export."""
 
+from contextlib import closing
 from datetime import datetime
 from decimal import Decimal
+from http.client import HTTPException, HTTPSConnection
 import json
 import re
 
@@ -10,6 +12,9 @@ from adapters.submission_status import SubmissionStatusError
 
 SOURCE = "https://data.etenders.gov.za/"
 NUMBER = r"[0-9]{1,32}"
+OCID = re.compile(rf"ocds-9t57fa-({NUMBER})")
+HOST = "ocds-api.etenders.gov.za"
+API = "/api/OCDSReleases/release/"
 SELECTOR = re.compile(rf"([0-9]{{8}}\.json):({NUMBER})(?::({NUMBER}))?")
 LIMIT = 64 * 1024 * 1024
 
@@ -73,13 +78,42 @@ def contract_details(contract, awards):
             "max_extent_date": published_date(period.get("maxExtentDate"))}
 
 
+def read_release(ocid):
+    with closing(HTTPSConnection(HOST, timeout=15)) as connection:
+        connection.request("GET", API + ocid, headers={"Accept": "application/json", "User-Agent": "GovAPI-Core/1"})
+        with connection.getresponse() as response:
+            if response.status != 200:
+                raise SubmissionStatusError("The Treasury release is unavailable.")
+            raw = response.read(4 * 1024 * 1024 + 1)
+            if len(raw) > 4 * 1024 * 1024:
+                raise ValueError
+    return json.loads(raw, object_pairs_hook=unique_fields, parse_int=Decimal, parse_float=Decimal)
+
+
+def suppliers(award):
+    records = by_id(award.get("suppliers", []), "supplier")
+    result = []
+    for key, supplier in sorted(records.items()):
+        name = supplier.get("name")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError
+        result.append({"id": key, "name": name.strip()})
+    return result
+
+
 class TreasuryProcurement:
     def __init__(self, directory, references):
         self.directory = directory
-        if any(not SELECTOR.fullmatch(value) for value in references.values()):
-            raise ValueError("Use monthly-file.json:tender-id[:award-id].")
+        if any(not (OCID.fullmatch(value) or SELECTOR.fullmatch(value)) for value in references.values()):
+            raise ValueError("Use an eTenders OCID or monthly-file.json:tender-id[:award-id].")
 
     def status(self, reference):
+        live = OCID.fullmatch(reference)
+        if live:
+            try:
+                return self.lookup([read_release(reference)], None, live[1], None)
+            except (OSError, HTTPException, ValueError, OverflowError, RecursionError, TypeError, AttributeError):
+                raise SubmissionStatusError("Invalid Treasury API release.") from None
         filename, number, award_id = SELECTOR.fullmatch(reference).groups()
         try:
             path = self.directory / filename
@@ -109,17 +143,23 @@ class TreasuryProcurement:
         if any(candidate != row for candidate in matches[1:]):
             raise SubmissionStatusError("Conflicting releases for this procurement ID.")
         tender = row.get("tender", {})
+        state = tender.get("status")
         if (row.get("tag") != ["compiled"] or row.get("ocid") != ocid or tender.get("id") != number
-                or not isinstance(tender.get("status"), str) or not tender["status"]):
+                or not isinstance(state, str) or (filename and not state.strip())):
             raise ValueError
-        awards = {key: details(a) for key, a in by_id(row.get("awards", []), "award").items()}
+        records = by_id(row.get("awards", []), "award")
+        awards = {key: details(a) for key, a in records.items()}
+        if filename is None:
+            for key, award in awards.items():
+                award["suppliers"] = suppliers(records[key])
         contracts = [contract_details(c, awards) for c in by_id(row.get("contracts", []), "contract").values()]
         if award_id and award_id not in awards:
             raise SubmissionStatusError("Award not found for this procurement.")
         period = tender.get("tenderPeriod") or {}
-        return {"state": tender["status"], "tender_id": number, "ocid": ocid,
+        return {"state": state.strip() or "Status not published", "tender_id": number, "ocid": ocid,
                 "submission_start": published_date(period.get("startDate")),
                 "submission_deadline": published_date(period.get("endDate")),
                 "awards": [a for key, a in awards.items() if not award_id or key == award_id],
                 "contracts": [c for c in contracts if not award_id or c["award_id"] == award_id],
-                "source": SOURCE + "Home/DownloadFile/?fileName=" + filename}
+                "source": (SOURCE + "Home/DownloadFile/?fileName=" + filename if filename
+                           else "https://" + HOST + API + ocid)}

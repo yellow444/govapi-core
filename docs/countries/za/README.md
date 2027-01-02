@@ -1,6 +1,24 @@
 # South Africa · National Treasury eTenders
 
-## Look up a procurement by ID
+## Read a procurement directly by OCID
+
+Use the full process ID in a private `status.json`. Core reads the [Treasury OCDS API](https://ocds-api.etenders.gov.za/index.html) on each request. No monthly file is needed.
+
+```json
+{"za":{"purchase":"ocds-9t57fa-164794","second":"ocds-9t57fa-163705"}}
+```
+
+Run `python serve.py --plugin plugins/za.json --status-config ../private/status.json` and select the alias or call `get_provider_status(country="za", alias="purchase")`. Core checks both the OCID and tender ID. Each award includes supplier IDs and names. An empty tender status appears as `Status not published`. The award status is separate.
+
+The [164794 release](https://ocds-api.etenders.gov.za/api/OCDSReleases/release/ocds-9t57fa-164794) lists supplier 104119 under award 74331 and contract 6572. The [163705 release](https://ocds-api.etenders.gov.za/api/OCDSReleases/release/ocds-9t57fa-163705) lists supplier 100618 under award 73785 and no contracts.
+
+With Core running, repeat this command in Bell to observe supplier changes. Use one database per alias and OCID. Read the history in Bell or its JSON export.
+
+```sh
+python bell.py --public-case za --reference purchase --organization office --environment prod --db ../private/purchase.db --output ../private/purchase.json
+```
+
+## Look up a procurement in a monthly file
 
 Save the [original July monthly file](https://data.etenders.gov.za/Home/DownloadFile/?fileName=01072026.json) beside a private `status.json` outside the checkout. Use the monthly filename and tender ID, optionally followed by an award ID to select one decision.
 
