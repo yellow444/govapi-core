@@ -889,7 +889,10 @@ providerForm.addEventListener("submit", async event => {
     if (data.bureau_dispatch_date) providerResult.textContent += " · Dispatched to Bureau " + data.bureau_dispatch_date;
     if (data.source) providerResult.textContent += " · " + data.source;
     if (data.retrieved_on) providerResult.textContent += " · Retrieved " + data.retrieved_on;
-    providerEvents.replaceChildren(...data.events.map(e => node("li", e.type + " · " + e.timestamp)));
+    const entries = data.history && profile.id === "hk"
+      ? data.history.map(e => node("li", [e.decision_date, e.section, e.status].join(" · ")))
+      : data.events.map(e => node("li", e.type + " · " + e.timestamp));
+    providerEvents.replaceChildren(...entries);
   } catch (error) {
     if (active === profile && providerReference.value === query.get("reference")) providerResult.textContent = error.message;
   } finally {
