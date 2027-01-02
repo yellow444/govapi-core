@@ -36,12 +36,34 @@ class TreasuryTest(unittest.TestCase):
         self.assertEqual(self.provider.status("za", "decision")["awards"],
                          [{"id": "2", "status": "active", "amount": "12.35", "currency": "ZAR"}])
 
+    def test_contract_comparison_and_filter(self):
+        contract = {"id": "4", "awardID": "2", "status": "active", "value": {"amount": 12.35, "currency": "ZAR"},
+                    "dateSigned": "2026-07-30T00:00:00Z", "period": {"startDate": "0001-01-01T00:00:00Z"}}
+        self.row["contracts"] = [contract, contract, {**contract, "id": "5", "awardID": "8"}]
+        self.write(self.row, self.row)
+        result = self.provider.status("za", "purchase")["contracts"]
+        self.assertEqual([c["amount_comparison"] for c in result], ["match", "award_missing"])
+        self.assertIsNone(result[0]["start_date"])
+        self.assertEqual(result[0]["date_signed"], contract["dateSigned"])
+        self.assertEqual(self.provider.status("za", "decision")["contracts"], result[:1])
+        for value, comparison in [({"amount": 0, "currency": "ZAR"}, "mismatch"),
+                                  ({"amount": 12.35, "currency": "USD"}, "currency_mismatch"),
+                                  ({}, "amount_missing")]:
+            contract["value"] = value
+            self.write(self.row)
+            self.assertEqual(self.provider.status("za", "decision")["contracts"][0]["amount_comparison"], comparison)
+        self.row["contracts"].append({**contract, "status": "cancelled"})
+        self.write(self.row)
+        with self.assertRaisesRegex(ProviderStatusError, "Conflicting entries"):
+            self.provider.status("za", "purchase")
+
     def test_conflicts_and_missing_award(self):
         self.write(self.row, {**self.row, "tender": {"id": "1", "status": "cancelled"}})
         with self.assertRaisesRegex(ProviderStatusError, "Conflicting releases"):
             self.provider.status("za", "purchase")
         self.write({**self.row, "awards": []})
         self.assertEqual(self.provider.status("za", "purchase")["awards"], [])
+        self.assertEqual(self.provider.status("za", "purchase")["contracts"], [])
         with self.assertRaises(ProviderStatusError):
             self.provider.status("za", "decision")
         self.write({**self.row, "ocid": "ocds-9t57fa-2"})
