@@ -16,14 +16,17 @@ Select the alias in Core or call `get_provider_status(country="ba", alias="my-te
 
 Call `get_provider_status(country="ba", alias="my-lots")`. Core reads `LotsBase` by `ProcedureId`, matches `LotCpvCodeLinks` by lot ID and resolves codes through `CpvCodesBase`. Each row includes the lot ID, number, status, estimated value as a decimal string, submission deadline, bid opening, documentation deadline, complaint flag and CPV codes with their main code flags. Times are UTC. A null value means the source left the field empty.
 
-Core returns numbered lots in `lots` and rows without a number in `unnumbered_rows`. In both examples below the unnumbered row carries the total estimate. Keep it separate when summing the numbered lots.
+Core reads `LotSubcriterionsBase` by lot ID. Each row has a `criteria` list sorted by criterion ID. Entries contain `criterion_id`, `type`, `value_unit_type` and `share` as a decimal percentage string. An empty list means no criteria were returned. Older Bell observations omit the field.
 
-| Procedure | Numbered lots | Main CPV codes |
-| --- | --- | --- |
-| 2797208 | 1 and 2 awarded | 30192000-1 and 30199130-0 |
-| 2767307 | 1 and 4 awarded, 2 and 3 terminated | 35811200-4 on all four |
+Core returns numbered lots in `lots` and rows without a number in `unnumbered_rows`. For 2797208 and 2767307 the unnumbered row carries the total estimate. Keep it separate when summing the numbered lots. For 2003969 the sole row has no number and carries both criteria.
 
-Use a separate Bell database and export for `my-lots`. Bell compares both sets of rows by ID, including changes to the main code flag. Reordering alone does not create an observation. Core requires complete pages of up to 100 rows per resource.
+| Procedure | Lots | Main CPV codes | Evaluation weights |
+| --- | --- | --- | --- |
+| 2797208 | 1 and 2 awarded | 30192000-1 and 30199130-0 | Price 100% |
+| 2767307 | 1 and 4 awarded, 2 and 3 terminated | 35811200-4 on all four | Price 100% |
+| 2003969 | Unnumbered lot 2366171 | 33000000-0 | Price 80%, delivery 20% |
+
+Use a separate Bell database and export for `my-lots`. Bell compares both sets of rows by ID, including changes to the main code flag and criteria. Reordering alone does not create an observation. Core requires complete pages of up to 100 rows per resource.
 
 ## Read a procedure
 

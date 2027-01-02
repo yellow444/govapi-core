@@ -50,19 +50,21 @@ def record_id(value):
     return str(value)
 
 
+def decimal_field(amount):
+    if (type(amount) not in (int, Decimal) or not Decimal(amount).is_finite()
+            or not 0 <= amount < 10**20 or Decimal(amount).as_tuple().exponent < -18):
+        raise ValueError("Invalid e-Nabavke decimal.")
+    value = format(amount, "f") if amount else "0"
+    if "." in value:
+        value = value.rstrip("0").rstrip(".")
+    return value.replace(".", "_")
+
+
 def details(row, kind):
     updated = timestamp(row["LastUpdated"])
     if kind == "contract":
-        amount = row["Value"]
-        if type(amount) not in (int, Decimal) or not Decimal(amount).is_finite():
-            raise ValueError("Invalid contract amount.")
-        if not 0 <= amount < 10**20 or Decimal(amount).as_tuple().exponent < -18:
-            raise ValueError("Invalid contract amount.")
-        value = format(amount, "f")
-        if "." in value:
-            value = value.rstrip("0").rstrip(".")
         return [timestamp(row["ContractDate"]), updated, record_id(row["ContractingAuthorityId"]),
-                record_id(row["SupplierGroupId"]), value.replace(".", "_")]
+                record_id(row["SupplierGroupId"]), decimal_field(row["Value"])]
     return [timestamp(row["Announced"]), updated, row["Number"], record_id(row["ProcedureId"])]
 
 
@@ -119,6 +121,15 @@ def lot_codes(lot_ids):
     return codes
 
 
+def lot_criteria(lot_ids):
+    rows = matching_rows("LotSubcriterionsBase", "LotId", lot_ids, "Id,LotId,Type,ValueUnitType,Share")
+    criteria = {identifier: [] for identifier in lot_ids}
+    for row in sorted(rows, key=lambda item: item["Id"]):
+        entry = "-".join((record_id(row["Id"]), row["Type"], row["ValueUnitType"], decimal_field(row["Share"])))
+        criteria[record_id(row["LotId"])].append(entry)
+    return criteria
+
+
 def lots_status(identifier):
     dates = ("ApplicationDeadlineDateTime", "BidOpeningDateTime", "DocumentationTakeOverDeadlineDate")
     fields = ("Id", "ProcedureId", "No", "Status", "EstimatedValue", "HasComplaint", *dates)
@@ -127,23 +138,18 @@ def lots_status(identifier):
     if not ids or len(set(ids)) != len(ids):
         raise ValueError("Missing or duplicate e-Nabavke lots.")
     codes = lot_codes(ids)
-    parts = ["lots", identifier]
+    criteria = lot_criteria(ids)
+    parts = ["lots", identifier, "v2"]
     for row in sorted(rows, key=lambda item: item["Id"]):
         lot_id = record_id(row["Id"])
         number, amount, complaint = row["No"], row["EstimatedValue"], row["HasComplaint"]
         if type(complaint) is not bool or (number is not None and type(number) is not int):
             raise ValueError("Invalid lot number or complaint flag.")
-        value = "_"
-        if amount is not None:
-            if (type(amount) not in (int, Decimal) or not Decimal(amount).is_finite()
-                    or not 0 <= amount < 10**20 or Decimal(amount).as_tuple().exponent < -18):
-                raise ValueError("Invalid estimated value.")
-            value = format(amount, "f") if amount else "0"
-            if "." in value:
-                value = value.rstrip("0").rstrip(".").replace(".", "_")
+        value = "_" if amount is None else decimal_field(amount)
         times = [timestamp(row[field]) if row[field] is not None else "_" for field in dates]
         parts.append("~".join([lot_id, "_" if number is None else str(number), row["Status"], value,
-                               *times, str(int(complaint)), ",".join(sorted(codes[lot_id])) or "_"]))
+                               *times, str(int(complaint)), ",".join(sorted(codes[lot_id])) or "_",
+                               ",".join(criteria[lot_id]) or "_"]))
     value = ".".join(parts)
     observation = ba_observation(value)
     return {"state": observation.pop("status"), "events": [], "procurement": value, **observation}
