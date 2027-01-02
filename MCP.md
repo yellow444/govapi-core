@@ -114,15 +114,25 @@ For an Irish planning appeal, `get_provider_status(country="ie", alias="my-appea
 Use `get_provider_status` for a mapped procurement complaint in Ukraine, a Swedish TEST distribution, a Moldovan TEST notification, a Portuguese preproduction invoice, or a saved fiscal result in Brazil and Colombia. `list_notifications` also reads imported Spanish FACe and Austrian ERV outcomes, and decisions listing a specific supplier on a Dominican public procurement award. Each guide identifies who can access the source and whether Bell reports a provider timestamp or a local observation. [Country guides](docs/countries/README.md)
 
 1. Clone Core and start it with your organization's provider configuration. For German transport events, connect the Bell archive for that organization. Leave Core running. [Provider setup](README.md#read-authorized-provider-status) · [Germany TEST and Bell setup](docs/countries/de/README.md#connect-bell-for-one-test-organization)
-2. From the root of the Core checkout, install the bridge in a dedicated Python 3.11+ environment. On Windows:
+2. From the root of the Core checkout, install the bridge in a dedicated Python 3.11+ environment. Check the Python version first. `python` and `python3` must report 3.11 or later before you create the environment. On Windows:
 
    ```powershell
+   python --version
    python -m venv .venv
    .\.venv\Scripts\python.exe -m pip install .
    .\.venv\Scripts\govapi-mcp.exe --help
    ```
 
-   On Linux or macOS, use `python3 -m venv .venv`, `.venv/bin/python -m pip install .` and `.venv/bin/govapi-mcp --help`. The installed command runs from any working directory.
+   On Linux or macOS, check `python3` first. If it is older than 3.11, for example the system Python 3.9 on macOS, install a newer Python and use it by name. On macOS with Homebrew Python 3.14:
+
+   ```sh
+   python3 --version
+   /opt/homebrew/bin/python3.14 -m venv .venv
+   .venv/bin/python -m pip install .
+   .venv/bin/govapi-mcp --help
+   ```
+
+   If `python3 --version` already reports 3.11 or later, use `python3 -m venv .venv` in place of the Homebrew path. The installed command runs from any working directory.
 
    If Core is already running on the bot host, install the published bridge wheel with the Python executable from the bot's environment:
 
@@ -149,13 +159,13 @@ The MCP subprocess calls Core over loopback. Core keeps provider credentials, ID
 
 ### Catalog-only connection check
 
-Before a provider read, confirm the installed bridge can reach the Core port without a provider account or credential. A Core directory-only run is enough:
+Before a provider read, confirm the installed bridge can reach the Core port without a provider account or credential. A Core directory-only run is enough. Use the Python from the virtual environment that installed the bridge. On macOS or Linux:
 
 ```sh
-python serve.py --port 8765
+.venv/bin/python serve.py --port 8765
 ```
 
-In the MCP client's resource browser, or with `resources/read`, read `govapi://catalog/countries` and then `govapi://catalog/countries/NIC`. The first resource lists three-letter country codes; the second shows Nicaragua's services and operation evidence. For the CNRCST service, `source_only` means the official material documents that operation; it is not a live provider check. Then read `govapi://local/capabilities` to confirm which country tools and public examples this Core has configured. This smoke uses only the local Core port and makes no provider request.
+In the MCP client's resource browser, or with `resources/read`, read `govapi://catalog/countries` and then `govapi://catalog/countries/NIC`. The per-country URI is a resource template. Call `resources/templates/list` to find the template `govapi://catalog/countries/{code}`, then replace `{code}` with a three-letter country code, for example `NIC`. The first resource lists three-letter country codes; the second shows Nicaragua's services and operation evidence. For the CNRCST service, `source_only` means the official material documents that operation; it is not a live provider check. Then read `govapi://local/capabilities` to confirm which country tools and public examples this Core has configured. This smoke uses only the local Core port and makes no provider request.
 
 For a real status read, configure the provider and its local alias in Core. Send only the documented local alias or reference in the MCP tool input; keep provider credentials and provider identifiers in Core's local configuration. In Poland, the KSeF issuer TEST operation is `get_application_status(country="pl", reference="<local-operation-alias>")`; the buyer's invoice read is `get_provider_status(country="pl", alias="<buyer-alias>")`. These are separate Core-local aliases. [KSeF issuer TEST guide](docs/countries/pl/KSEF_TEST.md#run-the-pilot) · [KSeF buyer guide](docs/countries/pl/KSEF_BUYER.md)
 
